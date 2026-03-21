@@ -1,6 +1,165 @@
 import React, { useState, useEffect } from "react";
 import { Palette, Type, Settings, Image, Layout, Upload } from "lucide-react";
-import NextImage from "next/image";
+
+/** Last url(...) wins for layered backgrounds (e.g. gradient + image). */
+const extractUrlFromCssBackground = (backgroundImage) => {
+  if (!backgroundImage || backgroundImage === "none") return "";
+  const matches = [...backgroundImage.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/gi)];
+  if (!matches.length) return "";
+  return matches[matches.length - 1][1].trim();
+};
+
+const isSafeImgPreviewSrc = (src) => {
+  if (!src || typeof src !== "string") return false;
+  if (src.startsWith("data:image/")) return true;
+  if (src.startsWith("https://") || src.startsWith("http://")) return true;
+  if (src.startsWith("/")) return true;
+  return false;
+};
+
+const isEditableElement = (element) => {
+  if (!element) return false;
+  const tagName = (element.tagName || "").toLowerCase();
+  const blockedTags = [
+    "html",
+    "head",
+    "body",
+    "script",
+    "style",
+    "link",
+    "meta",
+  ];
+  return !blockedTags.includes(tagName);
+};
+
+const getTargetElement = (component) => {
+  if (!component) return null;
+  if (component.element) return component.element;
+  if (typeof component.getEl === "function") return component.getEl();
+  return null;
+};
+
+const getEditableTextFromElement = (element) => {
+  if (!element) return "";
+  if (!element.children || element.children.length === 0) {
+    return element.textContent || "";
+  }
+
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    if ((node.nodeValue || "").trim()) {
+      return node.nodeValue;
+    }
+    node = walker.nextNode();
+  }
+
+  return element.textContent || "";
+};
+
+const setEditableTextOnElement = (element, value) => {
+  if (!element) return false;
+  if (!element.children || element.children.length === 0) {
+    element.textContent = value;
+    return true;
+  }
+
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    if ((node.nodeValue || "").trim()) {
+      node.nodeValue = value;
+      return true;
+    }
+    node = walker.nextNode();
+  }
+
+  element.textContent = value;
+  return true;
+};
+
+const getEditableFields = (element) => {
+  if (!element) return [];
+  const tag = (element.tagName || "").toLowerCase();
+  const fields = [];
+
+  fields.push({
+    key: "text",
+    label: "Text Content",
+    value: getEditableTextFromElement(element),
+  });
+
+  if (tag === "a") {
+    fields.push({
+      key: "href",
+      label: "Link URL",
+      value: element.getAttribute("href") || "",
+    });
+  }
+
+  if (tag === "img") {
+    fields.push({
+      key: "src",
+      label: "Image URL",
+      value: element.getAttribute("src") || "",
+    });
+    fields.push({
+      key: "alt",
+      label: "Image Alt Text",
+      value: element.getAttribute("alt") || "",
+    });
+  }
+
+  if (tag === "input" || tag === "textarea") {
+    fields.push({
+      key: "value",
+      label: "Input Value",
+      value: element.value || "",
+    });
+    fields.push({
+      key: "placeholder",
+      label: "Placeholder",
+      value: element.getAttribute("placeholder") || "",
+    });
+  }
+
+  if (tag === "button") {
+    fields.push({
+      key: "value",
+      label: "Button Value",
+      value: element.getAttribute("value") || "",
+    });
+  }
+
+  return fields;
+};
+
+const applyFieldValue = (element, field, value) => {
+  if (!element) return;
+  switch (field) {
+    case "text":
+      setEditableTextOnElement(element, value);
+      return;
+    case "href":
+      element.setAttribute("href", value || "#");
+      return;
+    case "src":
+      element.setAttribute("src", value || "");
+      return;
+    case "alt":
+      element.setAttribute("alt", value || "");
+      return;
+    case "value":
+      element.value = value || "";
+      element.setAttribute("value", value || "");
+      return;
+    case "placeholder":
+      element.setAttribute("placeholder", value || "");
+      return;
+    default:
+      return;
+  }
+};
 
 const CustomizationPanel = ({
   selectedElement,
@@ -19,30 +178,77 @@ const CustomizationPanel = ({
   ];
 
   return (
-    <div className="w-80 bg-white border-l border-gray-200 flex flex-col h-full">
+    <aside className="flex h-full min-h-0 w-[min(400px,38vw)] min-w-[280px] max-w-[420px] shrink-0 border-r border-slate-200/90 bg-white shadow-[inset_-1px_0_0_rgba(15,23,42,0.04)]">
+      {/* Shopify-style: narrow icon rail + main panel */}
+      <nav
+        className="flex w-[52px] shrink-0 flex-col gap-0.5 border-r border-slate-100 bg-slate-50/90 py-3 px-1.5"
+        aria-label="Customize categories"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              title={tab.label}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex h-11 w-full flex-col items-center justify-center rounded-lg transition-colors ${
+                active
+                  ? "bg-white text-purple-700 shadow-sm ring-1 ring-slate-200/80"
+                  : "text-slate-500 hover:bg-white/80 hover:text-slate-800"
+              }`}
+            >
+              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {/* Header */}
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-gray-900">Customize</h3>
-            <p className="text-xs text-gray-700 mt-1">
+      <div className="border-b border-slate-100 bg-white px-5 py-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-[15px] font-semibold tracking-tight text-slate-900">
+              Customize
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">
               {selectedElement
-                ? `Edit ${selectedElement.tagName?.toLowerCase() || "element"}`
-                : "Click an element to customize"}
+                ? (
+                  <>
+                    <span className="font-medium text-slate-700">
+                      {selectedElement.tagName?.toLowerCase() || "element"}
+                    </span>
+                    <span className="text-slate-400"> — </span>
+                    <span>edit properties below</span>
+                  </>
+                )
+                : "Select something in the preview to edit"}
             </p>
           </div>
           {selectedElement && (
             <button
               onClick={() => {
+                const targetEl = getTargetElement(selectedElement);
+                if (!isEditableElement(targetEl)) {
+                  alert("This element is protected and cannot be removed.");
+                  return;
+                }
+
                 const confirmed = window.confirm(
                   `Are you sure you want to remove this ${
                     selectedElement.tagName?.toLowerCase() || "element"
-                  }? This action cannot be undone.`
+                  }? This action cannot be undone.`,
                 );
 
                 if (confirmed) {
                   // Remove the element from the DOM
-                  selectedElement.element.remove();
+                  if (typeof selectedElement.remove === "function") {
+                    selectedElement.remove();
+                  } else {
+                    targetEl?.remove();
+                  }
 
                   // Mark content as modified to prevent HTML regeneration
                   if (onUpdateContent) {
@@ -53,7 +259,7 @@ const CustomizationPanel = ({
                   alert("Element removed successfully!");
                 }
               }}
-              className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+              className="shrink-0 rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-700"
               title="Remove element"
             >
               <svg
@@ -74,35 +280,17 @@ const CustomizationPanel = ({
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-gray-200 bg-gray-50 overflow-x-auto">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 min-w-max px-2 py-3 text-xs font-medium transition-colors ${
-                activeTab === tab.id
-                  ? "bg-white text-blue-600 border-b-2 border-blue-600"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              <Icon className="w-4 h-4 mx-auto mb-1" />
-              <div>{tab.label}</div>
-            </button>
-          );
-        })}
-      </div>
-
       {/* Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50/40">
         {!selectedElement && (
-          <div className="flex items-center justify-center h-full p-8 text-center">
-            <div className="text-gray-600">
-              <Settings className="w-16 h-16 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">
-                Click any element on the canvas to start customizing
+          <div className="flex h-full min-h-[200px] items-center justify-center p-10 text-center">
+            <div className="max-w-[220px] text-slate-500">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80">
+                <Settings className="h-7 w-7 text-slate-400" strokeWidth={1.5} />
+              </div>
+              <p className="text-sm leading-relaxed">
+                Click any block in the preview. Settings for that element will
+                appear here.
               </p>
             </div>
           </div>
@@ -130,6 +318,7 @@ const CustomizationPanel = ({
           <MediaCustomization
             component={selectedElement}
             onUpdateStyle={onUpdateStyle}
+            onUpdateContent={onUpdateContent}
           />
         )}
         {selectedElement && activeTab === "layout" && (
@@ -139,7 +328,8 @@ const CustomizationPanel = ({
           />
         )}
       </div>
-    </div>
+      </div>
+    </aside>
   );
 };
 
@@ -169,8 +359,9 @@ const ColorCustomization = ({ component, onUpdateStyle }) => {
 
   // Load current styles when component changes
   useEffect(() => {
-    if (component && component.element) {
-      const computedStyle = window.getComputedStyle(component.element);
+    const targetEl = getTargetElement(component);
+    if (targetEl) {
+      const computedStyle = window.getComputedStyle(targetEl);
       setColors({
         backgroundColor: rgbToHex(computedStyle.backgroundColor) || "#ffffff",
         color: rgbToHex(computedStyle.color) || "#1f2937",
@@ -183,15 +374,16 @@ const ColorCustomization = ({ component, onUpdateStyle }) => {
     setColors((prev) => ({ ...prev, [property]: value }));
 
     // Apply the style directly to the element
-    if (component && component.element) {
+    const targetEl = getTargetElement(component);
+    if (targetEl) {
       const styleMap = {
-        backgroundColor: "background-color",
+        backgroundColor: "backgroundColor",
         color: "color",
-        borderColor: "border-color",
+        borderColor: "borderColor",
       };
 
       const cssProperty = styleMap[property] || property;
-      component.element.style[cssProperty] = value;
+      targetEl.style[cssProperty] = value;
     }
 
     if (onUpdateStyle) {
@@ -200,12 +392,12 @@ const ColorCustomization = ({ component, onUpdateStyle }) => {
   };
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="text-xs text-green-600 mb-2">
-        ✓ Changes apply instantly - no reload needed
-      </div>
+    <div className="space-y-6 p-6">
+      <p className="text-xs text-slate-500">
+        Changes apply as you edit — no reload needed.
+      </p>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="mb-2 block text-sm font-medium text-slate-700">
           Background Color
         </label>
         <div className="flex items-center gap-2">
@@ -223,7 +415,7 @@ const ColorCustomization = ({ component, onUpdateStyle }) => {
             onChange={(e) =>
               handleColorChange("backgroundColor", e.target.value)
             }
-            className="flex-1 px-3 py-2 border border-gray-300 rounded text-sm text-gray-900"
+            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500/15"
             placeholder="#ffffff"
           />
         </div>
@@ -244,7 +436,7 @@ const ColorCustomization = ({ component, onUpdateStyle }) => {
             type="text"
             value={colors.color}
             onChange={(e) => handleColorChange("color", e.target.value)}
-            className="flex-1 px-3 py-2 border border-gray-300 rounded text-sm text-gray-900"
+            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500/15"
             placeholder="#1f2937"
           />
         </div>
@@ -265,7 +457,7 @@ const ColorCustomization = ({ component, onUpdateStyle }) => {
             type="text"
             value={colors.borderColor}
             onChange={(e) => handleColorChange("borderColor", e.target.value)}
-            className="flex-1 px-3 py-2 border border-gray-300 rounded text-sm text-gray-900"
+            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500/15"
             placeholder="#e5e7eb"
           />
         </div>
@@ -311,8 +503,9 @@ const TypographyCustomization = ({ component, onUpdateStyle }) => {
   });
 
   useEffect(() => {
-    if (component && component.element) {
-      const computedStyle = window.getComputedStyle(component.element);
+    const targetEl = getTargetElement(component);
+    if (targetEl) {
+      const computedStyle = window.getComputedStyle(targetEl);
       setTypography({
         fontFamily: computedStyle.fontFamily?.replace(/['"]/g, "") || "Inter",
         fontSize: computedStyle.fontSize || "16px",
@@ -353,17 +546,18 @@ const TypographyCustomization = ({ component, onUpdateStyle }) => {
     setTypography((prev) => ({ ...prev, [property]: value }));
 
     // Apply the style directly to the element
-    if (component && component.element) {
+    const targetEl = getTargetElement(component);
+    if (targetEl) {
       const styleMap = {
-        fontFamily: "font-family",
-        fontSize: "font-size",
-        fontWeight: "font-weight",
-        lineHeight: "line-height",
-        textAlign: "text-align",
+        fontFamily: "fontFamily",
+        fontSize: "fontSize",
+        fontWeight: "fontWeight",
+        lineHeight: "lineHeight",
+        textAlign: "textAlign",
       };
 
       const cssProperty = styleMap[property] || property;
-      component.element.style[cssProperty] = value;
+      targetEl.style[cssProperty] = value;
     }
 
     if (onUpdateStyle) {
@@ -372,7 +566,7 @@ const TypographyCustomization = ({ component, onUpdateStyle }) => {
   };
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-6 p-6">
       <div className="text-xs text-green-600 mb-2">
         ✓ Typography changes apply instantly
       </div>
@@ -424,14 +618,14 @@ const TypographyCustomization = ({ component, onUpdateStyle }) => {
               {weight === "300"
                 ? "Light"
                 : weight === "400"
-                ? "Regular"
-                : weight === "500"
-                ? "Medium"
-                : weight === "600"
-                ? "Semi Bold"
-                : weight === "700"
-                ? "Bold"
-                : "Extra Bold"}
+                  ? "Regular"
+                  : weight === "500"
+                    ? "Medium"
+                    : weight === "600"
+                      ? "Semi Bold"
+                      : weight === "700"
+                        ? "Bold"
+                        : "Extra Bold"}
             </option>
           ))}
         </select>
@@ -478,60 +672,77 @@ const TypographyCustomization = ({ component, onUpdateStyle }) => {
 
 // Content Customization Section
 const ContentCustomization = ({ component, onUpdateContent }) => {
-  const [content, setContent] = useState("");
+  const [fields, setFields] = useState([]);
 
   useEffect(() => {
-    if (component) {
-      const currentContent = component.textContent || "";
-      setContent(currentContent);
-    }
+    const targetEl = getTargetElement(component);
+    setFields(getEditableFields(targetEl));
   }, [component]);
 
-  const handleContentChange = (value) => {
-    setContent(value);
-    if (component && component.element) {
-      component.element.textContent = value;
-      // Mark content as modified to prevent HTML regeneration
-      if (onUpdateContent) {
-        onUpdateContent("text", value, true); // Pass true to indicate content was modified
-      }
-    }
-    console.log("Content changed:", value);
+  const handleFieldChange = (fieldKey, value) => {
+    setFields((prev) =>
+      prev.map((field) =>
+        field.key === fieldKey ? { ...field, value } : field,
+      ),
+    );
   };
 
   const handleApplyChanges = () => {
-    if (component && component.element) {
-      // Apply changes immediately to DOM
-      component.element.textContent = content;
-
-      // Mark content as modified to prevent HTML regeneration
-      if (onUpdateContent) {
-        onUpdateContent("text", content, true); // Pass true to indicate content was modified
-      }
-
-      // Force a visual update to ensure changes are immediately visible
-      component.element.style.transform = "scale(1.02)";
-      setTimeout(() => {
-        component.element.style.transform = "scale(1)";
-      }, 150);
-
-      console.log("Changes applied:", content);
+    const targetEl = getTargetElement(component);
+    if (!targetEl) return;
+    if (!isEditableElement(targetEl)) {
+      alert("This element is protected and cannot be edited.");
+      return;
     }
+
+    fields.forEach((field) => {
+      applyFieldValue(targetEl, field.key, field.value);
+      if (onUpdateContent) {
+        onUpdateContent(field.key, field.value, true);
+      }
+    });
+
+    targetEl.style.transform = "scale(1.02)";
+    setTimeout(() => {
+      targetEl.style.transform = "scale(1)";
+    }, 150);
   };
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-6 p-6">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Text Content
+          Editable Fields
         </label>
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Enter text content..."
-          rows={6}
-          className="w-full px-3 py-2 border border-gray-300 rounded text-sm text-gray-900 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+        <div className="space-y-3">
+          {fields.length === 0 && (
+            <div className="text-sm text-gray-600">
+              This element has no editable fields.
+            </div>
+          )}
+          {fields.map((field) => (
+            <div key={field.key}>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                {field.label}
+              </label>
+              {field.key === "text" ? (
+                <textarea
+                  value={field.value}
+                  onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                  rows={4}
+                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm text-gray-900 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              ) : (
+                <input
+                  type="text"
+                  value={field.value}
+                  onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       <button
@@ -570,15 +781,35 @@ const ContentCustomization = ({ component, onUpdateContent }) => {
 };
 
 // Media Customization Section
-const MediaCustomization = ({ component, onUpdateStyle }) => {
+const MediaCustomization = ({ component, onUpdateStyle, onUpdateContent }) => {
   const [imageUrl, setImageUrl] = useState("");
+  /** Full computed background (gradients + overlays) — preview only */
+  const [previewBgCss, setPreviewBgCss] = useState("");
+
+  const resolveImageTarget = (targetEl) => {
+    if (!targetEl) return { type: "none", element: null };
+    const tag = (targetEl.tagName || "").toLowerCase();
+    if (tag === "img") return { type: "img", element: targetEl };
+
+    const nestedImg = targetEl.querySelector("img");
+    if (nestedImg) return { type: "img", element: nestedImg };
+
+    return { type: "background", element: targetEl };
+  };
 
   useEffect(() => {
-    if (component && component.element) {
-      const computedStyle = window.getComputedStyle(component.element);
-      const bgImage = computedStyle.backgroundImage || "";
-      const url = bgImage.replace(/url\(['"]?(.+?)['"]?\)/, "$1");
-      setImageUrl(url);
+    const targetEl = getTargetElement(component);
+    if (targetEl) {
+      const resolved = resolveImageTarget(targetEl);
+      if (resolved.type === "img" && resolved.element) {
+        setPreviewBgCss("");
+        setImageUrl(resolved.element.getAttribute("src") || "");
+      } else if (resolved.element) {
+        const computedStyle = window.getComputedStyle(resolved.element);
+        const bgImage = computedStyle.backgroundImage || "";
+        setPreviewBgCss(bgImage);
+        setImageUrl(extractUrlFromCssBackground(bgImage));
+      }
     }
   }, [component]);
 
@@ -588,15 +819,25 @@ const MediaCustomization = ({ component, onUpdateStyle }) => {
       const reader = new FileReader();
       reader.onload = (event) => {
         const result = event.target?.result;
+        setPreviewBgCss("");
         setImageUrl(result);
 
-        // Apply the style directly to the element
-        if (component && component.element && result) {
-          component.element.style.backgroundImage = `url(${result})`;
-        }
-
-        if (onUpdateStyle) {
-          onUpdateStyle("backgroundImage", `url(${result})`);
+        const targetEl = getTargetElement(component);
+        const resolved = resolveImageTarget(targetEl);
+        if (resolved.element && result) {
+          if (resolved.type === "img") {
+            resolved.element.setAttribute("src", result);
+            if (onUpdateContent) {
+              onUpdateContent("src", result, true);
+            }
+          } else {
+            resolved.element.style.backgroundImage = `url(${result})`;
+            resolved.element.style.backgroundSize = "cover";
+            resolved.element.style.backgroundPosition = "center";
+            if (onUpdateStyle) {
+              onUpdateStyle("backgroundImage", `url(${result})`);
+            }
+          }
         }
       };
       reader.readAsDataURL(file);
@@ -604,20 +845,30 @@ const MediaCustomization = ({ component, onUpdateStyle }) => {
   };
 
   const handleUrlChange = (url) => {
+    setPreviewBgCss("");
     setImageUrl(url);
 
-    // Apply the style directly to the element
-    if (component && component.element && url) {
-      component.element.style.backgroundImage = `url(${url})`;
-    }
-
-    if (onUpdateStyle && url) {
-      onUpdateStyle("backgroundImage", `url(${url})`);
+    const targetEl = getTargetElement(component);
+    const resolved = resolveImageTarget(targetEl);
+    if (resolved.element && url) {
+      if (resolved.type === "img") {
+        resolved.element.setAttribute("src", url);
+        if (onUpdateContent) {
+          onUpdateContent("src", url, true);
+        }
+      } else {
+        resolved.element.style.backgroundImage = `url(${url})`;
+        resolved.element.style.backgroundSize = "cover";
+        resolved.element.style.backgroundPosition = "center";
+        if (onUpdateStyle) {
+          onUpdateStyle("backgroundImage", `url(${url})`);
+        }
+      }
     }
   };
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-6 p-6">
       <div className="text-xs text-green-600 mb-2">
         ✓ Media changes apply instantly
       </div>
@@ -671,13 +922,29 @@ const MediaCustomization = ({ component, onUpdateStyle }) => {
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Preview
           </label>
-          <NextImage
-            src={imageUrl}
-            alt="Preview"
-            width={400}
-            height={160}
-            className="w-full h-40 object-cover rounded border border-gray-300"
-          />
+          <div className="w-full h-40 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 relative">
+            {previewBgCss &&
+            previewBgCss !== "none" &&
+            (previewBgCss.includes("gradient") ||
+              previewBgCss.includes("linear-gradient") ||
+              (previewBgCss.match(/url\(/gi) || []).length > 1) ? (
+              <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: previewBgCss }}
+              />
+            ) : isSafeImgPreviewSrc(imageUrl) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={imageUrl}
+                alt="Preview"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-xs text-gray-500 px-3 text-center">
+                Preview unavailable — use a direct image URL or upload a file.
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -696,8 +963,9 @@ const LayoutCustomization = ({ component, onUpdateStyle }) => {
   });
 
   useEffect(() => {
-    if (component && component.element) {
-      const computedStyle = window.getComputedStyle(component.element);
+    const targetEl = getTargetElement(component);
+    if (targetEl) {
+      const computedStyle = window.getComputedStyle(targetEl);
       setLayout({
         padding: computedStyle.padding || "20px",
         margin: computedStyle.margin || "0px",
@@ -717,7 +985,7 @@ const LayoutCustomization = ({ component, onUpdateStyle }) => {
   };
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-6 p-6">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Padding

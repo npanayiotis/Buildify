@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from "react";
+import React, { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import grapesjs from "grapesjs";
 import "grapesjs/dist/css/grapes.min.css";
 import "grapesjs-preset-webpage";
@@ -7,12 +7,22 @@ import "grapesjs-plugin-forms";
 import "grapesjs-component-countdown";
 import "grapesjs-plugin-export";
 import CustomizationPanel from "./CustomizationPanel";
+import {
+  mergePhotographyTheme,
+  buildPhotographyThemeCss,
+  getHeroBackgroundPosition,
+  overlayOpacityToRgba,
+  getSectionSpacingClass,
+  getHeroHeadingClasses,
+} from "../../lib/saas/websites/photographyTheme";
 
 const GrapesJSEditor = ({
   templateData,
   onSave,
   onPublish,
   onTemplateChange,
+  websiteData,
+  onPhotographyThemeChange,
 }) => {
   const editorRef = useRef(null);
   const [editor, setEditor] = useState(null);
@@ -20,6 +30,25 @@ const GrapesJSEditor = ({
   const [isSaving, setIsSaving] = useState(false);
   const [selectedElement, setSelectedElement] = useState(null);
   const [currentTemplate, setCurrentTemplate] = useState(templateData);
+
+  /** Merged template + Redux customization (theme, etc.) */
+  const effectiveWebsite = useMemo(() => {
+    const base = currentTemplate || templateData;
+    if (!base) return null;
+    const wd = websiteData;
+    if (!wd?.fullWebsite) return base;
+    return {
+      ...base,
+      fullWebsite: {
+        ...base.fullWebsite,
+        ...wd.fullWebsite,
+        theme: mergePhotographyTheme(
+          base.fullWebsite?.theme,
+          wd.fullWebsite?.theme,
+        ),
+      },
+    };
+  }, [templateData, websiteData, currentTemplate]);
   const [loadError, setLoadError] = useState(null);
   const [refReady, setRefReady] = useState(false);
   const [isInitializing, setIsInitializing] = useState(false);
@@ -32,6 +61,271 @@ const GrapesJSEditor = ({
   const [currentPage, setCurrentPage] = useState("home");
   const [pageContent, setPageContent] = useState(null);
   const [loadingPage, setLoadingPage] = useState(false);
+  const modifiedContentByPageRef = useRef({});
+  const fetchPageContentRef = useRef(null);
+
+  const persistCurrentPageContent = useCallback(() => {
+    if (!editorRef.current) return;
+    modifiedContentByPageRef.current[currentPage] = editorRef.current.innerHTML;
+  }, [currentPage]);
+
+  const openNavLinkEditor = useCallback(
+    (containerRef) => {
+      if (!containerRef) return;
+
+      const navElements = Array.from(
+        containerRef.querySelectorAll("[data-nav]"),
+      );
+      if (navElements.length === 0) return;
+
+      const uniquePages = [
+        ...new Set(navElements.map((el) => el.getAttribute("data-nav"))),
+      ];
+      uniquePages.forEach((pageKey) => {
+        if (!pageKey) return;
+        const matching = navElements.filter(
+          (el) => el.getAttribute("data-nav") === pageKey,
+        );
+        if (matching.length === 0) return;
+
+        const currentLabel = (matching[0].textContent || "").trim();
+        const nextLabel = window.prompt(
+          `Rename nav label for "${pageKey}"`,
+          currentLabel,
+        );
+        if (nextLabel === null) return;
+
+        const safeLabel = nextLabel.trim();
+        if (!safeLabel) return;
+
+        matching.forEach((el) => {
+          el.textContent = safeLabel;
+        });
+      });
+
+      setTimeout(() => {
+        persistCurrentPageContent();
+      }, 0);
+    },
+    [persistCurrentPageContent],
+  );
+
+  const getSectionTemplates = useCallback((category) => {
+    const common = [
+      {
+        key: "cta",
+        label: "CTA Banner",
+        html: `
+          <section data-section-type="cta" class="py-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+            <div class="max-w-6xl mx-auto px-4 text-center">
+              <h2 class="text-3xl md:text-4xl font-bold mb-4">Ready to get started?</h2>
+              <p class="text-lg opacity-90 mb-8">Add your custom message and call-to-action here.</p>
+              <button class="px-8 py-3 rounded-lg bg-white text-blue-700 font-semibold">Call To Action</button>
+            </div>
+          </section>
+        `,
+      },
+      {
+        key: "testimonials",
+        label: "Testimonials",
+        html: `
+          <section data-section-type="testimonials" class="py-16 bg-white">
+            <div class="max-w-6xl mx-auto px-4">
+              <h2 class="text-3xl font-bold text-center text-gray-900 mb-10">What clients say</h2>
+              <div class="grid md:grid-cols-3 gap-6">
+                <article class="p-6 rounded-xl shadow-md bg-gray-50">
+                  <p class="text-gray-700 mb-4">"Amazing experience and stunning results."</p>
+                  <p class="font-semibold text-gray-900">Client Name</p>
+                </article>
+                <article class="p-6 rounded-xl shadow-md bg-gray-50">
+                  <p class="text-gray-700 mb-4">"Professional, creative, and easy to work with."</p>
+                  <p class="font-semibold text-gray-900">Client Name</p>
+                </article>
+                <article class="p-6 rounded-xl shadow-md bg-gray-50">
+                  <p class="text-gray-700 mb-4">"Would definitely recommend for any project."</p>
+                  <p class="font-semibold text-gray-900">Client Name</p>
+                </article>
+              </div>
+            </div>
+          </section>
+        `,
+      },
+    ];
+
+    if (category === "photography") {
+      return [
+        {
+          key: "gallery",
+          label: "Photo Gallery Grid",
+          html: `
+            <section data-section-type="gallery" class="py-16 bg-white">
+              <div class="max-w-7xl mx-auto px-4">
+                <h2 class="text-3xl font-bold text-gray-900 text-center mb-10">Gallery Highlights</h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Gallery 1" class="w-full h-52 object-cover rounded-lg" />
+                  <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80" alt="Gallery 2" class="w-full h-52 object-cover rounded-lg" />
+                  <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80" alt="Gallery 3" class="w-full h-52 object-cover rounded-lg" />
+                  <img src="https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?auto=format&fit=crop&w=600&q=80" alt="Gallery 4" class="w-full h-52 object-cover rounded-lg" />
+                </div>
+              </div>
+            </section>
+          `,
+        },
+        {
+          key: "pricing",
+          label: "Pricing Cards",
+          html: `
+            <section data-section-type="pricing" class="py-16 bg-gray-50">
+              <div class="max-w-7xl mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-10">Packages</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                  <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-bold mb-3">Starter Session</h3>
+                    <p class="text-3xl font-bold text-pink-600 mb-4">$249</p>
+                    <p class="text-gray-600">Perfect for short portraits and personal branding.</p>
+                  </div>
+                  <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-bold mb-3">Standard Session</h3>
+                    <p class="text-3xl font-bold text-pink-600 mb-4">$499</p>
+                    <p class="text-gray-600">Great for family sessions and events.</p>
+                  </div>
+                  <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-bold mb-3">Premium Session</h3>
+                    <p class="text-3xl font-bold text-pink-600 mb-4">$899</p>
+                    <p class="text-gray-600">Full coverage with advanced editing and album delivery.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          `,
+        },
+        ...common,
+      ];
+    }
+
+    return common;
+  }, []);
+
+  const openAddSectionDialog = useCallback(
+    (containerRef) => {
+      if (!containerRef) return;
+      const templates = getSectionTemplates(currentTemplate?.category);
+      if (!templates.length) return;
+
+      const choicesText = templates
+        .map((tpl, index) => `${index + 1}. ${tpl.label}`)
+        .join("\n");
+      const selection = window.prompt(
+        `Choose section to add:\n${choicesText}`,
+        "1",
+      );
+      if (selection === null) return;
+
+      const index = Number(selection) - 1;
+      if (Number.isNaN(index) || index < 0 || index >= templates.length) {
+        alert("Invalid section choice.");
+        return;
+      }
+
+      const selectedTemplate = templates[index];
+      const sectionId = `section-${Date.now()}`;
+      const wrapper = document.createElement("div");
+      wrapper.setAttribute("data-section-id", sectionId);
+      wrapper.innerHTML = selectedTemplate.html.trim();
+      const newSectionNode = wrapper.firstElementChild;
+      if (!newSectionNode) return;
+      newSectionNode.setAttribute("data-section-id", sectionId);
+      newSectionNode.classList.add("editable");
+
+      const lastSection = Array.from(
+        containerRef.querySelectorAll("section"),
+      ).pop();
+      if (lastSection && lastSection.parentNode) {
+        lastSection.parentNode.insertBefore(
+          newSectionNode,
+          lastSection.nextSibling,
+        );
+      } else {
+        containerRef.appendChild(newSectionNode);
+      }
+
+      setContentModified(true);
+      setModifiedPage(currentPage);
+      setTimeout(() => {
+        setupEditableElementsAndNav(containerRef);
+        persistCurrentPageContent();
+      }, 0);
+    },
+    [
+      currentPage,
+      currentTemplate?.category,
+      getSectionTemplates,
+      persistCurrentPageContent,
+    ],
+  );
+
+  const setupEditableElementsAndNav = useCallback(
+    (containerRef) => {
+      if (!containerRef) return;
+
+      const textElements = containerRef.querySelectorAll(
+        "h1, h2, h3, h4, h5, h6, p, span, a, button, img, input, textarea, label, li, strong, em",
+      );
+      textElements.forEach((element) => {
+        element.classList.add("editable");
+      });
+
+      const navElements = containerRef.querySelectorAll("[data-nav]");
+      navElements.forEach((element) => {
+        if (element.dataset.navBound === "1") return;
+        element.dataset.navBound = "1";
+        element.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const page = element.getAttribute("data-nav");
+          console.log("🔄 Navigation clicked:", page);
+          fetchPageContentRef.current?.(page);
+        });
+      });
+
+      const navBars = containerRef.querySelectorAll("nav");
+      navBars.forEach((nav) => {
+        if (nav.querySelector("[data-nav-editor-btn='1']")) return;
+
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "ml-3 inline-flex gap-2 align-middle";
+
+        const actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.setAttribute("data-nav-editor-btn", "1");
+        actionBtn.textContent = "Edit Nav";
+        actionBtn.className =
+          "px-3 py-1 text-xs font-medium rounded-md bg-blue-600 text-white hover:bg-blue-700";
+        actionBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openNavLinkEditor(containerRef);
+        });
+
+        const addSectionBtn = document.createElement("button");
+        addSectionBtn.type = "button";
+        addSectionBtn.setAttribute("data-add-section-btn", "1");
+        addSectionBtn.textContent = "Add Section";
+        addSectionBtn.className =
+          "px-3 py-1 text-xs font-medium rounded-md bg-emerald-600 text-white hover:bg-emerald-700";
+        addSectionBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openAddSectionDialog(containerRef);
+        });
+
+        actionsWrap.appendChild(actionBtn);
+        actionsWrap.appendChild(addSectionBtn);
+        nav.appendChild(actionsWrap);
+      });
+    },
+    [openNavLinkEditor, openAddSectionDialog],
+  );
 
   // Check if ref is ready
   useEffect(() => {
@@ -44,6 +338,64 @@ const GrapesJSEditor = ({
   // Generate template-based content for different pages
   const generatePageTemplateContent = useCallback((pagePath, website) => {
     const { fullWebsite } = website;
+
+    if (pagePath === "blog" && website.category === "photography") {
+      return `
+        <div class="min-h-screen bg-gray-50">
+          <nav class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex justify-between items-center py-4">
+                <button data-nav="home" class="text-2xl font-bold text-gray-900">${
+                  fullWebsite?.navigation?.logo || "Photography Studio"
+                }</button>
+                <div class="hidden md:flex space-x-8">
+                  <button data-nav="home" class="text-gray-500 hover:text-gray-900">Home</button>
+                  <button data-nav="portfolio" class="text-gray-500 hover:text-gray-900">Portfolio</button>
+                  <button data-nav="services" class="text-gray-500 hover:text-gray-900">Services</button>
+                  <button data-nav="booking" class="text-gray-500 hover:text-gray-900">Booking</button>
+                  <button data-nav="blog" class="text-gray-900 font-medium">Blog</button>
+                  <button data-nav="contact" class="text-gray-500 hover:text-gray-900">Contact</button>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <section class="bg-gradient-to-r from-pink-600 to-purple-600 text-white py-20">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+              <h1 class="text-4xl md:text-6xl font-bold mb-6">Photography Blog</h1>
+              <p class="text-xl opacity-90">Tips, stories, and behind-the-scenes moments</p>
+            </div>
+          </section>
+          <section class="py-16 bg-white">
+            <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <article class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="h-48 bg-gradient-to-br from-pink-400 to-purple-500"></div>
+                <div class="p-6">
+                  <h3 class="text-xl font-bold mb-2">How to Prepare for Your Portrait Session</h3>
+                  <p class="text-gray-600 mb-4">Simple tips to look and feel your best during your next photo session.</p>
+                  <button class="text-pink-600 font-semibold">Read More →</button>
+                </div>
+              </article>
+              <article class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="h-48 bg-gradient-to-br from-purple-400 to-indigo-500"></div>
+                <div class="p-6">
+                  <h3 class="text-xl font-bold mb-2">Best Golden Hour Locations</h3>
+                  <p class="text-gray-600 mb-4">Discover beautiful locations and perfect timing for dreamy lighting.</p>
+                  <button class="text-purple-600 font-semibold">Read More →</button>
+                </div>
+              </article>
+              <article class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="h-48 bg-gradient-to-br from-indigo-400 to-pink-500"></div>
+                <div class="p-6">
+                  <h3 class="text-xl font-bold mb-2">Wedding Timeline for Better Photos</h3>
+                  <p class="text-gray-600 mb-4">Build a photography-friendly wedding day plan without stress.</p>
+                  <button class="text-indigo-600 font-semibold">Read More →</button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      `;
+    }
 
     if (pagePath === "blog") {
       return `
@@ -116,7 +468,7 @@ const GrapesJSEditor = ({
                       </div>
                     </div>
                   </article>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -586,7 +938,7 @@ const GrapesJSEditor = ({
                           }</div>
                           <span class="font-medium text-gray-900">${interest}</span>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -737,7 +1089,7 @@ const GrapesJSEditor = ({
                       Math.floor(Math.random() * 20) + 5
                     } posts</p>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -845,7 +1197,7 @@ const GrapesJSEditor = ({
                       <p class="text-gray-600 text-sm mb-4">${category.description}</p>
                       <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">View all posts →</button>
                     </div>
-                    `
+                    `,
                         )
                         .join("")) ||
                     ""
@@ -877,7 +1229,7 @@ const GrapesJSEditor = ({
                         <button class="text-blue-600 hover:text-blue-800 font-medium text-sm">Read more →</button>
                       </div>
                     </div>
-                    `
+                    `,
                         )
                         .join("")) ||
                     ""
@@ -906,6 +1258,63 @@ const GrapesJSEditor = ({
                     <div class="text-blue-200">Monthly Readers</div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    if (pagePath === "contact" && website.category === "photography") {
+      return `
+        <div class="min-h-screen bg-gray-50">
+          <nav class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex justify-between items-center py-4">
+                <button data-nav="home" class="text-2xl font-bold text-gray-900">${
+                  fullWebsite?.navigation?.logo || "Photography Studio"
+                }</button>
+                <div class="hidden md:flex space-x-8">
+                  <button data-nav="home" class="text-gray-500 hover:text-gray-900">Home</button>
+                  <button data-nav="portfolio" class="text-gray-500 hover:text-gray-900">Portfolio</button>
+                  <button data-nav="services" class="text-gray-500 hover:text-gray-900">Services</button>
+                  <button data-nav="booking" class="text-gray-500 hover:text-gray-900">Booking</button>
+                  <button data-nav="blog" class="text-gray-500 hover:text-gray-900">Blog</button>
+                  <button data-nav="contact" class="text-gray-900 font-medium">Contact</button>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <section class="bg-gradient-to-r from-pink-600 to-purple-600 text-white py-20">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+              <h1 class="text-4xl md:text-6xl font-bold mb-6">Let's Create Something Beautiful</h1>
+              <p class="text-xl opacity-90">${
+                fullWebsite?.contact?.consultation?.description ||
+                "Get in touch and tell me about your vision."
+              }</p>
+            </div>
+          </section>
+          <section class="py-16 bg-white">
+            <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-12">
+              <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold mb-6">Send a Message</h2>
+                <form class="space-y-4">
+                  <input type="text" placeholder="Your name" class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                  <input type="email" placeholder="Email address" class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                  <textarea rows="4" placeholder="Tell me about your project" class="w-full px-4 py-3 border border-gray-300 rounded-lg"></textarea>
+                  <button type="submit" class="w-full bg-pink-600 text-white py-3 rounded-lg hover:bg-pink-700">Send Message</button>
+                </form>
+              </div>
+              <div class="space-y-4">
+                <div class="bg-gray-50 rounded-xl p-6"><strong>Email:</strong> ${
+                  fullWebsite?.contact?.email || "hello@photographystudio.com"
+                }</div>
+                <div class="bg-gray-50 rounded-xl p-6"><strong>Phone:</strong> ${
+                  fullWebsite?.contact?.phone || "(555) 123-4567"
+                }</div>
+                <div class="bg-gray-50 rounded-xl p-6"><strong>Studio:</strong> ${
+                  fullWebsite?.contact?.studio || "123 Photography Studio"
+                }</div>
               </div>
             </div>
           </section>
@@ -1007,6 +1416,159 @@ const GrapesJSEditor = ({
       `;
     }
 
+    // Portfolio page for photography websites
+    if (pagePath === "portfolio" && website.category === "photography") {
+      return `
+        <div class="min-h-screen bg-gray-50">
+          <nav class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex justify-between items-center py-4">
+                <button data-nav="home" class="text-2xl font-bold text-gray-900">${
+                  fullWebsite?.navigation?.logo || "Photography Studio"
+                }</button>
+                <div class="hidden md:flex space-x-8">
+                  <button data-nav="home" class="text-gray-500 hover:text-gray-900">Home</button>
+                  <button data-nav="portfolio" class="text-gray-900 font-medium">Portfolio</button>
+                  <button data-nav="services" class="text-gray-500 hover:text-gray-900">Services</button>
+                  <button data-nav="booking" class="text-gray-500 hover:text-gray-900">Booking</button>
+                  <button data-nav="blog" class="text-gray-500 hover:text-gray-900">Blog</button>
+                  <button data-nav="contact" class="text-gray-500 hover:text-gray-900">Contact</button>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4">
+              <h1 class="text-4xl font-bold text-gray-900 mb-4 text-center">Featured Portfolio</h1>
+              <p class="text-gray-600 text-center mb-12">A selection of recent sessions and client work</p>
+              <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                ${
+                  (fullWebsite?.portfolio?.featured || [])
+                    .map(
+                      (item) => `
+                  <article class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <img src="${item.image}" alt="${item.title}" class="w-full h-52 object-cover" />
+                    <div class="p-4">
+                      <h3 class="font-bold text-gray-900">${item.title}</h3>
+                      <p class="text-sm text-gray-600 mt-1">${item.category}</p>
+                    </div>
+                  </article>
+                `,
+                    )
+                    .join("") || ""
+                }
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    if (pagePath === "services" && website.category === "photography") {
+      return `
+        <div class="min-h-screen bg-gray-50">
+          <nav class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex justify-between items-center py-4">
+                <button data-nav="home" class="text-2xl font-bold text-gray-900">${
+                  fullWebsite?.navigation?.logo || "Photography Studio"
+                }</button>
+                <div class="hidden md:flex space-x-8">
+                  <button data-nav="home" class="text-gray-500 hover:text-gray-900">Home</button>
+                  <button data-nav="portfolio" class="text-gray-500 hover:text-gray-900">Portfolio</button>
+                  <button data-nav="services" class="text-gray-900 font-medium">Services</button>
+                  <button data-nav="booking" class="text-gray-500 hover:text-gray-900">Booking</button>
+                  <button data-nav="blog" class="text-gray-500 hover:text-gray-900">Blog</button>
+                  <button data-nav="contact" class="text-gray-500 hover:text-gray-900">Contact</button>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4">
+              <h1 class="text-4xl font-bold text-gray-900 mb-4 text-center">Photography Services</h1>
+              <p class="text-gray-600 text-center mb-12">Packages tailored to your moments and goals</p>
+              <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${
+                  (fullWebsite?.services || [])
+                    .map(
+                      (service) => `
+                  <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="text-3xl mb-3">${service.icon || "📸"}</div>
+                    <h3 class="text-xl font-bold mb-2">${service.name}</h3>
+                    <p class="text-gray-600 mb-4">${service.description}</p>
+                    <p class="text-pink-600 font-semibold">${service.pricing || "Custom quote"}</p>
+                  </div>
+                `,
+                    )
+                    .join("") || ""
+                }
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    if (pagePath === "booking" && website.category === "photography") {
+      return `
+        <div class="min-h-screen bg-gray-50">
+          <nav class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex justify-between items-center py-4">
+                <button data-nav="home" class="text-2xl font-bold text-gray-900">${
+                  fullWebsite?.navigation?.logo || "Photography Studio"
+                }</button>
+                <div class="hidden md:flex space-x-8">
+                  <button data-nav="home" class="text-gray-500 hover:text-gray-900">Home</button>
+                  <button data-nav="portfolio" class="text-gray-500 hover:text-gray-900">Portfolio</button>
+                  <button data-nav="services" class="text-gray-500 hover:text-gray-900">Services</button>
+                  <button data-nav="booking" class="text-gray-900 font-medium">Booking</button>
+                  <button data-nav="blog" class="text-gray-500 hover:text-gray-900">Blog</button>
+                  <button data-nav="contact" class="text-gray-500 hover:text-gray-900">Contact</button>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <section class="py-16 bg-white">
+            <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-12">
+              <div>
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">${
+                  fullWebsite?.booking?.title || "Book Your Session"
+                }</h1>
+                <p class="text-gray-600 mb-8">${
+                  fullWebsite?.booking?.description ||
+                  "Choose your preferred date and package."
+                }</p>
+                <div class="space-y-4">
+                  ${(fullWebsite?.booking?.process || [])
+                    .map(
+                      (step) => `
+                    <div class="p-4 rounded-lg bg-gray-50">
+                      <p class="font-semibold">${step.step}. ${step.title}</p>
+                      <p class="text-gray-600 text-sm mt-1">${step.description}</p>
+                    </div>
+                  `,
+                    )
+                    .join("")}
+                </div>
+              </div>
+              <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold mb-6">Request Booking</h2>
+                <form class="space-y-4">
+                  <input type="text" placeholder="Full Name" class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                  <input type="email" placeholder="Email Address" class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                  <input type="date" class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                  <textarea rows="4" placeholder="Session details" class="w-full px-4 py-3 border border-gray-300 rounded-lg"></textarea>
+                  <button type="submit" class="w-full bg-pink-600 text-white py-3 rounded-lg hover:bg-pink-700">Submit Booking Request</button>
+                </form>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
     // Portfolio page for portfolio websites
     if (pagePath === "portfolio" && website.category === "portfolio") {
       return `
@@ -1046,8 +1608,8 @@ const GrapesJSEditor = ({
                         (project) => `
                   <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
                     <img src="${project.image}" alt="${
-                          project.title
-                        }" class="w-full h-48 object-cover">
+                      project.title
+                    }" class="w-full h-48 object-cover">
                     <div class="p-6">
                       <h3 class="text-xl font-bold text-gray-900 mb-2">${
                         project.title
@@ -1057,13 +1619,13 @@ const GrapesJSEditor = ({
                         ${project.tags
                           .map(
                             (tag) =>
-                              `<span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs">${tag}</span>`
+                              `<span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs">${tag}</span>`,
                           )
                           .join("")}
                       </div>
                     </div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   `
@@ -1154,7 +1716,7 @@ const GrapesJSEditor = ({
                       Learn More →
                     </button>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   `
@@ -1287,6 +1849,158 @@ const GrapesJSEditor = ({
       `;
     }
 
+    // Generic template page renderer for all remaining template pages
+    const pagesConfig = fullWebsite?.pages;
+    const pageMap = Array.isArray(pagesConfig)
+      ? pagesConfig.reduce((acc, page) => {
+          if (!page?.slug && !page?.name) return acc;
+          const slugKey = (page.slug || "").replace(/^\//, "") || "home";
+          acc[slugKey] = page;
+          return acc;
+        }, {})
+      : pagesConfig || {};
+    const pageMeta = pageMap?.[pagePath];
+
+    if (pageMeta) {
+      const navLinks = fullWebsite?.navigation?.links || [];
+      const navHtml = navLinks
+        .map((link) => {
+          const navKey = (link.href || "").replace(/^\//, "") || "home";
+          const isActive = navKey === pagePath;
+          return `<button data-nav="${navKey}" class="${
+            isActive
+              ? "text-gray-900 font-medium"
+              : "text-gray-500 hover:text-gray-900"
+          }">${link.name || navKey}</button>`;
+        })
+        .join("");
+
+      const pageTitle = pageMeta.name || pagePath;
+      const pageDescription =
+        pageMeta.content ||
+        `Customize this ${pageTitle.toLowerCase()} section for your website.`;
+      const services = Array.isArray(fullWebsite?.services)
+        ? fullWebsite.services
+        : [];
+      const portfolioItems = Array.isArray(fullWebsite?.portfolio?.featured)
+        ? fullWebsite.portfolio.featured
+        : Array.isArray(fullWebsite?.portfolio?.items)
+          ? fullWebsite.portfolio.items
+          : [];
+      const testimonials = Array.isArray(fullWebsite?.testimonials)
+        ? fullWebsite.testimonials
+        : [];
+
+      return `
+        <div class="min-h-screen bg-gray-50">
+          <nav class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex justify-between items-center py-4">
+                <button data-nav="home" class="text-2xl font-bold text-gray-900">${
+                  fullWebsite?.navigation?.logo || website?.name || "Website"
+                }</button>
+                <div class="hidden md:flex space-x-8">
+                  ${navHtml}
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          <section class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-16">
+            <div class="max-w-5xl mx-auto px-4 text-center">
+              <h1 class="text-4xl md:text-5xl font-bold mb-4">${pageTitle}</h1>
+              <p class="text-lg md:text-xl opacity-90">${pageDescription}</p>
+            </div>
+          </section>
+
+          <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 space-y-12">
+              <div class="bg-gray-50 rounded-2xl p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-3">Overview</h2>
+                <p class="text-gray-600">${pageDescription}</p>
+              </div>
+
+              ${
+                services.length
+                  ? `
+                <div>
+                  <h2 class="text-2xl font-bold text-gray-900 mb-6">Services</h2>
+                  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${services
+                      .slice(0, 6)
+                      .map(
+                        (item) => `
+                      <article class="bg-white rounded-xl shadow-md p-6">
+                        <div class="text-2xl mb-3">${item.icon || "✨"}</div>
+                        <h3 class="font-bold text-gray-900 mb-2">${item.name || "Service"}</h3>
+                        <p class="text-gray-600">${item.description || ""}</p>
+                      </article>
+                    `,
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              `
+                  : ""
+              }
+
+              ${
+                portfolioItems.length
+                  ? `
+                <div>
+                  <h2 class="text-2xl font-bold text-gray-900 mb-6">Featured Work</h2>
+                  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${portfolioItems
+                      .slice(0, 6)
+                      .map(
+                        (item) => `
+                      <article class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <img src="${item.image || "/placeholder.jpg"}" alt="${
+                          item.title || "Work sample"
+                        }" class="w-full h-48 object-cover" />
+                        <div class="p-5">
+                          <h3 class="font-bold text-gray-900">${item.title || "Project"}</h3>
+                          <p class="text-sm text-gray-600 mt-1">${item.category || ""}</p>
+                        </div>
+                      </article>
+                    `,
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              `
+                  : ""
+              }
+
+              ${
+                testimonials.length
+                  ? `
+                <div>
+                  <h2 class="text-2xl font-bold text-gray-900 mb-6">Testimonials</h2>
+                  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${testimonials
+                      .slice(0, 3)
+                      .map(
+                        (item) => `
+                      <article class="bg-gray-50 rounded-xl p-6">
+                        <p class="text-gray-700 mb-4">"${item.content || ""}"</p>
+                        <p class="font-semibold text-gray-900">${item.name || "Client"}</p>
+                        <p class="text-sm text-gray-500">${item.role || ""}</p>
+                      </article>
+                    `,
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              `
+                  : ""
+              }
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
     // Default fallback
     return `
       <div class="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -1308,6 +2022,15 @@ const GrapesJSEditor = ({
       try {
         console.log(`🔄 Generating template content for: ${pagePath}`);
 
+        const modifiedContent = modifiedContentByPageRef.current[pagePath];
+        if (modifiedContent) {
+          setCurrentPage(pagePath);
+          setPageContent(modifiedContent);
+          setPageNavigated(true);
+          console.log(`✅ Using modified content for: ${pagePath}`);
+          return;
+        }
+
         if (pagePath === "home") {
           // Use the default home page content
           setPageContent(null);
@@ -1317,7 +2040,7 @@ const GrapesJSEditor = ({
           // Generate template-based content for other pages
           const pageContent = generatePageTemplateContent(
             pagePath,
-            currentTemplate
+            currentTemplate,
           );
           setPageContent(pageContent);
           setCurrentPage(pagePath);
@@ -1348,8 +2071,12 @@ const GrapesJSEditor = ({
       contentModified,
       currentPage,
       modifiedPage,
-    ]
+    ],
   );
+
+  useEffect(() => {
+    fetchPageContentRef.current = fetchPageContent;
+  }, [fetchPageContent]);
 
   // Handle page content changes
   useEffect(() => {
@@ -1361,7 +2088,7 @@ const GrapesJSEditor = ({
       // than the one that was modified
       if (modifiedPage && modifiedPage !== currentPage) {
         console.log(
-          "🔄 Resetting content modification flag - navigating to different page"
+          "🔄 Resetting content modification flag - navigating to different page",
         );
         setContentModified(false);
         setModifiedPage(null);
@@ -1400,8 +2127,8 @@ const GrapesJSEditor = ({
           <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
             fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.4)"
           }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.4)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/blog_hero.jpg"
-      }'); background-size: cover; background-position: center;">
+            fullWebsite?.hero?.backgroundImage || "/blog_hero.jpg"
+          }'); background-size: cover; background-position: center;">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
                 ${fullWebsite?.hero?.title || "Welcome to My Blog"}
@@ -1522,7 +2249,7 @@ const GrapesJSEditor = ({
                       </button>
                     </div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1558,7 +2285,7 @@ const GrapesJSEditor = ({
                       ${Math.floor(Math.random() * 20) + 5} posts
                     </p>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1585,7 +2312,7 @@ const GrapesJSEditor = ({
                     <div class="text-4xl font-bold mb-2">${stat.number}</div>
                     <div class="text-lg opacity-90">${stat.label}</div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1663,7 +2390,7 @@ const GrapesJSEditor = ({
                     ${"★".repeat(testimonial.rating)}
                   </div>
                 </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1695,7 +2422,7 @@ const GrapesJSEditor = ({
                     <div class="w-3 h-3 rounded-full ${category.color}"></div>
                   </div>
                 </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1730,7 +2457,7 @@ const GrapesJSEditor = ({
                           ${link.name}
                       </a>
                     </li>
-                    `
+                    `,
                           )
                           .join("")) ||
                       ""
@@ -1751,7 +2478,7 @@ const GrapesJSEditor = ({
                           ${category}
                         </a>
                       </li>
-                    `
+                    `,
                           )
                           .join("")) ||
                       ""
@@ -1826,8 +2553,8 @@ const GrapesJSEditor = ({
           <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
             fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"
           }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/restaurant_hero.jpg"
-      }'); background-size: cover; background-position: center;">
+            fullWebsite?.hero?.backgroundImage || "/restaurant_hero.jpg"
+          }'); background-size: cover; background-position: center;">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
                 ${fullWebsite?.hero?.title || "Welcome to Bella Vista"}
@@ -1875,7 +2602,7 @@ const GrapesJSEditor = ({
                     <div class="text-4xl font-bold text-red-600 mb-2">${stat.number}</div>
                     <div class="text-gray-600">${stat.label}</div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1915,12 +2642,12 @@ const GrapesJSEditor = ({
                           </div>
                           <span class="text-red-600 font-semibold">${item.price}</span>
                         </div>
-                      `
+                      `,
                         )
                         .join("")}
                     </div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1946,8 +2673,8 @@ const GrapesJSEditor = ({
                   <div class="bg-gray-50 p-6 rounded-lg">
                     <div class="flex items-center mb-4">
                       <img src="${testimonial.avatar}" alt="${
-                          testimonial.name
-                        }" class="w-12 h-12 rounded-full mr-4">
+                        testimonial.name
+                      }" class="w-12 h-12 rounded-full mr-4">
                       <div>
                         <h4 class="font-semibold text-gray-900">${
                           testimonial.name
@@ -1960,7 +2687,7 @@ const GrapesJSEditor = ({
                       ${"★".repeat(testimonial.rating)}
                     </div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -1991,7 +2718,7 @@ const GrapesJSEditor = ({
                           .map(
                             (link) => `
                       <li><a href="${link.url}" class="text-gray-400 hover:text-white transition-colors">${link.name}</a></li>
-                    `
+                    `,
                           )
                           .join("")) ||
                       ""
@@ -2068,8 +2795,8 @@ const GrapesJSEditor = ({
           <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
             fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.6)"
           }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.6)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/gym_hero.jpg"
-      }'); background-size: cover; background-position: center;">
+            fullWebsite?.hero?.backgroundImage || "/gym_hero.jpg"
+          }'); background-size: cover; background-position: center;">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
                 ${fullWebsite?.hero?.title || "Transform Your Life"}
@@ -2117,7 +2844,7 @@ const GrapesJSEditor = ({
                     <div class="text-4xl font-bold text-green-600 mb-2">${stat.number}</div>
                     <div class="text-gray-600">${stat.label}</div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -2159,14 +2886,14 @@ const GrapesJSEditor = ({
                           <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
                           ${feature}
                         </li>
-                      `
+                      `,
                               )
                               .join("")
                           : ""
                       }
                     </ul>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -2198,7 +2925,7 @@ const GrapesJSEditor = ({
                     <p class="text-gray-600 text-sm mb-2">${trainer.experience} experience</p>
                     <p class="text-gray-600 text-sm">${trainer.bio}</p>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -2224,8 +2951,8 @@ const GrapesJSEditor = ({
                   <div class="bg-white p-6 rounded-lg shadow-sm">
                     <div class="flex items-center mb-4">
                       <img src="${testimonial.avatar}" alt="${
-                          testimonial.name
-                        }" class="w-12 h-12 rounded-full mr-4">
+                        testimonial.name
+                      }" class="w-12 h-12 rounded-full mr-4">
                       <div>
                         <h4 class="font-semibold text-gray-900">${
                           testimonial.name
@@ -2238,7 +2965,7 @@ const GrapesJSEditor = ({
                       ${"★".repeat(testimonial.rating)}
                     </div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   ""
@@ -2269,7 +2996,7 @@ const GrapesJSEditor = ({
                           .map(
                             (link) => `
                       <li><a href="${link.url}" class="text-gray-400 hover:text-white transition-colors">${link.name}</a></li>
-                    `
+                    `,
                           )
                           .join("")) ||
                       ""
@@ -2340,8 +3067,8 @@ const GrapesJSEditor = ({
           <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
             fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"
           }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/portfolio_hero.jpg"
-      }'); background-size: cover; background-position: center;">
+            fullWebsite?.hero?.backgroundImage || "/portfolio_hero.jpg"
+          }'); background-size: cover; background-position: center;">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
                 ${fullWebsite?.hero?.title || "Creative Portfolio"}
@@ -2443,7 +3170,7 @@ const GrapesJSEditor = ({
                       Learn More →
                     </button>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   `
@@ -2575,8 +3302,8 @@ const GrapesJSEditor = ({
           <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
             fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.6)"
           }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.6)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/law_hero.jpg"
-      }'); background-size: cover; background-position: center;">
+            fullWebsite?.hero?.backgroundImage || "/law_hero.jpg"
+          }'); background-size: cover; background-position: center;">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
                 ${fullWebsite?.hero?.title || "Professional Legal Services"}
@@ -2624,7 +3351,7 @@ const GrapesJSEditor = ({
                       Learn More →
                     </button>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   `
@@ -2739,8 +3466,8 @@ const GrapesJSEditor = ({
           <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
             fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"
           }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/real_estate_hero.jpg"
-      }'); background-size: cover; background-position: center;">
+            fullWebsite?.hero?.backgroundImage || "/real_estate_hero.jpg"
+          }'); background-size: cover; background-position: center;">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
                 ${fullWebsite?.hero?.title || "Find Your Dream Home"}
@@ -2796,7 +3523,7 @@ const GrapesJSEditor = ({
                       </button>
                     </div>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   `
@@ -2935,8 +3662,8 @@ const GrapesJSEditor = ({
           <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
             fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.6)"
           }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.6)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/medical_hero.jpg"
-      }'); background-size: cover; background-position: center;">
+            fullWebsite?.hero?.backgroundImage || "/medical_hero.jpg"
+          }'); background-size: cover; background-position: center;">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
                 ${fullWebsite?.hero?.title || "Compassionate Healthcare"}
@@ -2984,7 +3711,7 @@ const GrapesJSEditor = ({
                       Learn More →
                     </button>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   `
@@ -3076,11 +3803,27 @@ const GrapesJSEditor = ({
       `;
     }
 
-    // Photography Studio website
+    // Photography Studio website (semantic sections + theme tokens)
     if (website.category === "photography") {
+      const tw = mergePhotographyTheme(null, fullWebsite?.theme);
+      const vis = tw.visibility || {};
+      const overlay = overlayOpacityToRgba(tw.hero?.overlayOpacity ?? 0.5);
+      const bgPos = getHeroBackgroundPosition(tw.hero?.focalPoint);
+      const sectionPad = getSectionSpacingClass(tw.sections?.verticalSpacing);
+      const heroHeadingClass = getHeroHeadingClasses(tw.typography?.headingScale);
+      const heroAlign =
+        tw.hero?.alignContent === "left" ? "text-left" : "text-center";
+      const heroAlignFlex =
+        tw.hero?.alignContent === "left" ? "justify-start" : "justify-center";
+      const bgUrl = fullWebsite?.hero?.backgroundImage || "/photography_hero.jpg";
+      const hidHeader = vis.header === false ? "hidden" : "";
+      const hidHero = vis.hero === false ? "hidden" : "";
+      const hidServices = vis.services === false ? "hidden" : "";
+      const hidFooter = vis.footer === false ? "hidden" : "";
+      const secondaryCta = tw.hero?.showSecondaryCta !== false;
       return `
-        <div class="min-h-screen bg-gray-50">
-          <!-- Navigation -->
+        <div class="photo-site-root min-h-screen bg-photo-site">
+          <header data-section="header" data-section-label="Header" class="${hidHeader}">
           <nav class="bg-white shadow-sm sticky top-0 z-50">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="flex justify-between items-center py-4">
@@ -3097,15 +3840,12 @@ const GrapesJSEditor = ({
               </div>
             </div>
           </nav>
+          </header>
 
-          <!-- Hero Section -->
-          <section class="relative min-h-screen flex items-center justify-center text-white" style="background: linear-gradient(${
-            fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"
-          }, ${fullWebsite?.hero?.overlay || "rgba(0, 0, 0, 0.5)"}), url('${
-        fullWebsite?.hero?.backgroundImage || "/photography_hero.jpg"
-      }'); background-size: cover; background-position: center;">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-              <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
+          <main>
+          <section data-section="hero" data-section-label="Hero" data-hero-image-url="${bgUrl}" class="relative min-h-screen flex items-center justify-center text-white ${hidHero}" style="background: linear-gradient(${overlay}, ${overlay}), url('${bgUrl}'); background-size: cover; background-position: ${bgPos};">
+            <div data-hero-inner class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 ${heroAlign}">
+              <h1 class="${heroHeadingClass} photo-heading">
                 ${fullWebsite?.hero?.title || "Capture Your Moments"}
               </h1>
               <p class="text-xl md:text-2xl mb-12 opacity-95 max-w-3xl mx-auto leading-relaxed">
@@ -3114,19 +3854,22 @@ const GrapesJSEditor = ({
                   "Professional photography services for weddings, portraits, and events"
                 }
               </p>
-              <div class="flex gap-6 justify-center flex-wrap">
-                <button class="bg-pink-600 hover:bg-pink-700 text-white px-10 py-4 rounded-full text-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+              <div class="flex gap-6 ${heroAlignFlex} flex-wrap">
+                <button class="photo-btn-primary px-10 py-4 rounded-full text-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
                   ${fullWebsite?.hero?.buttonText || "Book Session"}
                 </button>
-                <button class="border-2 border-white text-white hover:bg-white hover:text-gray-900 px-10 py-4 rounded-full text-lg font-semibold transition-all duration-300 transform hover:scale-105">
+                ${
+                  secondaryCta
+                    ? `<button data-secondary-cta class="border-2 border-white text-white hover:bg-white hover:text-gray-900 px-10 py-4 rounded-full text-lg font-semibold transition-all duration-300 transform hover:scale-105">
                   ${fullWebsite?.hero?.buttonSecondary || "View Portfolio"}
-                </button>
+                </button>`
+                    : ""
+                }
               </div>
             </div>
           </section>
 
-          <!-- Services Section -->
-          <section class="py-20 bg-white">
+          <section data-section="services" data-section-label="Services" class="${sectionPad} bg-white ${hidServices}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center mb-16">
                 <h2 class="text-4xl font-bold text-gray-900 mb-4">Photography Services</h2>
@@ -3147,11 +3890,11 @@ const GrapesJSEditor = ({
                     <div class="text-4xl mb-4">${service.icon}</div>
                     <h3 class="text-xl font-bold text-gray-900 mb-4">${service.title}</h3>
                     <p class="text-gray-600 mb-6">${service.description}</p>
-                    <button class="text-pink-600 font-semibold hover:text-pink-800 transition-colors">
+                    <button class="photo-link-accent font-semibold hover:opacity-80 transition-colors">
                       Learn More →
                     </button>
                   </div>
-                `
+                `,
                       )
                       .join("")) ||
                   `
@@ -3159,7 +3902,7 @@ const GrapesJSEditor = ({
                     <div class="text-4xl mb-4">💒</div>
                     <h3 class="text-xl font-bold text-gray-900 mb-4">Wedding Photography</h3>
                     <p class="text-gray-600 mb-6">Capture your special day with beautiful, timeless wedding photography</p>
-                    <button class="text-pink-600 font-semibold hover:text-pink-800 transition-colors">
+                    <button class="photo-link-accent font-semibold hover:opacity-80 transition-colors">
                       Learn More →
                     </button>
                   </div>
@@ -3167,7 +3910,7 @@ const GrapesJSEditor = ({
                     <div class="text-4xl mb-4">👨‍👩‍👧‍👦</div>
                     <h3 class="text-xl font-bold text-gray-900 mb-4">Portrait Sessions</h3>
                     <p class="text-gray-600 mb-6">Professional portrait photography for individuals, families, and children</p>
-                    <button class="text-pink-600 font-semibold hover:text-pink-800 transition-colors">
+                    <button class="photo-link-accent font-semibold hover:opacity-80 transition-colors">
                       Learn More →
                     </button>
                   </div>
@@ -3175,7 +3918,7 @@ const GrapesJSEditor = ({
                     <div class="text-4xl mb-4">🎉</div>
                     <h3 class="text-xl font-bold text-gray-900 mb-4">Event Photography</h3>
                     <p class="text-gray-600 mb-6">Document your corporate events, parties, and special occasions</p>
-                    <button class="text-pink-600 font-semibold hover:text-pink-800 transition-colors">
+                    <button class="photo-link-accent font-semibold hover:opacity-80 transition-colors">
                       Learn More →
                     </button>
                   </div>
@@ -3184,9 +3927,9 @@ const GrapesJSEditor = ({
               </div>
             </div>
           </section>
+          </main>
 
-          <!-- Footer -->
-          <footer class="bg-gray-900 text-white py-16">
+          <footer data-section="footer" data-section-label="Footer" class="photo-footer bg-gray-900 text-white py-16 ${hidFooter}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="grid md:grid-cols-4 gap-8">
                 <div>
@@ -3387,7 +4130,11 @@ const GrapesJSEditor = ({
     `;
   }, []);
 
-  const generateWebsiteCSS = useCallback(() => {
+  const generateWebsiteCSS = useCallback((website) => {
+    const photoTheme =
+      website?.category === "photography" && website?.fullWebsite?.theme
+        ? buildPhotographyThemeCss(website.fullWebsite.theme)
+        : "";
     return `
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif; line-height: 1.6; }
@@ -3422,6 +4169,8 @@ const GrapesJSEditor = ({
       .text-2xl { font-size: 1.5rem; line-height: 2rem; }
       .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
       .text-5xl { font-size: 3rem; line-height: 1; }
+      .text-7xl { font-size: 4.5rem; line-height: 1; }
+      .text-8xl { font-size: 6rem; line-height: 1; }
       .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
       .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
       .text-base { font-size: 1rem; line-height: 1.5rem; }
@@ -3433,8 +4182,10 @@ const GrapesJSEditor = ({
       
       .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
       .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+      .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
       .py-16 { padding-top: 4rem; padding-bottom: 4rem; }
       .py-20 { padding-top: 5rem; padding-bottom: 5rem; }
+      .py-28 { padding-top: 7rem; padding-bottom: 7rem; }
       .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
       .px-4 { padding-left: 1rem; padding-right: 1rem; }
       .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
@@ -3455,6 +4206,9 @@ const GrapesJSEditor = ({
       .max-w-3xl { max-width: 48rem; }
       
       .text-center { text-align: center; }
+      .text-left { text-align: left; }
+      .opacity-95 { opacity: 0.95; }
+      .opacity-80 { opacity: 0.8; }
       
       .flex { display: flex; }
       .grid { display: grid; }
@@ -3464,6 +4218,7 @@ const GrapesJSEditor = ({
       .flex-col { flex-direction: column; }
       .items-center { align-items: center; }
       .justify-center { justify-content: center; }
+      .justify-start { justify-content: flex-start; }
       .justify-between { justify-content: space-between; }
       
       .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
@@ -3506,12 +4261,17 @@ const GrapesJSEditor = ({
       .hover\\:text-blue-700:hover { color: #1d4ed8; }
       .hover\\:text-white:hover { color: white; }
       .hover\\:shadow-lg:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+      .hover\\:opacity-80:hover { opacity: 0.8; }
       
       .transition-shadow { transition-property: box-shadow; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
       
       @media (min-width: 768px) {
         .md\\:flex { display: flex; }
         .md\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .md\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .md\\:text-6xl { font-size: 3.75rem; line-height: 1; }
+        .md\\:text-7xl { font-size: 4.5rem; line-height: 1; }
+        .md\\:text-8xl { font-size: 6rem; line-height: 1; }
         .sm\\:flex-row { flex-direction: row; }
         .sm\\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
       }
@@ -3520,6 +4280,8 @@ const GrapesJSEditor = ({
         .lg\\:px-8 { padding-left: 2rem; padding-right: 2rem; }
         .lg\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       }
+
+      ${photoTheme}
     `;
   }, []);
 
@@ -3562,7 +4324,7 @@ const GrapesJSEditor = ({
         }
 
         const html = generateWebsiteHTML(website);
-        const css = generateWebsiteCSS();
+        const css = generateWebsiteCSS(website);
 
         console.log("✅ Generated HTML (", html.length, "chars)");
         console.log("✅ Generated CSS (", css.length, "chars)");
@@ -3648,7 +4410,7 @@ const GrapesJSEditor = ({
                   "🔄 Final iframe update - HTML:",
                   freshHtml.length,
                   "CSS:",
-                  freshCss.length
+                  freshCss.length,
                 );
 
                 // Update iframe content
@@ -3734,11 +4496,11 @@ const GrapesJSEditor = ({
             console.log("🔍 Canvas element found:", canvas);
             console.log(
               "🔍 Canvas content:",
-              canvasContent.substring(0, 200) + "..."
+              canvasContent.substring(0, 200) + "...",
             );
             console.log(
               "🔍 Canvas children count:",
-              canvas.children?.length || 0
+              canvas.children?.length || 0,
             );
 
             // If canvas is empty, try to force content update
@@ -3827,7 +4589,7 @@ const GrapesJSEditor = ({
         setIsLoading(false);
       }
     },
-    [generateWebsiteHTML, generateWebsiteCSS]
+    [generateWebsiteHTML, generateWebsiteCSS],
   );
 
   // Initialize editor - ONLY when ref is ready
@@ -4053,6 +4815,11 @@ const GrapesJSEditor = ({
       return;
 
     console.log("🔄 Template changed:", templateData.name);
+    modifiedContentByPageRef.current = {};
+    setContentModified(false);
+    setModifiedPage(null);
+    setCurrentPage("home");
+    setPageContent(null);
     setCurrentTemplate(templateData);
     setIsLoading(true);
 
@@ -4095,7 +4862,7 @@ const GrapesJSEditor = ({
           } catch (e) {
             console.warn(
               "Could not access canvas for WebGL cleanup on unmount:",
-              e
+              e,
             );
           }
 
@@ -4150,19 +4917,33 @@ const GrapesJSEditor = ({
 
       const map = {
         backgroundColor: "background-color",
+        borderColor: "border-color",
         fontFamily: "font-family",
         fontSize: "font-size",
         fontWeight: "font-weight",
+        lineHeight: "line-height",
+        textAlign: "text-align",
       };
 
       const prop = map[property] || property;
-      selectedElement.setStyle({
-        ...selectedElement.getStyle(),
-        [prop]: value,
-      });
-      editor.render();
+      if (
+        typeof selectedElement.getStyle === "function" &&
+        typeof selectedElement.setStyle === "function"
+      ) {
+        selectedElement.setStyle({
+          ...selectedElement.getStyle(),
+          [prop]: value,
+        });
+        editor.render();
+      } else if (selectedElement.element) {
+        selectedElement.element.style.setProperty(prop, value);
+      }
+
+      setTimeout(() => {
+        persistCurrentPageContent();
+      }, 0);
     },
-    [editor, selectedElement]
+    [editor, selectedElement, persistCurrentPageContent],
   );
 
   const handleUpdateContent = useCallback(
@@ -4175,34 +4956,58 @@ const GrapesJSEditor = ({
         setModifiedPage(currentPage);
         console.log(
           "📝 Content marked as modified - preventing HTML regeneration for page:",
-          currentPage
+          currentPage,
         );
       }
 
       // Apply changes directly to the DOM element regardless of editor state
-      if (selectedElement && selectedElement.element) {
+      const targetEl =
+        selectedElement?.element ||
+        (typeof selectedElement?.getEl === "function"
+          ? selectedElement.getEl()
+          : null);
+
+      if (targetEl) {
         if (field === "text") {
-          selectedElement.element.textContent = value;
+          const hasChildren = targetEl.children?.length > 0;
+          if (!hasChildren) {
+            targetEl.textContent = value;
+          }
           console.log("✅ Content applied directly to DOM element:", value);
 
           // Force a re-render to ensure changes are visible
-          if (selectedElement.element.parentNode) {
-            selectedElement.element.parentNode.style.display = "none";
-            selectedElement.element.parentNode.offsetHeight; // Trigger reflow
-            selectedElement.element.parentNode.style.display = "";
+          if (targetEl.parentNode) {
+            targetEl.parentNode.style.display = "none";
+            targetEl.parentNode.offsetHeight; // Trigger reflow
+            targetEl.parentNode.style.display = "";
           }
         } else if (field === "remove") {
           // Element was removed, clear the selected element
           console.log("🗑️ Element removed from DOM");
           setSelectedElement(null);
+        } else if (field === "href") {
+          targetEl.setAttribute("href", value || "#");
+        } else if (field === "src") {
+          targetEl.setAttribute("src", value || "");
+        } else if (field === "alt") {
+          targetEl.setAttribute("alt", value || "");
+        } else if (field === "value") {
+          targetEl.value = value || "";
+          targetEl.setAttribute("value", value || "");
+        } else if (field === "placeholder") {
+          targetEl.setAttribute("placeholder", value || "");
         }
       }
 
       // Also try the GrapesJS editor if available
       if (editor && selectedElement) {
         if (field === "text") {
-          selectedElement.set("content", value);
-          editor.render();
+          if (typeof selectedElement.set === "function") {
+            selectedElement.set("content", value);
+            editor.render();
+          } else if (selectedElement.element) {
+            selectedElement.element.textContent = value;
+          }
         }
       }
 
@@ -4212,8 +5017,12 @@ const GrapesJSEditor = ({
           isApplyingChanges.current = false;
         }, 100);
       }
+
+      setTimeout(() => {
+        persistCurrentPageContent();
+      }, 0);
     },
-    [editor, selectedElement, currentPage]
+    [editor, selectedElement, currentPage, persistCurrentPageContent],
   );
 
   // Loading overlay with better error handling
@@ -4282,56 +5091,78 @@ const GrapesJSEditor = ({
   );
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 relative">
+    <div className="h-full min-h-0 flex flex-col bg-[#e3e5e8] relative overflow-hidden">
       {/* Loading Overlay */}
       {isLoading && <LoadingOverlay />}
 
-      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <h2 className="text-xl font-bold text-gray-900">
+      {/* Inner toolbar — compact; page-level header handles primary save */}
+      <div className="shrink-0 bg-white/95 backdrop-blur-sm border-b border-slate-200/90 px-4 py-2.5 flex items-center justify-between gap-3 z-30 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
+        <div className="flex items-center gap-3 min-w-0">
+          <h2 className="text-sm font-semibold text-slate-800 truncate max-w-[200px] sm:max-w-xs">
             {currentTemplate?.name || "Website Builder"}
           </h2>
-          <div className="h-6 w-px bg-gray-300" />
-          <div className="flex items-center space-x-2">
-            <button className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-md">
+          <div className="h-5 w-px bg-slate-200 shrink-0 hidden sm:block" />
+          <div className="flex items-center gap-0.5 rounded-lg bg-slate-100/90 p-0.5 border border-slate-200/80">
+            <button
+              type="button"
+              className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-purple-700 shadow-sm border border-slate-200/80"
+              title="Desktop preview"
+            >
               Desktop
             </button>
-            <button className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-md">
+            <button
+              type="button"
+              className="px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:bg-white/80"
+              title="Tablet (coming soon)"
+            >
               Tablet
             </button>
-            <button className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-md">
+            <button
+              type="button"
+              className="px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:bg-white/80"
+              title="Mobile (coming soon)"
+            >
               Mobile
             </button>
           </div>
         </div>
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            className="px-4 py-2 text-xs sm:text-sm font-semibold text-white rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 shadow-sm"
           >
             {isSaving ? "Saving..." : "Save"}
           </button>
           <button
             onClick={handlePublish}
             disabled={isSaving}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+            className="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50"
           >
             {isSaving ? "Publishing..." : "Publish"}
           </button>
         </div>
       </div>
 
-      <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 overflow-auto bg-gray-100 p-4">
-          <div
-            className="bg-white shadow-lg mx-auto"
-            style={{ maxWidth: "1400px" }}
-          >
+      <div className="flex-1 flex overflow-hidden min-h-0 min-w-0">
+        <CustomizationPanel
+          selectedElement={selectedElement}
+          onUpdateStyle={handleUpdateStyle}
+          onUpdateContent={handleUpdateContent}
+          editor={editor}
+        />
+
+        {/* Framed preview — neutral canvas like Shopify theme editor */}
+        <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden p-4 sm:p-5 md:p-6">
+          <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-slate-300/50 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.03),0_8px_32px_rgba(15,23,42,0.08)]">
             <div
-              ref={editorRef}
-              style={{ height: "calc(100vh - 160px)", minHeight: "600px" }}
+              className="mx-auto w-full overflow-hidden rounded-xl"
+              style={{ maxWidth: "1500px" }}
             >
+              <div
+                ref={editorRef}
+                style={{ height: "calc(100vh - 200px)", minHeight: "560px" }}
+              >
               {/* Interactive website preview */}
               {currentTemplate && (
                 <div
@@ -4354,29 +5185,28 @@ const GrapesJSEditor = ({
                     }
                     
                     .editable:hover {
-                      outline: 2px solid #667eea;
-                      outline-offset: 2px;
+                      outline: 2px solid #5b7cfa;
+                      outline-offset: 1px;
                     }
                     
                     .editable.selected {
-                      outline: 3px solid #ff6b6b;
-                      outline-offset: 2px;
+                      outline: 2px solid #ef4444;
+                      outline-offset: 1px;
                     }
                     
                     .editable::after {
-                      content: '✏️';
+                      content: '';
                       position: absolute;
                       top: -10px;
                       right: -10px;
-                      background: #667eea;
+                      background: #5b7cfa;
                       color: white;
                       border-radius: 50%;
-                      width: 20px;
-                      height: 20px;
+                      width: 10px;
+                      height: 10px;
                       display: flex;
                       align-items: center;
                       justify-content: center;
-                      font-size: 10px;
                       opacity: 0;
                       transition: opacity 0.2s ease;
                     }
@@ -4396,12 +5226,12 @@ const GrapesJSEditor = ({
                           containerRef.innerHTML.length > 100
                         ) {
                           console.log(
-                            "🚫 Skipping containerRef update - content already modified and has content"
+                            "🚫 Skipping containerRef update - content already modified and has content",
                           );
                           // Still ensure editable classes are applied
                           setTimeout(() => {
                             const textElements = containerRef.querySelectorAll(
-                              "h1, h2, h3, h4, h5, h6, p, span, a, button, div"
+                              "h1, h2, h3, h4, h5, h6, p, span, a, button, img, input, textarea, label, li, strong, em",
                             );
                             textElements.forEach((element) => {
                               element.classList.add("editable");
@@ -4414,7 +5244,7 @@ const GrapesJSEditor = ({
                         if (contentModified && modifiedPage === currentPage) {
                           console.log(
                             "🚫 Skipping all content regeneration - content modified by user on current page:",
-                            currentPage
+                            currentPage,
                           );
                           return;
                         }
@@ -4422,7 +5252,7 @@ const GrapesJSEditor = ({
                         // Additional check: if we're currently applying changes, don't regenerate
                         if (isApplyingChanges.current) {
                           console.log(
-                            "🚫 Skipping content regeneration - currently applying user changes"
+                            "🚫 Skipping content regeneration - currently applying user changes",
                           );
                           return;
                         }
@@ -4431,7 +5261,7 @@ const GrapesJSEditor = ({
                         const now = Date.now();
                         if (now - lastContainerUpdate.current < 100) {
                           console.log(
-                            "🚫 Skipping content regeneration - too frequent updates"
+                            "🚫 Skipping content regeneration - too frequent updates",
                           );
                           return;
                         }
@@ -4482,31 +5312,15 @@ const GrapesJSEditor = ({
 
                           // Add editable classes to all interactive elements
                           setTimeout(() => {
-                            const textElements = containerRef.querySelectorAll(
-                              "h1, h2, h3, h4, h5, h6, p, span, a, button, div"
-                            );
-                            textElements.forEach((element) => {
-                              element.classList.add("editable");
-                            });
-
-                            // Add navigation event listeners for both buttons and links
-                            const navElements =
-                              containerRef.querySelectorAll("[data-nav]");
-                            navElements.forEach((element) => {
-                              element.addEventListener("click", (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const page = element.getAttribute("data-nav");
-                                console.log("🔄 Navigation clicked:", page);
-                                fetchPageContent(page);
-                              });
-                            });
+                            setupEditableElementsAndNav(containerRef);
 
                             // Update active navigation state
                             const currentPageElement =
                               containerRef.querySelector(
-                                `[data-nav="${currentPage}"]`
+                                `[data-nav="${currentPage}"]`,
                               );
+                            const navElements =
+                              containerRef.querySelectorAll("[data-nav]");
                             if (currentPageElement) {
                               // Remove active class from all navigation elements
                               navElements.forEach((el) => {
@@ -4518,42 +5332,26 @@ const GrapesJSEditor = ({
                               // Add active class to current page element
                               currentPageElement.classList.add("active");
                               currentPageElement.classList.remove(
-                                "text-gray-500"
+                                "text-gray-500",
                               );
                               currentPageElement.classList.add("text-gray-900");
                             }
                           }, 100);
                         } else if (contentModified) {
                           console.log(
-                            "🚫 Skipping HTML regeneration - content modified by user"
+                            "🚫 Skipping HTML regeneration - content modified by user",
                           );
                           // Still need to add editable classes and event listeners even when content is modified
                           setTimeout(() => {
-                            const textElements = containerRef.querySelectorAll(
-                              "h1, h2, h3, h4, h5, h6, p, span, a, button, div"
-                            );
-                            textElements.forEach((element) => {
-                              element.classList.add("editable");
-                            });
-
-                            // Add navigation event listeners for both buttons and links
-                            const navElements =
-                              containerRef.querySelectorAll("[data-nav]");
-                            navElements.forEach((element) => {
-                              element.addEventListener("click", (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const page = element.getAttribute("data-nav");
-                                console.log("🔄 Navigation clicked:", page);
-                                fetchPageContent(page);
-                              });
-                            });
+                            setupEditableElementsAndNav(containerRef);
 
                             // Update active navigation state
                             const currentPageElement =
                               containerRef.querySelector(
-                                `[data-nav="${currentPage}"]`
+                                `[data-nav="${currentPage}"]`,
                               );
+                            const navElements =
+                              containerRef.querySelectorAll("[data-nav]");
                             if (currentPageElement) {
                               // Remove active class from all navigation elements
                               navElements.forEach((el) => {
@@ -4565,45 +5363,29 @@ const GrapesJSEditor = ({
                               // Add active class to current page element
                               currentPageElement.classList.add("active");
                               currentPageElement.classList.remove(
-                                "text-gray-500"
+                                "text-gray-500",
                               );
                               currentPageElement.classList.add("text-gray-900");
                             }
                           }, 100);
                         } else if (pageContent !== null && !contentModified) {
                           console.log(
-                            "🔄 Updating fetched page content - new page navigation"
+                            "🔄 Updating fetched page content - new page navigation",
                           );
                           containerRef.innerHTML = contentToShow;
                           contentInitialized.current = true;
 
                           // Add editable classes to all interactive elements
                           setTimeout(() => {
-                            const textElements = containerRef.querySelectorAll(
-                              "h1, h2, h3, h4, h5, h6, p, span, a, button, div"
-                            );
-                            textElements.forEach((element) => {
-                              element.classList.add("editable");
-                            });
-
-                            // Add navigation event listeners for both buttons and links
-                            const navElements =
-                              containerRef.querySelectorAll("[data-nav]");
-                            navElements.forEach((element) => {
-                              element.addEventListener("click", (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const page = element.getAttribute("data-nav");
-                                console.log("🔄 Navigation clicked:", page);
-                                fetchPageContent(page);
-                              });
-                            });
+                            setupEditableElementsAndNav(containerRef);
 
                             // Update active navigation state
                             const currentPageElement =
                               containerRef.querySelector(
-                                `[data-nav="${currentPage}"]`
+                                `[data-nav="${currentPage}"]`,
                               );
+                            const navElements =
+                              containerRef.querySelectorAll("[data-nav]");
                             if (currentPageElement) {
                               // Remove active class from all navigation elements
                               navElements.forEach((el) => {
@@ -4615,7 +5397,7 @@ const GrapesJSEditor = ({
                               // Add active class to current page element
                               currentPageElement.classList.add("active");
                               currentPageElement.classList.remove(
-                                "text-gray-500"
+                                "text-gray-500",
                               );
                               currentPageElement.classList.add("text-gray-900");
                             }
@@ -4625,35 +5407,19 @@ const GrapesJSEditor = ({
                           setPageNavigated(false);
                         } else if (pageContent !== null && contentModified) {
                           console.log(
-                            "🚫 Skipping page content update - content modified by user"
+                            "🚫 Skipping page content update - content modified by user",
                           );
                           // Still need to add editable classes and event listeners even when content is modified
                           setTimeout(() => {
-                            const textElements = containerRef.querySelectorAll(
-                              "h1, h2, h3, h4, h5, h6, p, span, a, button, div"
-                            );
-                            textElements.forEach((element) => {
-                              element.classList.add("editable");
-                            });
-
-                            // Add navigation event listeners for both buttons and links
-                            const navElements =
-                              containerRef.querySelectorAll("[data-nav]");
-                            navElements.forEach((element) => {
-                              element.addEventListener("click", (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const page = element.getAttribute("data-nav");
-                                console.log("🔄 Navigation clicked:", page);
-                                fetchPageContent(page);
-                              });
-                            });
+                            setupEditableElementsAndNav(containerRef);
 
                             // Update active navigation state
                             const currentPageElement =
                               containerRef.querySelector(
-                                `[data-nav="${currentPage}"]`
+                                `[data-nav="${currentPage}"]`,
                               );
+                            const navElements =
+                              containerRef.querySelectorAll("[data-nav]");
                             if (currentPageElement) {
                               // Remove active class from all navigation elements
                               navElements.forEach((el) => {
@@ -4665,20 +5431,21 @@ const GrapesJSEditor = ({
                               // Add active class to current page element
                               currentPageElement.classList.add("active");
                               currentPageElement.classList.remove(
-                                "text-gray-500"
+                                "text-gray-500",
                               );
                               currentPageElement.classList.add("text-gray-900");
                             }
                           }, 100);
                         } else {
                           console.log(
-                            "🚫 Skipping HTML regeneration - already initialized"
+                            "🚫 Skipping HTML regeneration - already initialized",
                           );
                         }
                       }
                     }}
                     onClick={(e) => {
                       // Handle navigation clicks - prevent default for all links and navigation buttons
+                      let clickTarget = e.target;
                       if (
                         e.target.tagName === "A" ||
                         e.target.closest("a") ||
@@ -4686,7 +5453,10 @@ const GrapesJSEditor = ({
                       ) {
                         e.preventDefault();
                         e.stopPropagation();
-                        return;
+                        clickTarget =
+                          e.target.closest("a") ||
+                          e.target.closest("[data-nav]") ||
+                          e.target;
                       }
 
                       // Remove previous selections
@@ -4695,8 +5465,27 @@ const GrapesJSEditor = ({
                       });
 
                       // Find the clicked element
-                      const target = e.target;
+                      const preferredTarget =
+                        clickTarget?.closest?.(
+                          "a, button, img, input, textarea, label, h1, h2, h3, h4, h5, h6, p, span, li, strong, em",
+                        ) || clickTarget;
+                      const target = preferredTarget;
                       if (target) {
+                        const protectedTags = new Set([
+                          "html",
+                          "head",
+                          "body",
+                          "script",
+                          "style",
+                          "link",
+                          "meta",
+                        ]);
+                        const targetTag = (target.tagName || "").toLowerCase();
+                        if (protectedTags.has(targetTag)) {
+                          setSelectedElement(null);
+                          return;
+                        }
+
                         target.classList.add("selected");
                         setSelectedElement({
                           tagName: target.tagName,
@@ -4715,13 +5504,7 @@ const GrapesJSEditor = ({
             </div>
           </div>
         </div>
-
-        <CustomizationPanel
-          selectedElement={selectedElement}
-          onUpdateStyle={handleUpdateStyle}
-          onUpdateContent={handleUpdateContent}
-          editor={editor}
-        />
+        </div>
       </div>
 
       <div id="style-manager-container" style={{ display: "none" }}></div>

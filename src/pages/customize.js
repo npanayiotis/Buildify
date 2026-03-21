@@ -34,7 +34,9 @@ import {
   selectLastSaved,
   selectSaving,
   selectSaveError,
+  initializeEditor,
   updateWebsiteData,
+  updatePhotographyTheme,
   saveWebsiteCustomization,
   clearError,
 } from "../store/slices/customizeSlice";
@@ -81,7 +83,7 @@ const CustomizePage = () => {
           saveWebsiteCustomization({
             websiteId: selectedWebsite.id,
             customizationData: websiteData,
-          })
+          }),
         ).unwrap();
 
         // Redirect to publish page after successful save
@@ -96,6 +98,29 @@ const CustomizePage = () => {
   const handleWebsiteDataChange = (newData) => {
     dispatch(updateWebsiteData(newData));
   };
+
+  const handlePhotographyThemeChange = (partial) => {
+    dispatch(updatePhotographyTheme(partial));
+  };
+
+  // Seed Redux with the selected template when entering customize (enables theme + save payload)
+  useEffect(() => {
+    if (!mounted || customizationStep !== "customize" || !selectedWebsite) {
+      return;
+    }
+    const needsInit =
+      !websiteData ||
+      (selectedWebsite.id && websiteData.id !== selectedWebsite.id);
+    if (needsInit) {
+      dispatch(initializeEditor(JSON.parse(JSON.stringify(selectedWebsite))));
+    }
+  }, [
+    mounted,
+    customizationStep,
+    selectedWebsite,
+    websiteData,
+    dispatch,
+  ]);
 
   // Handle publish
   const handlePublish = async () => {
@@ -120,7 +145,7 @@ const CustomizePage = () => {
     console.log("Processing query params:", { queryWebsiteId, preview });
     console.log(
       "Available websites:",
-      WEBSITES.map((w) => ({ id: w.id, name: w.name }))
+      WEBSITES.map((w) => ({ id: w.id, name: w.name })),
     );
 
     if (queryWebsiteId && queryWebsiteId !== "custom") {
@@ -479,60 +504,66 @@ const CustomizePage = () => {
   // Customization View
   if (customizationStep === "customize" && selectedWebsite) {
     return (
-      <div className="h-screen flex flex-col bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-        {/* Header */}
-        <header className="bg-white/10 backdrop-blur-sm border-b border-white/20 px-6 py-4 relative z-10">
-          <div className="flex items-center justify-between">
+      <div className="h-screen flex flex-col bg-[#e3e5e8]">
+        {/* Header — Shopify-style: white bar, generous spacing, brand on primary CTA only */}
+        <header className="shrink-0 bg-white border-b border-slate-200/90 px-4 sm:px-6 py-3.5 relative z-10 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             {/* Left: Back Button */}
             <div className="flex-shrink-0">
               <button
                 onClick={() => router.push("/templates")}
-                className="flex items-center space-x-2 px-4 py-2 bg-white/10 text-white border border-white/20 rounded-lg hover:bg-white/20 transition-colors"
+                className="flex items-center gap-2 px-3.5 py-2 text-slate-700 border border-slate-200 rounded-lg bg-white hover:bg-slate-50 transition-colors text-sm font-medium"
               >
-                <ArrowLeft className="w-5 h-5" />
-                <span>Back to Templates</span>
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Templates</span>
               </button>
             </div>
 
             {/* Center: Title */}
-            <div className="flex-1 text-center px-8">
-              <h1 className="text-xl font-semibold text-white">
-                Customizing: {selectedWebsite.name}
-              </h1>
-              <p className="text-sm text-white/70">
-                Drag and drop to customize your website
+            <div className="flex-1 text-center px-2 min-w-0 order-3 sm:order-none w-full sm:w-auto">
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                <h1 className="text-base sm:text-lg font-semibold text-slate-900 truncate max-w-[min(100%,28rem)]">
+                  {selectedWebsite.name}
+                </h1>
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Live edit
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Click the preview to select — changes apply instantly
               </p>
             </div>
 
             {/* Right: Actions */}
-            <div className="flex-shrink-0 flex items-center space-x-3">
+            <div className="flex-shrink-0 flex items-center flex-wrap justify-end gap-2">
               {/* Save Status */}
               {hasUnsavedChanges && (
-                <div className="flex items-center space-x-2 text-yellow-400 text-sm">
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" />
-                  <span>Unsaved changes</span>
+                <div className="flex items-center gap-2 text-amber-800 text-xs sm:text-sm bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-1.5">
+                  <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse shrink-0" />
+                  <span className="hidden sm:inline">Unsaved</span>
                 </div>
               )}
 
               {lastSaved && (
-                <div className="flex items-center space-x-2 text-green-400 text-sm">
-                  <CheckCircle className="w-4 h-4" />
+                <div className="hidden md:flex items-center gap-1.5 text-emerald-800 text-xs bg-emerald-50 border border-emerald-100 rounded-lg px-2.5 py-1.5">
+                  <CheckCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>Saved {new Date(lastSaved).toLocaleTimeString()}</span>
                 </div>
               )}
 
               <button
                 onClick={() => setShowTemplateSwitcher(true)}
-                className="flex items-center space-x-2 px-4 py-2 bg-white/10 text-white border border-white/20 rounded-lg hover:bg-white/20 transition-colors"
+                className="flex items-center gap-2 px-3 py-2 text-slate-700 border border-slate-200 rounded-lg bg-white hover:bg-slate-50 text-sm font-medium"
               >
-                <Menu className="w-4 h-4" />
-                <span>Switch Template</span>
+                <Menu className="w-4 h-4 shrink-0" />
+                <span className="hidden lg:inline">Switch template</span>
               </button>
 
               <button
                 onClick={handlePublish}
                 disabled={saving || !hasUnsavedChanges}
-                className="flex items-center space-x-2 px-6 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                className="flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
               >
                 {saving ? (
                   <Loader className="w-4 h-4 animate-spin" />
@@ -546,11 +577,12 @@ const CustomizePage = () => {
         </header>
 
         {/* Main Editor */}
-        <div className="flex-1 overflow-hidden">
+        <div className="min-h-0 flex-1 overflow-hidden">
           <GrapesJSEditor
             templateData={selectedWebsite}
             websiteData={websiteData}
             onContentChange={handleWebsiteDataChange}
+            onPhotographyThemeChange={handlePhotographyThemeChange}
             onSave={handleSave}
             onPublish={handlePublish}
           />

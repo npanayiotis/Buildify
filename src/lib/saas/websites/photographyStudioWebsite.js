@@ -1,3 +1,5 @@
+import { DEFAULT_PHOTOGRAPHY_THEME } from "./photographyTheme";
+
 export const photographyStudioWebsite = {
   id: "photography-studio-website",
   name: "Photography Studio",
@@ -71,6 +73,8 @@ export const photographyStudioWebsite = {
       backgroundImage:
         "https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
     },
+    /** Shopify-style global + section settings (Photography template) */
+    theme: { ...DEFAULT_PHOTOGRAPHY_THEME },
     pages: [
       {
         name: "Home",

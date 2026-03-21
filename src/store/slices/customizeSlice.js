@@ -4,6 +4,7 @@
  */
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { mergePhotographyTheme } from "../../lib/saas/websites/photographyTheme";
 
 // ========================================
 // ASYNC THUNKS
@@ -108,6 +109,17 @@ const customizeSlice = createSlice({
     // Update website data
     updateWebsiteData: (state, action) => {
       state.websiteData = { ...state.websiteData, ...action.payload };
+      state.hasUnsavedChanges = true;
+    },
+
+    /** Photography Studio: merge partial into fullWebsite.theme (Shopify-style theme settings) */
+    updatePhotographyTheme: (state, action) => {
+      if (!state.websiteData?.fullWebsite) return;
+      const prev = state.websiteData.fullWebsite.theme;
+      state.websiteData.fullWebsite.theme = mergePhotographyTheme(
+        prev,
+        action.payload,
+      );
       state.hasUnsavedChanges = true;
     },
 
@@ -347,6 +359,7 @@ const customizeSlice = createSlice({
 export const {
   initializeEditor,
   updateWebsiteData,
+  updatePhotographyTheme,
   updatePageContent,
   addComponent,
   updateComponent,

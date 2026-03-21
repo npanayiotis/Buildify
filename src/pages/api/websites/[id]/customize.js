@@ -146,33 +146,43 @@ async function saveWebsiteCustomization(req, res, user, websiteId) {
       // Update pages if provided
       if (pages && Array.isArray(pages)) {
         for (const pageData of pages) {
-          await tx.page.upsert({
+          const pageBySlug = await tx.page.findFirst({
             where: {
-              id: pageData.id,
-              websiteId: websiteId,
-            },
-            update: {
-              title: pageData.title,
-              content: pageData.content,
-              isHomepage: pageData.isHomepage,
-              order: pageData.order,
-              metaTitle: pageData.metaTitle,
-              metaDescription: pageData.metaDescription,
-              metaImage: pageData.metaImage,
-            },
-            create: {
-              websiteId: websiteId,
-              title: pageData.title,
+              websiteId,
               slug: pageData.slug,
-              content: pageData.content,
-              isHomepage: pageData.isHomepage || false,
-              order: pageData.order || 0,
-              published: true,
-              metaTitle: pageData.metaTitle,
-              metaDescription: pageData.metaDescription,
-              metaImage: pageData.metaImage,
             },
+            select: { id: true },
           });
+
+          if (pageBySlug) {
+            await tx.page.update({
+              where: { id: pageBySlug.id },
+              data: {
+                title: pageData.title,
+                content: pageData.content,
+                isHomepage: pageData.isHomepage,
+                order: pageData.order,
+                metaTitle: pageData.metaTitle,
+                metaDescription: pageData.metaDescription,
+                metaImage: pageData.metaImage,
+              },
+            });
+          } else {
+            await tx.page.create({
+              data: {
+                websiteId,
+                title: pageData.title,
+                slug: pageData.slug,
+                content: pageData.content,
+                isHomepage: pageData.isHomepage || false,
+                order: pageData.order || 0,
+                published: true,
+                metaTitle: pageData.metaTitle,
+                metaDescription: pageData.metaDescription,
+                metaImage: pageData.metaImage,
+              },
+            });
+          }
         }
       }
 
