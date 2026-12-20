@@ -1,0 +1,35 @@
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { ButtonLink, Logo } from "@/components/ui";
+import { getTemplate, TEMPLATES } from "@/templates";
+import { TemplateViewer } from "./viewer";
+
+export function generateStaticParams() {
+  return TEMPLATES.map((t) => ({ id: t.id }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const t = getTemplate((await params).id);
+  return { title: t?.name ?? "Template" };
+}
+
+export default async function TemplateDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const t = getTemplate(id);
+  if (!t) notFound();
+  return (
+    <div className="flex h-screen flex-col bg-zinc-100">
+      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4">
+        <div className="flex items-center gap-4">
+          <Logo />
+          <ButtonLink href="/templates" variant="ghost" className="hidden sm:inline-flex">
+            <ArrowLeft className="h-4 w-4" /> Όλα τα templates
+          </ButtonLink>
+        </div>
+        <div className="hidden font-semibold md:block">{t.name}</div>
+        <ButtonLink href={`/dashboard/new?template=${t.id}`}>Χρησιμοποιήστε αυτό το template</ButtonLink>
+      </header>
+      <TemplateViewer id={t.id} pages={t.pages.map((p) => ({ path: p.path, title: p.title }))} />
+    </div>
+  );
+}

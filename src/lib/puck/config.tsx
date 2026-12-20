@@ -1,0 +1,181 @@
+import type { Config, Data } from "@puckeditor/core";
+import { Hero, type HeroProps } from "@/blocks/hero";
+import {
+  Cards, type CardsProps, Features, type FeaturesProps, Spacer, type SpacerProps, Stats, type StatsProps,
+  TextBlock, type TextBlockProps, TextImage, type TextImageProps, Video, type VideoProps,
+} from "@/blocks/content";
+import {
+  CTA, type CTAProps, FAQ, type FAQProps, Gallery, type GalleryProps, Hours, type HoursProps, Menu,
+  type MenuProps, Pricing, type PricingProps, Schedule, type ScheduleProps, Team, type TeamProps,
+  Testimonials, type TestimonialsProps,
+} from "@/blocks/business";
+import { Contact, type ContactProps } from "@/blocks/contact";
+import { colorField, imageField, linkField } from "@/blocks/fields";
+import { meta } from "@/blocks/ui";
+import { FONT_OPTIONS, normalizeTheme } from "@/lib/theme";
+import type { SiteTheme } from "@/lib/types";
+import { SiteLayout } from "@/site/layout";
+
+export type BlockProps = {
+  Hero: HeroProps;
+  TextImage: TextImageProps;
+  Features: FeaturesProps;
+  Cards: CardsProps;
+  Stats: StatsProps;
+  TextBlock: TextBlockProps;
+  Spacer: SpacerProps;
+  Video: VideoProps;
+  Menu: MenuProps;
+  Gallery: GalleryProps;
+  Testimonials: TestimonialsProps;
+  Team: TeamProps;
+  Pricing: PricingProps;
+  CTA: CTAProps;
+  FAQ: FAQProps;
+  Hours: HoursProps;
+  Schedule: ScheduleProps;
+  Contact: ContactProps;
+};
+
+/** Page settings + the site-wide theme, edited together in the right panel. */
+export type RootProps = SiteTheme & { title: string; description: string };
+
+export type SiteData = Data<BlockProps, RootProps>;
+
+
+export const puckConfig: Config<BlockProps, RootProps> = {
+  categories: {
+    basic: { title: "Βασικά", components: ["Hero", "TextImage", "TextBlock", "CTA", "Spacer"] },
+    showcase: {
+      title: "Παρουσίαση",
+      components: ["Features", "Cards", "Stats", "Gallery", "Video", "Team", "Testimonials"],
+    },
+    business: { title: "Επιχείρηση", components: ["Menu", "Pricing", "Hours", "Schedule", "FAQ"] },
+    contact: { title: "Επικοινωνία", components: ["Contact"] },
+  },
+  components: {
+    Hero, TextImage, Features, Cards, Stats, TextBlock, Spacer, Video, Menu, Gallery, Testimonials,
+    Team, Pricing, CTA, FAQ, Hours, Schedule, Contact,
+  },
+  root: {
+    fields: {
+      title: { type: "text", label: "Τίτλος σελίδας (Google)" },
+      description: { type: "textarea", label: "Περιγραφή σελίδας (Google)" },
+      siteName: { type: "text", label: "Όνομα επιχείρησης" },
+      logoUrl: imageField("Λογότυπο"),
+      brand: colorField("Κύριο χρώμα"),
+      accent: colorField("Δευτερεύον χρώμα"),
+      mode: {
+        type: "select",
+        label: "Φόντο σελίδας",
+        options: [
+          { label: "Λευκό", value: "light" },
+          { label: "Ζεστό (κρεμ)", value: "warm" },
+          { label: "Σκούρο", value: "dark" },
+        ],
+      },
+      headingFont: { type: "select", label: "Γραμματοσειρά τίτλων", options: FONT_OPTIONS },
+      bodyFont: { type: "select", label: "Γραμματοσειρά κειμένου", options: FONT_OPTIONS },
+      radius: {
+        type: "select",
+        label: "Γωνίες",
+        options: [
+          { label: "Τετράγωνες", value: "none" },
+          { label: "Λίγο στρογγυλές", value: "small" },
+          { label: "Στρογγυλές", value: "medium" },
+          { label: "Πολύ στρογγυλές", value: "large" },
+        ],
+      },
+      header: {
+        type: "object",
+        label: "Μενού πλοήγησης (όλες οι σελίδες)",
+        collapsible: true,
+        objectFields: {
+          style: {
+            type: "radio",
+            label: "Στυλ",
+            options: [
+              { label: "Συμπαγές", value: "solid" },
+              { label: "Διάφανο πάνω από εικόνα", value: "transparent" },
+            ],
+          },
+          ctaLabel: { type: "text", label: "Κουμπί - κείμενο" },
+          ctaLink: linkField("Κουμπί - σύνδεσμος"),
+        },
+      },
+      footer: {
+        type: "object",
+        label: "Υποσέλιδο (όλες οι σελίδες)",
+        collapsible: true,
+        objectFields: {
+          tagline: { type: "textarea", label: "Σύντομη περιγραφή" },
+          address: { type: "textarea", label: "Διεύθυνση" },
+          phone: { type: "text", label: "Τηλέφωνο" },
+          email: { type: "text", label: "Email" },
+          social: {
+            type: "object",
+            label: "Social media",
+            objectFields: {
+              instagram: { type: "text", label: "Instagram URL" },
+              facebook: { type: "text", label: "Facebook URL" },
+              tiktok: { type: "text", label: "TikTok URL" },
+              linkedin: { type: "text", label: "LinkedIn URL" },
+              youtube: { type: "text", label: "YouTube URL" },
+            },
+          },
+        },
+      },
+    },
+    render: ({ children, puck, title, description, ...theme }) => {
+      void title;
+      void description;
+      return (
+        <SiteLayout theme={normalizeTheme(theme as Partial<SiteTheme>)} meta={meta(puck)}>
+          {children}
+        </SiteLayout>
+      );
+    },
+  },
+};
+
+const THEME_KEYS: (keyof SiteTheme)[] = [
+  "siteName", "logoUrl", "brand", "accent", "mode", "headingFont", "bodyFont", "radius", "header", "footer",
+];
+
+/** Puts the site theme into a page's root props so the editor can show and edit it. */
+export function withTheme(data: Data, theme: SiteTheme, title: string): SiteData {
+  const rootProps = (data.root?.props ?? {}) as Partial<RootProps>;
+  return {
+    ...(data as SiteData),
+    content: (data.content ?? []) as SiteData["content"],
+    root: {
+      ...data.root,
+      props: {
+        ...rootProps,
+        title: rootProps.title || title,
+        description: rootProps.description ?? "",
+        ...theme,
+      } as RootProps,
+    },
+  };
+}
+
+/** Splits editor data back into page data (without theme) and the site theme. */
+export function splitTheme(data: Data): { page: Data; theme: SiteTheme } {
+  const props = { ...(data.root?.props ?? {}) } as Record<string, unknown>;
+  const theme: Record<string, unknown> = {};
+  for (const key of THEME_KEYS) {
+    theme[key] = props[key];
+    delete props[key];
+  }
+  return {
+    page: { ...data, root: { ...data.root, props } },
+    theme: normalizeTheme(theme as Partial<SiteTheme>),
+  };
+}
+
+/** Whether the page opens with an image hero (lets a transparent header overlay it). */
+export function startsWithImageHero(data: Data) {
+  const first = data.content?.[0];
+  return first?.type === "Hero" && (first.props?.variant ?? "image") === "image";
+}

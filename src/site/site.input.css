@@ -1,0 +1,5 @@
+/* Entry point for the standalone CSS file shipped with published sites (see scripts/build-site-css.mjs). */
+@import "tailwindcss" source(none);
+@import "./theme.css";
+@source "../blocks";
+@source "./layout.tsx";

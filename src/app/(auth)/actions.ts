@@ -1,0 +1,49 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
+import { db, users } from "@/lib/db";
+
+export type AuthState = { error?: string } | undefined;
+
+const safeNext = (next: FormDataEntryValue | null) => {
+  const n = typeof next === "string" ? next : "";
+  return n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard";
+};
+
+const signupSchema = z.object({
+  name: z.string().trim().min(2, "Γράψτε το όνομά σας").max(80),
+  email: z.string().trim().toLowerCase().email("Μη έγκυρο email"),
+  password: z.string().min(8, "Ο κωδικός πρέπει να έχει τουλάχιστον 8 χαρακτήρες").max(200),
+});
+
+export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = signupSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  const { name, email, password } = parsed.data;
+
+  const existing = await db.query.users.findFirst({ where: eq(users.email, email), columns: { id: true } });
+  if (existing) return { error: "Υπάρχει ήδη λογαριασμός με αυτό το email." };
+
+  const [user] = await db.insert(users).values({ name, email, passwordHash: await hashPassword(password) }).returning();
+  await createSession(user.id);
+  redirect(safeNext(form.get("next")));
+}
+
+export async function login(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const user = await db.query.users.findFirst({ where: eq(users.email, email) });
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    return { error: "Λάθος email ή κωδικός." };
+  }
+  await createSession(user.id);
+  redirect(safeNext(form.get("next")));
+}
+
+export async function logout() {
+  await destroySession();
+  redirect("/");
+}

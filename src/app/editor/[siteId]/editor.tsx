@@ -1,0 +1,424 @@
+"use client";
+
+import "@puckeditor/core/puck.css";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Puck, type Data } from "@puckeditor/core";
+import { ArrowLeft, Check, ChevronDown, Eye, FilePlus2, Loader2, Rocket, Trash2, TriangleAlert } from "lucide-react";
+import { publish } from "@/app/dashboard/actions";
+import { puckConfig, splitTheme, startsWithImageHero, withTheme } from "@/lib/puck/config";
+import type { SiteMetadata, SiteTheme } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { PAGE_PRESETS } from "@/templates/page-presets";
+
+type EditorPage = { id: string; path: string; title: string; draft: Data };
+type SaveState = "saved" | "dirty" | "saving" | "error";
+
+export function Editor(props: {
+  site: { id: string; name: string; status: string; liveUrl: string | null; canPublish: boolean };
+  theme: SiteTheme;
+  pages: EditorPage[];
+  initialPageId?: string;
+}) {
+  const { site } = props;
+  const router = useRouter();
+  const [pages, setPages] = useState(props.pages);
+  const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [publishing, startPublish] = useTransition();
+  const [publishMsg, setPublishMsg] = useState<{ ok?: string; error?: string } | null>(null);
+
+  // Latest values kept in refs so the save logic never sees stale state.
+  const themeRef = useRef(props.theme);
+  const pendingRef = useRef<{ pageId: string; data: Data } | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftsRef = useRef(new Map(props.pages.map((p) => [p.id, p.draft])));
+
+  // The page open in Puck, with the data it was opened with (latest draft + latest site theme).
+  const [session, setSession] = useState(() => {
+    const first = props.pages.find((p) => p.id === props.initialPageId) ?? props.pages[0];
+    return first ? { pageId: first.id, data: withTheme(first.draft, props.theme, first.title) } : null;
+  });
+  const [heroOverlay, setHeroOverlay] = useState(() => (session ? startsWithImageHero(session.data) : false));
+  const pageId = session?.pageId;
+  const page = pages.find((p) => p.id === pageId);
+
+  const openPage = useCallback((target: EditorPage) => {
+    const draft = draftsRef.current.get(target.id) ?? target.draft;
+    setSession({ pageId: target.id, data: withTheme(draft, themeRef.current, target.title) });
+    setHeroOverlay(startsWithImageHero(draft));
+  }, []);
+
+  const flush = useCallback(async () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    const pending = pendingRef.current;
+    if (!pending) return true;
+    pendingRef.current = null;
+    setSaveState("saving");
+    try {
+      const res = await fetch(`/api/sites/${site.id}/pages/${pending.pageId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: pending.data }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Η αποθήκευση απέτυχε");
+      setSaveState(pendingRef.current ? "dirty" : "saved");
+      setSaveError(null);
+      return true;
+    } catch (e) {
+      pendingRef.current ??= pending; // retry on next change / action
+      setSaveState("error");
+      setSaveError(e instanceof Error ? e.message : "Η αποθήκευση απέτυχε");
+      return false;
+    }
+  }, [site.id]);
+
+  const onChange = useCallback(
+    (data: Data) => {
+      if (!page) return;
+      const { page: pageData, theme } = splitTheme(data);
+      themeRef.current = theme;
+      draftsRef.current.set(page.id, pageData);
+      setHeroOverlay(startsWithImageHero(data));
+      pendingRef.current = { pageId: page.id, data };
+      setSaveState("dirty");
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(flush, 1200);
+    },
+    [page, flush],
+  );
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (pendingRef.current) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  const metadata: SiteMetadata = useMemo(
+    () => ({
+      siteId: site.id,
+      basePath: "",
+      pages: pages.map((p) => ({ path: p.path, title: p.title })),
+      currentPath: page?.path ?? "/",
+      editing: true,
+      heroOverlay,
+    }),
+    [site.id, pages, page?.path, heroOverlay],
+  );
+
+  async function switchPage(id: string) {
+    if (id === pageId) return;
+    await flush();
+    const target = pages.find((p) => p.id === id);
+    if (target) openPage(target);
+    const url = new URL(window.location.href);
+    url.searchParams.set("page", pages.find((p) => p.id === id)?.path ?? "/");
+    window.history.replaceState(null, "", url);
+  }
+
+  async function addPage(title: string, preset: string) {
+    await flush();
+    const res = await fetch(`/api/sites/${site.id}/pages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, preset }),
+    });
+    const json = await res.json();
+    if (!res.ok) return alert(json.error ?? "Δεν ήταν δυνατή η δημιουργία σελίδας");
+    // Fetch the new page's starting content from the preset on the server.
+    const created: EditorPage = { ...json.page, draft: null as unknown as Data };
+    const full = await fetch(`/api/sites/${site.id}/pages/${created.id}`).then((r) => r.json());
+    created.draft = full.page.draft;
+    draftsRef.current.set(created.id, created.draft);
+    setPages((ps) => [...ps, created]);
+    openPage(created);
+  }
+
+  async function renamePage(id: string, title: string) {
+    const res = await fetch(`/api/sites/${site.id}/pages/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, path: pages.find((p) => p.id === id)?.path === "/" ? undefined : title }),
+    });
+    const json = await res.json();
+    if (!res.ok) return alert(json.error ?? "Η μετονομασία απέτυχε");
+    setPages((ps) => ps.map((p) => (p.id === id ? { ...p, ...json.page } : p)));
+  }
+
+  async function deletePage(id: string) {
+    const target = pages.find((p) => p.id === id);
+    if (!target || target.path === "/") return;
+    if (!confirm(`Διαγραφή της σελίδας "${target.title}";`)) return;
+    if (pendingRef.current?.pageId === id) pendingRef.current = null;
+    const res = await fetch(`/api/sites/${site.id}/pages/${id}`, { method: "DELETE" });
+    if (!res.ok) return alert("Η διαγραφή απέτυχε");
+    draftsRef.current.delete(id);
+    setPages((ps) => ps.filter((p) => p.id !== id));
+    openPage(pages[0]);
+  }
+
+  function doPublish() {
+    startPublish(async () => {
+      setPublishMsg(null);
+      if (!(await flush())) return;
+      if (!site.canPublish) {
+        router.push(`/dashboard/sites/${site.id}`);
+        return;
+      }
+      setPublishMsg((await publish(site.id)) ?? null);
+    });
+  }
+
+  if (!page || !session) return <div className="p-10">Δεν υπάρχουν σελίδες.</div>;
+
+  return (
+    <div className="flex h-screen flex-col bg-white">
+      <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <Link
+            href={`/dashboard/sites/${site.id}`}
+            onClick={() => void flush()}
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span className="hidden max-w-40 truncate sm:inline">{site.name}</span>
+          </Link>
+          <span className="text-zinc-300">/</span>
+          <PageMenu
+            pages={pages}
+            current={page}
+            onSelect={switchPage}
+            onAdd={addPage}
+            onRename={renamePage}
+            onDelete={deletePage}
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <SaveIndicator state={saveState} error={saveError} onRetry={flush} />
+          <a
+            href={`/preview/${site.id}${page.path === "/" ? "" : page.path}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => void flush()}
+            className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50 sm:flex"
+          >
+            <Eye className="h-4 w-4" /> Προεπισκόπηση
+          </a>
+          <button
+            onClick={doPublish}
+            disabled={publishing}
+            className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-60"
+          >
+            {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
+            {site.canPublish ? "Δημοσίευση" : "Δημοσίευση..."}
+          </button>
+        </div>
+      </div>
+
+      {publishMsg ? (
+        <div
+          className={cn(
+            "flex items-center justify-between gap-3 px-4 py-2 text-sm",
+            publishMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700",
+          )}
+        >
+          {publishMsg.ok ? (
+            <span>
+              Η σελίδα δημοσιεύτηκε!{" "}
+              <a href={publishMsg.ok} target="_blank" rel="noreferrer" className="font-semibold underline">
+                {publishMsg.ok}
+              </a>
+            </span>
+          ) : (
+            <span>{publishMsg.error}</span>
+          )}
+          <button onClick={() => setPublishMsg(null)} className="font-semibold">
+            ✕
+          </button>
+        </div>
+      ) : null}
+
+      <div className="min-h-0 flex-1">
+        <Puck
+          key={page.id}
+          config={puckConfig}
+          data={session.data}
+          metadata={metadata}
+          onChange={onChange}
+          onPublish={() => void flush()}
+          headerTitle={page.title}
+          headerPath={page.path}
+          height="100%"
+          overrides={{ headerActions: () => <></> }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function SaveIndicator({ state, error, onRetry }: { state: SaveState; error: string | null; onRetry: () => void }) {
+  if (state === "error") {
+    return (
+      <button onClick={onRetry} title={error ?? ""} className="flex items-center gap-1.5 text-sm font-medium text-red-600">
+        <TriangleAlert className="h-4 w-4" /> Δεν αποθηκεύτηκε · ξανά
+      </button>
+    );
+  }
+  return (
+    <span className="hidden items-center gap-1.5 text-sm text-zinc-500 md:flex">
+      {state === "saved" ? (
+        <>
+          <Check className="h-4 w-4 text-emerald-600" /> Αποθηκεύτηκε
+        </>
+      ) : (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" /> Αποθήκευση...
+        </>
+      )}
+    </span>
+  );
+}
+
+function PageMenu(props: {
+  pages: EditorPage[];
+  current: EditorPage;
+  onSelect: (id: string) => void;
+  onAdd: (title: string, preset: string) => Promise<void>;
+  onRename: (id: string, title: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"list" | "add" | "rename">("list");
+  const [title, setTitle] = useState("");
+  const [preset, setPreset] = useState("blank");
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+        setMode("list");
+      }
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  const submit = async () => {
+    if (!title.trim()) return;
+    setBusy(true);
+    if (mode === "add") await props.onAdd(title.trim(), preset);
+    else await props.onRename(props.current.id, title.trim());
+    setBusy(false);
+    setOpen(false);
+    setMode("list");
+    setTitle("");
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold hover:bg-zinc-100"
+      >
+        <span className="max-w-40 truncate">{props.current.title}</span>
+        <span className="hidden font-mono text-xs font-normal text-zinc-400 sm:inline">{props.current.path}</span>
+        <ChevronDown className="h-4 w-4 text-zinc-400" />
+      </button>
+      {open ? (
+        <div className="absolute left-0 top-11 z-50 w-80 rounded-xl border border-zinc-200 bg-white p-2 shadow-2xl">
+          {mode === "list" ? (
+            <>
+              <div className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">Σελίδες</div>
+              {props.pages.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    props.onSelect(p.id);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-zinc-100",
+                    p.id === props.current.id && "bg-indigo-50 text-indigo-700",
+                  )}
+                >
+                  <span className="font-medium">{p.title}</span>
+                  <span className="font-mono text-xs text-zinc-400">{p.path}</span>
+                </button>
+              ))}
+              <div className="mt-2 grid grid-cols-2 gap-1 border-t border-zinc-100 pt-2">
+                <button onClick={() => setMode("add")} className="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100">
+                  <FilePlus2 className="h-4 w-4" /> Νέα σελίδα
+                </button>
+                <button
+                  onClick={() => {
+                    setTitle(props.current.title);
+                    setMode("rename");
+                  }}
+                  className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100"
+                >
+                  Μετονομασία
+                </button>
+                {props.current.path !== "/" ? (
+                  <button
+                    onClick={() => {
+                      setOpen(false);
+                      void props.onDelete(props.current.id);
+                    }}
+                    className="col-span-2 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" /> Διαγραφή «{props.current.title}»
+                  </button>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submit();
+              }}
+              className="space-y-3 p-2"
+            >
+              <div className="text-sm font-semibold">{mode === "add" ? "Νέα σελίδα" : "Μετονομασία σελίδας"}</div>
+              <input
+                autoFocus
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="π.χ. Υπηρεσίες"
+                maxLength={60}
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+              />
+              {mode === "add" ? (
+                <select
+                  value={preset}
+                  onChange={(e) => setPreset(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                >
+                  {PAGE_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      Ξεκίνα από: {p.name}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setMode("list")} className="rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
+                  Άκυρο
+                </button>
+                <button disabled={busy} className="rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                  {busy ? "..." : mode === "add" ? "Δημιουργία" : "Αποθήκευση"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

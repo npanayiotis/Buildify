@@ -1,0 +1,64 @@
+/* Shared by the platform app (editor canvas, previews) and the CSS shipped with every published site. */
+@theme inline {
+  --color-brand: var(--bf-brand);
+  --color-brand-fg: var(--bf-brand-fg);
+  --color-accent: var(--bf-accent);
+  --color-bg: var(--bf-bg);
+  --color-surface: var(--bf-surface);
+  --color-ink: var(--bf-text);
+  --color-muted: var(--bf-muted);
+  --color-line: var(--bf-line);
+  --font-heading: var(--bf-heading);
+  --font-body: var(--bf-body);
+  --radius-site: var(--bf-radius);
+}
+
+@layer components {
+  .bf-site { -webkit-font-smoothing: antialiased; }
+  .bf-site h1, .bf-site h2, .bf-site h3, .bf-site h4 { font-family: var(--bf-heading); }
+  .bf-site summary::-webkit-details-marker { display: none; }
+  .bf-site html { scroll-behavior: smooth; }
+
+  .bf-muted { color: var(--bf-muted); }
+  .bf-eyebrow { color: var(--bf-brand); }
+  .bf-price, .bf-link { color: var(--bf-brand); }
+  .bf-stars { color: var(--bf-accent); }
+
+  .bf-btn-primary { background: var(--bf-brand); color: var(--bf-brand-fg); }
+  .bf-btn-primary:hover { filter: brightness(0.92); }
+  .bf-btn-secondary { border: 1px solid var(--bf-line); color: inherit; background: transparent; }
+  .bf-btn-secondary:hover { background: var(--bf-surface); }
+
+  .bf-card { background: var(--bf-bg); border: 1px solid var(--bf-line); }
+  .bf-icon-badge, .bf-chip {
+    background: color-mix(in srgb, var(--bf-brand) 13%, transparent);
+    color: var(--bf-brand);
+  }
+  .bf-plan-highlight {
+    background: var(--bf-brand);
+    color: var(--bf-brand-fg);
+    box-shadow: 0 20px 50px -20px color-mix(in srgb, var(--bf-brand) 70%, transparent);
+  }
+  .bf-table-head { background: var(--bf-surface); }
+
+  .bf-img, .bf-img-placeholder {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--bf-brand) 30%, var(--bf-surface)), var(--bf-surface));
+    color: var(--bf-brand);
+  }
+  .bf-hero-centered {
+    background:
+      radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--bf-brand) 16%, transparent), transparent),
+      var(--bf-bg);
+  }
+
+  /* Sections with a colored or dark background */
+  .bf-on-color .bf-muted, .bf-on-color .bf-eyebrow, .bf-on-color .bf-price, .bf-on-color .bf-link { color: inherit; opacity: 0.82; }
+  .bf-on-color .bf-card { background: rgb(255 255 255 / 0.07); border-color: rgb(255 255 255 / 0.16); }
+  .bf-on-color .bf-icon-badge, .bf-on-color .bf-chip { background: rgb(255 255 255 / 0.14); color: inherit; }
+  .bf-on-color .border-line, .bf-on-color .divide-line > * { border-color: rgb(255 255 255 / 0.18); }
+  .bf-on-color .bf-table-head { background: rgb(255 255 255 / 0.08); }
+  .bf-on-color .bf-btn-secondary { border-color: rgb(255 255 255 / 0.4); }
+  .bf-on-color .bf-btn-secondary:hover { background: rgb(255 255 255 / 0.1); }
+  .bf-on-brand .bf-btn-primary { background: var(--bf-brand-fg); color: var(--bf-brand); }
+  .bf-on-brand .bf-plan-highlight { background: var(--bf-brand-fg); color: var(--bf-brand); }
+}

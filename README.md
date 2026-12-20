@@ -1,168 +1,72 @@
-# Buildify - SaaS Website CRM Platform
+# Buildify
 
-A comprehensive SaaS platform that provides 8 fully functional website templates with real-time customization capabilities, database integration, and admin dashboards.
+Πλατφόρμα (SaaS) όπου ο πελάτης διαλέγει template, φτιάχνει τη δική του ιστοσελίδα με drag & drop,
+πληρώνει μηνιαία συνδρομή και η σελίδα του ανεβαίνει online με δικό του domain.
 
-## 🚀 Features
+## Πώς δουλεύει
 
-### 8 Professional Website Templates
-- **Tech Startup** - Modern technology company website
-- **Consulting Firm** - Professional business consulting site
-- **Photography Portfolio** - Creative photographer showcase
-- **Restaurant** - Elegant dining establishment site
-- **Personal Blog** - Personal blogging platform
-- **Fashion Boutique** - Stylish fashion store
-- **Online Store** - E-commerce platform
-- **Travel Agency** - Adventure travel booking site
+1. **Templates**: 6 έτοιμα templates με πολλές σελίδες (εστιατόριο, επιχείρηση, portfolio, γυμναστήριο, ιατρείο, δικηγόρος).
+2. **Editor**: οπτικός editor ([Puck](https://puckeditor.com)) σε στιλ Shopify. Ο πελάτης προσθέτει και μετακινεί ενότητες,
+   αλλάζει κείμενα πάνω στη σελίδα, ανεβάζει φωτογραφίες και ορίζει χρώματα, γραμματοσειρές, μενού και υποσέλιδο για όλο το site.
+   Οι αλλαγές αποθηκεύονται αυτόματα.
+3. **Συνδρομή**: Stripe Checkout, μία συνδρομή ανά site. Με την πληρωμή το site δημοσιεύεται αυτόματα. Αν η συνδρομή ακυρωθεί,
+   το site τίθεται σε αναστολή.
+4. **Deploy**: κάθε site γίνεται στατικό HTML και ανεβαίνει ως **ξεχωριστό project στο Vercel** (`bf-<slug>.vercel.app`),
+   με δυνατότητα για δικό του domain και αυτόματο SSL.
+5. **Φόρμες**: τα μηνύματα από τη φόρμα επικοινωνίας κάθε site εμφανίζονται στο dashboard του πελάτη.
 
-### Real-time Customization System
-- **Live Preview** - See changes instantly as you customize
-- **Color Customization** - Primary, secondary, accent, and background colors
-- **Typography Control** - Font selection and sizing
-- **Content Editing** - Text, images, and layout modifications
-- **Template Switching** - Easy switching between different templates
-- **Responsive Design** - Mobile-first approach with Tailwind CSS
+## Τεχνολογίες
 
-### Advanced Features
-- **Three.js Animations** - Interactive 3D backgrounds and effects
-- **Database Integration** - PostgreSQL with Prisma ORM
-- **RESTful APIs** - Complete backend for all templates
-- **Admin Dashboards** - Management interfaces for each template
-- **Multi-tenant Architecture** - Support for multiple clients
-- **Authentication System** - JWT-based security
-- **Performance Optimized** - Lazy loading and memoization
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Puck editor · PostgreSQL + Drizzle ORM ·
+Stripe · Vercel API · Vercel Blob (εικόνες)
 
-## 🛠️ Tech Stack
+## Εγκατάσταση
 
-- **Frontend**: Next.js, React, Tailwind CSS
-- **Backend**: Next.js API Routes, Prisma ORM
-- **Database**: PostgreSQL
-- **Animations**: Three.js, Framer Motion
-- **Icons**: Lucide React
-- **Authentication**: JWT
-- **Deployment**: Vercel-ready
-
-## 📦 Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/npanayiotis/Buildify.git
-   cd Buildify
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up the database**
-   ```bash
-   # Create a PostgreSQL database
-   # Update the DATABASE_URL in .env.local
-   npx prisma generate
-   npx prisma db push
-   ```
-
-4. **Run the development server**
 ```bash
+npm install
+cp .env.example .env        # βάλτε τουλάχιστον DATABASE_URL
+npm run db:push             # δημιουργεί τους πίνακες
 npm run dev
-   ```
+```
 
-5. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
+Χωρίς κλειδιά Stripe/Vercel η πλατφόρμα δουλεύει κανονικά για development: η δημοσίευση είναι δωρεάν και τα sites
+σερβίρονται από την ίδια την πλατφόρμα στο `/s/<slug>`.
 
-## 🎯 Usage
+### Production (Vercel)
 
-### Template Selection
-1. Go to the Templates page
-2. Browse through the 8 available templates
-3. Click "Customize" on your preferred template
+| Μεταβλητή | Τι κάνει |
+| --- | --- |
+| `DATABASE_URL` | Postgres (π.χ. Neon) |
+| `NEXT_PUBLIC_APP_URL` | Το URL της πλατφόρμας, π.χ. `https://buildify.cy` |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | Μηνιαία τιμή συνδρομής |
+| `STRIPE_WEBHOOK_SECRET` | Webhook στο `https://<app>/api/stripe/webhook` με events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` |
+| `VERCEL_TOKEN`, `VERCEL_TEAM_ID` | Για να δημιουργούνται τα projects των πελατών |
+| `BLOB_READ_WRITE_TOKEN` | Ανέβασμα εικόνων από τον editor |
 
-### Customization
-1. Use the template selector dropdown to choose a template
-2. Customize colors, fonts, and content in the sidebar
-3. See real-time preview of your changes
-4. Save your customizations
-5. Publish your website
+Για το schema της βάσης σε production: `npm run db:migrate` (migrations στον φάκελο `drizzle/`).
 
-### Admin Management
-1. Access admin dashboards for each template
-2. Manage content, orders, bookings, etc.
-3. View analytics and performance metrics
-
-## 📁 Project Structure
+## Δομή
 
 ```
 src/
-├── components/          # Reusable UI components
-├── pages/              # Next.js pages and API routes
-│   ├── templates/      # Template pages
-│   ├── admin/          # Admin dashboards
-│   └── api/            # Backend API routes
-├── templates/          # Template-specific components
-├── shared/             # Shared utilities and configurations
-└── styles/             # Global styles and customization CSS
+  app/                  σελίδες πλατφόρμας (landing, templates, dashboard, editor) και API
+  blocks/               οι ενότητες (Hero, Menu, Pricing, Contact, ...) που χρησιμοποιούν όλα τα sites
+  site/                 layout (μενού/υποσέλιδο) και CSS των sites των πελατών
+  templates/            τα templates (περιεχόμενο + θέμα)
+  lib/
+    puck/config.tsx     ρύθμιση του editor
+    render.tsx          μετατροπή μιας σελίδας σε στατικό HTML (ίδιο για preview και deploy)
+    publish.ts          δημοσίευση / αναστολή
+    vercel.ts, stripe.ts
+    db/schema.ts        πίνακες βάσης
 ```
 
-## 🔧 API Endpoints
+### Νέο template
 
-Each template includes comprehensive API endpoints:
-- **CRUD Operations** - Create, Read, Update, Delete
-- **Authentication** - JWT-based security
-- **Data Validation** - Input validation and sanitization
-- **Error Handling** - Comprehensive error responses
+Προσθέστε ένα αρχείο στο `src/templates/` (δείτε το `restaurant.ts`) και καταχωρήστε το στο `src/templates/index.ts`.
 
-## 🎨 Customization System
+### Νέα ενότητα (block)
 
-The platform features a sophisticated customization system:
-- **Real-time Preview** - Instant visual feedback
-- **Debounced Updates** - Performance-optimized input handling
-- **Template Switching** - Seamless template transitions
-- **Persistent Storage** - Save and restore customizations
-- **Export Capabilities** - Download customized templates
-
-## 🚀 Deployment
-
-### Vercel (Recommended)
-1. Connect your GitHub repository to Vercel
-2. Set environment variables in Vercel dashboard
-3. Deploy automatically on every push
-
-### Manual Deployment
-1. Build the application: `npm run build`
-2. Start the production server: `npm start`
-3. Configure your hosting platform
-
-## 📊 Database Schema
-
-The application uses Prisma ORM with PostgreSQL:
-- **Multi-tenant Architecture** - Isolated data per client
-- **Template-specific Models** - Customized schemas for each template
-- **Relationships** - Proper foreign key relationships
-- **Migrations** - Version-controlled database changes
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Built with [Next.js](https://nextjs.org/)
-- Styled with [Tailwind CSS](https://tailwindcss.com/)
-- 3D animations powered by [Three.js](https://threejs.org/)
-- Icons by [Lucide](https://lucide.dev/)
-
-## 📞 Support
-
-For support, email support@buildify.com or create an issue in this repository.
-
----
-
-**Buildify** - Build beautiful websites with ease! 🎨✨
+Φτιάξτε ένα `ComponentConfig` στο `src/blocks/` και προσθέστε το στο `src/lib/puck/config.tsx`.
+Τα blocks πρέπει να είναι απλά components χωρίς hooks, γιατί αποδίδονται και ως στατικό HTML.
+Μετά τρέξτε `npm run site-css` (γίνεται αυτόματα σε `dev`/`build`).
