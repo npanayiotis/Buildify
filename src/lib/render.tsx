@@ -135,7 +135,9 @@ export async function renderPageHtml(input: RenderInput) {
 
   const root: Partial<RootProps> = data.root.props ?? {};
   const isHome = input.currentPath === "/";
-  const title = isHome ? input.theme.siteName : `${root.title || input.pageTitle} · ${input.theme.siteName}`;
+  // A custom SEO title on the home page is used as is (e.g. "Taverna Tolimani | Fish tavern in Larnaca").
+  const customHomeTitle = isHome && root.title && root.title !== input.pageTitle ? root.title : null;
+  const title = isHome ? (customHomeTitle ?? input.theme.siteName) : `${root.title || input.pageTitle} · ${input.theme.siteName}`;
   const description = root.description || input.theme.footer.tagline || "";
   const css = input.cssHref
     ? `<link rel="stylesheet" href="${escapeHtml(input.cssHref)}">`
