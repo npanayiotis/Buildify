@@ -17,6 +17,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@puckeditor/core": "^0.24.3",
     "@vercel/blob": "^3.0.0",
     "bcryptjs": "^3.0.3",
