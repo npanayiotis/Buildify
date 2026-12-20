@@ -53,6 +53,12 @@ npm run dev
 
 ### Production (Vercel)
 
+1. vercel.com → σύνδεση με GitHub → **Add New → Project** → εισαγωγή του repo → **Deploy**.
+2. Στο project: **Storage → Create Database → Neon (Postgres)** και σύνδεση με το project (ορίζει το `DATABASE_URL`).
+3. **Deployments → Redeploy**. Οι πίνακες της βάσης δημιουργούνται αυτόματα σε κάθε build (`scripts/migrate.mjs`).
+4. Προαιρετικά, πρόσθεσε τις υπόλοιπες μεταβλητές (Settings → Environment Variables) και κάνε ξανά Redeploy.
+
+
 | Μεταβλητή | Τι κάνει |
 | --- | --- |
 | `DATABASE_URL` | Postgres (π.χ. Neon) |

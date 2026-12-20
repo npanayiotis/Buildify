@@ -1,6 +1,10 @@
 /** Central place for environment configuration. */
 export const env = {
-  appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  // On Vercel the production address is known automatically, so NEXT_PUBLIC_APP_URL is only needed for a custom domain.
+  appUrl: (
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+  ).replace(/\/$/, ""),
   databaseUrl: process.env.DATABASE_URL,
   stripeSecretKey: process.env.STRIPE_SECRET_KEY,
   stripePriceId: process.env.STRIPE_PRICE_ID,
