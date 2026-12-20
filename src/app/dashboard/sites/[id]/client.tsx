@@ -25,14 +25,14 @@ export function PublishButton({ siteId, label }: { siteId: string; label: string
         <Rocket className="h-4 w-4" /> {pending ? "Δημοσίευση... (έως 1 λεπτό)" : label}
       </Button>
       {result?.ok ? (
-        <p className="mt-3 text-sm text-emerald-700">
+        <p className="mt-3 text-sm text-emerald-300">
           Η σελίδα είναι online:{" "}
           <a href={result.ok} target="_blank" rel="noreferrer" className="font-semibold underline">
             {result.ok}
           </a>
         </p>
       ) : null}
-      {result?.error ? <p className="mt-3 text-sm text-red-600">{result.error}</p> : null}
+      {result?.error ? <p className="mt-3 text-sm text-red-300">{result.error}</p> : null}
     </div>
   );
 }
@@ -45,9 +45,9 @@ export function DomainForm({ siteId, current }: { siteId: string; current: strin
       <Button type="submit" disabled={pending} variant="secondary" className="shrink-0">
         {pending ? "Σύνδεση..." : current ? "Αλλαγή" : "Σύνδεση domain"}
       </Button>
-      {state?.error ? <p className="text-sm text-red-600 sm:hidden">{state.error}</p> : null}
-      {state?.error ? <p className="hidden text-sm text-red-600 sm:block sm:self-center">{state.error}</p> : null}
-      {state?.ok ? <p className="text-sm text-emerald-700 sm:self-center">{state.ok}</p> : null}
+      {state?.error ? <p className="text-sm text-red-300 sm:hidden">{state.error}</p> : null}
+      {state?.error ? <p className="hidden text-sm text-red-300 sm:block sm:self-center">{state.error}</p> : null}
+      {state?.ok ? <p className="text-sm text-emerald-300 sm:self-center">{state.ok}</p> : null}
     </form>
   );
 }
@@ -60,8 +60,8 @@ export function RenameForm({ siteId, name }: { siteId: string; name: string }) {
       <Button type="submit" disabled={pending} variant="secondary" className="shrink-0">
         Αποθήκευση
       </Button>
-      {state?.ok ? <span className="text-sm text-emerald-700">{state.ok}</span> : null}
-      {state?.error ? <span className="text-sm text-red-600">{state.error}</span> : null}
+      {state?.ok ? <span className="text-sm text-emerald-300">{state.ok}</span> : null}
+      {state?.error ? <span className="text-sm text-red-300">{state.error}</span> : null}
     </form>
   );
 }

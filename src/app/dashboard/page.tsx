@@ -17,7 +17,7 @@ export default async function Dashboard() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight">Οι σελίδες μου</h1>
-          <p className="mt-1 text-zinc-500">Γεια σου{user.name ? `, ${user.name.split(" ")[0]}` : ""}! Εδώ είναι όλες οι ιστοσελίδες σου.</p>
+          <p className="mt-1 text-white/60">Γεια σου{user.name ? `, ${user.name.split(" ")[0]}` : ""}! Εδώ είναι όλες οι ιστοσελίδες σου.</p>
         </div>
         <ButtonLink href="/dashboard/new">
           <Plus className="h-4 w-4" /> Νέα σελίδα
@@ -26,11 +26,11 @@ export default async function Dashboard() {
 
       {list.length === 0 ? (
         <Card className="mt-10 flex flex-col items-center px-6 py-16 text-center">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-indigo-600">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-purple-500/15 text-purple-300">
             <Plus className="h-7 w-7" />
           </div>
           <h2 className="mt-5 font-display text-xl font-bold">Φτιάξτε την πρώτη σας σελίδα</h2>
-          <p className="mt-2 max-w-sm text-zinc-500">Διαλέξτε ένα template και αλλάξτε το όπως θέλετε. Είναι δωρεάν μέχρι να βγει online.</p>
+          <p className="mt-2 max-w-sm text-white/60">Διαλέξτε ένα template και αλλάξτε το όπως θέλετε. Είναι δωρεάν μέχρι να βγει online.</p>
           <ButtonLink href="/dashboard/new" className="mt-6">
             Επιλογή template
           </ButtonLink>
@@ -42,16 +42,16 @@ export default async function Dashboard() {
               <Link href={`/editor/${site.id}`}>
                 <PagePreview src={`/preview/${site.id}`} />
               </Link>
-              <div className="border-t border-zinc-100 p-5">
+              <div className="border-t border-white/10 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="truncate font-display text-lg font-bold">{site.name}</div>
                     {site.liveUrl && site.status === "live" ? (
-                      <a href={site.liveUrl} target="_blank" rel="noreferrer" className="mt-0.5 flex items-center gap-1 truncate text-sm text-indigo-600 hover:underline">
+                      <a href={site.liveUrl} target="_blank" rel="noreferrer" className="mt-0.5 flex items-center gap-1 truncate text-sm text-purple-300 hover:underline">
                         {site.liveUrl.replace(/^https?:\/\//, "")} <ExternalLink className="h-3 w-3 shrink-0" />
                       </a>
                     ) : (
-                      <div className="mt-0.5 text-sm text-zinc-400">Δεν έχει δημοσιευτεί ακόμα</div>
+                      <div className="mt-0.5 text-sm text-white/45">Δεν έχει δημοσιευτεί ακόμα</div>
                     )}
                   </div>
                   <SiteStatusBadge status={site.status} />

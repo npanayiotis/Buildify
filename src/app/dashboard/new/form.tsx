@@ -22,17 +22,17 @@ export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; in
             key={t.id}
             onClick={() => setSelected(t.id)}
             className={cn(
-              "relative overflow-hidden rounded-2xl border-2 bg-white text-left transition",
-              selected === t.id ? "border-indigo-600 shadow-lg shadow-indigo-100" : "border-transparent ring-1 ring-zinc-200 hover:ring-zinc-300",
+              "relative overflow-hidden rounded-2xl border-2 bg-white/[0.06] text-left transition",
+              selected === t.id ? "border-purple-500 shadow-lg shadow-purple-900/40" : "border-transparent ring-1 ring-white/15 hover:ring-white/15",
             )}
           >
             <PagePreview src={`/templates/${t.id}/view`} />
             <div className="p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-indigo-600">{t.category}</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-purple-300">{t.category}</div>
               <div className="mt-0.5 font-semibold">{t.name}</div>
             </div>
             {selected === t.id ? (
-              <span className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-indigo-600 text-white">
+              <span className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white">
                 <Check className="h-4 w-4" />
               </span>
             ) : null}
@@ -49,7 +49,7 @@ export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; in
           {pending ? "Δημιουργία..." : "Δημιουργία & επεξεργασία"}
         </Button>
       </Card>
-      {state?.error ? <p className="mt-3 text-sm text-red-600">{state.error}</p> : null}
+      {state?.error ? <p className="mt-3 text-sm text-red-300">{state.error}</p> : null}
     </form>
   );
 }

@@ -1,11 +1,98 @@
 @import "tailwindcss";
 @import "../site/theme.css";
 
+/* ------------------------------------------------------------------
+   Monderna brand: deep slate/purple backgrounds, blue -> purple -> pink
+   gradients, glass surfaces and glowing, floating light.
+   (Customer sites use their own theme from src/site/theme.css.)
+------------------------------------------------------------------- */
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-mn-blue: #3b82f6;
+  --color-mn-purple: #8b5cf6;
+  --color-mn-pink: #ec4899;
+  --color-mn-emerald: #10b981;
+  --color-mn-cyan: #06b6d4;
+  --color-mn-night: #0b0a1a;
+
+  --animate-gradient-shift: gradient-shift 6s ease infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-spin-reverse: spin-reverse 9s linear infinite;
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise: rise var(--rise-duration, 4s) ease-in-out infinite;
+
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(30px, -40px, 0) scale(1.08); }
+    66% { transform: translate3d(-25px, 20px, 0) scale(0.95); }
+  }
+  @keyframes spin-reverse {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(0) scale(0); }
+    50% { opacity: 1; transform: translateY(-50px) scale(1); }
+    100% { opacity: 0; transform: translateY(-100px) scale(0); }
+  }
 }
 
-body {
-  @apply bg-zinc-50 text-zinc-900 antialiased;
+@layer base {
+  ::selection {
+    background: rgb(139 92 246 / 0.45);
+  }
+}
+
+@layer components {
+  /* Signature background: slate -> purple -> slate */
+  .mn-bg {
+    background:
+      radial-gradient(60% 50% at 15% 10%, rgb(59 130 246 / 0.18), transparent 60%),
+      radial-gradient(50% 45% at 85% 20%, rgb(236 72 153 / 0.14), transparent 60%),
+      linear-gradient(135deg, #0f172a 0%, #3b0764 50%, #0f172a 100%);
+  }
+  .mn-gradient-text {
+    @apply bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent;
+    background-size: 200% auto;
+    animation: var(--animate-gradient-shift);
+  }
+  .mn-gradient {
+    @apply bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600;
+  }
+  .mn-glass {
+    @apply border border-white/15 bg-white/[0.07] backdrop-blur-md;
+  }
+  .mn-glass-hover {
+    @apply transition duration-300 hover:border-white/25 hover:bg-white/[0.12];
+  }
+  .mn-glow {
+    box-shadow: 0 0 40px -8px rgb(139 92 246 / 0.55);
+  }
+  /* Animated gradient border (wrap content in .mn-border > div) */
+  .mn-border {
+    @apply rounded-3xl p-px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #3b82f6);
+    background-size: 300% 300%;
+    animation: var(--animate-gradient-shift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

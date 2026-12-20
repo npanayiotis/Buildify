@@ -7,7 +7,7 @@ export const env = {
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
   vercelToken: process.env.VERCEL_TOKEN,
   vercelTeamId: process.env.VERCEL_TEAM_ID,
-  vercelProjectPrefix: process.env.VERCEL_PROJECT_PREFIX ?? "bf-",
+  vercelProjectPrefix: process.env.VERCEL_PROJECT_PREFIX ?? "mn-",
   blobToken: process.env.BLOB_READ_WRITE_TOKEN,
   priceLabel: process.env.NEXT_PUBLIC_PRICE_LABEL ?? "€15 / μήνα",
 };

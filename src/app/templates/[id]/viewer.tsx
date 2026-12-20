@@ -10,7 +10,7 @@ export function TemplateViewer({ id, pages }: { id: string; pages: { path: strin
   const src = `/templates/${id}/view${path === "/" ? "" : path}`;
   return (
     <>
-      <div className="flex shrink-0 items-center justify-between gap-3 overflow-x-auto border-b border-zinc-200 bg-white px-4 py-2">
+      <div className="flex shrink-0 items-center justify-between gap-3 overflow-x-auto border-b border-white/10 bg-white/[0.06] px-4 py-2">
         <div className="flex gap-1">
           {pages.map((p) => (
             <button
@@ -18,18 +18,18 @@ export function TemplateViewer({ id, pages }: { id: string; pages: { path: strin
               onClick={() => setPath(p.path)}
               className={cn(
                 "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium",
-                path === p.path ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100",
+                path === p.path ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white" : "text-white/70 hover:bg-white/5",
               )}
             >
               {p.title}
             </button>
           ))}
         </div>
-        <div className="flex gap-1 rounded-lg bg-zinc-100 p-1">
-          <button onClick={() => setMobile(false)} className={cn("rounded-md p-1.5", !mobile && "bg-white shadow-sm")} aria-label="Υπολογιστής">
+        <div className="flex gap-1 rounded-lg bg-white/5 p-1">
+          <button onClick={() => setMobile(false)} className={cn("rounded-md p-1.5", !mobile && "bg-white/20 shadow-sm")} aria-label="Υπολογιστής">
             <Monitor className="h-4 w-4" />
           </button>
-          <button onClick={() => setMobile(true)} className={cn("rounded-md p-1.5", mobile && "bg-white shadow-sm")} aria-label="Κινητό">
+          <button onClick={() => setMobile(true)} className={cn("rounded-md p-1.5", mobile && "bg-white/20 shadow-sm")} aria-label="Κινητό">
             <Smartphone className="h-4 w-4" />
           </button>
         </div>
@@ -39,7 +39,7 @@ export function TemplateViewer({ id, pages }: { id: string; pages: { path: strin
           key={src}
           src={src}
           title="Προεπισκόπηση template"
-          className={cn("h-full rounded-xl border border-zinc-200 bg-white shadow-xl transition-all", mobile ? "w-[390px]" : "w-full")}
+          className={cn("h-full rounded-xl border border-white/10 bg-white/[0.06] shadow-xl transition-all", mobile ? "w-[390px]" : "w-full")}
         />
       </div>
     </>

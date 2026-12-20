@@ -18,8 +18,8 @@ export default async function TemplateDetail({ params }: { params: Promise<{ id:
   const t = getTemplate(id);
   if (!t) notFound();
   return (
-    <div className="flex h-screen flex-col bg-zinc-100">
-      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4">
+    <div className="mn-bg flex h-screen flex-col">
+      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-white/10 bg-white/[0.06] px-4">
         <div className="flex items-center gap-4">
           <Logo />
           <ButtonLink href="/templates" variant="ghost" className="hidden sm:inline-flex">

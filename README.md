@@ -1,4 +1,4 @@
-# Buildify
+# Monderna
 
 Πλατφόρμα (SaaS) όπου ο πελάτης διαλέγει template, φτιάχνει τη δική του ιστοσελίδα με drag & drop,
 πληρώνει μηνιαία συνδρομή και η σελίδα του ανεβαίνει online με δικό του domain.
@@ -11,13 +11,20 @@
    Οι αλλαγές αποθηκεύονται αυτόματα.
 3. **Συνδρομή**: Stripe Checkout, μία συνδρομή ανά site. Με την πληρωμή το site δημοσιεύεται αυτόματα. Αν η συνδρομή ακυρωθεί,
    το site τίθεται σε αναστολή.
-4. **Deploy**: κάθε site γίνεται στατικό HTML και ανεβαίνει ως **ξεχωριστό project στο Vercel** (`bf-<slug>.vercel.app`),
+4. **Deploy**: κάθε site γίνεται στατικό HTML και ανεβαίνει ως **ξεχωριστό project στο Vercel** (`mn-<slug>.vercel.app`),
    με δυνατότητα για δικό του domain και αυτόματο SSL.
 5. **Φόρμες**: τα μηνύματα από τη φόρμα επικοινωνίας κάθε site εμφανίζονται στο dashboard του πελάτη.
 
+## Εμφάνιση
+
+Η πλατφόρμα κρατά το στιλ της Monderna: σκούρο φόντο από slate σε μωβ, gradient μπλε, μωβ και ροζ, γυάλινες κάρτες,
+φωτεινά σωματίδια και σφαίρες που αιωρούνται, κινούμενο gradient περίγραμμα και animations εμφάνισης (Motion).
+Τα χρώματα και τα animations βρίσκονται στο `src/app/globals.css` και στο `src/components/effects.tsx`.
+Τα sites των πελατών έχουν το δικό τους θέμα και δεν επηρεάζονται.
+
 ## Τεχνολογίες
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Puck editor · PostgreSQL + Drizzle ORM ·
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Puck editor · PostgreSQL + Drizzle ORM ·
 Stripe · Vercel API · Vercel Blob (εικόνες)
 
 ## Εγκατάσταση
@@ -37,7 +44,7 @@ npm run dev
 | Μεταβλητή | Τι κάνει |
 | --- | --- |
 | `DATABASE_URL` | Postgres (π.χ. Neon) |
-| `NEXT_PUBLIC_APP_URL` | Το URL της πλατφόρμας, π.χ. `https://buildify.cy` |
+| `NEXT_PUBLIC_APP_URL` | Το URL της πλατφόρμας, π.χ. `https://monderna.cy` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | Μηνιαία τιμή συνδρομής |
 | `STRIPE_WEBHOOK_SECRET` | Webhook στο `https://<app>/api/stripe/webhook` με events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` |
 | `VERCEL_TOKEN`, `VERCEL_TEAM_ID` | Για να δημιουργούνται τα projects των πελατών |

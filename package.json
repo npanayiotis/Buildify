@@ -1,5 +1,5 @@
 {
-  "name": "buildify",
+  "name": "monderna",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -24,6 +24,7 @@
     "drizzle-orm": "^0.45.4",
     "lucide": "^1.94.0",
     "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "pg": "^8.23.1",
     "react": "^19.3.1",

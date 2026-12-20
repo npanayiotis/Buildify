@@ -175,7 +175,7 @@ export function Editor(props: {
   if (!page || !session) return <div className="p-10">Δεν υπάρχουν σελίδες.</div>;
 
   return (
-    <div className="flex h-screen flex-col bg-white">
+    <div className="flex h-screen flex-col bg-white text-zinc-900">
       <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-3">
         <div className="flex min-w-0 items-center gap-2">
           <Link
@@ -211,7 +211,7 @@ export function Editor(props: {
           <button
             onClick={doPublish}
             disabled={publishing}
-            className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-60"
+            className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-purple-500/30 transition hover:shadow-purple-500/50 disabled:opacity-60"
           >
             {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
             {site.canPublish ? "Δημοσίευση" : "Δημοσίευση..."}
