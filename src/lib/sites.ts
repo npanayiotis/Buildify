@@ -7,6 +7,8 @@ import { normalizeTheme } from "@/lib/theme";
 import type { NavPage, SiteTheme } from "@/lib/types";
 import { randomSuffix, slugify } from "@/lib/utils";
 import { getTemplate } from "@/templates";
+import { env } from "@/lib/env";
+import { planFor } from "@/lib/plans";
 
 export async function getOwnedSite(userId: string, siteId: string): Promise<Site> {
   const site = await db.query.sites.findFirst({ where: and(eq(sites.id, siteId), eq(sites.userId, userId)) });
@@ -18,8 +20,23 @@ export async function listPages(siteId: string): Promise<Page[]> {
   return db.select().from(pages).where(eq(pages.siteId, siteId)).orderBy(asc(pages.position), asc(pages.path));
 }
 
-export function navFrom(list: Pick<Page, "path" | "title">[]): NavPage[] {
-  return list.map((p) => ({ path: p.path, title: p.title }));
+/** Menu entries: every page the customer hasn't hidden from the menu. */
+export function navFrom(list: Pick<Page, "path" | "title" | "showInNav">[]): NavPage[] {
+  return list.filter((p) => p.showInNav !== false).map((p) => ({ path: p.path, title: p.title }));
+}
+
+/** Plan-dependent extras for rendering a site. Analytics only go on published pages. */
+export function siteExtras(site: Site, published: boolean) {
+  const plan = planFor(site.plan);
+  return {
+    features: { badge: !plan.removeBadge, whatsapp: plan.whatsapp, badgeUrl: env.appUrl },
+    analytics: published && plan.analytics ? { gaId: site.settings?.gaId, metaPixelId: site.settings?.metaPixelId } : undefined,
+  };
+}
+
+export function sitemapXml(baseUrl: string, paths: string[]) {
+  const urls = paths.map((p) => `<url><loc>${baseUrl}${p === "/" ? "/" : p}</loc></url>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
 }
 
 export function siteTheme(site: Site): SiteTheme {

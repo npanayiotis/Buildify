@@ -4,6 +4,7 @@ import { alignField, anchorField, backgroundField, columnsField, imageField, lin
 import {
   ArrowRight, Background, Button, Check, Clock, Container, Img, Section, SectionHeading, meta, siteHref,
 } from "./ui";
+import { siteText } from "@/site/strings";
 
 /* ------------------------------------------------------------------ */
 
@@ -162,9 +163,9 @@ export const Gallery: ComponentConfig<GalleryProps> = {
       <Section id={anchor} background={background}>
         <Container>
           <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
-          <div className={cn("grid grid-cols-1 gap-4", cols)}>
+          <div className={cn("grid grid-cols-1 gap-4", cols)} data-bf-gallery>
             {images?.map((img, i) => (
-              <figure key={i} className="group relative overflow-hidden rounded-site">
+              <figure key={i} className="group relative cursor-zoom-in overflow-hidden rounded-site">
                 <Img src={img.url} alt={img.caption} className={cn("w-full transition duration-500 group-hover:scale-105", ratio)} />
                 {img.caption ? (
                   <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-sm font-medium text-white">
@@ -230,7 +231,7 @@ export const Testimonials: ComponentConfig<TestimonialsProps> = {
           {items?.map((t, i) => (
             <figure key={i} className="bf-card flex flex-col rounded-site p-7">
               {t.rating ? (
-                <div className="bf-stars mb-4 text-lg tracking-widest" aria-label={`${t.rating} αστέρια`}>
+                <div className="bf-stars mb-4 text-lg tracking-widest" aria-label={`${t.rating}/5`}>
                   {"★".repeat(Math.max(0, Math.min(5, t.rating)))}
                 </div>
               ) : null}
@@ -675,7 +676,9 @@ export const Schedule: ComponentConfig<ScheduleProps> = {
     background: "default",
     anchor: "",
   },
-  render: ({ eyebrow, title, subtitle, rows, background, anchor }) => (
+  render: ({ eyebrow, title, subtitle, rows, background, anchor, puck }) => {
+    const lang = meta(puck).lang;
+    return (
     <Section id={anchor} background={background}>
       <Container className="max-w-4xl">
         <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
@@ -683,10 +686,10 @@ export const Schedule: ComponentConfig<ScheduleProps> = {
           <table className="w-full text-left text-[15px]">
             <thead className="bf-table-head">
               <tr>
-                <th className="px-5 py-3.5 font-semibold">Ημέρα</th>
-                <th className="px-5 py-3.5 font-semibold">Ώρα</th>
-                <th className="px-5 py-3.5 font-semibold">Τι</th>
-                <th className="hidden px-5 py-3.5 font-semibold sm:table-cell">Πληροφορίες</th>
+                <th className="px-5 py-3.5 font-semibold">{siteText(lang, "day")}</th>
+                <th className="px-5 py-3.5 font-semibold">{siteText(lang, "time")}</th>
+                <th className="px-5 py-3.5 font-semibold">{siteText(lang, "what")}</th>
+                <th className="hidden px-5 py-3.5 font-semibold sm:table-cell">{siteText(lang, "info")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -703,5 +706,6 @@ export const Schedule: ComponentConfig<ScheduleProps> = {
         </div>
       </Container>
     </Section>
-  ),
+    );
+  },
 };

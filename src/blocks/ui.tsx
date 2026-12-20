@@ -42,6 +42,8 @@ export function meta(puck?: PuckContext): SiteMetadata {
     formEndpoint: m.formEndpoint,
     editing: puck?.isEditing ?? m.editing,
     heroOverlay: m.heroOverlay,
+    lang: m.lang ?? "el",
+    features: m.features,
   };
 }
 

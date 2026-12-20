@@ -4,9 +4,12 @@ import { logout } from "@/app/(auth)/actions";
 import { GlowOrbs } from "@/components/effects";
 import { Logo } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { getT } from "@/lib/i18n/server";
+import { LanguageSwitcher } from "@/components/i18n";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/dashboard");
+  const t = await getT();
   return (
     <div className="mn-bg relative isolate min-h-screen">
       <GlowOrbs className="opacity-60" />
@@ -16,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <Logo />
             <nav className="hidden gap-1 sm:flex">
               <Link href="/dashboard" className="rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5">
-                Οι σελίδες μου
+                {t("Οι σελίδες μου")}
               </Link>
               <Link href="/templates" className="rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5">
                 Templates
@@ -24,10 +27,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </nav>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-white/60 sm:block">{user.email}</span>
+            <LanguageSwitcher />
+            <span className="hidden text-sm text-white/60 md:block">{user.email}</span>
             <form action={logout}>
-              <button className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/5" title="Αποσύνδεση">
-                <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Έξοδος</span>
+              <button className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/5" title={t("Αποσύνδεση")}>
+                <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">{t("Έξοδος")}</span>
               </button>
             </form>
           </div>

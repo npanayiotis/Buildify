@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { FieldLabel } from "@puckeditor/core";
+import { useT } from "@/components/i18n";
 
 type Props = {
   name: string;
@@ -16,6 +17,7 @@ const inputClass =
 
 /** URL input plus upload button and thumbnail. */
 export function ImageInput({ value, onChange, readOnly, field }: Props) {
+  const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,17 +30,17 @@ export function ImageInput({ value, onChange, readOnly, field }: Props) {
       body.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Αποτυχία ανεβάσματος");
+      if (!res.ok) throw new Error(json.error ?? t("Αποτυχία ανεβάσματος"));
       onChange(json.url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Αποτυχία ανεβάσματος");
+      setError(e instanceof Error ? e.message : t("Αποτυχία ανεβάσματος"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <FieldLabel label={field.label ?? "Εικόνα"} el="div">
+    <FieldLabel label={field.label ?? t("Εικόνα")} el="div">
       <div className="space-y-2">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -58,7 +60,7 @@ export function ImageInput({ value, onChange, readOnly, field }: Props) {
             onClick={() => fileRef.current?.click()}
             className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
           >
-            {busy ? "Ανέβασμα..." : "Ανέβασμα εικόνας"}
+            {busy ? t("Ανέβασμα...") : t("Ανέβασμα εικόνας")}
           </button>
           {value ? (
             <button
@@ -67,7 +69,7 @@ export function ImageInput({ value, onChange, readOnly, field }: Props) {
               onClick={() => onChange("")}
               className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs text-zinc-700 hover:bg-zinc-50"
             >
-              Αφαίρεση
+              {t("Αφαίρεση")}
             </button>
           ) : null}
         </div>
@@ -89,8 +91,9 @@ export function ImageInput({ value, onChange, readOnly, field }: Props) {
 }
 
 export function ColorInput({ value, onChange, readOnly, field }: Props) {
+  const t = useT();
   return (
-    <FieldLabel label={field.label ?? "Χρώμα"} el="div">
+    <FieldLabel label={field.label ?? t("Χρώμα")} el="div">
       <div className="flex items-center gap-2">
         <input
           type="color"

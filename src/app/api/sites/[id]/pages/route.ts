@@ -4,18 +4,41 @@ import { json, ownedSiteOrError } from "@/lib/api";
 import { db, pages } from "@/lib/db";
 import { normalizePath, randomSuffix } from "@/lib/utils";
 import { presetContent } from "@/templates/presets";
+import { planFor } from "@/lib/plans";
+import { getT } from "@/lib/i18n/server";
 
 const schema = z.object({
   title: z.string().trim().min(1).max(60),
   preset: z.string().default("blank"),
 });
 
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const res = await ownedSiteOrError((await params).id);
+  if ("error" in res) return res.error;
+  const list = await db
+    .select({ id: pages.id, path: pages.path, title: pages.title, showInNav: pages.showInNav, position: pages.position })
+    .from(pages)
+    .where(eq(pages.siteId, res.site.id))
+    .orderBy(pages.position);
+  return json({ pages: list });
+}
+
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const res = await ownedSiteOrError((await params).id);
   if ("error" in res) return res.error;
+  const t = await getT();
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return json({ error: "Γράψτε έναν τίτλο σελίδας." }, 400);
+  if (!parsed.success) return json({ error: t("Γράψτε έναν τίτλο σελίδας.") }, 400);
   const { title, preset } = parsed.data;
+
+  const plan = planFor(res.site.plan);
+  const existing = await db.select({ id: pages.id }).from(pages).where(eq(pages.siteId, res.site.id));
+  if (existing.length >= plan.maxPages) {
+    return json(
+      { error: t("Το πακέτο {plan} επιτρέπει έως {max} σελίδες. Αναβαθμίστε το πακέτο για περισσότερες.", { plan: plan.name, max: plan.maxPages }) },
+      403,
+    );
+  }
 
   let path = normalizePath(title);
   if (path === "/") path = `/page-${randomSuffix(4)}`;
@@ -26,6 +49,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const [page] = await db
     .insert(pages)
     .values({ siteId: res.site.id, path, title, position: (last ?? 0) + 1, draft: presetContent(preset, title) })
-    .returning({ id: pages.id, path: pages.path, title: pages.title });
+    .returning({ id: pages.id, path: pages.path, title: pages.title, showInNav: pages.showInNav });
   return json({ page });
 }

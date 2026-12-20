@@ -9,6 +9,8 @@ export const medical: Template = {
   description: "Φιλικό και αξιόπιστο template για ιατρεία, οδοντιατρεία και φυσιοθεραπευτήρια.",
   theme: {
     siteName: "Ιατρείο Δρ. Σοφίας Ανδρέου",
+    language: "el",
+    announcement: {},
     brand: "#0d9488",
     accent: "#0ea5e9",
     mode: "light",

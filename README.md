@@ -15,17 +15,47 @@
    με δυνατότητα για δικό του domain και αυτόματο SSL.
 5. **Φόρμες**: τα μηνύματα από τη φόρμα επικοινωνίας κάθε site εμφανίζονται στο dashboard του πελάτη.
 
-## Monderna AI (βοηθός)
+## Πακέτα συνδρομής
 
-Αιωρούμενο chat σε όλη την πλατφόρμα (αρχική, dashboard, editor) που απαντά με Claude της Anthropic σε πραγματικό χρόνο.
-Ξέρει πώς δουλεύει η πλατφόρμα (ο οδηγός φτιάχνεται αυτόματα από τα πραγματικά templates και blocks) και, αν ο χρήστης
-είναι συνδεδεμένος, βλέπει τα sites του (κατάσταση, σελίδες, domain, συνδρομή, αδιάβαστα μηνύματα), ώστε να δίνει
-συγκεκριμένες οδηγίες με συνδέσμους. Βοηθά και στη συγγραφή κειμένων. Δεν αλλάζει τίποτα μόνος του.
+Τρία πακέτα ανά ιστοσελίδα (`src/lib/plans.ts`), με όρια που ελέγχει ο server:
 
-- `ANTHROPIC_API_KEY`: χωρίς αυτό το κουμπί του βοηθού δεν εμφανίζεται.
-- `MONDERNA_AI_MODEL` (προεπιλογή `claude-haiku-5-5`, γρήγορο και φθηνό), `SUPPORT_EMAIL` (προαιρετικό).
-- Όριο: 40 μηνύματα / 10 λεπτά ανά χρήστη, 12 για επισκέπτες (στη μνήμη του server).
-- Κώδικας: `src/lib/assistant.ts` (οδηγίες και πλαίσιο), `src/app/api/assistant/route.ts`, `src/components/assistant.tsx`.
+| | Basic | Pro | Business |
+| --- | --- | --- | --- |
+| Τιμή (προεπιλογή) | €15 | €20 | €25 |
+| Σελίδες | 5 | 20 | απεριόριστες |
+| Δικό σας domain | – | ✓ | ✓ |
+| Σήμα «Φτιαγμένο με Monderna» | ✓ | – | – |
+| Google Analytics / Meta Pixel | – | ✓ | ✓ |
+| Κουμπί WhatsApp | – | ✓ | ✓ |
+| Email για κάθε μήνυμα (Resend) | – | – | ✓ |
+| Εξαγωγή μηνυμάτων σε CSV | – | – | ✓ |
+
+Στο Stripe φτιάξτε 3 μηνιαίες τιμές και βάλτε τα ids στο `STRIPE_PRICE_BASIC`, `STRIPE_PRICE_PRO` και `STRIPE_PRICE_BUSINESS`.
+Η αλλαγή πακέτου γίνεται από τη σελίδα διαχείρισης του site, με αναλογική χρέωση, και η σελίδα ξαναδημοσιεύεται αυτόματα.
+Χωρίς Stripe (development) η αλλαγή πακέτου γίνεται χωρίς πληρωμή.
+
+## Γλώσσες (ΕΛ / EN)
+
+Όλη η πλατφόρμα και ο editor υπάρχουν σε Ελληνικά και Αγγλικά. Η αρχική γλώσσα επιλέγεται από τη γλώσσα του browser και
+αλλάζει από το κουμπί ΕΛ/EN.
+- Τα ελληνικά κείμενα είναι τα κλειδιά: `t("Αποθήκευση")`. Τα αγγλικά είναι στο `src/lib/i18n/en.ts`.
+- Το `npm run i18n:check` αποτυγχάνει αν κάποιο κείμενο δεν έχει μετάφραση.
+- Κάθε site πελάτη έχει τη δική του γλώσσα (πάνελ «Σελίδα» → «Γλώσσα σελίδας») για τα αυτόματα κείμενα (φόρμα, μενού, υποσέλιδο).
+
+## Chatbot βοήθειας
+
+Αιωρούμενο chat σε όλη την πλατφόρμα, χωρίς AI και χωρίς κόστος. Απαντά από βάση γνώσεων με 44 θέματα σε ελληνικά και αγγλικά
+(`src/lib/chatbot/kb.ts`). Καταλαβαίνει ελληνικά με ή χωρίς τόνους, greeklish και αγγλικά (`src/lib/chatbot/match.ts`),
+προτείνει σχετικές ερωτήσεις και, αν δεν βρει απάντηση, δίνει το `SUPPORT_EMAIL`.
+Για νέα ερώτηση προσθέτετε μία εγγραφή στο `kb.ts`.
+
+## Λειτουργίες στα sites των πελατών
+
+- 22 ενότητες, όλες επεξεργάσιμες: hero, κείμενα, μορφοποιημένο κείμενο, εικόνα, γκαλερί με μεγέθυνση, μενού/τιμοκατάλογος,
+  πακέτα, ωράριο, πρόγραμμα, ομάδα, κριτικές, λογότυπα, βήματα, βίντεο, συχνές ερωτήσεις, επικοινωνία με χάρτη κ.ά.
+- Φόρμες με επιπλέον πεδία (ημερομηνία, ώρα, αριθμός, επιλογές) για κρατήσεις και ραντεβού. Τα αιτήματα εμφανίζονται στο dashboard.
+- Ανέβασμα φωτογραφιών: στο Vercel Blob αν υπάρχει `BLOB_READ_WRITE_TOKEN`, αλλιώς στη βάση (`/media/<id>`), οπότε δουλεύει πάντα.
+- Μπάρα ανακοίνωσης, κουμπί WhatsApp, σελίδες κρυφές από το μενού, sitemap.xml και robots.txt, τίτλος/περιγραφή για Google ανά σελίδα.
 
 ## Εμφάνιση
 
@@ -36,7 +66,7 @@
 
 ## Τεχνολογίες
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Puck editor · PostgreSQL + Drizzle ORM ·
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Puck editor (με ελληνικό περιβάλλον) · PostgreSQL + Drizzle ORM ·
 Stripe · Vercel API · Vercel Blob (εικόνες)
 
 ## Εγκατάσταση
@@ -63,10 +93,12 @@ npm run dev
 | --- | --- |
 | `DATABASE_URL` | Postgres (π.χ. Neon) |
 | `NEXT_PUBLIC_APP_URL` | Το URL της πλατφόρμας, π.χ. `https://monderna.cy` |
-| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | Μηνιαία τιμή συνδρομής |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_BASIC/PRO/BUSINESS` | Οι τρεις μηνιαίες τιμές |
 | `STRIPE_WEBHOOK_SECRET` | Webhook στο `https://<app>/api/stripe/webhook` με events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` |
 | `VERCEL_TOKEN`, `VERCEL_TEAM_ID` | Για να δημιουργούνται τα projects των πελατών |
-| `BLOB_READ_WRITE_TOKEN` | Ανέβασμα εικόνων από τον editor |
+| `BLOB_READ_WRITE_TOKEN` | Προαιρετικό: εικόνες στο Vercel Blob αντί για τη βάση |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Email ειδοποιήσεις μηνυμάτων (Business) |
+| `SUPPORT_EMAIL` | Email υποστήριξης που δείχνει το chatbot |
 
 Για το schema της βάσης σε production: `npm run db:migrate` (migrations στον φάκελο `drizzle/`).
 

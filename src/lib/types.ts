@@ -13,6 +13,7 @@ export type SocialLinks = {
 /** Site-wide settings, edited from the editor's "Theme" panel. */
 export type SiteTheme = {
   siteName: string;
+  language: "el" | "en";
   logoUrl?: string;
   brand: string; // hex
   accent: string; // hex
@@ -25,6 +26,8 @@ export type SiteTheme = {
     ctaLabel?: string;
     ctaLink?: string;
   };
+  announcement: { text?: string; link?: string };
+  whatsapp?: string; // number with country code, digits only
   footer: {
     tagline?: string;
     address?: string;
@@ -46,4 +49,7 @@ export type SiteMetadata = {
   editing?: boolean;
   /** True when the page starts with a full-image hero, so a transparent header can sit on top. */
   heroOverlay?: boolean;
+  lang?: "el" | "en";
+  /** Plan-dependent extras shown by the site layout. */
+  features?: { badge: boolean; whatsapp: boolean; badgeUrl?: string };
 };

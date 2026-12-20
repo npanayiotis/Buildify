@@ -51,6 +51,19 @@
       var(--bf-bg);
   }
 
+  /* Rich text */
+  .bf-prose { font-size: 1.075rem; line-height: 1.75; }
+  .bf-prose > * + * { margin-top: 1em; }
+  .bf-prose h1, .bf-prose h2 { font-size: 2rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+  .bf-prose h3 { font-size: 1.45rem; font-weight: 700; }
+  .bf-prose h4 { font-size: 1.2rem; font-weight: 600; }
+  .bf-prose ul { list-style: disc; padding-left: 1.4em; }
+  .bf-prose ol { list-style: decimal; padding-left: 1.4em; }
+  .bf-prose a { color: var(--bf-brand); text-decoration: underline; }
+  .bf-prose blockquote { border-left: 3px solid var(--bf-brand); padding-left: 1em; color: var(--bf-muted); font-style: italic; }
+  .bf-prose hr { border-color: var(--bf-line); }
+  .bf-on-color .bf-prose a { color: inherit; }
+
   /* Sections with a colored or dark background */
   .bf-on-color .bf-muted, .bf-on-color .bf-eyebrow, .bf-on-color .bf-price, .bf-on-color .bf-link { color: inherit; opacity: 0.82; }
   .bf-on-color .bf-card { background: rgb(255 255 255 / 0.07); border-color: rgb(255 255 255 / 0.16); }

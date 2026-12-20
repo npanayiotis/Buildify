@@ -2,7 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { getUser } from "@/lib/auth";
 import { db, sites } from "@/lib/db";
 import { renderPageHtml } from "@/lib/render";
-import { listPages, navFrom, siteTheme } from "@/lib/sites";
+import { listPages, navFrom, siteExtras, siteTheme } from "@/lib/sites";
+import { getT } from "@/lib/i18n/server";
 
 /** Owner-only preview of the draft (unpublished) content. */
 export async function GET(_req: Request, { params }: { params: Promise<{ siteId: string; path?: string[] }> }) {
@@ -15,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ siteId:
   const list = await listPages(site.id);
   const current = path?.length ? `/${path.join("/")}` : "/";
   const page = list.find((p) => p.path === current);
-  if (!page) return new Response("Η σελίδα δεν βρέθηκε", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (!page) return new Response((await getT())("Η σελίδα δεν βρέθηκε."), { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
   const html = await renderPageHtml({
     theme: siteTheme(site),
@@ -25,7 +26,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ siteId:
     currentPath: current,
     basePath: `/preview/${site.id}`,
     siteId: site.id,
-    banner: "Προεπισκόπηση · οι αλλαγές δεν έχουν δημοσιευτεί",
+    banner: (await getT())("Προεπισκόπηση · οι αλλαγές δεν έχουν δημοσιευτεί"),
+    ...siteExtras(site, false),
   });
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }

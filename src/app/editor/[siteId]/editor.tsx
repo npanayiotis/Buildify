@@ -11,18 +11,25 @@ import { puckConfig, splitTheme, startsWithImageHero, withTheme } from "@/lib/pu
 import type { SiteMetadata, SiteTheme } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PAGE_PRESETS } from "@/templates/page-presets";
+import { useLocale, useT } from "@/components/i18n";
+import { localizeConfig } from "@/lib/puck/localize";
+import { PUCK_EL } from "@/lib/puck/dictionary-el";
 
-type EditorPage = { id: string; path: string; title: string; draft: Data };
+type EditorPage = { id: string; path: string; title: string; showInNav: boolean; draft: Data };
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 export function Editor(props: {
-  site: { id: string; name: string; status: string; liveUrl: string | null; canPublish: boolean };
+  site: { id: string; name: string; status: string; liveUrl: string | null; canPublish: boolean; maxPages: number };
+  features: SiteMetadata["features"];
   theme: SiteTheme;
   pages: EditorPage[];
   initialPageId?: string;
 }) {
   const { site } = props;
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
+  const config = useMemo(() => (locale === "en" ? localizeConfig(puckConfig, t) : puckConfig), [locale, t]);
   const [pages, setPages] = useState(props.pages);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -41,6 +48,7 @@ export function Editor(props: {
     return first ? { pageId: first.id, data: withTheme(first.draft, props.theme, first.title) } : null;
   });
   const [heroOverlay, setHeroOverlay] = useState(() => (session ? startsWithImageHero(session.data) : false));
+  const [siteLang, setSiteLang] = useState(props.theme.language);
   const pageId = session?.pageId;
   const page = pages.find((p) => p.id === pageId);
 
@@ -62,23 +70,24 @@ export function Editor(props: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ data: pending.data }),
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Η αποθήκευση απέτυχε");
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? t("Η αποθήκευση απέτυχε"));
       setSaveState(pendingRef.current ? "dirty" : "saved");
       setSaveError(null);
       return true;
     } catch (e) {
       pendingRef.current ??= pending; // retry on next change / action
       setSaveState("error");
-      setSaveError(e instanceof Error ? e.message : "Η αποθήκευση απέτυχε");
+      setSaveError(e instanceof Error ? e.message : t("Η αποθήκευση απέτυχε"));
       return false;
     }
-  }, [site.id]);
+  }, [site.id, t]);
 
   const onChange = useCallback(
     (data: Data) => {
       if (!page) return;
       const { page: pageData, theme } = splitTheme(data);
       themeRef.current = theme;
+      setSiteLang(theme.language);
       draftsRef.current.set(page.id, pageData);
       setHeroOverlay(startsWithImageHero(data));
       pendingRef.current = { pageId: page.id, data };
@@ -101,12 +110,14 @@ export function Editor(props: {
     () => ({
       siteId: site.id,
       basePath: "",
-      pages: pages.map((p) => ({ path: p.path, title: p.title })),
+      pages: pages.filter((p) => p.showInNav).map((p) => ({ path: p.path, title: p.title })),
       currentPath: page?.path ?? "/",
       editing: true,
       heroOverlay,
+      features: props.features,
+      lang: siteLang,
     }),
-    [site.id, pages, page?.path, heroOverlay],
+    [site.id, pages, page?.path, heroOverlay, props.features, siteLang],
   );
 
   async function switchPage(id: string) {
@@ -127,7 +138,7 @@ export function Editor(props: {
       body: JSON.stringify({ title, preset }),
     });
     const json = await res.json();
-    if (!res.ok) return alert(json.error ?? "Δεν ήταν δυνατή η δημιουργία σελίδας");
+    if (!res.ok) return alert(json.error ?? t("Δεν ήταν δυνατή η δημιουργία σελίδας"));
     // Fetch the new page's starting content from the preset on the server.
     const created: EditorPage = { ...json.page, draft: null as unknown as Data };
     const full = await fetch(`/api/sites/${site.id}/pages/${created.id}`).then((r) => r.json());
@@ -144,20 +155,31 @@ export function Editor(props: {
       body: JSON.stringify({ title, path: pages.find((p) => p.id === id)?.path === "/" ? undefined : title }),
     });
     const json = await res.json();
-    if (!res.ok) return alert(json.error ?? "Η μετονομασία απέτυχε");
+    if (!res.ok) return alert(json.error ?? t("Η μετονομασία απέτυχε"));
     setPages((ps) => ps.map((p) => (p.id === id ? { ...p, ...json.page } : p)));
   }
 
   async function deletePage(id: string) {
     const target = pages.find((p) => p.id === id);
     if (!target || target.path === "/") return;
-    if (!confirm(`Διαγραφή της σελίδας "${target.title}";`)) return;
+    if (!confirm(t("Διαγραφή της σελίδας «{title}»;", { title: target.title }))) return;
     if (pendingRef.current?.pageId === id) pendingRef.current = null;
     const res = await fetch(`/api/sites/${site.id}/pages/${id}`, { method: "DELETE" });
-    if (!res.ok) return alert("Η διαγραφή απέτυχε");
+    if (!res.ok) return alert(t("Η διαγραφή απέτυχε"));
     draftsRef.current.delete(id);
     setPages((ps) => ps.filter((p) => p.id !== id));
     openPage(pages[0]);
+  }
+
+  async function toggleNav(id: string, show: boolean) {
+    const set = (value: boolean) => setPages((ps) => ps.map((p) => (p.id === id ? { ...p, showInNav: value } : p)));
+    set(show); // optimistic
+    const res = await fetch(`/api/sites/${site.id}/pages/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ showInNav: show }),
+    }).catch(() => null);
+    if (!res?.ok) set(!show);
   }
 
   function doPublish() {
@@ -172,7 +194,7 @@ export function Editor(props: {
     });
   }
 
-  if (!page || !session) return <div className="p-10">Δεν υπάρχουν σελίδες.</div>;
+  if (!page || !session) return <div className="p-10">{t("Δεν υπάρχουν σελίδες.")}</div>;
 
   return (
     <div className="flex h-screen flex-col bg-white text-zinc-900">
@@ -194,6 +216,8 @@ export function Editor(props: {
             onAdd={addPage}
             onRename={renamePage}
             onDelete={deletePage}
+            onToggleNav={toggleNav}
+            maxPages={site.maxPages}
           />
         </div>
 
@@ -206,7 +230,7 @@ export function Editor(props: {
             onClick={() => void flush()}
             className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50 sm:flex"
           >
-            <Eye className="h-4 w-4" /> Προεπισκόπηση
+            <Eye className="h-4 w-4" /> {t("Προεπισκόπηση")}
           </a>
           <button
             onClick={doPublish}
@@ -214,7 +238,7 @@ export function Editor(props: {
             className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-purple-500/30 transition hover:shadow-purple-500/50 disabled:opacity-60"
           >
             {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
-            {site.canPublish ? "Δημοσίευση" : "Δημοσίευση..."}
+            {site.canPublish ? t("Δημοσίευση") : t("Δημοσίευση...")}
           </button>
         </div>
       </div>
@@ -228,7 +252,7 @@ export function Editor(props: {
         >
           {publishMsg.ok ? (
             <span>
-              Η σελίδα δημοσιεύτηκε!{" "}
+              {t("Η σελίδα δημοσιεύτηκε!")}{" "}
               <a href={publishMsg.ok} target="_blank" rel="noreferrer" className="font-semibold underline">
                 {publishMsg.ok}
               </a>
@@ -245,7 +269,8 @@ export function Editor(props: {
       <div className="min-h-0 flex-1">
         <Puck
           key={page.id}
-          config={puckConfig}
+          config={config}
+          dictionary={locale === "el" ? PUCK_EL : undefined}
           data={session.data}
           metadata={metadata}
           onChange={onChange}
@@ -261,10 +286,11 @@ export function Editor(props: {
 }
 
 function SaveIndicator({ state, error, onRetry }: { state: SaveState; error: string | null; onRetry: () => void }) {
+  const t = useT();
   if (state === "error") {
     return (
       <button onClick={onRetry} title={error ?? ""} className="flex items-center gap-1.5 text-sm font-medium text-red-600">
-        <TriangleAlert className="h-4 w-4" /> Δεν αποθηκεύτηκε · ξανά
+        <TriangleAlert className="h-4 w-4" /> {t("Δεν αποθηκεύτηκε · ξανά")}
       </button>
     );
   }
@@ -272,11 +298,11 @@ function SaveIndicator({ state, error, onRetry }: { state: SaveState; error: str
     <span className="hidden items-center gap-1.5 text-sm text-zinc-500 md:flex">
       {state === "saved" ? (
         <>
-          <Check className="h-4 w-4 text-emerald-600" /> Αποθηκεύτηκε
+          <Check className="h-4 w-4 text-emerald-600" /> {t("Αποθηκεύτηκε")}
         </>
       ) : (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" /> Αποθήκευση...
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Αποθήκευση...")}
         </>
       )}
     </span>
@@ -290,7 +316,10 @@ function PageMenu(props: {
   onAdd: (title: string, preset: string) => Promise<void>;
   onRename: (id: string, title: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onToggleNav: (id: string, show: boolean) => Promise<void>;
+  maxPages: number;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"list" | "add" | "rename">("list");
   const [title, setTitle] = useState("");
@@ -334,7 +363,7 @@ function PageMenu(props: {
         <div className="absolute left-0 top-11 z-50 w-80 rounded-xl border border-zinc-200 bg-white p-2 shadow-2xl">
           {mode === "list" ? (
             <>
-              <div className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">Σελίδες</div>
+              <div className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t("Σελίδες")} <span className="font-normal normal-case">({props.pages.length}/{props.maxPages >= 100 ? "∞" : props.maxPages})</span></div>
               {props.pages.map((p) => (
                 <button
                   key={p.id}
@@ -348,12 +377,15 @@ function PageMenu(props: {
                   )}
                 >
                   <span className="font-medium">{p.title}</span>
-                  <span className="font-mono text-xs text-zinc-400">{p.path}</span>
+                  <span className="flex items-center gap-2 font-mono text-xs text-zinc-400">
+                    {!p.showInNav ? <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-500">{t("κρυφή")}</span> : null}
+                    {p.path}
+                  </span>
                 </button>
               ))}
               <div className="mt-2 grid grid-cols-2 gap-1 border-t border-zinc-100 pt-2">
                 <button onClick={() => setMode("add")} className="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100">
-                  <FilePlus2 className="h-4 w-4" /> Νέα σελίδα
+                  <FilePlus2 className="h-4 w-4" /> {t("Νέα σελίδα")}
                 </button>
                 <button
                   onClick={() => {
@@ -362,8 +394,17 @@ function PageMenu(props: {
                   }}
                   className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100"
                 >
-                  Μετονομασία
+                  {t("Μετονομασία")}
                 </button>
+                <label className="col-span-2 flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100">
+                  {t("Εμφάνιση στο μενού")}
+                  <input
+                    type="checkbox"
+                    checked={props.current.showInNav}
+                    onChange={(e) => void props.onToggleNav(props.current.id, e.target.checked)}
+                    className="h-4 w-4 accent-purple-600"
+                  />
+                </label>
                 {props.current.path !== "/" ? (
                   <button
                     onClick={() => {
@@ -372,7 +413,7 @@ function PageMenu(props: {
                     }}
                     className="col-span-2 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
                   >
-                    <Trash2 className="h-4 w-4" /> Διαγραφή «{props.current.title}»
+                    <Trash2 className="h-4 w-4" /> {t("Διαγραφή «{title}»", { title: props.current.title })}
                   </button>
                 ) : null}
               </div>
@@ -385,12 +426,12 @@ function PageMenu(props: {
               }}
               className="space-y-3 p-2"
             >
-              <div className="text-sm font-semibold">{mode === "add" ? "Νέα σελίδα" : "Μετονομασία σελίδας"}</div>
+              <div className="text-sm font-semibold">{mode === "add" ? t("Νέα σελίδα") : t("Μετονομασία σελίδας")}</div>
               <input
                 autoFocus
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="π.χ. Υπηρεσίες"
+                placeholder={t("π.χ. Υπηρεσίες")}
                 maxLength={60}
                 className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
               />
@@ -402,17 +443,17 @@ function PageMenu(props: {
                 >
                   {PAGE_PRESETS.map((p) => (
                     <option key={p.id} value={p.id}>
-                      Ξεκίνα από: {p.name}
+                      {t("Ξεκίνα από: {name}", { name: t(p.name) })}
                     </option>
                   ))}
                 </select>
               ) : null}
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setMode("list")} className="rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
-                  Άκυρο
+                  {t("Άκυρο")}
                 </button>
                 <button disabled={busy} className="rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
-                  {busy ? "..." : mode === "add" ? "Δημιουργία" : "Αποθήκευση"}
+                  {busy ? "..." : mode === "add" ? t("Δημιουργία") : t("Αποθήκευση")}
                 </button>
               </div>
             </form>

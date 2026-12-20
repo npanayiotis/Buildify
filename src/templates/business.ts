@@ -9,6 +9,8 @@ export const business: Template = {
   description: "Καθαρό, επαγγελματικό template για εταιρείες, συμβούλους και τεχνικές υπηρεσίες.",
   theme: {
     siteName: "Nova Consulting",
+    language: "el",
+    announcement: {},
     brand: "#2563eb",
     accent: "#10b981",
     mode: "light",

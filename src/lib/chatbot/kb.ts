@@ -1,0 +1,487 @@
+/**
+ * Knowledge base of the Monderna help chatbot. Every answer describes what the platform really does.
+ * `k` are search keywords (Greek, English or greeklish; accents and spelling variants don't matter).
+ */
+export type Entry = {
+  id: string;
+  topic: "start" | "editor" | "publish" | "billing" | "domain" | "forms" | "account" | "other";
+  q: { el: string; en: string };
+  a: { el: string; en: string };
+  k: string[];
+  related?: string[];
+};
+
+export const KB: Entry[] = [
+  {
+    id: "what",
+    topic: "start",
+    q: { el: "Τι είναι η Monderna;", en: "What is Monderna?" },
+    a: {
+      el: "Η **Monderna** είναι πλατφόρμα για να φτιάξετε μόνοι σας την ιστοσελίδα της επιχείρησής σας:\n1. Διαλέγετε ένα [template](/templates).\n2. Αλλάζετε κείμενα, φωτογραφίες, χρώματα και ενότητες με drag & drop.\n3. Τη δημοσιεύετε με ένα κλικ, και με δικό σας domain αν θέλετε.\n\nΔεν χρειάζονται γνώσεις προγραμματισμού.",
+      en: "**Monderna** lets you build your business website yourself:\n1. Pick a [template](/templates).\n2. Change texts, photos, colors and sections with drag & drop.\n3. Publish it in one click, with your own domain if you like.\n\nNo coding needed.",
+    },
+    k: ["τι ειναι", "monderna", "μοντερνα", "πλατφορμα", "what is", "about", "πως δουλευει", "how does it work"],
+    related: ["start", "pricing", "templates"],
+  },
+  {
+    id: "start",
+    topic: "start",
+    q: { el: "Πώς ξεκινάω;", en: "How do I get started?" },
+    a: {
+      el: "1. Κάντε [εγγραφή](/signup) (δωρεάν, χωρίς κάρτα).\n2. Πατήστε [Νέα σελίδα](/dashboard/new) και διαλέξτε template.\n3. Γράψτε το όνομα της επιχείρησής σας και πατήστε **Δημιουργία & επεξεργασία**.\n4. Αλλάξτε ό,τι θέλετε στον editor και πατήστε **Δημοσίευση**.",
+      en: "1. [Sign up](/signup) (free, no card).\n2. Click [New site](/dashboard/new) and pick a template.\n3. Enter your business name and click **Create & edit**.\n4. Change anything in the editor and click **Publish**.",
+    },
+    k: ["ξεκινω", "ξεκινησω", "αρχη", "εγγραφη", "λογαριασμο", "start", "get started", "begin", "sign up", "register", "νεα σελιδα", "new site", "δημιουργια"],
+    related: ["templates", "free", "publish"],
+  },
+  {
+    id: "free",
+    topic: "billing",
+    q: { el: "Μπορώ να δοκιμάσω δωρεάν;", en: "Can I try it for free?" },
+    a: {
+      el: "Ναι. Η εγγραφή, η δημιουργία και η επεξεργασία της σελίδας είναι **δωρεάν** και δεν χρειάζεται κάρτα. Μπορείτε να δείτε και την [προεπισκόπηση](/dashboard). Πληρώνετε μόνο όταν θέλετε να βγει η σελίδα online.",
+      en: "Yes. Signing up, building and editing your site is **free** and needs no card. You can also see a [preview](/dashboard). You only pay when you want the site to go online.",
+    },
+    k: ["δωρεαν", "δοκιμη", "δοκιμασω", "free", "trial", "try", "χωρις καρτα", "no card"],
+    related: ["pricing", "start"],
+  },
+  {
+    id: "pricing",
+    topic: "billing",
+    q: { el: "Πόσο κοστίζει;", en: "How much does it cost?" },
+    a: {
+      el: "Υπάρχουν 3 πακέτα, ανά ιστοσελίδα και ανά μήνα:\n- **Basic**: έως 5 σελίδες, δωρεάν διεύθυνση Monderna.\n- **Pro**: έως 20 σελίδες, δικό σας domain, χωρίς σήμα Monderna, Google Analytics, κουμπί WhatsApp.\n- **Business**: απεριόριστες σελίδες, email για κάθε μήνυμα, εξαγωγή μηνυμάτων σε Excel.\n\nΔείτε τις τιμές στα [πακέτα](/#pricing). Χωρίς δέσμευση, ακύρωση όποτε θέλετε.",
+      en: "There are 3 plans, per website per month:\n- **Basic**: up to 5 pages, free Monderna address.\n- **Pro**: up to 20 pages, your own domain, no Monderna badge, Google Analytics, WhatsApp button.\n- **Business**: unlimited pages, email for every message, export messages to Excel.\n\nSee prices on the [plans](/#pricing). No commitment, cancel anytime.",
+    },
+    k: ["τιμη", "τιμες", "κοστος", "κοστιζει", "ποσο", "πακετο", "πακετα", "συνδρομη", "price", "pricing", "cost", "how much", "plan", "plans", "subscription", "ευρω", "euro"],
+    related: ["plans_diff", "change_plan", "cancel"],
+  },
+  {
+    id: "plans_diff",
+    topic: "billing",
+    q: { el: "Ποια η διαφορά Basic, Pro και Business;", en: "What's the difference between Basic, Pro and Business?" },
+    a: {
+      el: "- **Basic**: όλα τα templates και οι ενότητες, έως 5 σελίδες, φόρμες, ανέβασμα φωτογραφιών, δωρεάν διεύθυνση. Εμφανίζεται ένα μικρό σήμα «Φτιαγμένο με Monderna».\n- **Pro**: ό,τι έχει το Basic, έως 20 σελίδες, **δικό σας domain**, χωρίς σήμα, **Google Analytics / Meta Pixel**, **κουμπί WhatsApp**.\n- **Business**: ό,τι έχει το Pro, απεριόριστες σελίδες, **email σε κάθε νέο μήνυμα ή κράτηση** και **εξαγωγή μηνυμάτων σε CSV/Excel**.",
+      en: "- **Basic**: all templates and sections, up to 5 pages, forms, photo uploads, free address. A small \"Made with Monderna\" badge is shown.\n- **Pro**: everything in Basic, up to 20 pages, **your own domain**, no badge, **Google Analytics / Meta Pixel**, **WhatsApp button**.\n- **Business**: everything in Pro, unlimited pages, **email for every new message or booking** and **export messages to CSV/Excel**.",
+    },
+    k: ["διαφορα", "basic", "pro", "business", "μπεισικ", "μπιζνες", "difference", "compare", "συγκριση", "ποιο πακετο", "which plan"],
+    related: ["pricing", "change_plan"],
+  },
+  {
+    id: "change_plan",
+    topic: "billing",
+    q: { el: "Πώς αλλάζω πακέτο;", en: "How do I change plan?" },
+    a: {
+      el: "Στη σελίδα διαχείρισης του site ([Οι σελίδες μου](/dashboard) → ⚙️), στην ενότητα **Πακέτο** πατήστε το πακέτο που θέλετε. Η αλλαγή γίνεται αμέσως και η χρέωση προσαρμόζεται αναλογικά. Μετά πατήστε **Δημοσίευση αλλαγών** για να εφαρμοστούν οι νέες δυνατότητες στη σελίδα.",
+      en: "On the site's management page ([My sites](/dashboard) → ⚙️), in the **Plan** section click the plan you want. The change is immediate and billing is prorated. Then click **Publish changes** so the new features apply to the site.",
+    },
+    k: ["αλλαγη πακετου", "αλλαξω πακετο", "αναβαθμιση", "upgrade", "downgrade", "change plan", "switch plan", "αλλαξω συνδρομη"],
+    related: ["plans_diff", "cancel"],
+  },
+  {
+    id: "cancel",
+    topic: "billing",
+    q: { el: "Πώς ακυρώνω τη συνδρομή;", en: "How do I cancel my subscription?" },
+    a: {
+      el: "Στη σελίδα διαχείρισης του site πατήστε **Διαχείριση συνδρομής & τιμολόγια** και μετά **Ακύρωση**. Δεν υπάρχει δέσμευση. Όταν λήξει η συνδρομή, η σελίδα σας περνά σε αναστολή (δεν φαίνεται online), αλλά δεν χάνεται: με νέα συνδρομή επανέρχεται.",
+      en: "On the site's management page click **Manage subscription & invoices**, then **Cancel**. There is no commitment. When the subscription ends the site is suspended (not visible online) but not lost: a new subscription brings it back.",
+    },
+    k: ["ακυρωση", "ακυρωσω", "σταματησω", "διακοπη", "cancel", "stop", "unsubscribe", "τερματισμος"],
+    related: ["invoices", "delete_site"],
+  },
+  {
+    id: "invoices",
+    topic: "billing",
+    q: { el: "Πού βρίσκω τα τιμολόγια / αλλάζω κάρτα;", en: "Where are my invoices / how do I change card?" },
+    a: {
+      el: "Στη σελίδα διαχείρισης του site πατήστε **Διαχείριση συνδρομής & τιμολόγια**. Εκεί βλέπετε και κατεβάζετε τιμολόγια, αλλάζετε κάρτα και στοιχεία χρέωσης. Οι πληρωμές γίνονται με ασφάλεια μέσω **Stripe**, με κάρτα, Apple Pay ή Google Pay.",
+      en: "On the site's management page click **Manage subscription & invoices**. There you can view and download invoices, change your card and billing details. Payments are handled securely by **Stripe**, by card, Apple Pay or Google Pay.",
+    },
+    k: ["τιμολογιο", "τιμολογια", "αποδειξη", "καρτα", "πληρωμη", "πληρωσω", "invoice", "receipt", "card", "payment", "pay", "stripe", "billing", "χρεωση"],
+    related: ["cancel", "pricing"],
+  },
+  {
+    id: "templates",
+    topic: "start",
+    q: { el: "Ποια templates υπάρχουν;", en: "Which templates are available?" },
+    a: {
+      el: "Υπάρχουν έτοιμα templates για:\n- Εστιατόριο / ταβέρνα / καφετέρια\n- Επιχείρηση & υπηρεσίες\n- Portfolio φωτογράφου\n- Γυμναστήριο\n- Ιατρείο / κλινική\n- Δικηγορικό γραφείο\n\nΤο καθένα έχει 4 σελίδες. Δείτε τα όλα, και σε κινητό, στα [templates](/templates).",
+      en: "There are ready templates for:\n- Restaurant / taverna / café\n- Business & services\n- Photographer portfolio\n- Gym\n- Medical practice / clinic\n- Law firm\n\nEach has 4 pages. See them all, also on mobile, in [templates](/templates).",
+    },
+    k: ["template", "templates", "θεμα", "θεματα", "σχεδιο", "σχεδια", "εστιατοριο", "γυμναστηριο", "ιατρειο", "δικηγορος", "φωτογραφος", "restaurant", "gym", "design", "theme"],
+    related: ["change_template", "start"],
+  },
+  {
+    id: "change_template",
+    topic: "editor",
+    q: { el: "Μπορώ να αλλάξω template αργότερα;", en: "Can I switch template later?" },
+    a: {
+      el: "Το template είναι απλώς το σημείο εκκίνησης: μέσα στον editor μπορείτε να αλλάξετε **τα πάντα** (χρώματα, γραμματοσειρές, ενότητες, σελίδες). Αν θέλετε τελείως άλλο σχέδιο, φτιάξτε μια [νέα σελίδα](/dashboard/new) με άλλο template και διαγράψτε την παλιά όταν είστε έτοιμοι.",
+      en: "A template is just a starting point: in the editor you can change **everything** (colors, fonts, sections, pages). For a completely different design, create a [new site](/dashboard/new) from another template and delete the old one when ready.",
+    },
+    k: ["αλλαξω template", "αλλαγη template", "αλλο template", "switch template", "change template", "different template"],
+    related: ["theme", "add_section"],
+  },
+  {
+    id: "add_section",
+    topic: "editor",
+    q: { el: "Πώς προσθέτω νέα ενότητα;", en: "How do I add a new section?" },
+    a: {
+      el: "Στον editor:\n1. Αριστερά, στην καρτέλα **Ενότητες**, βρείτε την ενότητα που θέλετε (π.χ. Γκαλερί, Μενού, Κριτικές, Επικοινωνία).\n2. **Σύρετέ** τη μέσα στη σελίδα, στο σημείο που θέλετε.\n3. Κάντε κλικ πάνω της για να αλλάξετε τα στοιχεία της στο δεξί πάνελ.",
+      en: "In the editor:\n1. On the left, in the **Blocks** tab, find the section you want (e.g. Gallery, Menu, Reviews, Contact).\n2. **Drag** it into the page where you want it.\n3. Click it to edit its content in the right panel.",
+    },
+    k: ["προσθεσω ενοτητα", "νεα ενοτητα", "ενοτητα", "ενοτητες", "block", "blocks", "section", "add section", "προσθηκη", "προσθεσω"],
+    related: ["move_section", "edit_text", "blocks_list"],
+  },
+  {
+    id: "blocks_list",
+    topic: "editor",
+    q: { el: "Ποιες ενότητες μπορώ να βάλω;", en: "What sections can I use?" },
+    a: {
+      el: "22 ενότητες, όλες επεξεργάσιμες: Hero, Κείμενο + εικόνα, Κείμενο, Μορφοποιημένο κείμενο, Εικόνα, Κάλεσμα σε δράση, Κενό, Πλεονεκτήματα με εικονίδια, Κάρτες με εικόνα, Αριθμοί, Βήματα, Γκαλερί (με μεγέθυνση), Λογότυπα συνεργατών, Βίντεο, Ομάδα, Κριτικές, Μενού / τιμοκατάλογος, Πακέτα / τιμές, Ωράριο, Πρόγραμμα, Συχνές ερωτήσεις, Επικοινωνία (φόρμα + χάρτης).",
+      en: "22 sections, all editable: Hero, Text + image, Text, Rich text, Image, Call to action, Spacer, Features with icons, Image cards, Stats, Steps, Gallery (with zoom), Partner logos, Video, Team, Reviews, Menu / price list, Pricing plans, Opening hours, Schedule, FAQ, Contact (form + map).",
+    },
+    k: ["ποιες ενοτητες", "λιστα ενοτητων", "τι ενοτητες", "which sections", "list of blocks", "components", "στοιχεια"],
+    related: ["add_section", "booking_form"],
+  },
+  {
+    id: "move_section",
+    topic: "editor",
+    q: { el: "Πώς μετακινώ ή διαγράφω μια ενότητα;", en: "How do I move or delete a section?" },
+    a: {
+      el: "- **Μετακίνηση**: σύρετε την ενότητα μέσα στη σελίδα, ή ανοίξτε την καρτέλα **Δομή** αριστερά και αλλάξτε τη σειρά εκεί.\n- **Αντιγραφή / διαγραφή**: κάντε κλικ στην ενότητα και χρησιμοποιήστε τη μικρή μπάρα που εμφανίζεται από πάνω της.\n- Λάθος; **Ctrl+Z** (αναίρεση).",
+      en: "- **Move**: drag the section in the page, or open the **Outline** tab on the left and reorder there.\n- **Duplicate / delete**: click the section and use the small toolbar above it.\n- Mistake? **Ctrl+Z** (undo).",
+    },
+    k: ["μετακινησω", "μετακινηση", "σειρα", "διαγραψω ενοτητα", "διαγραφη ενοτητας", "αντιγραφη", "move", "reorder", "delete section", "remove section", "duplicate", "outline", "αναιρεση", "undo"],
+    related: ["add_section", "autosave"],
+  },
+  {
+    id: "edit_text",
+    topic: "editor",
+    q: { el: "Πώς αλλάζω τα κείμενα;", en: "How do I change the texts?" },
+    a: {
+      el: "Δύο τρόποι:\n1. Κάντε κλικ **απευθείας στο κείμενο** μέσα στη σελίδα (τίτλοι, υπότιτλοι) και γράψτε.\n2. Ή κάντε κλικ στην ενότητα και αλλάξτε τα πεδία στο **δεξί πάνελ**.\n\nΓια κείμενο με **έντονα**, λίστες και συνδέσμους χρησιμοποιήστε την ενότητα **Μορφοποιημένο κείμενο**.",
+      en: "Two ways:\n1. Click **directly on the text** in the page (titles, subtitles) and type.\n2. Or click the section and edit the fields in the **right panel**.\n\nFor text with **bold**, lists and links use the **Rich text** section.",
+    },
+    k: ["κειμενο", "κειμενα", "γραψω", "αλλαξω κειμενο", "τιτλο", "τιτλος", "text", "texts", "edit text", "change text", "title", "write", "γραμματα"],
+    related: ["images", "theme"],
+  },
+  {
+    id: "images",
+    topic: "editor",
+    q: { el: "Πώς ανεβάζω φωτογραφίες;", en: "How do I upload photos?" },
+    a: {
+      el: "Κάντε κλικ στην ενότητα με την εικόνα και στο δεξί πάνελ πατήστε **Ανέβασμα εικόνας**. Δεκτά: JPG, PNG, WebP, GIF, SVG, AVIF έως **4MB**. Εναλλακτικά επικολλήστε έναν σύνδεσμο εικόνας.\n\nΣυμβουλή: για γρήγορη σελίδα, φωτογραφίες γύρω στα 1600px πλάτος είναι αρκετές.",
+      en: "Click the section with the image and in the right panel click **Upload image**. Accepted: JPG, PNG, WebP, GIF, SVG, AVIF up to **4MB**. Or paste an image link.\n\nTip: for a fast site, photos around 1600px wide are enough.",
+    },
+    k: ["φωτογραφια", "φωτογραφιες", "εικονα", "εικονες", "ανεβασω", "ανεβασμα", "photo", "photos", "image", "images", "upload", "picture", "pictures", "logo", "λογοτυπο"],
+    related: ["gallery", "theme"],
+  },
+  {
+    id: "gallery",
+    topic: "editor",
+    q: { el: "Πώς φτιάχνω γκαλερί φωτογραφιών;", en: "How do I make a photo gallery?" },
+    a: {
+      el: "Προσθέστε την ενότητα **Γκαλερί φωτογραφιών** και στο δεξί πάνελ πατήστε **+** για κάθε φωτογραφία. Διαλέγετε στήλες (2-4) και σχήμα. Στη δημοσιευμένη σελίδα οι επισκέπτες κάνουν κλικ σε μια φωτογραφία και ανοίγει **μεγάλη**, με βελάκια για την επόμενη.",
+      en: "Add the **Photo gallery** section and in the right panel click **+** for each photo. Choose columns (2-4) and shape. On the published site visitors click a photo to open it **large**, with arrows for the next one.",
+    },
+    k: ["γκαλερι", "gallery", "αλμπουμ", "album", "πολλες φωτογραφιες", "lightbox", "μεγεθυνση"],
+    related: ["images"],
+  },
+  {
+    id: "theme",
+    topic: "editor",
+    q: { el: "Πώς αλλάζω χρώματα, γραμματοσειρές και λογότυπο;", en: "How do I change colors, fonts and logo?" },
+    a: {
+      el: "Στον editor κάντε κλικ σε **κενό σημείο** ώστε να μην είναι επιλεγμένη καμία ενότητα. Στο δεξί πάνελ **Σελίδα** θα βρείτε για όλο το site: όνομα επιχείρησης, **λογότυπο**, **κύριο και δευτερεύον χρώμα**, φόντο (λευκό, κρεμ, σκούρο), **γραμματοσειρές** (όλες με ελληνικά), γωνίες, μενού και υποσέλιδο. Οι αλλαγές εφαρμόζονται σε όλες τις σελίδες.",
+      en: "In the editor click an **empty spot** so no section is selected. The right **Page** panel has site-wide settings: business name, **logo**, **primary and secondary color**, background (white, cream, dark), **fonts** (all support Greek), corners, menu and footer. Changes apply to all pages.",
+    },
+    k: ["χρωμα", "χρωματα", "γραμματοσειρα", "γραμματοσειρες", "fonts", "font", "color", "colors", "colour", "logo", "λογοτυπο", "στυλ", "style", "θεμα", "theme", "φοντο", "background"],
+    related: ["menu", "edit_text"],
+  },
+  {
+    id: "menu",
+    topic: "editor",
+    q: { el: "Πώς αλλάζω το μενού και το υποσέλιδο;", en: "How do I change the menu and footer?" },
+    a: {
+      el: "Το **μενού** φτιάχνεται αυτόματα από τις σελίδες σας. Για να κρύψετε μια σελίδα από το μενού: μενού σελίδων πάνω αριστερά → **Εμφάνιση στο μενού**. Το κουμπί του μενού και το στυλ του (συμπαγές ή διάφανο) αλλάζουν από το πάνελ **Σελίδα**, όπως και το **υποσέλιδο** (περιγραφή, διεύθυνση, τηλέφωνο, email, social media).",
+      en: "The **menu** is built automatically from your pages. To hide a page from it: page menu top-left → **Show in menu**. The menu button and style (solid or transparent) are in the **Page** panel, as is the **footer** (description, address, phone, email, social media).",
+    },
+    k: ["μενου", "πλοηγηση", "υποσελιδο", "footer", "menu", "navigation", "nav", "header", "social", "facebook", "instagram", "κρυψω σελιδα", "hide page"],
+    related: ["pages", "theme"],
+  },
+  {
+    id: "pages",
+    topic: "editor",
+    q: { el: "Πώς προσθέτω ή διαγράφω σελίδα;", en: "How do I add or delete a page?" },
+    a: {
+      el: "Στον editor πατήστε τον **τίτλο της σελίδας πάνω αριστερά**. Από εκεί:\n- **Νέα σελίδα**: κενή ή έτοιμη (Σχετικά, Υπηρεσίες, Γκαλερί, Επικοινωνία)\n- **Μετονομασία**\n- **Εμφάνιση στο μενού** ναι/όχι\n- **Διαγραφή** (η αρχική δεν διαγράφεται)\n\nΤο πλήθος των σελίδων εξαρτάται από το πακέτο (Basic 5, Pro 20, Business απεριόριστες).",
+      en: "In the editor click the **page title at the top left**. From there:\n- **New page**: blank or ready-made (About, Services, Gallery, Contact)\n- **Rename**\n- **Show in menu** yes/no\n- **Delete** (the home page can't be deleted)\n\nThe number of pages depends on your plan (Basic 5, Pro 20, Business unlimited).",
+    },
+    k: ["σελιδα", "σελιδες", "νεα σελιδα", "διαγραψω σελιδα", "μετονομασια", "page", "pages", "add page", "new page", "delete page", "rename"],
+    related: ["menu", "plans_diff"],
+  },
+  {
+    id: "mobile",
+    topic: "editor",
+    q: { el: "Θα φαίνεται σωστά σε κινητό;", en: "Will it look right on mobile?" },
+    a: {
+      el: "Ναι, όλα τα templates προσαρμόζονται αυτόματα σε κινητό, tablet και υπολογιστή. Στον editor, πάνω από τη σελίδα, υπάρχουν κουμπιά για να δείτε την προβολή **κινητού** και **tablet** πριν δημοσιεύσετε.",
+      en: "Yes, all templates adapt automatically to mobile, tablet and desktop. In the editor, above the page, there are buttons to preview **mobile** and **tablet** before publishing.",
+    },
+    k: ["κινητο", "κινητα", "mobile", "phone", "tablet", "responsive", "οθονη", "screen"],
+    related: ["preview"],
+  },
+  {
+    id: "autosave",
+    topic: "editor",
+    q: { el: "Αποθηκεύονται οι αλλαγές μου;", en: "Are my changes saved?" },
+    a: {
+      el: "Ναι, **αυτόματα**, μέσα σε 1-2 δευτερόλεπτα (βλέπετε «Αποθηκεύτηκε» πάνω δεξιά). Προσοχή: οι αλλαγές **δεν φαίνονται στο κοινό** μέχρι να πατήσετε **Δημοσίευση**.",
+      en: "Yes, **automatically**, within 1-2 seconds (you'll see \"Saved\" at the top right). Note: changes are **not visible to the public** until you click **Publish**.",
+    },
+    k: ["αποθηκευση", "αποθηκευω", "αποθηκευονται", "save", "saved", "autosave", "χαθουν", "lost"],
+    related: ["publish", "preview"],
+  },
+  {
+    id: "preview",
+    topic: "editor",
+    q: { el: "Πώς βλέπω τη σελίδα πριν τη δημοσιεύσω;", en: "How do I preview before publishing?" },
+    a: {
+      el: "Πατήστε **Προεπισκόπηση** πάνω δεξιά στον editor. Ανοίγει η σελίδα ακριβώς όπως θα τη δουν οι επισκέπτες, με όλες τις σελίδες και το μενού. Τη βλέπετε μόνο εσείς.",
+      en: "Click **Preview** at the top right of the editor. The site opens exactly as visitors will see it, with all pages and the menu. Only you can see it.",
+    },
+    k: ["προεπισκοπηση", "preview", "δω πριν", "δοκιμη", "see before"],
+    related: ["publish"],
+  },
+  {
+    id: "publish",
+    topic: "publish",
+    q: { el: "Πώς δημοσιεύω τη σελίδα μου;", en: "How do I publish my site?" },
+    a: {
+      el: "Πατήστε **Δημοσίευση** στον editor ή στη σελίδα διαχείρισης.\n- Την **πρώτη φορά** διαλέγετε πακέτο και πληρώνετε με ασφάλεια (Stripe). Μόλις ολοκληρωθεί η πληρωμή, η σελίδα ανεβαίνει αυτόματα.\n- Μετά, κάθε φορά που αλλάζετε κάτι, πατάτε **Δημοσίευση αλλαγών** (διαρκεί λίγα δευτερόλεπτα).",
+      en: "Click **Publish** in the editor or on the management page.\n- The **first time** you choose a plan and pay securely (Stripe). Once paid, the site goes live automatically.\n- After that, whenever you change something, click **Publish changes** (takes a few seconds).",
+    },
+    k: ["δημοσιευση", "δημοσιευσω", "online", "ανεβει", "ζωντανη", "publish", "go live", "live", "launch", "deploy"],
+    related: ["publish_changes", "domain", "pricing"],
+  },
+  {
+    id: "publish_changes",
+    topic: "publish",
+    q: { el: "Έκανα αλλαγές αλλά δεν φαίνονται online", en: "I made changes but they don't show online" },
+    a: {
+      el: "Οι αλλαγές αποθηκεύονται ως πρόχειρο. Για να φανούν online πατήστε **Δημοσίευση αλλαγών** (στον editor ή στη σελίδα διαχείρισης). Αν ακόμα δεν φαίνονται, ανανεώστε τη σελίδα στον browser (Ctrl+F5). Αν η δημοσίευση αποτύχει, το μήνυμα σφάλματος εμφανίζεται στη σελίδα διαχείρισης.",
+      en: "Changes are saved as a draft. To show them online click **Publish changes** (in the editor or on the management page). If they still don't show, refresh your browser (Ctrl+F5). If publishing fails, the error message appears on the management page.",
+    },
+    k: ["δεν φαινονται", "δεν φαινεται", "δεν αλλαξε", "δεν ενημερωθηκε", "not showing", "changes not", "not updated", "old version", "παλια εκδοση"],
+    related: ["publish", "autosave"],
+  },
+  {
+    id: "free_address",
+    topic: "domain",
+    q: { el: "Ποια θα είναι η διεύθυνση της σελίδας μου;", en: "What will my site's address be?" },
+    a: {
+      el: "Με τη δημοσίευση η σελίδα παίρνει αυτόματα μια **δωρεάν διεύθυνση** με SSL (https). Τη βλέπετε στη σελίδα διαχείρισης του site. Με τα πακέτα **Pro** και **Business** μπορείτε να συνδέσετε και **δικό σας domain** (π.χ. www.epixeirisi.com).",
+      en: "When published the site automatically gets a **free address** with SSL (https). You'll see it on the site's management page. With **Pro** and **Business** you can also connect **your own domain** (e.g. www.yourbusiness.com).",
+    },
+    k: ["διευθυνση", "link", "url", "address", "λινκ", "που θα φαινεται", "where"],
+    related: ["domain"],
+  },
+  {
+    id: "domain",
+    topic: "domain",
+    q: { el: "Πώς συνδέω δικό μου domain;", en: "How do I connect my own domain?" },
+    a: {
+      el: "(Πακέτα Pro και Business)\n1. Δημοσιεύστε πρώτα τη σελίδα.\n2. Στη σελίδα διαχείρισης, στο **Δικό σας domain**, γράψτε π.χ. www.epixeirisi.com και πατήστε **Σύνδεση domain**.\n3. Στον πάροχο του domain (π.χ. Papaki, GoDaddy, Namecheap) προσθέστε την εγγραφή DNS που σας δείχνουμε:\n- για **www.**: `CNAME` → `cname.vercel-dns.com`\n- για σκέτο **epixeirisi.com**: `A` → `76.76.21.21`\n\nΗ σύνδεση μπορεί να πάρει έως **24 ώρες**. Το SSL ενεργοποιείται αυτόματα.",
+      en: "(Pro and Business plans)\n1. Publish the site first.\n2. On the management page, under **Your own domain**, enter e.g. www.yourbusiness.com and click **Connect domain**.\n3. At your domain provider (e.g. GoDaddy, Namecheap) add the DNS record we show you:\n- for **www.**: `CNAME` → `cname.vercel-dns.com`\n- for the bare **yourbusiness.com**: `A` → `76.76.21.21`\n\nIt can take up to **24 hours**. SSL is enabled automatically.",
+    },
+    k: ["domain", "ντομειν", "ονομα χωρου", "dns", "cname", "www", "δικο μου domain", "own domain", "custom domain", "συνδεσω domain", "papaki", "godaddy", "namecheap"],
+    related: ["buy_domain", "ssl", "plans_diff"],
+  },
+  {
+    id: "buy_domain",
+    topic: "domain",
+    q: { el: "Πού αγοράζω domain;", en: "Where do I buy a domain?" },
+    a: {
+      el: "Η Monderna δεν πουλάει domains. Αγοράστε το από οποιονδήποτε πάροχο (π.χ. Papaki, GoDaddy, Namecheap, ή για .cy από το nic.cy) και μετά συνδέστε το από τη σελίδα διαχείρισης.",
+      en: "Monderna doesn't sell domains. Buy one from any provider (e.g. GoDaddy, Namecheap, Cloudflare) and then connect it from the management page.",
+    },
+    k: ["αγορασω domain", "αγορα domain", "buy domain", "purchase domain", "register domain", ".cy", ".gr", ".com"],
+    related: ["domain"],
+  },
+  {
+    id: "ssl",
+    topic: "domain",
+    q: { el: "Η σελίδα μου είναι ασφαλής (https);", en: "Is my site secure (https)?" },
+    a: {
+      el: "Ναι. Κάθε σελίδα έχει **δωρεάν SSL (https)**, και στη δωρεάν διεύθυνση και στο δικό σας domain, που ενεργοποιείται και ανανεώνεται αυτόματα. Οι σελίδες φιλοξενούνται σε παγκόσμιο CDN για ταχύτητα.",
+      en: "Yes. Every site has **free SSL (https)**, on both the free address and your own domain, enabled and renewed automatically. Sites are hosted on a global CDN for speed.",
+    },
+    k: ["ssl", "https", "ασφαλεια", "ασφαλης", "λουκετο", "secure", "security", "certificate", "πιστοποιητικο", "ταχυτητα", "speed", "fast"],
+    related: ["domain"],
+  },
+  {
+    id: "messages",
+    topic: "forms",
+    q: { el: "Πού βλέπω τα μηνύματα από τη φόρμα;", en: "Where do I see form messages?" },
+    a: {
+      el: "Ό,τι στέλνουν οι επισκέπτες από τη φόρμα εμφανίζεται στη σελίδα διαχείρισης του site, στα **Μηνύματα από τη φόρμα** (με όνομα, email, τηλέφωνο και τα επιπλέον πεδία, π.χ. ημερομηνία κράτησης). Με το **Business** λαμβάνετε και **email** για κάθε νέο μήνυμα και μπορείτε να τα **εξάγετε σε Excel**.",
+      en: "Whatever visitors send through the form appears on the site's management page under **Form messages** (name, email, phone and extra fields such as booking date). With **Business** you also get an **email** for every new message and can **export them to Excel**.",
+    },
+    k: ["μηνυματα", "μηνυμα", "φορμα", "επικοινωνια", "messages", "message", "form", "contact form", "inbox", "email ειδοποιηση", "notifications", "ειδοποιησεις"],
+    related: ["booking_form", "email_notify"],
+  },
+  {
+    id: "booking_form",
+    topic: "forms",
+    q: { el: "Μπορώ να δέχομαι κρατήσεις ή ραντεβού;", en: "Can I take bookings or appointments?" },
+    a: {
+      el: "Ναι, με αιτήματα κράτησης: στην ενότητα **Επικοινωνία**, στο πεδίο **Επιπλέον πεδία φόρμας**, προσθέστε π.χ. «Ημερομηνία» (τύπος ημερομηνία), «Ώρα» (ώρα), «Άτομα» (αριθμός) ή επιλογές (π.χ. υπηρεσία). Τα αιτήματα έρχονται στα μηνύματα και τα επιβεβαιώνετε εσείς. Αυτόματο ημερολόγιο διαθεσιμότητας δεν υπάρχει ακόμα.",
+      en: "Yes, as booking requests: in the **Contact** section, under **Extra form fields**, add e.g. \"Date\" (date type), \"Time\" (time), \"People\" (number) or choices (e.g. service). Requests arrive in your messages and you confirm them. An automatic availability calendar isn't available yet.",
+    },
+    k: ["κρατηση", "κρατησεις", "ραντεβου", "booking", "bookings", "reservation", "appointment", "ημερομηνια", "date", "ωρα", "τραπεζι", "table"],
+    related: ["messages", "email_notify"],
+  },
+  {
+    id: "email_notify",
+    topic: "forms",
+    q: { el: "Μπορώ να παίρνω email για κάθε μήνυμα;", en: "Can I get an email for every message?" },
+    a: {
+      el: "Ναι, με το πακέτο **Business**. Στη σελίδα διαχείρισης, στις **Ενσωματώσεις**, γράψτε το email όπου θέλετε να έρχονται οι ειδοποιήσεις (αλλιώς πάνε στο email του λογαριασμού σας).",
+      en: "Yes, with the **Business** plan. On the management page, under **Integrations**, enter the email for notifications (otherwise they go to your account email).",
+    },
+    k: ["email καθε μηνυμα", "ειδοποιηση", "ειδοποιησεις", "notification", "notify", "email alert", "email για"],
+    related: ["messages", "plans_diff"],
+  },
+  {
+    id: "whatsapp",
+    topic: "editor",
+    q: { el: "Μπορώ να βάλω κουμπί WhatsApp;", en: "Can I add a WhatsApp button?" },
+    a: {
+      el: "Ναι (Pro και Business). Στον editor, στο πάνελ **Σελίδα** → **WhatsApp**, γράψτε τον αριθμό σας με κωδικό χώρας (π.χ. 35799123456). Θα εμφανιστεί ένα πράσινο κουμπί κάτω δεξιά σε όλες τις σελίδες.",
+      en: "Yes (Pro and Business). In the editor, **Page** panel → **WhatsApp**, enter your number with country code (e.g. 35799123456). A green button appears at the bottom right of every page.",
+    },
+    k: ["whatsapp", "γουατσαπ", "viber", "chat", "τηλεφωνο κουμπι"],
+    related: ["announcement", "plans_diff"],
+  },
+  {
+    id: "announcement",
+    topic: "editor",
+    q: { el: "Πώς βάζω ανακοίνωση στην κορυφή της σελίδας;", en: "How do I add an announcement bar?" },
+    a: {
+      el: "Στον editor, πάνελ **Σελίδα** → **Μπάρα ανακοίνωσης**: γράψτε το κείμενο (π.χ. «Νέο μενού Χριστουγέννων!») και προαιρετικά σύνδεσμο. Εμφανίζεται πάνω από το μενού σε όλες τις σελίδες. Για να τη βγάλετε, σβήστε το κείμενο.",
+      en: "In the editor, **Page** panel → **Announcement bar**: write the text (e.g. \"New Christmas menu!\") and optionally a link. It appears above the menu on every page. To remove it, clear the text.",
+    },
+    k: ["ανακοινωση", "μπαρα", "banner", "announcement", "προσφορα", "offer", "notice"],
+    related: ["whatsapp", "theme"],
+  },
+  {
+    id: "analytics",
+    topic: "other",
+    q: { el: "Μπορώ να βλέπω πόσοι επισκέπτονται τη σελίδα;", en: "Can I see how many people visit my site?" },
+    a: {
+      el: "Ναι, με **Google Analytics** (Pro και Business). Φτιάξτε δωρεάν λογαριασμό στο analytics.google.com, αντιγράψτε το **Measurement ID** (ξεκινά με G-) και βάλτε το στη σελίδα διαχείρισης → **Ενσωματώσεις**. Εκεί μπαίνει και το **Meta Pixel** για διαφημίσεις Facebook/Instagram. Μετά πατήστε **Δημοσίευση αλλαγών**.",
+      en: "Yes, with **Google Analytics** (Pro and Business). Create a free account at analytics.google.com, copy the **Measurement ID** (starts with G-) and paste it on the management page → **Integrations**. The **Meta Pixel** for Facebook/Instagram ads goes there too. Then click **Publish changes**.",
+    },
+    k: ["επισκεπτες", "επισκεψεις", "στατιστικα", "analytics", "google analytics", "visitors", "traffic", "stats", "pixel", "facebook ads", "meta pixel"],
+    related: ["seo", "plans_diff"],
+  },
+  {
+    id: "seo",
+    topic: "other",
+    q: { el: "Θα βγαίνει η σελίδα μου στο Google;", en: "Will my site appear on Google?" },
+    a: {
+      el: "Ναι. Κάθε σελίδα έχει τίτλο και περιγραφή για Google (στον editor, πάνελ **Σελίδα** → «Τίτλος/Περιγραφή σελίδας»), και δημιουργούμε αυτόματα **sitemap.xml** ώστε το Google να βρίσκει όλες τις σελίδες. Για πιο γρήγορη εμφάνιση, καταχωρίστε το site στο Google Search Console. Η κατάταξη εξαρτάται και από το περιεχόμενο: γράψτε καθαρά τι κάνετε και πού.",
+      en: "Yes. Every page has a Google title and description (editor, **Page** panel → \"Page title/description\"), and we automatically create a **sitemap.xml** so Google finds all pages. For faster indexing, add the site to Google Search Console. Ranking also depends on content: say clearly what you do and where.",
+    },
+    k: ["google", "seo", "αναζητηση", "search", "βρισκουν", "ranking", "καταταξη", "sitemap", "search console"],
+    related: ["analytics", "edit_text"],
+  },
+  {
+    id: "language",
+    topic: "other",
+    q: { el: "Σε ποια γλώσσα θα είναι η σελίδα μου;", en: "What language will my site be in?" },
+    a: {
+      el: "Τα κείμενα τα γράφετε εσείς, σε όποια γλώσσα θέλετε. Στο πάνελ **Σελίδα** → **Γλώσσα σελίδας** διαλέγετε Ελληνικά ή Αγγλικά για τα αυτόματα κείμενα (φόρμα, μενού, υποσέλιδο). Σελίδα με δύο γλώσσες ταυτόχρονα δεν υποστηρίζεται ακόμα. Μπορείτε όμως να φτιάξετε δεύτερο site για την άλλη γλώσσα.",
+      en: "You write the texts yourself, in any language. In the **Page** panel → **Site language** choose Greek or English for the automatic texts (form, menu, footer). A site in two languages at once isn't supported yet, but you can create a second site for the other language.",
+    },
+    k: ["γλωσσα", "γλωσσες", "αγγλικα", "ελληνικα", "language", "languages", "english", "greek", "μεταφραση", "translate", "translation", "πολυγλωσσ", "multilingual"],
+    related: ["edit_text"],
+  },
+  {
+    id: "multiple_sites",
+    topic: "account",
+    q: { el: "Μπορώ να έχω περισσότερες από μία σελίδες/sites;", en: "Can I have more than one site?" },
+    a: {
+      el: "Ναι. Από [Οι σελίδες μου](/dashboard) πατήστε **Νέα σελίδα** όσες φορές θέλετε. Κάθε site έχει δική του συνδρομή και δικό του πακέτο.",
+      en: "Yes. From [My sites](/dashboard) click **New site** as many times as you like. Each site has its own subscription and plan.",
+    },
+    k: ["πολλα sites", "δευτερο site", "περισσοτερα", "αλλο site", "multiple sites", "another site", "second site", "more sites"],
+    related: ["pricing"],
+  },
+  {
+    id: "delete_site",
+    topic: "account",
+    q: { el: "Πώς διαγράφω ένα site;", en: "How do I delete a site?" },
+    a: {
+      el: "Στη σελίδα διαχείρισης του site, κάτω κάτω στις **Ρυθμίσεις → Διαγραφή σελίδας**, γράψτε το όνομα του site για επιβεβαίωση. Η σελίδα κατεβαίνει, η συνδρομή ακυρώνεται και το περιεχόμενο χάνεται **οριστικά**.",
+      en: "On the site's management page, at the bottom under **Settings → Delete site**, type the site's name to confirm. The site goes offline, the subscription is cancelled and the content is **permanently** deleted.",
+    },
+    k: ["διαγραψω site", "διαγραφη site", "διαγραφη σελιδας", "delete site", "remove site", "σβησω"],
+    related: ["cancel"],
+  },
+  {
+    id: "password",
+    topic: "account",
+    q: { el: "Ξέχασα τον κωδικό μου", en: "I forgot my password" },
+    a: {
+      el: "Αυτόματη επαναφορά κωδικού δεν υπάρχει ακόμα. Επικοινωνήστε με την υποστήριξη από το email του λογαριασμού σας και θα σας βοηθήσουμε.",
+      en: "Automatic password reset isn't available yet. Contact support from your account email and we'll help you.",
+    },
+    k: ["κωδικος", "κωδικο", "ξεχασα", "password", "forgot", "reset", "login", "συνδεση", "δεν μπαινω", "cant log in"],
+    related: ["support"],
+  },
+  {
+    id: "eshop",
+    topic: "other",
+    q: { el: "Μπορώ να πουλάω προϊόντα online (e-shop);", en: "Can I sell products online (e-shop)?" },
+    a: {
+      el: "Ηλεκτρονικό κατάστημα με καλάθι και πληρωμές δεν υπάρχει ακόμα. Μπορείτε να παρουσιάσετε προϊόντα με τιμές με τις ενότητες **Κάρτες με εικόνα** ή **Μενού / τιμοκατάλογος**, και να δέχεστε παραγγελίες μέσω της φόρμας ή του WhatsApp.",
+      en: "An online store with cart and payments isn't available yet. You can show products with prices using **Image cards** or **Menu / price list**, and take orders through the form or WhatsApp.",
+    },
+    k: ["eshop", "e-shop", "καταστημα", "πωλησεις", "πουλαω", "προιοντα", "καλαθι", "shop", "store", "sell", "products", "cart", "ecommerce"],
+    related: ["booking_form", "whatsapp"],
+  },
+  {
+    id: "blog",
+    topic: "other",
+    q: { el: "Υπάρχει blog;", en: "Is there a blog?" },
+    a: {
+      el: "Ειδικό blog (με άρθρα, κατηγορίες κ.λπ.) δεν υπάρχει ακόμα. Μπορείτε να προσθέσετε σελίδες με την ενότητα **Μορφοποιημένο κείμενο** για ανακοινώσεις και νέα.",
+      en: "A dedicated blog (posts, categories etc.) isn't available yet. You can add pages with the **Rich text** section for news and announcements.",
+    },
+    k: ["blog", "μπλογκ", "αρθρα", "αρθρο", "νεα", "articles", "posts", "news"],
+    related: ["pages"],
+  },
+  {
+    id: "code",
+    topic: "other",
+    q: { el: "Μπορώ να βάλω δικό μου κώδικα HTML/CSS;", en: "Can I add my own HTML/CSS code?" },
+    a: {
+      el: "Όχι, για να μένει η σελίδα γρήγορη, ασφαλής και σωστή σε κινητό. Ό,τι χρειάζεται γίνεται από τις ενότητες και τις ρυθμίσεις. Για Google Analytics / Meta Pixel υπάρχουν έτοιμα πεδία στις **Ενσωματώσεις**.",
+      en: "No, to keep the site fast, secure and mobile-friendly. Everything is done with sections and settings. For Google Analytics / Meta Pixel there are ready fields under **Integrations**.",
+    },
+    k: ["κωδικα html", "html", "css", "javascript", "κωδικας", "code", "custom code", "script", "embed"],
+    related: ["analytics"],
+  },
+  {
+    id: "support",
+    topic: "account",
+    q: { el: "Πώς επικοινωνώ με την υποστήριξη;", en: "How do I contact support?" },
+    a: {
+      el: "Αν δεν βρήκατε απάντηση εδώ, στείλτε μας email{support} και θα σας απαντήσουμε το συντομότερο.",
+      en: "If you couldn't find an answer here, email us{support} and we'll reply as soon as possible.",
+    },
+    k: ["υποστηριξη", "βοηθεια", "επικοινωνια μαζι σας", "ανθρωπο", "support", "help", "contact you", "human", "agent", "τηλεφωνο σας"],
+  },
+];

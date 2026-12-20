@@ -37,10 +37,14 @@ export async function POST(req: Request) {
     case "customer.subscription.updated":
     case "customer.subscription.deleted": {
       const sub = event.data.object;
+      const before = sub.metadata?.siteId ? await db.query.sites.findFirst({ where: eq(sites.id, sub.metadata.siteId) }) : null;
       const synced = await syncSubscription(sub);
       if (!synced) break;
       const site = await db.query.sites.findFirst({ where: eq(sites.id, synced.siteId) });
       if (!site) break;
+      if (before && before.plan !== site.plan && site.status === "live") {
+        await publishSite(site.id).catch((e) => console.error("re-publish after plan change failed", e));
+      }
       if (synced.status === "canceled") {
         await suspendSite(site.id).catch((e) => console.error("suspend failed", e));
       } else if ((synced.status === "active" || synced.status === "trialing") && site.status === "suspended") {

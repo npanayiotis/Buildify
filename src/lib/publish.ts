@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, pages, sites, type Site } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
 import { renderPageHtml, suspendedHtml } from "@/lib/render";
-import { listPages, navFrom, siteTheme } from "@/lib/sites";
+import { listPages, navFrom, siteExtras, siteTheme, sitemapXml } from "@/lib/sites";
 import { SITE_CSS } from "@/site/site-css";
 import { deployFiles, ensureProject, projectNameFor, type DeployFile } from "@/lib/vercel";
 
@@ -59,14 +59,18 @@ export async function publishSite(siteId: string) {
           siteId,
           formEndpoint: `${env.appUrl}/api/forms/${siteId}`,
           cssHref: "/assets/site.css",
+          ...siteExtras(site, true),
         }),
       });
     }
     files.push({ file: "assets/site.css", data: SITE_CSS });
-    files.push({ file: "404.html", data: suspendedHtml(theme.siteName).replace("Η σελίδα δεν είναι διαθέσιμη αυτή τη στιγμή.", "Η σελίδα δεν βρέθηκε.") });
+    files.push({ file: "404.html", data: suspendedHtml(theme.siteName, theme.language, "notFound") });
     files.push({ file: "vercel.json", data: JSON.stringify({ cleanUrls: true, trailingSlash: false }) });
 
     const project = await ensureProject(projectNameFor(site.slug));
+    const baseUrl = site.customDomain ? `https://${site.customDomain}` : `https://${project.name}.vercel.app`;
+    files.push({ file: "sitemap.xml", data: sitemapXml(baseUrl, list.map((p) => p.path)) });
+    files.push({ file: "robots.txt", data: `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n` });
     const deployment = await deployFiles(project, files);
     const liveUrl = site.customDomain ? `https://${site.customDomain}` : deployment.productionUrl;
 
@@ -94,7 +98,7 @@ export async function suspendSite(siteId: string) {
   const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId) });
   if (!site || site.status === "draft") return;
   if (vercelEnabled() && site.vercelProjectId) {
-    const html = suspendedHtml(siteTheme(site).siteName);
+    const html = suspendedHtml(siteTheme(site).siteName, siteTheme(site).language);
     await deployFiles(
       { id: site.vercelProjectId, name: projectNameFor(site.slug) },
       [

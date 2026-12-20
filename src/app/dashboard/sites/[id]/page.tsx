@@ -1,25 +1,27 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { ArrowLeft, CreditCard, ExternalLink, Eye, Globe, Inbox, Pencil, Settings } from "lucide-react";
+import { ArrowLeft, CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Pencil, Plug, Settings } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, formSubmissions } from "@/lib/db";
-import { billingEnabled, env, vercelEnabled } from "@/lib/env";
+import { billingEnabled, vercelEnabled } from "@/lib/env";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { PLAN_FEATURES, PLAN_IDS, PLANS, planFor } from "@/lib/plans";
 import { canPublish, hasActiveSubscription } from "@/lib/publish";
 import { getOwnedSite, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, markSubmissionRead, openBillingPortal, startCheckout } from "../../actions";
-import { DomainForm, PublishButton, RenameForm } from "./client";
+import { ChangePlanButton, DomainForm, IntegrationsForm, PublishButton, RenameForm } from "./client";
 
-export const metadata = { title: "Διαχείριση σελίδας" };
+export async function generateMetadata() {
+  return { title: (await getT())("Διαχείριση σελίδας") };
+}
 
-const dateFmt = new Intl.DateTimeFormat("el-GR", { dateStyle: "medium", timeStyle: "short" });
-
-function Section({ icon: Icon, title, children }: { icon: typeof Globe; title: string; children: React.ReactNode }) {
+function Section({ icon: Icon, title, children, id }: { icon: typeof Globe; title: string; children: React.ReactNode; id?: string }) {
   return (
     <Card className="p-6">
-      <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
+      <h2 id={id} className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
         <Icon className="h-5 w-5 text-white/45" /> {title}
       </h2>
       {children}
@@ -32,15 +34,17 @@ export default async function SitePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ checkout?: string }>;
+  searchParams: Promise<{ checkout?: string; plan?: string }>;
 }) {
   const { id } = await params;
-  const { checkout } = await searchParams;
+  const { checkout, plan: changedTo } = await searchParams;
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const dateFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const user = await requireUser(`/dashboard/sites/${id}`);
   const site = await getOwnedSite(user.id, id);
   const [pageList, submissions] = await Promise.all([
     listPages(site.id),
-    db.select().from(formSubmissions).where(eq(formSubmissions.siteId, site.id)).orderBy(desc(formSubmissions.createdAt)).limit(50),
+    db.select().from(formSubmissions).where(eq(formSubmissions.siteId, site.id)).orderBy(desc(formSubmissions.createdAt)).limit(100),
   ]);
 
   let dns: DomainStatus | null = null;
@@ -50,23 +54,26 @@ export default async function SitePage({
 
   const billing = billingEnabled();
   const subscribed = hasActiveSubscription(site);
+  const plan = planFor(site.plan);
   const unpublishedChanges =
     JSON.stringify(site.theme) !== JSON.stringify(site.publishedTheme) ||
     pageList.some((p) => JSON.stringify(p.draft) !== JSON.stringify(p.published));
   const isApex = site.customDomain ? site.customDomain.split(".").length === 2 : false;
   const unread = submissions.filter((s) => !s.read).length;
+  const needsCheckout = !canPublish(site);
 
   return (
     <div className="space-y-6">
       <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
-        <ArrowLeft className="h-4 w-4" /> Οι σελίδες μου
+        <ArrowLeft className="h-4 w-4" /> {t("Οι σελίδες μου")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-3xl font-extrabold tracking-tight">{site.name}</h1>
             <SiteStatusBadge status={site.status} />
+            <Badge color="blue">{plan.name}</Badge>
           </div>
           {site.liveUrl && site.status === "live" ? (
             <a href={site.liveUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-purple-300 hover:underline">
@@ -76,83 +83,128 @@ export default async function SitePage({
         </div>
         <div className="flex gap-2">
           <ButtonLink href={`/preview/${site.id}`} target="_blank" variant="secondary">
-            <Eye className="h-4 w-4" /> Προεπισκόπηση
+            <Eye className="h-4 w-4" /> {t("Προεπισκόπηση")}
           </ButtonLink>
           <ButtonLink href={`/editor/${site.id}`}>
-            <Pencil className="h-4 w-4" /> Επεξεργασία
+            <Pencil className="h-4 w-4" /> {t("Επεξεργασία")}
           </ButtonLink>
         </div>
       </div>
 
       {checkout === "success" ? (
         <div className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-200 ring-1 ring-emerald-400/30">
-          Η πληρωμή ολοκληρώθηκε! Η σελίδα σας δημοσιεύεται αυτόματα. Ανανεώστε τη σελίδα σε λίγα δευτερόλεπτα.
+          {t("Η πληρωμή ολοκληρώθηκε! Η σελίδα σας δημοσιεύεται αυτόματα. Ανανεώστε τη σελίδα σε λίγα δευτερόλεπτα.")}
         </div>
       ) : null}
 
-      <Section icon={Globe} title="Δημοσίευση">
-        {!canPublish(site) ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-medium">Ενεργοποιήστε τη συνδρομή για να βγει η σελίδα online.</p>
-              <p className="text-sm text-white/60">
-                {env.priceLabel} · ακύρωση όποτε θέλετε. Μετά την πληρωμή η σελίδα δημοσιεύεται αυτόματα.
-              </p>
-            </div>
-            <form action={startCheckout.bind(null, site.id)}>
-              <Button className="py-3">
-                <CreditCard className="h-4 w-4" /> Ενεργοποίηση & δημοσίευση
-              </Button>
-            </form>
-          </div>
+      {changedTo && changedTo === site.plan ? (
+        <div className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-200 ring-1 ring-emerald-400/30">
+          {t("Το πακέτο άλλαξε σε {plan}.", { plan: plan.name })}
+        </div>
+      ) : null}
+
+      {/* Publish */}
+      <Section icon={Globe} title={t("Δημοσίευση")}>
+        {needsCheckout ? (
+          <p className="text-white/80">{t("Διαλέξτε πακέτο παρακάτω για να βγει η σελίδα online. Μετά την πληρωμή δημοσιεύεται αυτόματα.")}</p>
         ) : (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm text-white/70">
               {site.lastPublishedAt ? (
-                <p>Τελευταία δημοσίευση: {dateFmt.format(site.lastPublishedAt)}</p>
+                <p>{t("Τελευταία δημοσίευση: {date}", { date: dateFmt.format(site.lastPublishedAt) })}</p>
               ) : (
-                <p>Η σελίδα δεν έχει δημοσιευτεί ακόμα.</p>
+                <p>{t("Η σελίδα δεν έχει δημοσιευτεί ακόμα.")}</p>
               )}
               {unpublishedChanges && site.lastPublishedAt ? (
-                <p className="mt-1 font-medium text-amber-300">Υπάρχουν αλλαγές που δεν έχουν δημοσιευτεί.</p>
+                <p className="mt-1 font-medium text-amber-300">{t("Υπάρχουν αλλαγές που δεν έχουν δημοσιευτεί.")}</p>
               ) : null}
               {site.status === "failed" && site.lastDeployError ? (
-                <p className="mt-1 text-red-300">Σφάλμα: {site.lastDeployError}</p>
+                <p className="mt-1 text-red-300">
+                  {t("Σφάλμα:")} {site.lastDeployError}
+                </p>
               ) : null}
-              {!billing ? <p className="mt-1 text-xs text-white/45">Οι πληρωμές δεν είναι ρυθμισμένες (Stripe), οπότε η δημοσίευση είναι ελεύθερη.</p> : null}
+              {!billing ? <p className="mt-1 text-xs text-white/45">{t("Οι πληρωμές δεν είναι ρυθμισμένες (Stripe), οπότε η δημοσίευση είναι ελεύθερη.")}</p> : null}
             </div>
-            <PublishButton siteId={site.id} label={site.lastPublishedAt ? "Δημοσίευση αλλαγών" : "Δημοσίευση"} />
+            <PublishButton siteId={site.id} label={site.lastPublishedAt ? t("Δημοσίευση αλλαγών") : t("Δημοσίευση")} />
           </div>
         )}
       </Section>
 
-      {billing ? (
-        <Section icon={CreditCard} title="Συνδρομή">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm">
+      {/* Plans */}
+      <Section icon={Layers} title={t("Πακέτο")} id="plan">
+        <div className="grid gap-4 lg:grid-cols-3">
+          {PLAN_IDS.map((pid) => {
+            const p = PLANS[pid];
+            const current = pid === site.plan && (subscribed || !billing);
+            return (
+              <div
+                key={pid}
+                className={
+                  current
+                    ? "rounded-2xl bg-gradient-to-br from-blue-600/30 via-purple-600/30 to-pink-600/20 p-5 ring-2 ring-purple-400/70"
+                    : "rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10"
+                }
+              >
+                <div className="flex items-center justify-between">
+                  <div className="font-display text-lg font-bold">{p.name}</div>
+                  {current ? <Badge color="green">{t("Τρέχον")}</Badge> : null}
+                </div>
+                <div className="mt-1">
+                  <span className="font-display text-3xl font-extrabold">{p.price}</span>
+                  <span className="text-sm text-white/55"> {t("/ μήνα")}</span>
+                </div>
+                <ul className="mt-4 space-y-1.5 text-sm text-white/75">
+                  {PLAN_FEATURES[pid].map((f) => (
+                    <li key={f}>✓ {t(f)}</li>
+                  ))}
+                </ul>
+                <div className="mt-5">
+                  {current ? null : needsCheckout ? (
+                    <form action={startCheckout.bind(null, site.id, pid)}>
+                      <Button className="w-full">
+                        <CreditCard className="h-4 w-4" /> {t("Επιλογή & πληρωμή")}
+                      </Button>
+                    </form>
+                  ) : (
+                    <ChangePlanButton siteId={site.id} plan={pid} label={t("Αλλαγή σε {plan}", { plan: p.name })} />
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {billing && site.stripeSubscriptionId ? (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-sm">
+            <div className="text-white/70">
               {subscribed ? (
                 <>
                   <Badge color={site.subscriptionStatus === "past_due" ? "yellow" : "green"}>
-                    {site.subscriptionStatus === "past_due" ? "Εκκρεμεί πληρωμή" : "Ενεργή"}
+                    {site.subscriptionStatus === "past_due" ? t("Εκκρεμεί πληρωμή") : t("Ενεργή συνδρομή")}
                   </Badge>
-                  {site.currentPeriodEnd ? <p className="mt-2 text-white/70">Επόμενη χρέωση: {dateFmt.format(site.currentPeriodEnd)}</p> : null}
+                  {site.currentPeriodEnd ? <span className="ml-3">{t("Επόμενη χρέωση: {date}", { date: dateFmt.format(site.currentPeriodEnd) })}</span> : null}
                 </>
               ) : (
-                <Badge>{site.subscriptionStatus === "canceled" ? "Ακυρωμένη" : "Χωρίς συνδρομή"}</Badge>
+                <Badge>{site.subscriptionStatus === "canceled" ? t("Ακυρωμένη") : t("Χωρίς συνδρομή")}</Badge>
               )}
             </div>
-            {site.stripeSubscriptionId ? (
-              <form action={openBillingPortal.bind(null, site.id)}>
-                <Button variant="secondary">Διαχείριση συνδρομής & τιμολόγια</Button>
-              </form>
-            ) : null}
+            <form action={openBillingPortal.bind(null, site.id)}>
+              <Button variant="secondary">{t("Διαχείριση συνδρομής & τιμολόγια")}</Button>
+            </form>
           </div>
-        </Section>
-      ) : null}
+        ) : null}
+      </Section>
 
-      <Section icon={Globe} title="Δικό σας domain">
-        {site.status === "draft" ? (
-          <p className="text-sm text-white/60">Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε το domain σας.</p>
+      {/* Domain */}
+      <Section icon={Globe} title={t("Δικό σας domain")}>
+        {!plan.customDomain ? (
+          <p className="text-sm text-white/70">
+            {t("Το δικό σας domain (π.χ. www.epixeirisi.com) είναι διαθέσιμο στα πακέτα Pro και Business.")}{" "}
+            <a href="#plan" className="font-semibold text-purple-300 hover:underline">
+              {t("Δείτε τα πακέτα")}
+            </a>
+          </p>
+        ) : site.status === "draft" ? (
+          <p className="text-sm text-white/60">{t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε το domain σας.")}</p>
         ) : (
           <div className="space-y-5">
             <DomainForm siteId={site.id} current={site.customDomain} />
@@ -162,21 +214,21 @@ export default async function SitePage({
                   <span className="font-semibold">{site.customDomain}</span>
                   {dns ? (
                     dns.verified && !dns.misconfigured ? (
-                      <Badge color="green">Συνδεδεμένο</Badge>
+                      <Badge color="green">{t("Συνδεδεμένο")}</Badge>
                     ) : (
-                      <Badge color="yellow">Αναμένει ρύθμιση DNS</Badge>
+                      <Badge color="yellow">{t("Αναμένει ρύθμιση DNS")}</Badge>
                     )
                   ) : null}
                 </div>
                 {!dns || dns.misconfigured || !dns.verified ? (
                   <>
-                    <p className="mb-3 text-white/70">Στον πάροχο του domain σας (π.χ. Papaki, GoDaddy) προσθέστε την παρακάτω εγγραφή DNS:</p>
+                    <p className="mb-3 text-white/70">{t("Στον πάροχο του domain σας (π.χ. Papaki, GoDaddy) προσθέστε την παρακάτω εγγραφή DNS:")}</p>
                     <table className="w-full text-left font-mono text-xs">
                       <thead className="text-white/60">
                         <tr>
-                          <th className="py-1">Τύπος</th>
-                          <th className="py-1">Όνομα</th>
-                          <th className="py-1">Τιμή</th>
+                          <th className="py-1">{t("Τύπος")}</th>
+                          <th className="py-1">{t("Όνομα")}</th>
+                          <th className="py-1">{t("Τιμή")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -194,11 +246,11 @@ export default async function SitePage({
                         ))}
                       </tbody>
                     </table>
-                    <p className="mt-3 text-xs text-white/60">Οι αλλαγές DNS μπορεί να χρειαστούν έως και 24 ώρες. Το SSL ενεργοποιείται αυτόματα.</p>
+                    <p className="mt-3 text-xs text-white/60">{t("Οι αλλαγές DNS μπορεί να χρειαστούν έως και 24 ώρες. Το SSL ενεργοποιείται αυτόματα.")}</p>
                   </>
                 ) : null}
                 <form action={disconnectDomain.bind(null, site.id)} className="mt-3">
-                  <button className="text-xs font-medium text-red-300 hover:underline">Αποσύνδεση domain</button>
+                  <button className="text-xs font-medium text-red-300 hover:underline">{t("Αποσύνδεση domain")}</button>
                 </form>
               </div>
             ) : null}
@@ -206,19 +258,51 @@ export default async function SitePage({
         )}
       </Section>
 
-      <Section icon={Inbox} title={`Μηνύματα από τη φόρμα${unread ? ` (${unread} νέα)` : ""}`}>
+      {/* Integrations */}
+      <Section icon={Plug} title={t("Ενσωματώσεις")}>
+        <IntegrationsForm
+          siteId={site.id}
+          gaId={site.settings?.gaId ?? ""}
+          metaPixelId={site.settings?.metaPixelId ?? ""}
+          notifyEmail={site.settings?.notifyEmail ?? ""}
+          accountEmail={user.email}
+          analytics={plan.analytics}
+          emailNotifications={plan.emailNotifications}
+        />
+      </Section>
+
+      {/* Messages */}
+      <Section icon={Inbox} title={unread ? t("Μηνύματα από τη φόρμα ({n} νέα)", { n: unread }) : t("Μηνύματα από τη φόρμα")}>
+        {submissions.length ? (
+          <div className="mb-3 flex justify-end">
+            {plan.exportMessages ? (
+              <a
+                href={`/api/sites/${site.id}/messages`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15"
+              >
+                <Download className="h-3.5 w-3.5" /> {t("Εξαγωγή σε Excel (CSV)")}
+              </a>
+            ) : (
+              <span className="text-xs text-white/45">{t("Εξαγωγή σε Excel: πακέτο Business")}</span>
+            )}
+          </div>
+        ) : null}
         {submissions.length === 0 ? (
-          <p className="text-sm text-white/60">Δεν υπάρχουν μηνύματα ακόμα. Όταν κάποιος συμπληρώσει τη φόρμα επικοινωνίας, θα εμφανιστεί εδώ.</p>
+          <p className="text-sm text-white/60">{t("Δεν υπάρχουν μηνύματα ακόμα. Όταν κάποιος συμπληρώσει τη φόρμα επικοινωνίας, θα εμφανιστεί εδώ.")}</p>
         ) : (
           <ul className="divide-y divide-white/10">
             {submissions.map((s) => (
               <li key={s.id} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-semibold">
-                    {!s.read ? <span className="h-2 w-2 rounded-full bg-gradient-to-r from-blue-600 to-purple-600" /> : null}
-                    {s.name || "Χωρίς όνομα"}
+                    {!s.read ? <span className="h-2 w-2 rounded-full bg-purple-400" /> : null}
+                    {s.name || t("Χωρίς όνομα")}
                     <span className="text-sm font-normal text-white/60">
-                      {s.email ? <a href={`mailto:${s.email}`} className="hover:underline">{s.email}</a> : null}
+                      {s.email ? (
+                        <a href={`mailto:${s.email}`} className="hover:underline">
+                          {s.email}
+                        </a>
+                      ) : null}
                       {s.phone ? ` · ${s.phone}` : ""}
                     </span>
                   </div>
@@ -226,34 +310,44 @@ export default async function SitePage({
                     {dateFmt.format(s.createdAt)}
                     {!s.read ? (
                       <form action={markSubmissionRead.bind(null, site.id, s.id)}>
-                        <button className="font-medium text-purple-300 hover:underline">Σήμανση ως αναγνωσμένο</button>
+                        <button className="font-medium text-purple-300 hover:underline">{t("Σήμανση ως αναγνωσμένο")}</button>
                       </form>
                     ) : null}
                   </div>
                 </div>
-                <p className="mt-1 whitespace-pre-line text-sm text-white/80">{s.message}</p>
+                {s.data && Object.keys(s.data).length ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {Object.entries(s.data).map(([k, v]) => (
+                      <span key={k} className="rounded-lg bg-white/[0.06] px-2.5 py-1 text-xs ring-1 ring-white/10">
+                        <span className="text-white/50">{k}:</span> <span className="font-semibold">{v}</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                {s.message ? <p className="mt-2 whitespace-pre-line text-sm text-white/80">{s.message}</p> : null}
               </li>
             ))}
           </ul>
         )}
       </Section>
 
-      <Section icon={Settings} title="Ρυθμίσεις">
+      {/* Settings */}
+      <Section icon={Settings} title={t("Ρυθμίσεις")}>
         <div className="space-y-6">
           <div>
-            <div className="mb-1.5 text-sm font-medium text-white/80">Όνομα σελίδας</div>
+            <div className="mb-1.5 text-sm font-medium text-white/80">{t("Όνομα σελίδας")}</div>
             <RenameForm siteId={site.id} name={site.name} />
           </div>
           <div className="rounded-xl border border-red-400/30 p-4">
-            <div className="font-semibold text-red-300">Διαγραφή σελίδας</div>
+            <div className="font-semibold text-red-300">{t("Διαγραφή σελίδας")}</div>
             <p className="mt-1 text-sm text-white/70">
-              Η σελίδα θα κατέβει από το internet, η συνδρομή θα ακυρωθεί και όλο το περιεχόμενο θα χαθεί οριστικά. Γράψτε{" "}
-              <b>{site.name}</b> για επιβεβαίωση.
+              {t("Η σελίδα θα κατέβει από το internet, η συνδρομή θα ακυρωθεί και όλο το περιεχόμενο θα χαθεί οριστικά. Γράψτε το όνομα της σελίδας για επιβεβαίωση:")}{" "}
+              <b>{site.name}</b>
             </p>
             <form action={deleteSite.bind(null, site.id)} className="mt-3 flex flex-col gap-3 sm:flex-row">
               <Input name="confirm" placeholder={site.name} required autoComplete="off" />
               <Button variant="danger" className="shrink-0">
-                Οριστική διαγραφή
+                {t("Οριστική διαγραφή")}
               </Button>
             </form>
           </div>

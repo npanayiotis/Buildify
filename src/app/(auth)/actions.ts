@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
 import { db, users } from "@/lib/db";
+import { getT } from "@/lib/i18n/server";
 
 export type AuthState = { error?: string } | undefined;
 
@@ -20,12 +21,13 @@ const signupSchema = z.object({
 });
 
 export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
+  const t = await getT();
   const parsed = signupSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!parsed.success) return { error: t(parsed.error.issues[0]?.message ?? "Μη έγκυρα δεδομένα.") };
   const { name, email, password } = parsed.data;
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, email), columns: { id: true } });
-  if (existing) return { error: "Υπάρχει ήδη λογαριασμός με αυτό το email." };
+  if (existing) return { error: t("Υπάρχει ήδη λογαριασμός με αυτό το email.") };
 
   const [user] = await db.insert(users).values({ name, email, passwordHash: await hashPassword(password) }).returning();
   await createSession(user.id);
@@ -33,11 +35,12 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
 }
 
 export async function login(_: AuthState, form: FormData): Promise<AuthState> {
+  const t = await getT();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
-    return { error: "Λάθος email ή κωδικός." };
+    return { error: t("Λάθος email ή κωδικός.") };
   }
   await createSession(user.id);
   redirect(safeNext(form.get("next")));

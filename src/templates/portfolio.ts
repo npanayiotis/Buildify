@@ -9,6 +9,8 @@ export const portfolio: Template = {
   description: "Σκούρο, μινιμαλιστικό template που αφήνει τις φωτογραφίες να μιλήσουν.",
   theme: {
     siteName: "Άλεξ Μιχαήλ",
+    language: "el",
+    announcement: {},
     brand: "#e5e5e5",
     accent: "#f59e0b",
     mode: "dark",

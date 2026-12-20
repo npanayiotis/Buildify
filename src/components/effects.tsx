@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { useT } from "./i18n";
 
 /** Deterministic pseudo-random numbers, so server and client render the same particles. */
 function seeded(i: number) {
@@ -101,6 +102,7 @@ export function RingsMark({ size = 32, className }: { size?: number; className?:
 
 /** Short animated intro, shown once per browser session on the landing page. */
 export function IntroSplash() {
+  const t = useT();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -148,7 +150,7 @@ export function IntroSplash() {
             transition={{ delay: 0.8 }}
             className="mt-3 text-white/70"
           >
-            Η ιστοσελίδα σας, ζωντανή σε λίγα λεπτά
+            {t("Η ιστοσελίδα σας, ζωντανή σε λίγα λεπτά")}
           </motion.p>
         </motion.div>
       ) : null}

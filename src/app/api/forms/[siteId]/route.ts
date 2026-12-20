@@ -1,8 +1,10 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, formSubmissions, sites } from "@/lib/db";
+import { db, formSubmissions, sites, users } from "@/lib/db";
+import { sendFormNotification } from "@/lib/email";
+import { planFor } from "@/lib/plans";
 
-/** Public endpoint for the contact forms on published sites (they live on other domains). */
+/** Public endpoint for the contact / booking forms on published sites (they live on other domains). */
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -14,7 +16,7 @@ const schema = z.object({
   name: z.string().trim().max(120).optional(),
   email: z.string().trim().max(200).optional(),
   phone: z.string().trim().max(40).optional(),
-  message: z.string().trim().min(1).max(5000),
+  message: z.string().trim().max(5000).optional(),
   company: z.string().optional(), // honeypot
 });
 
@@ -25,17 +27,32 @@ export function OPTIONS() {
 export async function POST(req: Request, { params }: { params: Promise<{ siteId: string }> }) {
   const { siteId } = await params;
   const isJson = req.headers.get("content-type")?.includes("application/json");
-  const raw = isJson ? await req.json().catch(() => null) : Object.fromEntries(await req.formData().catch(() => new FormData()));
+  const raw: Record<string, unknown> = isJson
+    ? ((await req.json().catch(() => null)) ?? {})
+    : Object.fromEntries(await req.formData().catch(() => new FormData()));
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return Response.json({ error: "invalid" }, { status: 400, headers: cors });
 
-  const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId), columns: { id: true, status: true } });
+  // Extra fields of the form ("extra:Ημερομηνία" -> { "Ημερομηνία": "2026-12-24" })
+  const data: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!key.startsWith("extra:") || typeof value !== "string" || !value.trim()) continue;
+    if (Object.keys(data).length >= 15) break;
+    data[key.slice(6, 80)] = value.trim().slice(0, 1000);
+  }
+
+  const { name, email, phone, message, company } = parsed.data;
+  if (!name && !email && !phone && !message && !Object.keys(data).length) {
+    return Response.json({ error: "empty" }, { status: 400, headers: cors });
+  }
+
+  const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId) });
   if (!site || site.status === "draft" || site.status === "suspended") {
     return Response.json({ error: "not found" }, { status: 404, headers: cors });
   }
 
   // Bots fill the hidden field: pretend success and drop it.
-  if (!parsed.data.company) {
+  if (!company) {
     // Basic flood protection: max 30 messages per site per hour.
     const [{ count }] = await db
       .select({ count: sql<number>`count(*)::int` })
@@ -43,8 +60,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       .where(and(eq(formSubmissions.siteId, site.id), gt(formSubmissions.createdAt, new Date(Date.now() - 3600_000))));
     if (count >= 30) return Response.json({ error: "rate limited" }, { status: 429, headers: cors });
 
-    const { name, email, phone, message } = parsed.data;
-    await db.insert(formSubmissions).values({ siteId: site.id, name, email, phone, message });
+    await db.insert(formSubmissions).values({
+      siteId: site.id,
+      name,
+      email,
+      phone,
+      message: message ?? "",
+      data: Object.keys(data).length ? data : null,
+    });
+
+    if (planFor(site.plan).emailNotifications) {
+      const owner = await db.query.users.findFirst({ where: eq(users.id, site.userId), columns: { email: true } });
+      const to = site.settings?.notifyEmail || owner?.email;
+      if (to) {
+        await sendFormNotification({ to, siteName: site.name, siteId: site.id, name, email, phone, message, data }).catch((e) =>
+          console.error("form notification failed", e),
+        );
+      }
+    }
   }
 
   if (isJson) return Response.json({ ok: true }, { headers: cors });
@@ -55,5 +88,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
     url.searchParams.set("sent", "1");
     return Response.redirect(url.toString(), 303);
   }
-  return new Response("Ευχαριστούμε! Το μήνυμά σας στάλθηκε.", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  return new Response("OK", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

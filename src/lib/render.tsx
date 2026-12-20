@@ -4,6 +4,7 @@ import { startsWithImageHero, withTheme, type RootProps } from "@/lib/puck/confi
 import { StaticPage } from "@/lib/puck/static";
 import type { NavPage, SiteMetadata, SiteTheme } from "@/lib/types";
 import { SITE_CSS } from "@/site/site-css";
+import { siteText, type SiteLang } from "@/site/strings";
 
 export type RenderInput = {
   theme: SiteTheme;
@@ -18,37 +19,80 @@ export type RenderInput = {
   cssHref?: string;
   /** Adds a small banner, e.g. "Preview". */
   banner?: string;
+  /** Plan-dependent extras (badge, WhatsApp). */
+  features?: SiteMetadata["features"];
+  /** Google Analytics / Meta Pixel ids, only on published pages. */
+  analytics?: { gaId?: string; metaPixelId?: string };
 };
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// Progressive enhancement for published pages: AJAX contact forms and graceful broken images.
-const SITE_SCRIPT = `
+// Progressive enhancement for published pages: AJAX forms, gallery zoom, graceful broken images.
+function siteScript(lang: "el" | "en") {
+  const L = (k: Parameters<typeof siteText>[1]) => JSON.stringify(siteText(lang, k));
+  return `
+(function(){
+var SENT=${L("sent")},FAILED=${L("failed")},CLOSE=${L("close")},PREV=${L("prev")},NEXT=${L("next")};
 document.querySelectorAll("img.bf-img").forEach(function(i){
-  function hide(){ i.removeEventListener("error", hide); i.removeAttribute("srcset"); i.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; }
-  if (i.complete && i.naturalWidth === 0) hide(); else i.addEventListener("error", hide);
+  function fix(){ i.removeEventListener("error", fix); i.removeAttribute("srcset"); i.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; }
+  if (i.complete && i.naturalWidth === 0) fix(); else i.addEventListener("error", fix);
 });
+function status(f,msg,err){ var s=f.querySelector("[data-bf-form-status]"); if(!s) return alert(msg); s.textContent=msg; s.className="text-sm font-medium "+(err?"text-red-600":"bf-eyebrow"); }
 document.querySelectorAll("form[data-bf-form]").forEach(function(f){
   f.addEventListener("submit", function(e){
-    if (!f.action || f.getAttribute("action") === "#") { e.preventDefault(); return; }
     e.preventDefault();
-    var btn = f.querySelector("button[type=submit]"), status = f.querySelector("[data-bf-form-status]");
+    if (!f.getAttribute("action") || f.getAttribute("action") === "#") return;
+    var btn = f.querySelector("button[type=submit]");
     var data = Object.fromEntries(new FormData(f).entries());
     if (btn) btn.disabled = true;
     fetch(f.action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
-      .then(function(r){ return r.ok ? r.json() : Promise.reject(r); })
-      .then(function(){ f.reset(); show("Ευχαριστούμε! Το μήνυμά σας στάλθηκε.", false); })
-      .catch(function(){ show("Κάτι πήγε στραβά. Δοκιμάστε ξανά ή καλέστε μας.", true); })
+      .then(function(r){ if(!r.ok) throw r; return r.json(); })
+      .then(function(){ f.reset(); status(f,SENT,false); })
+      .catch(function(){ status(f,FAILED,true); })
       .finally(function(){ if (btn) btn.disabled = false; });
-    function show(msg, err){ if (!status) return alert(msg); status.textContent = msg; status.className = "text-sm font-medium " + (err ? "text-red-600" : "bf-eyebrow"); }
   });
 });
-if (location.search.indexOf("sent=1") > -1) {
-  var s = document.querySelector("[data-bf-form-status]");
-  if (s) { s.textContent = "Ευχαριστούμε! Το μήνυμά σας στάλθηκε."; s.className = "text-sm font-medium bf-eyebrow"; }
-}
+if (location.search.indexOf("sent=1") > -1) { var f0=document.querySelector("form[data-bf-form]"); if(f0) status(f0,SENT,false); }
+/* Gallery zoom */
+var imgs=[],cur=0,box=null;
+function show(n){ cur=(n+imgs.length)%imgs.length; box.querySelector("img").src=imgs[cur].src; box.querySelector("img").alt=imgs[cur].alt||""; }
+function close(){ if(box){ box.remove(); box=null; document.removeEventListener("keydown",key); } }
+function key(e){ if(e.key==="Escape") close(); if(e.key==="ArrowRight") show(cur+1); if(e.key==="ArrowLeft") show(cur-1); }
+document.querySelectorAll("[data-bf-gallery]").forEach(function(g){
+  var list=[].slice.call(g.querySelectorAll("img.bf-img"));
+  list.forEach(function(im,idx){ im.parentElement.addEventListener("click",function(){
+    imgs=list.filter(function(x){return x.getAttribute("src") && x.src.indexOf("data:")!==0;}); if(imgs.indexOf(im)<0) return;
+    box=document.createElement("div");
+    box.setAttribute("role","dialog");
+    box.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center";
+    var b="position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;width:48px;height:48px;font-size:26px;cursor:pointer";
+    box.innerHTML='<img style="max-width:92vw;max-height:88vh;object-fit:contain;border-radius:6px"><button style="'+b+';top:16px;right:16px" aria-label="'+CLOSE+'">×</button>'+(imgs.length>1?'<button style="'+b+';left:16px;top:50%" aria-label="'+PREV+'">‹</button><button style="'+b+';right:16px;top:50%" aria-label="'+NEXT+'">›</button>':'');
+    var btns=box.querySelectorAll("button"); btns[0].onclick=close; if(btns[1]){ btns[1].onclick=function(e){e.stopPropagation();show(cur-1);}; btns[2].onclick=function(e){e.stopPropagation();show(cur+1);}; }
+    box.addEventListener("click",function(e){ if(e.target===box) close(); });
+    document.body.appendChild(box); document.addEventListener("keydown",key);
+    show(Math.max(0,imgs.indexOf(im)));
+  }); });
+});
+})();
 `;
+}
+
+function analyticsTags(a: RenderInput["analytics"]) {
+  if (!a) return "";
+  const out: string[] = [];
+  if (a.gaId && /^G-[A-Z0-9]+$/.test(a.gaId)) {
+    out.push(
+      `<script async src="https://www.googletagmanager.com/gtag/js?id=${a.gaId}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${a.gaId}");</script>`,
+    );
+  }
+  if (a.metaPixelId && /^\d+$/.test(a.metaPixelId)) {
+    out.push(
+      `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","${a.metaPixelId}");fbq("track","PageView");</script>`,
+    );
+  }
+  return out.join("\n");
+}
 
 export async function renderPageHtml(input: RenderInput) {
   const { renderToStaticMarkup } = await import("react-dom/server");
@@ -60,6 +104,8 @@ export async function renderPageHtml(input: RenderInput) {
     currentPath: input.currentPath,
     formEndpoint: input.formEndpoint,
     heroOverlay: startsWithImageHero(input.data),
+    lang: input.theme.language,
+    features: input.features,
   };
 
   const body = renderToStaticMarkup(<StaticPage data={data} metadata={metadata} />);
@@ -76,7 +122,7 @@ export async function renderPageHtml(input: RenderInput) {
     : "";
 
   return `<!doctype html>
-<html lang="el">
+<html lang="${input.theme.language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,21 +133,22 @@ export async function renderPageHtml(input: RenderInput) {
 <meta property="og:type" content="website">
 ${input.theme.logoUrl ? `<link rel="icon" href="${escapeHtml(input.theme.logoUrl)}">` : ""}
 ${css}
+${analyticsTags(input.analytics)}
 <style>html{scroll-behavior:smooth}body{margin:0}</style>
 </head>
 <body>
 ${body}
 ${banner}
-<script>${SITE_SCRIPT}</script>
+<script>${siteScript(input.theme.language)}</script>
 </body>
 </html>`;
 }
 
 /** Simple page used when a site's subscription has ended. */
-export function suspendedHtml(siteName: string) {
-  return `<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(
+export function suspendedHtml(siteName: string, lang: SiteLang = "el", key: "unavailable" | "notFound" = "unavailable") {
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(
     siteName,
   )}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fafafa;color:#18181b;text-align:center;padding:24px}h1{font-size:28px;margin:0 0 8px}p{color:#71717a;margin:0}</style></head><body><div><h1>${escapeHtml(
     siteName,
-  )}</h1><p>Η σελίδα δεν είναι διαθέσιμη αυτή τη στιγμή.</p></div></body></html>`;
+  )}</h1><p>${escapeHtml(siteText(lang, key))}</p></div></body></html>`;
 }

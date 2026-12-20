@@ -5,6 +5,7 @@ import {
   ArrowRight, Background, Button, Check, Container, Icon, ICON_OPTIONS, Img, Section, SectionHeading,
   meta, siteHref,
 } from "./ui";
+import { siteText } from "@/site/strings";
 
 const gridCols: Record<number, string> = {
   1: "md:grid-cols-1",
@@ -397,8 +398,9 @@ export const Video: ComponentConfig<VideoProps> = {
     anchor: anchorField,
   },
   defaultProps: { title: "", url: "", background: "default", anchor: "" },
-  render: ({ title, url, background, anchor }) => {
+  render: ({ title, url, background, anchor, puck }) => {
     const src = url ? embedUrl(url) : null;
+    const lang = meta(puck).lang;
     return (
       <Section id={anchor} background={background}>
         <Container>
@@ -407,14 +409,14 @@ export const Video: ComponentConfig<VideoProps> = {
             {src ? (
               <iframe
                 src={src}
-                title={title || "Βίντεο"}
+                title={typeof title === "string" && title ? title : siteText(lang, "video")}
                 className="h-full w-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 loading="lazy"
               />
             ) : (
-              <div className="bf-muted flex h-full items-center justify-center text-sm">Βάλτε έναν σύνδεσμο YouTube ή Vimeo</div>
+              <div className="bf-muted flex h-full items-center justify-center text-sm">{siteText(lang, "videoHint")}</div>
             )}
           </div>
         </Container>

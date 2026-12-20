@@ -5,10 +5,12 @@ import { Check } from "lucide-react";
 import { Button, Card, Input, Label, PagePreview } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { createSite, type ActionState } from "../actions";
+import { useT } from "@/components/i18n";
 
 type T = { id: string; name: string; category: string; description: string };
 
 export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; initialTemplate: string }) {
+  const tr = useT();
   const [selected, setSelected] = useState(initialTemplate);
   const [state, action, pending] = useActionState<ActionState, FormData>(createSite, undefined);
 
@@ -42,11 +44,11 @@ export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; in
 
       <Card className="sticky bottom-4 mt-8 flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
         <div className="flex-1">
-          <Label htmlFor="name">Όνομα επιχείρησης</Label>
-          <Input id="name" name="name" required minLength={2} maxLength={80} placeholder="π.χ. Καφέ Λεμόνι" />
+          <Label htmlFor="name">{tr("Όνομα επιχείρησης")}</Label>
+          <Input id="name" name="name" required minLength={2} maxLength={80} placeholder={tr("π.χ. Καφέ Λεμόνι")} />
         </div>
         <Button type="submit" disabled={pending} className="py-3 sm:w-auto">
-          {pending ? "Δημιουργία..." : "Δημιουργία & επεξεργασία"}
+          {pending ? tr("Δημιουργία...") : tr("Δημιουργία & επεξεργασία")}
         </Button>
       </Card>
       {state?.error ? <p className="mt-3 text-sm text-red-300">{state.error}</p> : null}

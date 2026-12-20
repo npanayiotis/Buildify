@@ -9,6 +9,8 @@ export const restaurant: Template = {
   description: "Ζεστό, κομψό template με μενού, ωράριο, γκαλερί και κρατήσεις.",
   theme: {
     siteName: "Ταβέρνα Το Λιμάνι",
+    language: "el",
+    announcement: { text: "Νέο χειμερινό μενού με ψαρόσουπα και κακαβιά!", link: "/menu" },
     brand: "#9a3412",
     accent: "#d97706",
     mode: "warm",

@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Monitor, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n";
 
 export function TemplateViewer({ id, pages }: { id: string; pages: { path: string; title: string }[] }) {
+  const t = useT();
   const [path, setPath] = useState("/");
   const [mobile, setMobile] = useState(false);
   const src = `/templates/${id}/view${path === "/" ? "" : path}`;
@@ -26,10 +28,10 @@ export function TemplateViewer({ id, pages }: { id: string; pages: { path: strin
           ))}
         </div>
         <div className="flex gap-1 rounded-lg bg-white/5 p-1">
-          <button onClick={() => setMobile(false)} className={cn("rounded-md p-1.5", !mobile && "bg-white/20 shadow-sm")} aria-label="Υπολογιστής">
+          <button onClick={() => setMobile(false)} className={cn("rounded-md p-1.5", !mobile && "bg-white/20 shadow-sm")} aria-label={t("Υπολογιστής")}>
             <Monitor className="h-4 w-4" />
           </button>
-          <button onClick={() => setMobile(true)} className={cn("rounded-md p-1.5", mobile && "bg-white/20 shadow-sm")} aria-label="Κινητό">
+          <button onClick={() => setMobile(true)} className={cn("rounded-md p-1.5", mobile && "bg-white/20 shadow-sm")} aria-label={t("Κινητό")}>
             <Smartphone className="h-4 w-4" />
           </button>
         </div>
@@ -38,7 +40,7 @@ export function TemplateViewer({ id, pages }: { id: string; pages: { path: strin
         <iframe
           key={src}
           src={src}
-          title="Προεπισκόπηση template"
+          title={t("Προεπισκόπηση")}
           className={cn("h-full rounded-xl border border-white/10 bg-white/[0.06] shadow-xl transition-all", mobile ? "w-[390px]" : "w-full")}
         />
       </div>

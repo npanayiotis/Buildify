@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, sites, users } from "@/lib/db";
 import { env } from "@/lib/env";
+import { planByPriceId } from "@/lib/plans";
 
 let client: Stripe | null = null;
 
@@ -40,10 +41,13 @@ export async function syncSubscription(sub: Stripe.Subscription) {
   const siteId = sub.metadata?.siteId;
   if (!siteId) return null;
   const status = STATUS_MAP[sub.status] ?? "none";
-  const periodEnd = sub.items.data[0]?.current_period_end;
+  const item = sub.items.data[0];
+  const periodEnd = item?.current_period_end;
+  const plan = planByPriceId(item?.price?.id);
   await db
     .update(sites)
     .set({
+      ...(plan ? { plan } : {}),
       subscriptionStatus: status,
       stripeSubscriptionId: sub.id,
       currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,

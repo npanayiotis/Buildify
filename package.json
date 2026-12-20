@@ -14,10 +14,10 @@
     "typecheck": "tsc --noEmit",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "i18n:check": "tsx scripts/check-translations.tsx"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.23.0",
     "@puckeditor/core": "^0.24.3",
     "@vercel/blob": "^3.0.0",
     "bcryptjs": "^3.0.3",
@@ -32,6 +32,7 @@
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
     "stripe": "^23.4.0",
+    "xss": "^1.0.17",
     "zod": "^4.6.7"
   },
   "devDependencies": {

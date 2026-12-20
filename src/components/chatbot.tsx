@@ -4,28 +4,12 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, RotateCcw, Square, X } from "lucide-react";
+import { ArrowUp, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
 import { RingsMark } from "./effects";
+import { useLocale, useT } from "./i18n";
+import type { Entry } from "@/lib/chatbot/kb";
+import { byId, search, smallTalk } from "@/lib/chatbot/match";
 import { cn } from "@/lib/utils";
-
-type Msg = { role: "user" | "assistant"; content: string };
-
-const STORAGE = "mn-assistant";
-
-const SUGGESTIONS_GUEST = [
-  "Ποια templates έχετε;",
-  "Πόσο κοστίζει;",
-  "Πώς βάζω δικό μου domain;",
-  "Χρειάζομαι γνώσεις προγραμματισμού;",
-];
-const SUGGESTIONS_APP = [
-  "Πώς προσθέτω μια νέα ενότητα;",
-  "Πώς αλλάζω χρώματα και γραμματοσειρές;",
-  "Γράψε μου ένα κείμενο «Σχετικά με εμάς»",
-  "Πώς δημοσιεύω τη σελίδα μου;",
-];
-
-const GREETING = "Γεια σας! Είμαι ο **Monderna AI**. Ρωτήστε με οτιδήποτε για τη δημιουργία της ιστοσελίδας σας: templates, επεξεργασία, δημοσίευση, domain, ή ακόμα και ιδέες για κείμενα.";
 
 /* ---------- tiny, safe markdown (bold, italics, code, links, lists) ---------- */
 
@@ -108,20 +92,28 @@ function Markdown({ text }: { text: string }) {
 
 /* ---------- widget ---------- */
 
-export function Assistant() {
+type Msg = { role: "user" | "assistant"; content: string; chips?: string[]; chipsLabel?: string };
+
+const STORAGE = "mn-chatbot";
+const POPULAR_GUEST = ["what", "pricing", "templates", "free", "domain"];
+const POPULAR_APP = ["add_section", "images", "theme", "publish", "domain"];
+
+export function Chatbot({ supportEmail }: { supportEmail?: string }) {
   const pathname = usePathname();
+  const locale = useLocale();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
-  const [streaming, setStreaming] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
+  const [typing, setTyping] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const inApp = pathname.startsWith("/dashboard") || pathname.startsWith("/editor");
   const inEditor = pathname.startsWith("/editor");
+  const popular = inApp ? POPULAR_APP : POPULAR_GUEST;
+  const qText = (id: string) => byId(id)?.q[locale] ?? id;
 
-  // Restore the conversation for this browser tab.
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE);
@@ -135,64 +127,72 @@ export function Assistant() {
       sessionStorage.setItem(STORAGE, JSON.stringify(messages.slice(-40)));
     } catch {}
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+  }, [messages, typing]);
 
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
       inputRef.current?.focus();
     }, 250);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [open]);
 
-  async function send(textRaw: string) {
-    const text = textRaw.trim();
-    if (!text || streaming) return;
-    const history: Msg[] = [...messages, { role: "user", content: text }];
-    setMessages([...history, { role: "assistant", content: "" }]);
-    setInput("");
-    setStreaming(true);
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    const append = (chunk: string) =>
-      setMessages((ms) => {
-        const copy = ms.slice();
-        const last = copy[copy.length - 1];
-        copy[copy.length - 1] = { ...last, content: last.content + chunk };
-        return copy;
-      });
-
-    try {
-      const res = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.filter((m) => m.content), path: pathname }),
-        signal: controller.signal,
-      });
-      if (!res.ok || !res.body) {
-        append((await res.text().catch(() => "")) || "Κάτι πήγε στραβά. Δοκιμάστε ξανά.");
-        return;
-      }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        append(decoder.decode(value, { stream: true }));
-      }
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") append("Δεν ήταν δυνατή η σύνδεση. Ελέγξτε το internet σας και δοκιμάστε ξανά.");
-    } finally {
-      setStreaming(false);
-      abortRef.current = null;
-      setMessages((ms) => (ms[ms.length - 1]?.content ? ms : ms.slice(0, -1)));
-    }
+  function answerFor(entry: Entry): Msg {
+    const support = supportEmail ? `: [${supportEmail}](mailto:${supportEmail})` : "";
+    return {
+      role: "assistant",
+      content: entry.a[locale].replace("{support}", support),
+      chips: entry.related,
+      chipsLabel: t("Σχετικές ερωτήσεις"),
+    };
   }
 
-  const suggestions = inApp ? SUGGESTIONS_APP : SUGGESTIONS_GUEST;
-  const waitingFirstToken = streaming && !messages[messages.length - 1]?.content;
+  function reply(text: string, entryId?: string): Msg {
+    if (entryId) {
+      const entry = byId(entryId);
+      if (entry) return answerFor(entry);
+    }
+    const talk = smallTalk(text);
+    if (talk === "greeting") {
+      return { role: "assistant", content: t("Γεια σας! 👋 Πώς μπορώ να βοηθήσω;"), chips: popular, chipsLabel: t("Δημοφιλείς ερωτήσεις") };
+    }
+    if (talk === "thanks") {
+      return { role: "assistant", content: t("Παρακαλώ! Αν χρειαστείτε κάτι άλλο, είμαι εδώ."), chips: popular, chipsLabel: t("Δημοφιλείς ερωτήσεις") };
+    }
+    const results = search(text);
+    if (!results.length) {
+      const support = supportEmail ? ` [${supportEmail}](mailto:${supportEmail})` : "";
+      return {
+        role: "assistant",
+        content: t("Δεν βρήκα απάντηση σε αυτό. Δοκιμάστε με άλλα λόγια ή διαλέξτε ένα θέμα από κάτω.") + (support ? `\n\n${t("Μπορείτε επίσης να μας γράψετε στο")}${support}.` : ""),
+        chips: popular,
+        chipsLabel: t("Δημοφιλείς ερωτήσεις"),
+      };
+    }
+    const [best, ...rest] = results;
+    const msg = answerFor(best.entry);
+    const alternatives = rest.filter((r) => r.score >= best.score * 0.7).map((r) => r.entry.id);
+    if (alternatives.length) {
+      msg.chips = Array.from(new Set([...alternatives, ...(best.entry.related ?? [])])).slice(0, 4);
+      msg.chipsLabel = t("Μήπως ψάχνατε");
+    }
+    return msg;
+  }
+
+  function ask(text: string, entryId?: string) {
+    const clean = text.trim();
+    if (!clean || typing) return;
+    setMessages((ms) => [...ms, { role: "user", content: clean }]);
+    setInput("");
+    setTyping(true);
+    setTimeout(() => {
+      setMessages((ms) => [...ms, reply(clean, entryId)]);
+      setTyping(false);
+    }, 450 + Math.min(clean.length * 8, 400));
+  }
+
+  const showStarter = !messages.length;
 
   return (
     <div className={cn("fixed z-[90] print:hidden", inEditor ? "bottom-4 right-4" : "bottom-5 right-5")}>
@@ -205,53 +205,48 @@ export function Assistant() {
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
             role="dialog"
-            aria-label="Monderna AI"
+            aria-label={t("Βοήθεια Monderna")}
             className="absolute bottom-[4.5rem] right-0 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#120f2a]/95 text-[15px] text-white/85 shadow-2xl shadow-black/50 backdrop-blur-xl"
           >
-            {/* header */}
             <div className="relative flex items-center gap-3 overflow-hidden border-b border-white/10 px-4 py-3.5">
               <div className="absolute inset-0 -z-10 bg-gradient-to-r from-blue-600/25 via-purple-600/25 to-pink-600/25" />
               <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 shadow-lg shadow-purple-900/50">
                 <RingsMark size={24} />
               </div>
               <div className="flex-1">
-                <div className="font-display font-bold text-white">Monderna AI</div>
+                <div className="font-display font-bold text-white">{t("Βοήθεια Monderna")}</div>
                 <div className="flex items-center gap-1.5 text-xs text-white/60">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Online · ο βοηθός σας
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> {t("Απαντήσεις αμέσως, 24/7")}
                 </div>
               </div>
               {messages.length ? (
-                <button
-                  onClick={() => {
-                    abortRef.current?.abort();
-                    setMessages([]);
-                  }}
-                  title="Νέα συζήτηση"
-                  className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white"
-                >
+                <button onClick={() => setMessages([])} title={t("Νέα συζήτηση")} className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white">
                   <RotateCcw className="h-4 w-4" />
                 </button>
               ) : null}
-              <button onClick={() => setOpen(false)} title="Κλείσιμο" className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white">
+              <button onClick={() => setOpen(false)} title={t("Κλείσιμο")} className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* messages */}
             <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
               <Bubble role="assistant">
-                <Markdown text={GREETING} />
+                <Markdown text={t("Γεια σας! Είμαι ο βοηθός της **Monderna**. Ρωτήστε με για templates, επεξεργασία, δημοσίευση, domain, πακέτα και πληρωμές.")} />
               </Bubble>
-              {messages.map((m, i) =>
-                m.role === "assistant" && !m.content ? null : (
-                  <Bubble key={i} role={m.role}>
+              {showStarter ? <Chips label={t("Δημοφιλείς ερωτήσεις")} ids={popular} qText={qText} onPick={(id) => ask(qText(id), id)} /> : null}
+              {messages.map((m, i) => (
+                <div key={i} className="space-y-2">
+                  <Bubble role={m.role}>
                     {m.role === "assistant" ? <Markdown text={m.content} /> : <p className="whitespace-pre-wrap">{m.content}</p>}
                   </Bubble>
-                ),
-              )}
-              {waitingFirstToken ? (
+                  {m.chips?.length && i === messages.length - 1 ? (
+                    <Chips label={m.chipsLabel} ids={m.chips} qText={qText} onPick={(id) => ask(qText(id), id)} />
+                  ) : null}
+                </div>
+              ))}
+              {typing ? (
                 <Bubble role="assistant">
-                  <span className="flex gap-1 py-1.5" aria-label="Γράφει...">
+                  <span className="flex gap-1 py-1.5" aria-label="...">
                     {[0, 1, 2].map((d) => (
                       <motion.span
                         key={d}
@@ -263,29 +258,12 @@ export function Assistant() {
                   </span>
                 </Bubble>
               ) : null}
-              {!messages.length ? (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {suggestions.map((s, i) => (
-                    <motion.button
-                      key={s}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 + i * 0.06 }}
-                      onClick={() => send(s)}
-                      className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-left text-sm text-white/85 transition hover:border-purple-400/60 hover:bg-white/[0.12]"
-                    >
-                      {s}
-                    </motion.button>
-                  ))}
-                </div>
-              ) : null}
             </div>
 
-            {/* input */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                send(input);
+                ask(input);
               }}
               className="border-t border-white/10 p-3"
             >
@@ -297,41 +275,28 @@ export function Assistant() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
-                      send(input);
+                      ask(input);
                     }
                   }}
                   rows={1}
-                  maxLength={4000}
-                  placeholder="Γράψτε την ερώτησή σας..."
+                  maxLength={500}
+                  placeholder={t("Γράψτε την ερώτησή σας...")}
                   className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-[15px] text-white outline-none placeholder:text-white/40"
                 />
-                {streaming ? (
-                  <button
-                    type="button"
-                    onClick={() => abortRef.current?.abort()}
-                    title="Διακοπή"
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15 text-white transition hover:bg-white/25"
-                  >
-                    <Square className="h-4 w-4 fill-current" />
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    disabled={!input.trim()}
-                    title="Αποστολή"
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white shadow-lg shadow-purple-900/40 transition disabled:opacity-40"
-                  >
-                    <ArrowUp className="h-5 w-5" />
-                  </button>
-                )}
+                <button
+                  type="submit"
+                  disabled={!input.trim() || typing}
+                  title={t("Αποστολή")}
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white shadow-lg shadow-purple-900/40 transition disabled:opacity-40"
+                >
+                  <ArrowUp className="h-5 w-5" />
+                </button>
               </div>
-              <p className="mt-2 text-center text-[11px] text-white/40">Ο βοηθός είναι AI και μπορεί να κάνει λάθη.</p>
             </form>
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      {/* launcher */}
       <motion.button
         onClick={() => setOpen((o) => !o)}
         initial={{ scale: 0 }}
@@ -339,20 +304,42 @@ export function Assistant() {
         whileHover={{ scale: 1.07 }}
         whileTap={{ scale: 0.95 }}
         transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.6 }}
-        aria-label={open ? "Κλείσιμο βοηθού" : "Άνοιγμα βοηθού Monderna AI"}
+        aria-label={open ? t("Κλείσιμο βοήθειας") : t("Άνοιγμα βοήθειας")}
         className={cn(
           "group relative grid place-items-center rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white shadow-2xl shadow-purple-700/50",
           inEditor ? "h-12 w-12" : "h-14 w-14",
         )}
       >
         {!open ? <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-purple-500/40 [animation-duration:2.5s]" /> : null}
-        {open ? <X className="h-6 w-6" /> : <RingsMark size={inEditor ? 26 : 30} />}
+        {open ? <X className="h-6 w-6" /> : <MessageCircleQuestion className={inEditor ? "h-6 w-6" : "h-7 w-7"} />}
         {!open && !inEditor ? (
           <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full border border-white/15 bg-[#120f2a]/90 px-3 py-1.5 text-sm font-medium text-white opacity-0 shadow-lg backdrop-blur transition group-hover:opacity-100">
-            Χρειάζεστε βοήθεια;
+            {t("Χρειάζεστε βοήθεια;")}
           </span>
         ) : null}
       </motion.button>
+    </div>
+  );
+}
+
+function Chips({ label, ids, qText, onPick }: { label?: string; ids: string[]; qText: (id: string) => string; onPick: (id: string) => void }) {
+  return (
+    <div className="pl-9">
+      {label ? <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/40">{label}</div> : null}
+      <div className="flex flex-wrap gap-2">
+        {ids.map((id, i) => (
+          <motion.button
+            key={id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 + i * 0.05 }}
+            onClick={() => onPick(id)}
+            className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-left text-sm text-white/85 transition hover:border-purple-400/60 hover:bg-white/[0.12]"
+          >
+            {qText(id)}
+          </motion.button>
+        ))}
+      </div>
     </div>
   );
 }

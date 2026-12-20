@@ -9,6 +9,8 @@ export const law: Template = {
   description: "Κομψό, σοβαρό template που εμπνέει εμπιστοσύνη, για δικηγόρους και λογιστές.",
   theme: {
     siteName: "Χριστοδούλου & Συνεργάτες",
+    language: "el",
+    announcement: {},
     brand: "#1e293b",
     accent: "#b08d57",
     mode: "warm",

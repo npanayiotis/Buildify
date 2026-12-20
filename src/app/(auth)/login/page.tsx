@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { AuthForm } from "../auth-form";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Σύνδεση" };
+export async function generateMetadata() {
+  return { title: (await getT())("Σύνδεση") };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;

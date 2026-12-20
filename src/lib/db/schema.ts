@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -57,6 +58,15 @@ export const subscriptionStatus = pgEnum("subscription_status", [
   "canceled",
 ]);
 
+export const planEnum = pgEnum("plan", ["basic", "pro", "business"]);
+
+/** Per-site settings edited from the dashboard (not the editor). */
+export type SiteSettings = {
+  gaId?: string; // Google Analytics 4 measurement id (Pro+)
+  metaPixelId?: string; // Meta (Facebook) Pixel id (Pro+)
+  notifyEmail?: string; // where form notifications go (Business)
+};
+
 export const sites = pgTable(
   "sites",
   {
@@ -72,6 +82,8 @@ export const sites = pgTable(
     // Theme as it was at the last publish (the draft theme can change in the editor)
     publishedTheme: jsonb("published_theme").$type<SiteTheme>(),
     status: siteStatus("status").notNull().default("draft"),
+    plan: planEnum("plan").notNull().default("basic"),
+    settings: jsonb("settings").$type<SiteSettings>().notNull().default({}),
 
     // One subscription per site
     subscriptionStatus: subscriptionStatus("subscription_status").notNull().default("none"),
@@ -105,6 +117,7 @@ export const pages = pgTable(
     path: text("path").notNull(), // "/", "/menu", "/contact"
     title: text("title").notNull(),
     position: integer("position").notNull().default(0),
+    showInNav: boolean("show_in_nav").notNull().default(true),
     draft: jsonb("draft").$type<PageData>().notNull(),
     published: jsonb("published").$type<PageData>(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -126,10 +139,30 @@ export const formSubmissions = pgTable(
     email: text("email"),
     phone: text("phone"),
     message: text("message").notNull(),
+    // Answers to the extra fields of a form (e.g. date, time, number of people)
+    data: jsonb("data").$type<Record<string, string>>(),
     read: boolean("read").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [index("form_submissions_site_idx").on(t.siteId, t.createdAt)],
+);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/** Uploaded images, stored in the database when Vercel Blob isn't configured. */
+export const media = pgTable(
+  "media",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    contentType: text("content_type").notNull(),
+    size: integer("size").notNull(),
+    data: bytea("data").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("media_user_idx").on(t.userId)],
 );
 
 export const usersRelations = relations(users, ({ many }) => ({ sites: many(sites) }));

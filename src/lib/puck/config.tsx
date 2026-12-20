@@ -10,6 +10,9 @@ import {
   Testimonials, type TestimonialsProps,
 } from "@/blocks/business";
 import { Contact, type ContactProps } from "@/blocks/contact";
+import {
+  ImageBlock, type ImageBlockProps, Logos, type LogosProps, RichText, type RichTextProps, Steps, type StepsProps,
+} from "@/blocks/extra";
 import { colorField, imageField, linkField } from "@/blocks/fields";
 import { meta } from "@/blocks/ui";
 import { FONT_OPTIONS, normalizeTheme } from "@/lib/theme";
@@ -35,6 +38,10 @@ export type BlockProps = {
   Hours: HoursProps;
   Schedule: ScheduleProps;
   Contact: ContactProps;
+  RichText: RichTextProps;
+  ImageBlock: ImageBlockProps;
+  Logos: LogosProps;
+  Steps: StepsProps;
 };
 
 /** Page settings + the site-wide theme, edited together in the right panel. */
@@ -45,23 +52,31 @@ export type SiteData = Data<BlockProps, RootProps>;
 
 export const puckConfig: Config<BlockProps, RootProps> = {
   categories: {
-    basic: { title: "Βασικά", components: ["Hero", "TextImage", "TextBlock", "CTA", "Spacer"] },
+    basic: { title: "Βασικά", components: ["Hero", "TextImage", "TextBlock", "RichText", "ImageBlock", "CTA", "Spacer"] },
     showcase: {
       title: "Παρουσίαση",
-      components: ["Features", "Cards", "Stats", "Gallery", "Video", "Team", "Testimonials"],
+      components: ["Features", "Cards", "Stats", "Steps", "Gallery", "Logos", "Video", "Team", "Testimonials"],
     },
     business: { title: "Επιχείρηση", components: ["Menu", "Pricing", "Hours", "Schedule", "FAQ"] },
     contact: { title: "Επικοινωνία", components: ["Contact"] },
   },
   components: {
     Hero, TextImage, Features, Cards, Stats, TextBlock, Spacer, Video, Menu, Gallery, Testimonials,
-    Team, Pricing, CTA, FAQ, Hours, Schedule, Contact,
+    Team, Pricing, CTA, FAQ, Hours, Schedule, Contact, RichText, ImageBlock, Logos, Steps,
   },
   root: {
     fields: {
       title: { type: "text", label: "Τίτλος σελίδας (Google)" },
       description: { type: "textarea", label: "Περιγραφή σελίδας (Google)" },
       siteName: { type: "text", label: "Όνομα επιχείρησης" },
+      language: {
+        type: "radio",
+        label: "Γλώσσα σελίδας",
+        options: [
+          { label: "Ελληνικά", value: "el" },
+          { label: "English", value: "en" },
+        ],
+      },
       logoUrl: imageField("Λογότυπο"),
       brand: colorField("Κύριο χρώμα"),
       accent: colorField("Δευτερεύον χρώμα"),
@@ -103,6 +118,16 @@ export const puckConfig: Config<BlockProps, RootProps> = {
           ctaLink: linkField("Κουμπί - σύνδεσμος"),
         },
       },
+      announcement: {
+        type: "object",
+        label: "Μπάρα ανακοίνωσης (κενό = κρυφή)",
+        collapsible: true,
+        objectFields: {
+          text: { type: "text", label: "Κείμενο" },
+          link: linkField("Σύνδεσμος (προαιρετικά)"),
+        },
+      },
+      whatsapp: { type: "text", label: "WhatsApp (αριθμός με κωδικό χώρας, Pro+)", placeholder: "35799123456" },
       footer: {
         type: "object",
         label: "Υποσέλιδο (όλες οι σελίδες)",
@@ -139,7 +164,7 @@ export const puckConfig: Config<BlockProps, RootProps> = {
 };
 
 const THEME_KEYS: (keyof SiteTheme)[] = [
-  "siteName", "logoUrl", "brand", "accent", "mode", "headingFont", "bodyFont", "radius", "header", "footer",
+  "siteName", "language", "announcement", "whatsapp", "logoUrl", "brand", "accent", "mode", "headingFont", "bodyFont", "radius", "header", "footer",
 ];
 
 /** Puts the site theme into a page's root props so the editor can show and edit it. */

@@ -2,6 +2,7 @@ import type { ComponentConfig } from "@puckeditor/core";
 import { cn } from "@/lib/utils";
 import { anchorField, backgroundField, text, textarea } from "./fields";
 import { Background, Clock, Container, Mail, MapPin, Phone, Section, SectionHeading, meta } from "./ui";
+import { siteText } from "@/site/strings";
 
 export type ContactProps = {
   eyebrow: string;
@@ -13,6 +14,9 @@ export type ContactProps = {
   hours: string;
   showForm: "yes" | "no";
   formTitle: string;
+  askPhone: "yes" | "no";
+  askMessage: "yes" | "no";
+  extraFields: { label: string; type: "text" | "date" | "time" | "number" | "select" | "textarea"; options: string; required: "yes" | "no" }[];
   buttonLabel: string;
   showMap: "yes" | "no";
   background: Background;
@@ -41,6 +45,53 @@ export const Contact: ComponentConfig<ContactProps> = {
       ],
     },
     formTitle: text("Τίτλος φόρμας"),
+    askPhone: {
+      type: "radio",
+      label: "Πεδίο τηλεφώνου",
+      options: [
+        { label: "Ναι", value: "yes" },
+        { label: "Όχι", value: "no" },
+      ],
+    },
+    askMessage: {
+      type: "radio",
+      label: "Πεδίο μηνύματος",
+      options: [
+        { label: "Ναι", value: "yes" },
+        { label: "Όχι", value: "no" },
+      ],
+    },
+    extraFields: {
+      type: "array",
+      label: "Επιπλέον πεδία φόρμας (π.χ. ημερομηνία κράτησης)",
+      arrayFields: {
+        label: { type: "text", label: "Τίτλος πεδίου" },
+        type: {
+          type: "select",
+          label: "Τύπος",
+          options: [
+            { label: "Κείμενο", value: "text" },
+            { label: "Ημερομηνία", value: "date" },
+            { label: "Ώρα", value: "time" },
+            { label: "Αριθμός", value: "number" },
+            { label: "Επιλογές", value: "select" },
+            { label: "Μεγάλο κείμενο", value: "textarea" },
+          ],
+        },
+        options: { type: "text", label: "Επιλογές (με κόμμα, για τύπο «Επιλογές»)" },
+        required: {
+          type: "radio",
+          label: "Υποχρεωτικό",
+          options: [
+            { label: "Ναι", value: "yes" },
+            { label: "Όχι", value: "no" },
+          ],
+        },
+      },
+      getItemSummary: (item) => item.label || "Πεδίο",
+      defaultItemProps: { label: "Ημερομηνία", type: "date", options: "", required: "yes" },
+      max: 10,
+    },
     buttonLabel: text("Κουμπί φόρμας"),
     showMap: {
       type: "radio",
@@ -63,19 +114,23 @@ export const Contact: ComponentConfig<ContactProps> = {
     hours: "Δευ - Παρ: 09:00 - 18:00",
     showForm: "yes",
     formTitle: "Στείλτε μήνυμα",
+    askPhone: "yes",
+    askMessage: "yes",
+    extraFields: [],
     buttonLabel: "Αποστολή",
     showMap: "yes",
     background: "default",
     anchor: "contact",
   },
-  render: ({ eyebrow, title, subtitle, address, phone, email, hours, showForm, formTitle, buttonLabel, showMap, background, anchor, puck }) => {
+  render: ({ eyebrow, title, subtitle, address, phone, email, hours, showForm, formTitle, askPhone, askMessage, extraFields, buttonLabel, showMap, background, anchor, puck }) => {
     const m = meta(puck);
+    const L = (k: Parameters<typeof siteText>[1]) => siteText(m.lang, k);
     const mapQuery = typeof address === "string" ? address.replace(/\n/g, ", ") : "";
     const details = [
-      { icon: MapPin, label: "Διεύθυνση", value: address, href: mapQuery ? `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}` : undefined },
-      { icon: Phone, label: "Τηλέφωνο", value: phone, href: typeof phone === "string" ? `tel:${phone.replace(/\s/g, "")}` : undefined },
-      { icon: Mail, label: "Email", value: email, href: typeof email === "string" ? `mailto:${email}` : undefined },
-      { icon: Clock, label: "Ωράριο", value: hours },
+      { icon: MapPin, label: L("address"), value: address, href: mapQuery ? `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}` : undefined },
+      { icon: Phone, label: L("phone"), value: phone, href: typeof phone === "string" ? `tel:${phone.replace(/\s/g, "")}` : undefined },
+      { icon: Mail, label: L("email"), value: email, href: typeof email === "string" ? `mailto:${email}` : undefined },
+      { icon: Clock, label: L("hours"), value: hours },
     ].filter((d) => d.value);
 
     return (
@@ -112,15 +167,55 @@ export const Contact: ComponentConfig<ContactProps> = {
               >
                 {formTitle ? <h3 className="font-heading text-xl font-semibold">{formTitle}</h3> : null}
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <input name="name" required placeholder="Ονοματεπώνυμο" className={field} />
-                  <input name="phone" placeholder="Τηλέφωνο" className={field} />
+                  <input name="name" required placeholder={L("name")} aria-label={L("name")} className={cn(field, askPhone === "no" && "sm:col-span-2")} />
+                  {askPhone !== "no" ? <input name="phone" type="tel" placeholder={L("phone")} aria-label={L("phone")} className={field} /> : null}
                 </div>
-                <input name="email" type="email" required placeholder="Email" className={field} />
-                <textarea name="message" required rows={5} placeholder="Το μήνυμά σας" className={field} />
+                <input name="email" type="email" required placeholder={L("email")} aria-label={L("email")} className={field} />
+                {extraFields?.length ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {extraFields.map((f, i) => {
+                      if (!f.label) return null;
+                      const name = `extra:${f.label}`;
+                      const req = f.required === "yes";
+                      const wide = f.type === "textarea";
+                      return (
+                        <label key={i} className={cn("block text-sm font-medium", wide && "sm:col-span-2")}>
+                          <span className="bf-muted mb-1.5 block">
+                            {f.label}
+                            {req ? " *" : ""}
+                          </span>
+                          {f.type === "select" ? (
+                            <select name={name} required={req} className={field} defaultValue="">
+                              <option value="" disabled>
+                                {L("choose")}
+                              </option>
+                              {(f.options ?? "")
+                                .split(",")
+                                .map((o) => o.trim())
+                                .filter(Boolean)
+                                .map((o) => (
+                                  <option key={o} value={o}>
+                                    {o}
+                                  </option>
+                                ))}
+                            </select>
+                          ) : f.type === "textarea" ? (
+                            <textarea name={name} required={req} rows={3} className={field} />
+                          ) : (
+                            <input name={name} type={f.type || "text"} required={req} min={f.type === "number" ? 0 : undefined} className={field} />
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                {askMessage !== "no" ? (
+                  <textarea name="message" required={!extraFields?.length} rows={5} placeholder={L("message")} aria-label={L("message")} className={field} />
+                ) : null}
                 {/* Honeypot against spam bots */}
                 <input name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
                 <button type="submit" className="bf-btn-primary w-full rounded-site px-6 py-3.5 font-semibold transition sm:w-auto">
-                  {buttonLabel || "Αποστολή"}
+                  {buttonLabel || L("send")}
                 </button>
                 <p data-bf-form-status className="hidden text-sm font-medium" />
               </form>
@@ -130,7 +225,7 @@ export const Contact: ComponentConfig<ContactProps> = {
           {showMap === "yes" && mapQuery ? (
             <div className="bf-card mt-12 h-80 overflow-hidden rounded-site">
               <iframe
-                title="Χάρτης"
+                title={L("map")}
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=15&output=embed`}
                 className="h-full w-full border-0"
                 loading="lazy"

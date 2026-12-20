@@ -90,6 +90,9 @@ export function cssVarsToString(vars: CSSProperties) {
 
 export const DEFAULT_THEME: SiteTheme = {
   siteName: "Η σελίδα μου",
+  language: "el",
+  announcement: {},
+  whatsapp: "",
   brand: "#4f46e5",
   accent: "#f59e0b",
   mode: "light",
@@ -105,6 +108,8 @@ export function normalizeTheme(theme: Partial<SiteTheme> | undefined): SiteTheme
   return {
     ...DEFAULT_THEME,
     ...theme,
+    language: theme?.language === "en" ? "en" : "el",
+    announcement: { ...theme?.announcement },
     header: { ...DEFAULT_THEME.header, ...theme?.header },
     footer: {
       ...DEFAULT_THEME.footer,

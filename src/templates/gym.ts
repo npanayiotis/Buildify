@@ -9,6 +9,9 @@ export const gym: Template = {
   description: "Δυναμικό template με πρόγραμμα μαθημάτων, συνδρομές και γυμναστές.",
   theme: {
     siteName: "Pulse Fitness",
+    language: "el",
+    announcement: {},
+    whatsapp: "35799123456",
     brand: "#84cc16",
     accent: "#facc15",
     mode: "dark",

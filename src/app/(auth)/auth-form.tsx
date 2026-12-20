@@ -5,9 +5,11 @@ import { useActionState } from "react";
 import { GlowOrbs, Particles } from "@/components/effects";
 import { Button, Card, Input, Label, Logo } from "@/components/ui";
 import { login, signup, type AuthState } from "./actions";
+import { LanguageSwitcher, useT } from "@/components/i18n";
 
 export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(mode === "login" ? login : signup, undefined);
+  const t = useT();
   const isSignup = mode === "signup";
   const nextQuery = next ? `?next=${encodeURIComponent(next)}` : "";
 
@@ -16,19 +18,20 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
       <GlowOrbs />
       <Particles count={18} />
       <div className="relative w-full max-w-sm animate-fade-up">
-        <div className="mb-8 flex justify-center">
+        <div className="mb-8 flex items-center justify-between">
           <Logo />
+          <LanguageSwitcher />
         </div>
         <Card className="p-7">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight">{isSignup ? "Δημιουργία λογαριασμού" : "Σύνδεση"}</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">{isSignup ? t("Δημιουργία λογαριασμού") : t("Σύνδεση")}</h1>
           <p className="mt-1 text-sm text-white/60">
-            {isSignup ? "Φτιάξτε τη σελίδα σας δωρεάν." : "Καλώς ήρθατε ξανά."}
+            {isSignup ? t("Φτιάξτε τη σελίδα σας δωρεάν.") : t("Καλώς ήρθατε ξανά.")}
           </p>
           <form action={action} className="mt-6 space-y-4">
             <input type="hidden" name="next" value={next ?? ""} />
             {isSignup ? (
               <div>
-                <Label htmlFor="name">Ονοματεπώνυμο</Label>
+                <Label htmlFor="name">{t("Ονοματεπώνυμο")}</Label>
                 <Input id="name" name="name" required autoComplete="name" />
               </div>
             ) : null}
@@ -37,7 +40,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
               <Input id="email" name="email" type="email" required autoComplete="email" />
             </div>
             <div>
-              <Label htmlFor="password">Κωδικός</Label>
+              <Label htmlFor="password">{t("Κωδικός")}</Label>
               <Input
                 id="password"
                 name="password"
@@ -49,14 +52,14 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
             </div>
             {state?.error ? <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{state.error}</p> : null}
             <Button type="submit" disabled={pending} className="w-full py-3">
-              {pending ? "Παρακαλώ περιμένετε..." : isSignup ? "Δημιουργία λογαριασμού" : "Σύνδεση"}
+              {pending ? t("Παρακαλώ περιμένετε...") : isSignup ? t("Δημιουργία λογαριασμού") : t("Σύνδεση")}
             </Button>
           </form>
         </Card>
         <p className="mt-6 text-center text-sm text-white/70">
-          {isSignup ? "Έχετε ήδη λογαριασμό; " : "Δεν έχετε λογαριασμό; "}
+          {isSignup ? t("Έχετε ήδη λογαριασμό;") : t("Δεν έχετε λογαριασμό;")}{" "}
           <Link href={`${isSignup ? "/login" : "/signup"}${nextQuery}`} className="font-semibold text-purple-300 hover:underline">
-            {isSignup ? "Σύνδεση" : "Δημιουργήστε έναν"}
+            {isSignup ? t("Σύνδεση") : t("Δημιουργήστε έναν")}
           </Link>
         </p>
       </div>
