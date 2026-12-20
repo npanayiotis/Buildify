@@ -15,6 +15,12 @@ export function presetContent(preset: string, title: string): Data {
         return [hero, b("Gallery", {})];
       case "contact":
         return [b("Contact", {})];
+      case "blog":
+        return [b("BlogList", { count: 0 })];
+      case "booking":
+        return [b("BookingWidget", {})];
+      case "shop":
+        return [b("Products", {})];
       default:
         return [hero];
     }

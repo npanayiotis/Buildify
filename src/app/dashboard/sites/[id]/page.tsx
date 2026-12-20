@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { ArrowLeft, CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Pencil, Plug, Settings } from "lucide-react";
+import { CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Pencil, Plug, Settings } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -64,10 +64,6 @@ export default async function SitePage({
 
   return (
     <div className="space-y-6">
-      <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
-        <ArrowLeft className="h-4 w-4" /> {t("Οι σελίδες μου")}
-      </Link>
-
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">

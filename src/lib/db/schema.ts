@@ -28,6 +28,17 @@ export const users = pgTable("users", {
   createdAt: createdAt(),
 });
 
+/** One-time password reset links (only the sha256 of the token is stored). */
+export const passwordResets = pgTable("password_resets", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
 export const sessions = pgTable(
   "sessions",
   {
@@ -60,6 +71,33 @@ export const subscriptionStatus = pgEnum("subscription_status", [
 
 export const planEnum = pgEnum("plan", ["basic", "pro", "business"]);
 
+export type BookingService = { id: string; name: string; duration: number; price?: string };
+export type BookingSettings = {
+  enabled: boolean;
+  timezone: string; // IANA, e.g. Europe/Nicosia
+  services: BookingService[];
+  /** Opening ranges per weekday, 0 = Sunday ... 6 = Saturday, e.g. [["09:00","13:00"],["17:00","20:00"]] */
+  hours: Record<string, [string, string][]>;
+  interval: number; // minutes between start times
+  capacity: number; // bookings allowed at the same time (staff, tables)
+  maxPeople: number; // 1 = no "people" field
+  leadMinutes: number; // earliest booking from now
+  daysAhead: number;
+  autoConfirm: boolean;
+};
+
+export type ShopSettings = {
+  currency: string; // ISO, e.g. EUR
+  shippingFee: number; // cents
+  freeShippingOver: number; // cents, 0 = never
+  delivery: boolean;
+  pickup: boolean;
+  cod: boolean; // pay on delivery / pickup
+  card: boolean; // Stripe on the customer's own account
+  stripeAccountId?: string;
+  stripeReady?: boolean;
+};
+
 /** Per-site settings edited from the dashboard (not the editor). */
 export type SiteSettings = {
   gaId?: string; // Google Analytics 4 measurement id (Pro+)
@@ -84,6 +122,8 @@ export const sites = pgTable(
     status: siteStatus("status").notNull().default("draft"),
     plan: planEnum("plan").notNull().default("basic"),
     settings: jsonb("settings").$type<SiteSettings>().notNull().default({}),
+    booking: jsonb("booking").$type<BookingSettings>(),
+    shop: jsonb("shop").$type<ShopSettings>(),
 
     // One subscription per site
     subscriptionStatus: subscriptionStatus("subscription_status").notNull().default("none"),
@@ -120,6 +160,10 @@ export const pages = pgTable(
     showInNav: boolean("show_in_nav").notNull().default(true),
     draft: jsonb("draft").$type<PageData>().notNull(),
     published: jsonb("published").$type<PageData>(),
+    // Second language (bilingual sites)
+    titleAlt: text("title_alt"),
+    draftAlt: jsonb("draft_alt").$type<PageData>(),
+    publishedAlt: jsonb("published_alt").$type<PageData>(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow()
@@ -145,6 +189,106 @@ export const formSubmissions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("form_submissions_site_idx").on(t.siteId, t.createdAt)],
+);
+
+export const blogPosts = pgTable(
+  "blog_posts",
+  {
+    id: id(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    lang: text("lang").notNull().default("el"),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    excerpt: text("excerpt").notNull().default(""),
+    coverImage: text("cover_image"),
+    content: text("content").notNull().default(""), // sanitized HTML
+    category: text("category").notNull().default(""),
+    published: boolean("published").notNull().default(false),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [uniqueIndex("blog_posts_site_lang_slug_idx").on(t.siteId, t.lang, t.slug)],
+);
+
+export const bookingStatus = pgEnum("booking_status", ["pending", "confirmed", "cancelled"]);
+
+export const bookings = pgTable(
+  "bookings",
+  {
+    id: id(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    serviceId: text("service_id").notNull(),
+    serviceName: text("service_name").notNull(),
+    date: text("date").notNull(), // YYYY-MM-DD in the site's timezone
+    start: integer("start").notNull(), // minutes from midnight
+    duration: integer("duration").notNull(),
+    people: integer("people").notNull().default(1),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    notes: text("notes"),
+    status: bookingStatus("status").notNull().default("pending"),
+    cancelToken: text("cancel_token").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("bookings_site_date_idx").on(t.siteId, t.date)],
+);
+
+export const products = pgTable(
+  "products",
+  {
+    id: id(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    price: integer("price").notNull(), // cents
+    comparePrice: integer("compare_price"), // cents, shows as crossed-out
+    images: jsonb("images").$type<string[]>().notNull().default([]),
+    category: text("category").notNull().default(""),
+    stock: integer("stock"), // null = unlimited
+    active: boolean("active").notNull().default(true),
+    position: integer("position").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index("products_site_idx").on(t.siteId)],
+);
+
+export type OrderItem = { productId: string; name: string; price: number; qty: number; image?: string };
+export type OrderCustomer = { name: string; email: string; phone?: string; address?: string; city?: string; postcode?: string; notes?: string };
+
+export const orderStatus = pgEnum("order_status", ["pending_payment", "new", "paid", "shipped", "completed", "cancelled"]);
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: id(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    items: jsonb("items").$type<OrderItem[]>().notNull(),
+    subtotal: integer("subtotal").notNull(),
+    shipping: integer("shipping").notNull().default(0),
+    total: integer("total").notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    customer: jsonb("customer").$type<OrderCustomer>().notNull(),
+    fulfilment: text("fulfilment").notNull().default("delivery"), // delivery | pickup
+    payment: text("payment").notNull(), // card | cod
+    status: orderStatus("status").notNull().default("new"),
+    stripeSessionId: text("stripe_session_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("orders_site_number_idx").on(t.siteId, t.number)],
 );
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
@@ -179,5 +323,9 @@ export const formSubmissionsRelations = relations(formSubmissions, ({ one }) => 
 }));
 
 export type Site = typeof sites.$inferSelect;
+export type BlogPost = typeof blogPosts.$inferSelect;
+export type Booking = typeof bookings.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type Order = typeof orders.$inferSelect;
 export type Page = typeof pages.$inferSelect;
 export type User = typeof users.$inferSelect;

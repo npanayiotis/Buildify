@@ -5,6 +5,9 @@ import { StaticPage } from "@/lib/puck/static";
 import type { NavPage, SiteMetadata, SiteTheme } from "@/lib/types";
 import { SITE_CSS } from "@/site/site-css";
 import { siteText, type SiteLang } from "@/site/strings";
+import { BOOKING_SCRIPT, CART_SCRIPT } from "@/site/scripts";
+import { SiteLayout } from "@/site/layout";
+import { env } from "@/lib/env";
 
 export type RenderInput = {
   theme: SiteTheme;
@@ -23,6 +26,12 @@ export type RenderInput = {
   features?: SiteMetadata["features"];
   /** Google Analytics / Meta Pixel ids, only on published pages. */
   analytics?: { gaId?: string; metaPixelId?: string };
+  /** Language of this page (bilingual sites); defaults to the site language. */
+  lang?: "el" | "en";
+  /** Anything else for the blocks: posts, products, shop, alternates, ... */
+  extra?: Partial<SiteMetadata>;
+  /** Replaces the page content, e.g. a blog post. */
+  body?: React.ReactNode;
 };
 
 const escapeHtml = (s: string) =>
@@ -104,11 +113,25 @@ export async function renderPageHtml(input: RenderInput) {
     currentPath: input.currentPath,
     formEndpoint: input.formEndpoint,
     heroOverlay: startsWithImageHero(input.data),
-    lang: input.theme.language,
+    lang: input.lang ?? input.theme.language,
     features: input.features,
+    apiBase: env.appUrl,
+    ...input.extra,
   };
 
-  const body = renderToStaticMarkup(<StaticPage data={data} metadata={metadata} />);
+  const body = renderToStaticMarkup(
+    input.body ? (
+      <SiteLayout theme={input.theme} meta={metadata}>
+        {input.body}
+      </SiteLayout>
+    ) : (
+      <StaticPage data={data} metadata={metadata} />
+    ),
+  );
+  const pageLang = metadata.lang ?? input.theme.language;
+  const hreflang = (metadata.alternates ?? [])
+    .map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${escapeHtml(a.href)}">`)
+    .join("\n");
 
   const root: Partial<RootProps> = data.root.props ?? {};
   const isHome = input.currentPath === "/";
@@ -122,7 +145,7 @@ export async function renderPageHtml(input: RenderInput) {
     : "";
 
   return `<!doctype html>
-<html lang="${input.theme.language}">
+<html lang="${pageLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -134,12 +157,15 @@ export async function renderPageHtml(input: RenderInput) {
 ${input.theme.logoUrl ? `<link rel="icon" href="${escapeHtml(input.theme.logoUrl)}">` : ""}
 ${css}
 ${analyticsTags(input.analytics)}
+${hreflang}
 <style>html{scroll-behavior:smooth}body{margin:0}</style>
 </head>
 <body>
 ${body}
 ${banner}
-<script>${siteScript(input.theme.language)}</script>
+<script>${siteScript(pageLang)}</script>
+${body.includes("data-bf-booking") ? `<script>${BOOKING_SCRIPT}</script>` : ""}
+${body.includes('id="bf-shop"') ? `<script>${CART_SCRIPT}</script>` : ""}
 </body>
 </html>`;
 }

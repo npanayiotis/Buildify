@@ -2,8 +2,9 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, pages, sites, type Site } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
-import { renderPageHtml, suspendedHtml } from "@/lib/render";
-import { listPages, navFrom, siteExtras, siteTheme, sitemapXml } from "@/lib/sites";
+import { suspendedHtml } from "@/lib/render";
+import { loadSiteContext, renderSitePath, sitePaths } from "@/lib/site-render";
+import { listPages, siteTheme, sitemapXml } from "@/lib/sites";
 import { SITE_CSS } from "@/site/site-css";
 import { deployFiles, ensureProject, projectNameFor, type DeployFile } from "@/lib/vercel";
 
@@ -22,7 +23,7 @@ export function builtinUrl(site: Pick<Site, "slug">) {
 
 const fileFor = (path: string) => (path === "/" ? "index.html" : `${path.replace(/^\//, "")}.html`);
 
-/** Renders every page and deploys the site. Draft content becomes the live content. */
+/** Renders every page (and blog post, and second language) and deploys the site. Draft content becomes live. */
 export async function publishSite(siteId: string) {
   const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId) });
   if (!site) throw new Error("Site not found");
@@ -32,58 +33,37 @@ export async function publishSite(siteId: string) {
   try {
     const list = await listPages(siteId);
     await db.transaction(async (tx) => {
-      for (const p of list) await tx.update(pages).set({ published: p.draft }).where(eq(pages.id, p.id));
+      for (const p of list) await tx.update(pages).set({ published: p.draft, publishedAlt: p.draftAlt }).where(eq(pages.id, p.id));
+      await tx.update(sites).set({ publishedTheme: site.theme }).where(eq(sites.id, siteId));
     });
+    const fresh = (await db.query.sites.findFirst({ where: eq(sites.id, siteId) }))!;
 
     if (!vercelEnabled()) {
-      await db
-        .update(sites)
-        .set({ status: "live", liveUrl: builtinUrl(site), lastPublishedAt: new Date(), publishedTheme: site.theme })
-        .where(eq(sites.id, siteId));
+      await db.update(sites).set({ status: "live", liveUrl: builtinUrl(site), lastPublishedAt: new Date() }).where(eq(sites.id, siteId));
       return { url: builtinUrl(site) };
     }
 
-    const theme = siteTheme(site);
-    const nav = navFrom(list);
-    const files: DeployFile[] = [];
-    for (const p of list) {
-      files.push({
-        file: fileFor(p.path),
-        data: await renderPageHtml({
-          theme,
-          data: p.draft,
-          pageTitle: p.title,
-          pages: nav,
-          currentPath: p.path,
-          basePath: "",
-          siteId,
-          formEndpoint: `${env.appUrl}/api/forms/${siteId}`,
-          cssHref: "/assets/site.css",
-          ...siteExtras(site, true),
-        }),
-      });
-    }
-    files.push({ file: "assets/site.css", data: SITE_CSS });
-    files.push({ file: "404.html", data: suspendedHtml(theme.siteName, theme.language, "notFound") });
-    files.push({ file: "vercel.json", data: JSON.stringify({ cleanUrls: true, trailingSlash: false }) });
-
     const project = await ensureProject(projectNameFor(site.slug));
     const baseUrl = site.customDomain ? `https://${site.customDomain}` : `https://${project.name}.vercel.app`;
-    files.push({ file: "sitemap.xml", data: sitemapXml(baseUrl, list.map((p) => p.path)) });
+    const ctx = await loadSiteContext(fresh, "published");
+    const files: DeployFile[] = [];
+    const paths = sitePaths(ctx);
+    for (const path of paths) {
+      const html = await renderSitePath(ctx, path, { basePath: "", cssHref: "/assets/site.css", absoluteBase: baseUrl });
+      if (html) files.push({ file: path === "/" ? "index.html" : `${path.slice(1)}.html`, data: html });
+    }
+    files.push({ file: "assets/site.css", data: SITE_CSS });
+    files.push({ file: "404.html", data: suspendedHtml(ctx.theme.siteName, ctx.theme.language, "notFound") });
+    files.push({ file: "vercel.json", data: JSON.stringify({ cleanUrls: true, trailingSlash: false }) });
+    files.push({ file: "sitemap.xml", data: sitemapXml(baseUrl, paths) });
     files.push({ file: "robots.txt", data: `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n` });
+
     const deployment = await deployFiles(project, files);
     const liveUrl = site.customDomain ? `https://${site.customDomain}` : deployment.productionUrl;
 
     await db
       .update(sites)
-      .set({
-        status: "live",
-        vercelProjectId: project.id,
-        vercelDeploymentId: deployment.id,
-        liveUrl,
-        lastPublishedAt: new Date(),
-        publishedTheme: site.theme,
-      })
+      .set({ status: "live", vercelProjectId: project.id, vercelDeploymentId: deployment.id, liveUrl, lastPublishedAt: new Date() })
       .where(eq(sites.id, siteId));
     return { url: liveUrl };
   } catch (error) {
@@ -91,6 +71,12 @@ export async function publishSite(siteId: string) {
     await db.update(sites).set({ status: "failed", lastDeployError: message }).where(eq(sites.id, siteId));
     throw error;
   }
+}
+
+/** Re-publishes a live site after content outside the editor changed (blog posts, products). */
+export async function republishIfLive(siteId: string) {
+  const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId), columns: { status: true } });
+  if (site?.status === "live") await publishSite(siteId).catch((e) => console.error("republish failed", e));
 }
 
 /** Takes the site offline (subscription ended) by deploying a placeholder page. */

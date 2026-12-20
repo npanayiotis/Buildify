@@ -3,6 +3,41 @@ import { env } from "@/lib/env";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+export const emailEnabled = () => Boolean(env.resendApiKey);
+
+/** Sends one email through Resend's HTTP API. Returns false when email isn't configured. */
+export async function sendEmail(input: { to: string; subject: string; html: string; replyTo?: string; from?: string }) {
+  if (!env.resendApiKey) return false;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.resendApiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: input.from ?? env.emailFrom,
+      to: [input.to],
+      reply_to: input.replyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.replyTo) ? input.replyTo : undefined,
+      subject: input.subject,
+      html: input.html,
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  return true;
+}
+
+/** Simple branded layout for transactional emails. */
+export function emailLayout(title: string, body: string, footer = "Monderna") {
+  return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:auto;padding:24px;color:#18181b">
+  <h2 style="margin:0 0 16px;font-size:22px">${esc(title)}</h2>
+  ${body}
+  <p style="margin-top:32px;color:#a1a1aa;font-size:12px">${esc(footer)}</p>
+</div>`;
+}
+
+export const escapeHtml = esc;
+
+export function emailButton(href: string, label: string) {
+  return `<p style="margin:24px 0"><a href="${esc(href)}" style="background:linear-gradient(90deg,#2563eb,#9333ea);color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600;display:inline-block">${esc(label)}</a></p>`;
+}
+
 /** Emails the site owner about a new form message, through Resend's HTTP API. */
 export async function sendFormNotification(input: {
   to: string;
@@ -38,16 +73,10 @@ export async function sendFormNotification(input: {
   <p style="margin-top:24px"><a href="${env.appUrl}/dashboard/sites/${input.siteId}" style="color:#7c3aed">Monderna →</a></p>
 </div>`;
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.resendApiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: env.emailFrom,
-      to: [input.to],
-      reply_to: input.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) ? input.email : undefined,
-      subject: `${input.siteName}: ${input.name || input.email || "νέο μήνυμα / new message"}`,
-      html,
-    }),
+  await sendEmail({
+    to: input.to,
+    replyTo: input.email,
+    subject: `${input.siteName}: ${input.name || input.email || "νέο μήνυμα / new message"}`,
+    html,
   });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }

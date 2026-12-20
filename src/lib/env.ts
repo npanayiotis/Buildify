@@ -8,6 +8,7 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL,
   stripeSecretKey: process.env.STRIPE_SECRET_KEY,
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+  stripeConnectWebhookSecret: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
   vercelToken: process.env.VERCEL_TOKEN,
   vercelTeamId: process.env.VERCEL_TEAM_ID,
   vercelProjectPrefix: process.env.VERCEL_PROJECT_PREFIX ?? "mn-",

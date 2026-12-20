@@ -11,6 +11,9 @@ import {
 } from "@/blocks/business";
 import { Contact, type ContactProps } from "@/blocks/contact";
 import {
+  BlogList, type BlogListProps, BookingWidget, type BookingWidgetProps, Products, type ProductsProps,
+} from "@/blocks/apps";
+import {
   ImageBlock, type ImageBlockProps, Logos, type LogosProps, RichText, type RichTextProps, Steps, type StepsProps,
 } from "@/blocks/extra";
 import { colorField, imageField, linkField } from "@/blocks/fields";
@@ -42,6 +45,9 @@ export type BlockProps = {
   ImageBlock: ImageBlockProps;
   Logos: LogosProps;
   Steps: StepsProps;
+  BlogList: BlogListProps;
+  Products: ProductsProps;
+  BookingWidget: BookingWidgetProps;
 };
 
 /** Page settings + the site-wide theme, edited together in the right panel. */
@@ -59,10 +65,11 @@ export const puckConfig: Config<BlockProps, RootProps> = {
     },
     business: { title: "Επιχείρηση", components: ["Menu", "Pricing", "Hours", "Schedule", "FAQ"] },
     contact: { title: "Επικοινωνία", components: ["Contact"] },
+    apps: { title: "Blog, κρατήσεις, e-shop", components: ["BlogList", "BookingWidget", "Products"] },
   },
   components: {
     Hero, TextImage, Features, Cards, Stats, TextBlock, Spacer, Video, Menu, Gallery, Testimonials,
-    Team, Pricing, CTA, FAQ, Hours, Schedule, Contact, RichText, ImageBlock, Logos, Steps,
+    Team, Pricing, CTA, FAQ, Hours, Schedule, Contact, RichText, ImageBlock, Logos, Steps, BlogList, Products, BookingWidget,
   },
   root: {
     fields: {
@@ -118,6 +125,15 @@ export const puckConfig: Config<BlockProps, RootProps> = {
           ctaLink: linkField("Κουμπί - σύνδεσμος"),
         },
       },
+      secondLanguage: {
+        type: "select",
+        label: "Δεύτερη γλώσσα (Pro+)",
+        options: [
+          { label: "Καμία", value: "" },
+          { label: "English", value: "en" },
+          { label: "Ελληνικά", value: "el" },
+        ],
+      },
       announcement: {
         type: "object",
         label: "Μπάρα ανακοίνωσης (κενό = κρυφή)",
@@ -164,7 +180,7 @@ export const puckConfig: Config<BlockProps, RootProps> = {
 };
 
 const THEME_KEYS: (keyof SiteTheme)[] = [
-  "siteName", "language", "announcement", "whatsapp", "logoUrl", "brand", "accent", "mode", "headingFont", "bodyFont", "radius", "header", "footer",
+  "siteName", "language", "secondLanguage", "announcement", "whatsapp", "logoUrl", "brand", "accent", "mode", "headingFont", "bodyFont", "radius", "header", "footer",
 ];
 
 /** Puts the site theme into a page's root props so the editor can show and edit it. */

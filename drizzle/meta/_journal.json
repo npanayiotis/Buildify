@@ -15,6 +15,13 @@
       "when": 1797792190301,
       "tag": "0001_plans_media_forms",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797794102974,
+      "tag": "0002_blog_bookings_shop_i18n",
+      "breakpoints": true
     }
   ]
 }

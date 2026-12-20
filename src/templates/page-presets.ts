@@ -5,4 +5,7 @@ export const PAGE_PRESETS = [
   { id: "services", name: "Υπηρεσίες" },
   { id: "gallery", name: "Γκαλερί" },
   { id: "contact", name: "Επικοινωνία" },
+  { id: "blog", name: "Blog" },
+  { id: "booking", name: "Κρατήσεις" },
+  { id: "shop", name: "E-shop" },
 ] as const;

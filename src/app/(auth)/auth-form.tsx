@@ -40,7 +40,14 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
               <Input id="email" name="email" type="email" required autoComplete="email" />
             </div>
             <div>
-              <Label htmlFor="password">{t("Κωδικός")}</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">{t("Κωδικός")}</Label>
+                {!isSignup ? (
+                  <Link href="/forgot-password" className="mb-1.5 text-xs font-medium text-purple-300 hover:underline">
+                    {t("Ξεχάσατε τον κωδικό;")}
+                  </Link>
+                ) : null}
+              </div>
               <Input
                 id="password"
                 name="password"

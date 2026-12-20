@@ -15,11 +15,15 @@ import { useLocale, useT } from "@/components/i18n";
 import { localizeConfig } from "@/lib/puck/localize";
 import { PUCK_EL } from "@/lib/puck/dictionary-el";
 
-type EditorPage = { id: string; path: string; title: string; showInNav: boolean; draft: Data };
+type EditorPage = { id: string; path: string; title: string; titleAlt: string | null; showInNav: boolean; draft: Data; draftAlt: Data | null };
+type Lang = "el" | "en";
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 export function Editor(props: {
-  site: { id: string; name: string; status: string; liveUrl: string | null; canPublish: boolean; maxPages: number };
+  site: { id: string; name: string; status: string; liveUrl: string | null; canPublish: boolean; maxPages: number; bilingual: boolean };
+  posts: SiteMetadata["posts"];
+  products: SiteMetadata["products"];
+  shop: SiteMetadata["shop"];
   features: SiteMetadata["features"];
   theme: SiteTheme;
   pages: EditorPage[];
@@ -38,23 +42,32 @@ export function Editor(props: {
 
   // Latest values kept in refs so the save logic never sees stale state.
   const themeRef = useRef(props.theme);
-  const pendingRef = useRef<{ pageId: string; data: Data } | null>(null);
+  const pendingRef = useRef<{ pageId: string; data: Data; alt: boolean } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const draftsRef = useRef(new Map(props.pages.map((p) => [p.id, p.draft])));
+  // Drafts per page and language: "<pageId>" for the main language, "<pageId>:alt" for the second.
+  const draftsRef = useRef(
+    new Map<string, Data>(props.pages.flatMap((p) => [[p.id, p.draft] as [string, Data], ...(p.draftAlt ? [[`${p.id}:alt`, p.draftAlt] as [string, Data]] : [])])),
+  );
+  const draftFor = (target: EditorPage, alt: boolean) =>
+    alt ? (draftsRef.current.get(`${target.id}:alt`) ?? draftsRef.current.get(target.id) ?? target.draft) : (draftsRef.current.get(target.id) ?? target.draft);
 
   // The page open in Puck, with the data it was opened with (latest draft + latest site theme).
   const [session, setSession] = useState(() => {
     const first = props.pages.find((p) => p.id === props.initialPageId) ?? props.pages[0];
-    return first ? { pageId: first.id, data: withTheme(first.draft, props.theme, first.title) } : null;
+    return first ? { pageId: first.id, alt: false, data: withTheme(first.draft, props.theme, first.title) } : null;
   });
   const [heroOverlay, setHeroOverlay] = useState(() => (session ? startsWithImageHero(session.data) : false));
-  const [siteLang, setSiteLang] = useState(props.theme.language);
+  const [siteLang, setSiteLang] = useState<Lang>(props.theme.language);
+  const [secondLang, setSecondLang] = useState<Lang | undefined>(props.theme.secondLanguage || undefined);
   const pageId = session?.pageId;
+  const alt = session?.alt ?? false;
   const page = pages.find((p) => p.id === pageId);
+  const canAlt = site.bilingual && Boolean(secondLang) && secondLang !== siteLang;
+  const editLang: Lang = alt && secondLang ? secondLang : siteLang;
 
-  const openPage = useCallback((target: EditorPage) => {
-    const draft = draftsRef.current.get(target.id) ?? target.draft;
-    setSession({ pageId: target.id, data: withTheme(draft, themeRef.current, target.title) });
+  const openPage = useCallback((target: EditorPage, inAlt = false) => {
+    const draft = draftFor(target, inAlt);
+    setSession({ pageId: target.id, alt: inAlt, data: withTheme(draft, themeRef.current, inAlt ? target.titleAlt || target.title : target.title) });
     setHeroOverlay(startsWithImageHero(draft));
   }, []);
 
@@ -68,7 +81,7 @@ export function Editor(props: {
       const res = await fetch(`/api/sites/${site.id}/pages/${pending.pageId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: pending.data }),
+        body: JSON.stringify({ data: pending.data, alt: pending.alt }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? t("Η αποθήκευση απέτυχε"));
       setSaveState(pendingRef.current ? "dirty" : "saved");
@@ -88,14 +101,15 @@ export function Editor(props: {
       const { page: pageData, theme } = splitTheme(data);
       themeRef.current = theme;
       setSiteLang(theme.language);
-      draftsRef.current.set(page.id, pageData);
+      setSecondLang(theme.secondLanguage || undefined);
+      draftsRef.current.set(alt ? `${page.id}:alt` : page.id, pageData);
       setHeroOverlay(startsWithImageHero(data));
-      pendingRef.current = { pageId: page.id, data };
+      pendingRef.current = { pageId: page.id, data, alt };
       setSaveState("dirty");
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(flush, 1200);
     },
-    [page, flush],
+    [page, flush, alt],
   );
 
   useEffect(() => {
@@ -110,21 +124,25 @@ export function Editor(props: {
     () => ({
       siteId: site.id,
       basePath: "",
-      pages: pages.filter((p) => p.showInNav).map((p) => ({ path: p.path, title: p.title })),
+      pages: pages.filter((p) => p.showInNav).map((p) => ({ path: p.path, title: alt ? p.titleAlt || p.title : p.title })),
       currentPath: page?.path ?? "/",
       editing: true,
       heroOverlay,
       features: props.features,
-      lang: siteLang,
+      lang: editLang,
+      posts: (props.posts ?? []).filter((p) => !p.lang || p.lang === editLang),
+      products: props.products,
+      shop: props.shop,
+      bookingEnabled: false,
     }),
-    [site.id, pages, page?.path, heroOverlay, props.features, siteLang],
+    [site.id, pages, page?.path, heroOverlay, props.features, editLang, alt, props.posts, props.products, props.shop],
   );
 
   async function switchPage(id: string) {
     if (id === pageId) return;
     await flush();
     const target = pages.find((p) => p.id === id);
-    if (target) openPage(target);
+    if (target) openPage(target, alt);
     const url = new URL(window.location.href);
     url.searchParams.set("page", pages.find((p) => p.id === id)?.path ?? "/");
     window.history.replaceState(null, "", url);
@@ -140,19 +158,25 @@ export function Editor(props: {
     const json = await res.json();
     if (!res.ok) return alert(json.error ?? t("Δεν ήταν δυνατή η δημιουργία σελίδας"));
     // Fetch the new page's starting content from the preset on the server.
-    const created: EditorPage = { ...json.page, draft: null as unknown as Data };
+    const created: EditorPage = { titleAlt: null, draftAlt: null, ...json.page, draft: null as unknown as Data };
     const full = await fetch(`/api/sites/${site.id}/pages/${created.id}`).then((r) => r.json());
     created.draft = full.page.draft;
     draftsRef.current.set(created.id, created.draft);
     setPages((ps) => [...ps, created]);
-    openPage(created);
+    openPage(created, false);
+  }
+
+  async function switchLang(toAlt: boolean) {
+    if (toAlt === alt || !page) return;
+    await flush();
+    openPage(page, toAlt);
   }
 
   async function renamePage(id: string, title: string) {
     const res = await fetch(`/api/sites/${site.id}/pages/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, path: pages.find((p) => p.id === id)?.path === "/" ? undefined : title }),
+      body: JSON.stringify(alt ? { titleAlt: title } : { title, path: pages.find((p) => p.id === id)?.path === "/" ? undefined : title }),
     });
     const json = await res.json();
     if (!res.ok) return alert(json.error ?? t("Η μετονομασία απέτυχε"));
@@ -218,13 +242,27 @@ export function Editor(props: {
             onDelete={deletePage}
             onToggleNav={toggleNav}
             maxPages={site.maxPages}
+            alt={alt}
           />
+          {canAlt && secondLang ? (
+            <div className="ml-1 flex rounded-lg bg-zinc-100 p-0.5 text-xs font-bold" title={t("Γλώσσα που επεξεργάζεστε")}>
+              {([false, true] as const).map((isAlt) => (
+                <button
+                  key={String(isAlt)}
+                  onClick={() => void switchLang(isAlt)}
+                  className={cn("rounded-md px-2.5 py-1 transition", alt === isAlt ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800")}
+                >
+                  {(isAlt ? secondLang : siteLang).toUpperCase()}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2">
           <SaveIndicator state={saveState} error={saveError} onRetry={flush} />
           <a
-            href={`/preview/${site.id}${page.path === "/" ? "" : page.path}`}
+            href={`/preview/${site.id}${alt && secondLang ? `/${secondLang}` : ""}${page.path === "/" ? "" : page.path}`}
             target="_blank"
             rel="noreferrer"
             onClick={() => void flush()}
@@ -266,16 +304,22 @@ export function Editor(props: {
         </div>
       ) : null}
 
+      {alt && secondLang ? (
+        <div className="bg-blue-50 px-4 py-1.5 text-center text-xs font-medium text-blue-800">
+          {t("Επεξεργάζεστε την έκδοση στα {lang}. Οι αλλαγές εδώ δεν επηρεάζουν την κύρια γλώσσα.", { lang: secondLang === "en" ? "English" : "Ελληνικά" })}
+        </div>
+      ) : null}
+
       <div className="min-h-0 flex-1">
         <Puck
-          key={page.id}
+          key={`${page.id}:${alt ? "alt" : "main"}`}
           config={config}
           dictionary={locale === "el" ? PUCK_EL : undefined}
           data={session.data}
           metadata={metadata}
           onChange={onChange}
           onPublish={() => void flush()}
-          headerTitle={page.title}
+          headerTitle={alt ? page.titleAlt || page.title : page.title}
           headerPath={page.path}
           height="100%"
           overrides={{ headerActions: () => <></> }}
@@ -318,6 +362,7 @@ function PageMenu(props: {
   onDelete: (id: string) => Promise<void>;
   onToggleNav: (id: string, show: boolean) => Promise<void>;
   maxPages: number;
+  alt: boolean;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -355,7 +400,7 @@ function PageMenu(props: {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold hover:bg-zinc-100"
       >
-        <span className="max-w-40 truncate">{props.current.title}</span>
+        <span className="max-w-40 truncate">{props.alt ? props.current.titleAlt || props.current.title : props.current.title}</span>
         <span className="hidden font-mono text-xs font-normal text-zinc-400 sm:inline">{props.current.path}</span>
         <ChevronDown className="h-4 w-4 text-zinc-400" />
       </button>
@@ -376,7 +421,7 @@ function PageMenu(props: {
                     p.id === props.current.id && "bg-indigo-50 text-indigo-700",
                   )}
                 >
-                  <span className="font-medium">{p.title}</span>
+                  <span className="font-medium">{props.alt ? p.titleAlt || p.title : p.title}</span>
                   <span className="flex items-center gap-2 font-mono text-xs text-zinc-400">
                     {!p.showInNav ? <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-500">{t("κρυφή")}</span> : null}
                     {p.path}
@@ -389,7 +434,7 @@ function PageMenu(props: {
                 </button>
                 <button
                   onClick={() => {
-                    setTitle(props.current.title);
+                    setTitle(props.alt ? props.current.titleAlt || props.current.title : props.current.title);
                     setMode("rename");
                   }}
                   className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100"

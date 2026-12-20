@@ -1,0 +1,203 @@
+import "server-only";
+import type { Data } from "@puckeditor/core";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { createElement } from "react";
+import { blogPosts, db, products as productsTable, type BlogPost, type Page, type Site } from "@/lib/db";
+import { normalizeBooking } from "@/lib/booking";
+import { env } from "@/lib/env";
+import { planFor } from "@/lib/plans";
+import { renderPageHtml } from "@/lib/render";
+import { normalizeShop } from "@/lib/shop";
+import { listPages, navFrom, siteExtras } from "@/lib/sites";
+import { normalizeTheme } from "@/lib/theme";
+import type { NavPage, PostSummary, ProductSummary, PublicShop, SiteTheme } from "@/lib/types";
+import { PostArticle } from "@/site/post";
+
+type Lang = "el" | "en";
+export type RenderMode = "published" | "preview";
+
+export type SiteContext = {
+  site: Site;
+  mode: RenderMode;
+  theme: SiteTheme;
+  primary: Lang;
+  secondary: Lang | null;
+  pages: Page[];
+  posts: BlogPost[];
+  products: ProductSummary[];
+  shop: PublicShop | null;
+  bookingEnabled: boolean;
+};
+
+/** Loads everything needed to render any page of a site. */
+export async function loadSiteContext(site: Site, mode: RenderMode): Promise<SiteContext> {
+  const plan = planFor(site.plan);
+  const theme = normalizeTheme(mode === "published" ? (site.publishedTheme ?? site.theme) : site.theme);
+  const primary = theme.language;
+  const second = theme.secondLanguage;
+  const secondary = plan.bilingual && (second === "el" || second === "en") && second !== primary ? second : null;
+
+  const [allPages, posts, productRows] = await Promise.all([
+    listPages(site.id),
+    plan.blog
+      ? db
+          .select()
+          .from(blogPosts)
+          .where(mode === "published" ? and(eq(blogPosts.siteId, site.id), eq(blogPosts.published, true)) : eq(blogPosts.siteId, site.id))
+          .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt))
+      : Promise.resolve([] as BlogPost[]),
+    plan.shop
+      ? db
+          .select()
+          .from(productsTable)
+          .where(and(eq(productsTable.siteId, site.id), eq(productsTable.active, true)))
+          .orderBy(asc(productsTable.position), asc(productsTable.createdAt))
+      : Promise.resolve([]),
+  ]);
+
+  const pages = mode === "published" ? allPages.filter((p) => p.published) : allPages;
+  const shopSettings = plan.shop ? normalizeShop(site.shop) : null;
+  const canPay = shopSettings && (shopSettings.cod || (shopSettings.card && shopSettings.stripeReady));
+  const shop: PublicShop | null =
+    plan.shop && shopSettings && canPay
+      ? {
+          currency: shopSettings.currency,
+          shippingFee: shopSettings.shippingFee,
+          freeShippingOver: shopSettings.freeShippingOver,
+          delivery: shopSettings.delivery,
+          pickup: shopSettings.pickup || !shopSettings.delivery,
+          cod: shopSettings.cod,
+          card: Boolean(shopSettings.card && shopSettings.stripeReady),
+        }
+      : null;
+
+  return {
+    site,
+    mode,
+    theme,
+    primary,
+    secondary,
+    pages,
+    posts,
+    products: productRows.map((p) => ({
+      id: p.id,
+      name: p.name,
+      description: p.description,
+      price: p.price,
+      comparePrice: p.comparePrice,
+      image: p.images[0] ?? null,
+      category: p.category,
+      soldOut: p.stock !== null && p.stock <= 0,
+    })),
+    shop,
+    bookingEnabled: planFor(site.plan).booking && Boolean(site.booking && normalizeBooking(site.booking).enabled),
+  };
+}
+
+const pageData = (ctx: SiteContext, page: Page, alt: boolean): Data => {
+  const published = ctx.mode === "published";
+  if (alt) return (published ? (page.publishedAlt ?? page.published) : (page.draftAlt ?? page.draft)) ?? page.draft;
+  return (published ? page.published : page.draft) ?? page.draft;
+};
+
+const titleOf = (page: Page, alt: boolean) => (alt ? page.titleAlt || page.title : page.title);
+
+function nav(ctx: SiteContext, alt: boolean): NavPage[] {
+  return navFrom(ctx.pages.map((p) => ({ ...p, title: titleOf(p, alt) })));
+}
+
+function postSummaries(ctx: SiteContext, lang: Lang): PostSummary[] {
+  return ctx.posts
+    .filter((p) => p.lang === lang)
+    .map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      excerpt: p.excerpt,
+      coverImage: p.coverImage,
+      category: p.category,
+      publishedAt: (p.publishedAt ?? p.createdAt).toISOString(),
+    }));
+}
+
+/** First page that shows the blog list, for "all posts" links. */
+function blogPath(ctx: SiteContext, alt: boolean) {
+  const page = ctx.pages.find((p) => (pageData(ctx, p, alt).content ?? []).some((b) => b.type === "BlogList"));
+  return page?.path ?? "/";
+}
+
+/** Every address of the site, e.g. ["/", "/menu", "/blog/new-menu", "/en", "/en/menu"]. */
+export function sitePaths(ctx: SiteContext) {
+  const out: string[] = [];
+  for (const [lang, prefix] of [[ctx.primary, ""], ...(ctx.secondary ? [[ctx.secondary, `/${ctx.secondary}`]] : [])] as [Lang, string][]) {
+    for (const p of ctx.pages) out.push(p.path === "/" ? prefix || "/" : `${prefix}${p.path}`);
+    for (const post of ctx.posts.filter((x) => x.lang === lang)) out.push(`${prefix}/blog/${post.slug}`);
+  }
+  return out;
+}
+
+type RenderOptions = {
+  basePath: string; // "" on a deployed site, "/s/slug" or "/preview/id" otherwise
+  cssHref?: string;
+  banner?: string;
+  absoluteBase?: string; // for hreflang links
+};
+
+/** Renders one address of a site. Returns null when it doesn't exist. */
+export async function renderSitePath(ctx: SiteContext, path: string, opts: RenderOptions): Promise<string | null> {
+  const segments = path.split("/").filter(Boolean);
+  const alt = Boolean(ctx.secondary && segments[0] === ctx.secondary);
+  if (alt) segments.shift();
+  const lang: Lang = alt ? ctx.secondary! : ctx.primary;
+  const inner = `/${segments.join("/")}`;
+  const langBase = alt ? `${opts.basePath}/${ctx.secondary}` : opts.basePath;
+  const otherBase = alt ? opts.basePath : `${opts.basePath}/${ctx.secondary}`;
+  const published = ctx.mode === "published";
+
+  const alternates = ctx.secondary
+    ? [{ lang: alt ? ctx.primary : ctx.secondary, href: `${opts.absoluteBase ?? ""}${otherBase}${inner === "/" ? "" : inner}` || "/" }]
+    : undefined;
+
+  const extra = {
+    alternates,
+    posts: postSummaries(ctx, lang),
+    products: ctx.products,
+    shop: ctx.shop,
+    bookingEnabled: ctx.bookingEnabled,
+    blogPath: blogPath(ctx, alt),
+  };
+  const common = {
+    theme: ctx.theme,
+    pages: nav(ctx, alt),
+    currentPath: inner,
+    basePath: langBase,
+    siteId: ctx.site.id,
+    formEndpoint: `${env.appUrl}/api/forms/${ctx.site.id}`,
+    cssHref: opts.cssHref,
+    banner: opts.banner,
+    lang,
+    extra,
+    ...siteExtras(ctx.site, published),
+  };
+
+  // Blog post
+  if (segments[0] === "blog" && segments[1] && segments.length === 2) {
+    const post = ctx.posts.find((p) => p.lang === lang && p.slug === segments[1]);
+    if (!post) return null;
+    const data = { root: { props: { title: post.title, description: post.excerpt } }, content: [] } as Data;
+    return renderPageHtml({
+      ...common,
+      data,
+      pageTitle: post.title,
+      body: createElement(PostArticle, { post, lang, backHref: `${langBase}${extra.blogPath === "/" ? "" : extra.blogPath}` || "/" }),
+    });
+  }
+
+  const page = ctx.pages.find((p) => p.path === inner);
+  if (!page) return null;
+  return renderPageHtml({ ...common, data: pageData(ctx, page, alt), pageTitle: titleOf(page, alt) });
+}
+
+/** Keeps the site's normalized theme in one place for callers. */
+export function themeOf(site: Site, mode: RenderMode) {
+  return normalizeTheme(mode === "published" ? (site.publishedTheme ?? site.theme) : site.theme);
+}

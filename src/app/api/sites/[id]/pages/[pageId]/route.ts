@@ -20,8 +20,8 @@ async function load(ctx: Ctx) {
 export async function GET(_req: Request, ctx: Ctx) {
   const res = await load(ctx);
   if ("error" in res) return res.error;
-  const { id, path, title, draft } = res.page;
-  return json({ page: { id, path, title, draft } });
+  const { id, path, title, titleAlt, draft, draftAlt } = res.page;
+  return json({ page: { id, path, title, titleAlt, draft, draftAlt } });
 }
 
 const MAX_BYTES = 2_000_000;
@@ -39,7 +39,7 @@ export async function PUT(req: Request, ctx: Ctx) {
   // Only touch the site theme when the editor actually sent it (root props include the theme).
   const hasTheme = typeof body.data.root?.props?.siteName === "string";
   await db.transaction(async (tx) => {
-    await tx.update(pages).set({ draft: page }).where(eq(pages.id, res.page.id));
+    await tx.update(pages).set(body.alt === true ? { draftAlt: page } : { draft: page }).where(eq(pages.id, res.page.id));
     if (hasTheme) await tx.update(sites).set({ theme }).where(eq(sites.id, res.site.id));
   });
   return json({ ok: true, savedAt: new Date().toISOString() });
@@ -49,6 +49,7 @@ const patchSchema = z.object({
   title: z.string().trim().min(1).max(60).optional(),
   path: z.string().trim().max(60).optional(),
   showInNav: z.boolean().optional(),
+  titleAlt: z.string().trim().min(1).max(60).optional(),
 });
 
 export async function PATCH(req: Request, ctx: Ctx) {
@@ -56,7 +57,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if ("error" in res) return res.error;
   const parsed = patchSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: (await getT())("Μη έγκυρα δεδομένα.") }, 400);
-  const update: { title?: string; path?: string; showInNav?: boolean } = {};
+  const update: { title?: string; titleAlt?: string; path?: string; showInNav?: boolean } = {};
+  if (parsed.data.titleAlt) update.titleAlt = parsed.data.titleAlt;
   if (parsed.data.title) update.title = parsed.data.title;
   if (parsed.data.showInNav !== undefined) update.showInNav = parsed.data.showInNav;
   if (parsed.data.path !== undefined && res.page.path !== "/") {
@@ -66,7 +68,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (clash && clash.id !== res.page.id) return json({ error: (await getT())("Υπάρχει ήδη σελίδα με αυτή τη διεύθυνση.") }, 409);
     update.path = path;
   }
-  const [page] = await db.update(pages).set(update).where(eq(pages.id, res.page.id)).returning({ id: pages.id, path: pages.path, title: pages.title, showInNav: pages.showInNav });
+  const [page] = await db.update(pages).set(update).where(eq(pages.id, res.page.id)).returning({ id: pages.id, path: pages.path, title: pages.title, titleAlt: pages.titleAlt, showInNav: pages.showInNav });
   return json({ page });
 }
 

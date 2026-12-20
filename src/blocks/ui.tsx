@@ -44,6 +44,13 @@ export function meta(puck?: PuckContext): SiteMetadata {
     heroOverlay: m.heroOverlay,
     lang: m.lang ?? "el",
     features: m.features,
+    apiBase: m.apiBase,
+    alternates: m.alternates,
+    posts: m.posts,
+    products: m.products,
+    shop: m.shop,
+    bookingEnabled: m.bookingEnabled,
+    blogPath: m.blogPath,
   };
 }
 
@@ -163,4 +170,4 @@ export function Img({ src, alt, className }: { src?: string; alt?: string; class
   return <img src={src} alt={alt ?? ""} loading="lazy" className={cn("bf-img object-cover", className)} />;
 }
 
-export { ArrowRight, Check, Clock, Mail, MapPin, Phone };
+export { ArrowRight, Calendar, Check, Clock, Mail, MapPin, Phone };

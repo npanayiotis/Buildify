@@ -95,6 +95,7 @@ npm run dev
 | `NEXT_PUBLIC_APP_URL` | Το URL της πλατφόρμας, π.χ. `https://monderna.cy` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_BASIC/PRO/BUSINESS` | Οι τρεις μηνιαίες τιμές |
 | `STRIPE_WEBHOOK_SECRET` | Webhook στο `https://<app>/api/stripe/webhook` με events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | E-shop: webhook **Connected accounts** στο `https://<app>/api/stripe/connect-webhook` με events `checkout.session.completed`, `account.updated`. Ενεργοποιήστε το Stripe Connect (Express). |
 | `VERCEL_TOKEN`, `VERCEL_TEAM_ID` | Για να δημιουργούνται τα projects των πελατών |
 | `BLOB_READ_WRITE_TOKEN` | Προαιρετικό: εικόνες στο Vercel Blob αντί για τη βάση |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Email ειδοποιήσεις μηνυμάτων (Business) |
@@ -127,3 +128,15 @@ src/
 Φτιάξτε ένα `ComponentConfig` στο `src/blocks/` και προσθέστε το στο `src/lib/puck/config.tsx`.
 Τα blocks πρέπει να είναι απλά components χωρίς hooks, γιατί αποδίδονται και ως στατικό HTML.
 Μετά τρέξτε `npm run site-css` (γίνεται αυτόματα σε `dev`/`build`).
+
+## Blog, κρατήσεις, e-shop, δύο γλώσσες
+
+| Λειτουργία | Πακέτο | Πού |
+|---|---|---|
+| Blog (άρθρα, κατηγορίες, εξώφυλλο, `/blog/<slug>`) | Όλα | Καρτέλα **Blog** + block «Άρθρα blog» |
+| Κρατήσεις με διαθεσιμότητα σε πραγματικό χρόνο, email επιβεβαίωσης και ακύρωσης | Pro, Business | Καρτέλα **Κρατήσεις** + block «Online κρατήσεις» |
+| Δεύτερη γλώσσα (`/en/...`, hreflang, κουμπί αλλαγής) | Pro, Business | Editor → Σελίδα → Δεύτερη γλώσσα, διακόπτης ΕΛ/EN |
+| E-shop (καλάθι, απόθεμα, αντικαταβολή ή κάρτα μέσω Stripe Connect) | Business | Καρτέλα **E-shop** + block «Προϊόντα (e-shop)» |
+| Επαναφορά κωδικού με email | — | `/forgot-password` (χρειάζεται `RESEND_API_KEY`) |
+
+Οι αλλαγές σε άρθρα, προϊόντα και ρυθμίσεις ξαναδημοσιεύουν αυτόματα το site αν είναι online.

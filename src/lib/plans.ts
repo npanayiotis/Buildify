@@ -13,6 +13,10 @@ export type Plan = {
   whatsapp: boolean; // floating WhatsApp button
   emailNotifications: boolean; // email for every form message
   exportMessages: boolean; // CSV export of form messages
+  blog: boolean;
+  bilingual: boolean; // site in two languages
+  booking: boolean; // online booking calendar
+  shop: boolean; // e-shop with cart and payments
 };
 
 export const PLANS: Record<PlanId, Plan> = {
@@ -28,6 +32,10 @@ export const PLANS: Record<PlanId, Plan> = {
     whatsapp: false,
     emailNotifications: false,
     exportMessages: false,
+    blog: true,
+    bilingual: false,
+    booking: false,
+    shop: false,
   },
   pro: {
     id: "pro",
@@ -41,6 +49,10 @@ export const PLANS: Record<PlanId, Plan> = {
     whatsapp: true,
     emailNotifications: false,
     exportMessages: false,
+    blog: true,
+    bilingual: true,
+    booking: true,
+    shop: false,
   },
   business: {
     id: "business",
@@ -54,6 +66,10 @@ export const PLANS: Record<PlanId, Plan> = {
     whatsapp: true,
     emailNotifications: true,
     exportMessages: true,
+    blog: true,
+    bilingual: true,
+    booking: true,
+    shop: true,
   },
 };
 
@@ -74,7 +90,8 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Όλα τα templates και οι ενότητες",
     "Έως 5 σελίδες",
     "Δωρεάν διεύθυνση Monderna με SSL",
-    "Φόρμες επικοινωνίας και κρατήσεων",
+    "Φόρμες επικοινωνίας και αιτημάτων",
+    "Blog με άρθρα και κατηγορίες",
     "Ανέβασμα φωτογραφιών",
     "Μικρό σήμα «Φτιαγμένο με Monderna»",
   ],
@@ -83,12 +100,15 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Έως 20 σελίδες",
     "Δικό σας domain (www.epixeirisi.com)",
     "Χωρίς το σήμα Monderna",
+    "Online κρατήσεις με ημερολόγιο",
+    "Site σε δύο γλώσσες (Ελληνικά + English)",
     "Google Analytics και Meta Pixel",
     "Κουμπί WhatsApp στη σελίδα",
   ],
   business: [
     "Όλα όσα έχει το Pro",
     "Απεριόριστες σελίδες",
+    "E-shop με καλάθι και πληρωμή με κάρτα",
     "Email για κάθε νέο μήνυμα ή κράτηση",
     "Εξαγωγή μηνυμάτων σε Excel (CSV)",
     "Ειδοποιήσεις σε όποιο email θέλετε",

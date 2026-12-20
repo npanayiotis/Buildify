@@ -24,7 +24,7 @@ function WhatsAppGlyph() {
 }
 
 export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: SiteMetadata; children: ReactNode }) {
-  const lang = theme.language;
+  const lang = meta.lang ?? theme.language;
   const transparent = theme.header.style === "transparent" && Boolean(meta.heroOverlay);
   const nav = meta.pages;
   const social = Object.entries(theme.footer.social ?? {}).filter(([, url]) => url);
@@ -32,6 +32,23 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
   const isActive = (path: string) => meta.currentPath === path;
   const announcement = theme.announcement?.text?.trim();
   const whatsapp = meta.features?.whatsapp ? (theme.whatsapp ?? "").replace(/\D/g, "") : "";
+
+  const langSwitch = meta.alternates?.length ? (
+    <span className="bf-lang" role="group" aria-label="Language">
+      {[{ lang, href: siteHref(meta, meta.currentPath) }, ...meta.alternates]
+        .sort((a, b) => (a.lang === theme.language ? -1 : b.lang === theme.language ? 1 : 0))
+        .map((a) => (
+          <a key={a.lang} href={a.href} hrefLang={a.lang} aria-current={a.lang === lang ? "true" : undefined}>
+            {a.lang === "el" ? "ΕΛ" : "EN"}
+          </a>
+        ))}
+    </span>
+  ) : null;
+
+  const shopConfig =
+    meta.shop && meta.siteId && meta.apiBase && !meta.editing
+      ? JSON.stringify({ ...meta.shop, site: meta.siteId, api: meta.apiBase, lang }).replace(/</g, "\\u003c")
+      : null;
 
   return (
     <div className="bf-site flex min-h-screen flex-col bg-bg font-body text-ink antialiased" style={themeVars(theme)} lang={lang}>
@@ -78,6 +95,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
                   {p.title}
                 </a>
               ))}
+              {langSwitch}
               {theme.header.ctaLabel ? (
                 <a href={siteHref(meta, theme.header.ctaLink)} className="bf-btn-primary rounded-site px-5 py-2.5 text-sm font-semibold transition">
                   {theme.header.ctaLabel}
@@ -85,7 +103,9 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
               ) : null}
             </nav>
 
-            <details className="bf-mobile-nav relative md:hidden">
+            <div className="flex items-center gap-3 md:hidden">
+            {langSwitch}
+            <details className="bf-mobile-nav relative">
               <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-site" aria-label={siteText(lang, "menu")}>
                 <MenuIcon className="h-6 w-6" />
               </summary>
@@ -102,6 +122,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
                 ) : null}
               </div>
             </details>
+            </div>
           </div>
         </header>
 
@@ -168,6 +189,8 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
           </div>
         </div>
       </footer>
+
+      {shopConfig ? <script type="application/json" id="bf-shop" dangerouslySetInnerHTML={{ __html: shopConfig }} /> : null}
 
       {whatsapp ? (
         <a

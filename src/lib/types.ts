@@ -26,6 +26,8 @@ export type SiteTheme = {
     ctaLabel?: string;
     ctaLink?: string;
   };
+  /** Optional second language for bilingual sites (Pro+). */
+  secondLanguage?: "el" | "en" | "";
   announcement: { text?: string; link?: string };
   whatsapp?: string; // number with country code, digits only
   footer: {
@@ -39,6 +41,38 @@ export type SiteTheme = {
 
 export type NavPage = { path: string; title: string };
 
+export type PostSummary = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  coverImage: string | null;
+  category: string;
+  publishedAt: string | null; // ISO
+  lang?: "el" | "en";
+};
+
+export type ProductSummary = {
+  id: string;
+  name: string;
+  description: string;
+  price: number; // cents
+  comparePrice: number | null;
+  image: string | null;
+  category: string;
+  soldOut: boolean;
+};
+
+/** Public shop options the cart needs on the visitor's browser. */
+export type PublicShop = {
+  currency: string;
+  shippingFee: number;
+  freeShippingOver: number;
+  delivery: boolean;
+  pickup: boolean;
+  cod: boolean;
+  card: boolean;
+};
+
 /** Passed to every block through Puck metadata. */
 export type SiteMetadata = {
   siteId?: string;
@@ -50,6 +84,16 @@ export type SiteMetadata = {
   /** True when the page starts with a full-image hero, so a transparent header can sit on top. */
   heroOverlay?: boolean;
   lang?: "el" | "en";
+  /** Platform URL for APIs used by published sites (forms, bookings, cart). */
+  apiBase?: string;
+  /** The same page in the site's other language. */
+  alternates?: { lang: "el" | "en"; href: string }[];
+  posts?: PostSummary[];
+  products?: ProductSummary[];
+  shop?: PublicShop | null;
+  bookingEnabled?: boolean;
+  /** Path of the page holding the blog list (for "all posts" links). */
+  blogPath?: string;
   /** Plan-dependent extras shown by the site layout. */
   features?: { badge: boolean; whatsapp: boolean; badgeUrl?: string };
 };

@@ -30,6 +30,15 @@ const STRINGS = {
   next: { el: "Επόμενη", en: "Next" },
   whatsapp: { el: "Στείλτε μας μήνυμα στο WhatsApp", en: "Message us on WhatsApp" },
   choose: { el: "Επιλέξτε...", en: "Choose..." },
+  readMore: { el: "Διαβάστε περισσότερα", en: "Read more" },
+  allPosts: { el: "Όλα τα άρθρα", en: "All posts" },
+  noPosts: { el: "Δεν υπάρχουν άρθρα ακόμα.", en: "No posts yet." },
+  addToCart: { el: "Στο καλάθι", en: "Add to cart" },
+  soldOut: { el: "Εξαντλήθηκε", en: "Sold out" },
+  noProducts: { el: "Δεν υπάρχουν προϊόντα ακόμα.", en: "No products yet." },
+  cart: { el: "Καλάθι", en: "Cart" },
+  bookNow: { el: "Κλείστε ραντεβού", en: "Book now" },
+  bookingOff: { el: "Οι online κρατήσεις δεν είναι ενεργές ακόμα.", en: "Online booking isn't active yet." },
 } as const;
 
 export type SiteStringKey = keyof typeof STRINGS;
