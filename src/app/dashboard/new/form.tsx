@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { createSite, type ActionState } from "../actions";
 import { useT } from "@/components/i18n";
 
-type T = { id: string; name: string; category: string; description: string };
+type T = { id: string; name: string; category: string; description: string; plan: string | null };
 
 export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; initialTemplate: string }) {
   const tr = useT();
@@ -30,7 +30,10 @@ export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; in
           >
             <PagePreview src={`/templates/${t.id}/view`} />
             <div className="p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-purple-300">{t.category}</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-purple-300">{t.category}</span>
+                {t.plan ? <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/70">{t.plan}</span> : null}
+              </div>
               <div className="mt-0.5 font-semibold">{t.name}</div>
             </div>
             {selected === t.id ? (

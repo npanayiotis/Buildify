@@ -2,7 +2,8 @@ import "server-only";
 import type { Data } from "@puckeditor/core";
 import { and, asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { db, pages, sites, type Page, type Site } from "@/lib/db";
+import { blogPosts, db, pages, products, sites, type Page, type Site } from "@/lib/db";
+import { normalizeBooking } from "@/lib/booking";
 import { normalizeTheme } from "@/lib/theme";
 import type { NavPage, SiteTheme } from "@/lib/types";
 import { randomSuffix, slugify } from "@/lib/utils";
@@ -61,7 +62,53 @@ export async function createSiteFromTemplate(userId: string, templateId: string,
   const theme: SiteTheme = { ...structuredClone(template.theme), siteName: name };
 
   return db.transaction(async (tx) => {
-    const [site] = await tx.insert(sites).values({ userId, name, slug, templateId, theme }).returning();
+    const seed = template.seed;
+    const [site] = await tx
+      .insert(sites)
+      .values({
+        userId,
+        name,
+        slug,
+        templateId,
+        theme,
+        // Start on the plan the template needs, so its shop or booking pages work in the editor and preview.
+        // With billing on, the plan is set again from the subscription the customer picks.
+        plan: template.plan ?? "basic",
+        booking: seed?.booking ? normalizeBooking(seed.booking) : null,
+      })
+      .returning();
+    if (seed?.posts?.length) {
+      const now = Date.now();
+      await tx.insert(blogPosts).values(
+        seed.posts.map((p, i) => ({
+          siteId: site.id,
+          lang: theme.language,
+          slug: p.slug,
+          title: p.title,
+          excerpt: p.excerpt,
+          category: p.category,
+          coverImage: p.coverImage ?? null,
+          content: p.content,
+          published: true,
+          publishedAt: new Date(now - i * 86_400_000 * 6),
+        })),
+      );
+    }
+    if (seed?.products?.length) {
+      await tx.insert(products).values(
+        seed.products.map((p, i) => ({
+          siteId: site.id,
+          name: p.name,
+          description: p.description,
+          price: p.price,
+          comparePrice: p.comparePrice ?? null,
+          category: p.category,
+          images: p.images,
+          stock: p.stock ?? null,
+          position: i,
+        })),
+      );
+    }
     await tx.insert(pages).values(
       template.pages.map((p, i) => ({
         siteId: site.id,

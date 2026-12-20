@@ -1,3 +1,4 @@
+import { PLANS } from "@/lib/plans";
 import { TEMPLATES } from "@/templates";
 import { NewSiteForm } from "./form";
 import { getT } from "@/lib/i18n/server";
@@ -15,7 +16,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Prom
       <p className="mt-1 text-white/60">{t("Διαλέξτε template και δώστε ένα όνομα. Θα μπορείτε να αλλάξετε τα πάντα στον editor.")}</p>
       <NewSiteForm
         initialTemplate={TEMPLATES.some((t) => t.id === template) ? template! : TEMPLATES[0].id}
-        templates={TEMPLATES.map((tp) => ({ id: tp.id, name: t(tp.name), category: t(tp.category), description: t(tp.description) }))}
+        templates={TEMPLATES.map((tp) => ({ id: tp.id, name: t(tp.name), category: t(tp.category), description: t(tp.description), plan: tp.plan && tp.plan !== "basic" ? PLANS[tp.plan].name : null }))}
       />
     </div>
   );

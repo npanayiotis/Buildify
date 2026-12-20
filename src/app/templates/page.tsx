@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { PagePreview } from "@/components/ui";
+import { PLANS } from "@/lib/plans";
 import { TEMPLATES } from "@/templates";
 import { getT } from "@/lib/i18n/server";
 
@@ -19,7 +20,12 @@ export default async function TemplatesPage() {
             <Link key={t.id} href={`/templates/${t.id}`} className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] transition hover:shadow-xl">
               <PagePreview src={`/templates/${t.id}/view`} />
               <div className="p-5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-purple-300">{tr(t.category)}</div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-purple-300">{tr(t.category)}</span>
+                  {t.plan && t.plan !== "basic" ? (
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/70">{tr("Πακέτο {plan}", { plan: PLANS[t.plan].name })}</span>
+                  ) : null}
+                </div>
                 <div className="mt-1 font-display text-lg font-bold">{tr(t.name)}</div>
                 <p className="mt-1 text-sm text-white/70">{tr(t.description)}</p>
                 <p className="mt-3 text-xs text-white/45">{tr("{n} σελίδες", { n: t.pages.length })}</p>

@@ -5,7 +5,9 @@ import {
   Handshake, Heart, HeartPulse, Landmark, Leaf, Lightbulb, Mail, MapPin, Microscope, Music,
   Palette, PenTool, Phone, Pill, Pizza, Rocket, Salad, Scale, Shield, ShieldCheck, Smile,
   Sparkles, Star, Stethoscope, Syringe, Target, Timer, TrendingUp, Truck, Users, UtensilsCrossed,
-  Wifi, Wine, Zap, type SvgIcon,
+  Wifi, Wine, Zap, Scissors, BedDouble, House, Hammer, Wrench, ShoppingBag, GraduationCap, BookOpen,
+  KeyRound, Waves, Sun, Gift, Package, HardHat, Ruler, Paintbrush, Sofa, Bath, Plane, Croissant, Flower2,
+  Gem, CreditCard, RotateCcw, Trees, Mountain, Calculator, Languages, Laptop, type SvgIcon,
 } from "./icons";
 import type { PuckContext } from "@puckeditor/core";
 import type { SiteMetadata } from "@/lib/types";
@@ -22,7 +24,11 @@ export const ICONS: Record<string, SvgIcon> = {
   stethoscope: Stethoscope, heartPulse: HeartPulse, pill: Pill, syringe: Syringe,
   microscope: Microscope, baby: Baby, scale: Scale, gavel: Gavel, landmark: Landmark,
   file: FileText, camera: Camera, aperture: Aperture, film: Film, pen: PenTool, palette: Palette,
-  music: Music,
+  music: Music, scissors: Scissors, bed: BedDouble, house: House, hammer: Hammer, wrench: Wrench,
+  bag: ShoppingBag, graduation: GraduationCap, book: BookOpen, key: KeyRound, waves: Waves, sun: Sun,
+  gift: Gift, package: Package, hardhat: HardHat, ruler: Ruler, paintbrush: Paintbrush, sofa: Sofa,
+  bath: Bath, plane: Plane, croissant: Croissant, flower: Flower2, gem: Gem, card: CreditCard,
+  returns: RotateCcw, trees: Trees, mountain: Mountain, calculator: Calculator, languages: Languages, laptop: Laptop,
 };
 
 export const ICON_OPTIONS = Object.keys(ICONS).map((k) => ({ label: k, value: k }));
