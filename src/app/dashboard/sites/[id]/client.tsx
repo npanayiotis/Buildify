@@ -94,7 +94,7 @@ export function RenameForm({ siteId, name }: { siteId: string; name: string }) {
   return (
     <form action={action} className="space-y-2">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Input name="name" defaultValue={name} required minLength={2} maxLength={80} />
+        <Input name="name" defaultValue={name} required minLength={2} maxLength={80} aria-label={t("Όνομα site")} />
         <Button type="submit" disabled={pending} variant="secondary" className="shrink-0">
           {t("Αποθήκευση")}
         </Button>

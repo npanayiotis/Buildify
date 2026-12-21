@@ -12,7 +12,7 @@ export const medical: Template = {
     siteName: "Ιατρείο Δρ. Σοφίας Ανδρέου",
     language: "el",
     announcement: {},
-    brand: "#0d9488",
+    brand: "#0f766e",
     accent: "#0ea5e9",
     mode: "light",
     headingFont: "Manrope",

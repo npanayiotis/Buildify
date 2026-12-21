@@ -47,14 +47,44 @@ function hexToRgb(hex: string) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-/** Black or white, whichever reads better on the given color. */
-export function contrastText(hex: string) {
+function luminance(hex: string) {
   const [r, g, b] = hexToRgb(hex).map((v) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.4 ? "#111111" : "#ffffff";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two colors (1 to 21). */
+export function contrastRatio(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+
+/** Black or white, whichever has more contrast on the given color. */
+export function contrastText(hex: string) {
+  return contrastRatio(hex, "#ffffff") >= contrastRatio(hex, "#111111") ? "#ffffff" : "#111111";
+}
+
+const toHex = (rgb: number[]) => "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+
+/** Mixes `pct` (0-1) of color b into color a. */
+export function mixHex(a: string, b: string, pct: number) {
+  const [x, y] = [hexToRgb(a), hexToRgb(b)];
+  return toHex(x.map((v, i) => v + (y[i] - v) * pct));
+}
+
+/**
+ * The brand color, darkened (or lightened on dark sites) just enough to be readable as text
+ * on the site's backgrounds, including the light brand-tinted chips. Keeps the hue the owner chose.
+ */
+export function readableOn(brand: string, backgrounds: string[], target = 4.5) {
+  const dark = luminance(backgrounds[0]) < 0.2;
+  for (let step = 0; step <= 20; step++) {
+    const c = mixHex(brand, dark ? "#ffffff" : "#000000", step * 0.05);
+    if (backgrounds.every((bg) => contrastRatio(c, bg) >= target)) return c;
+  }
+  return dark ? "#ffffff" : "#000000";
 }
 
 export function safeHex(value: string | undefined, fallback: string) {
@@ -69,6 +99,8 @@ export function themeVars(theme: SiteTheme): CSSProperties {
   return {
     "--bf-brand": brand,
     "--bf-brand-fg": contrastText(brand),
+    // Brand used as text (eyebrows, links, prices, chips): readable on page, surface and tinted chip backgrounds.
+    "--bf-brand-ink": readableOn(brand, [mode.bg, mode.surface, mixHex(mode.surface, brand, 0.13)]),
     "--bf-accent": accent,
     "--bf-accent-fg": contrastText(accent),
     "--bf-bg": mode.bg,

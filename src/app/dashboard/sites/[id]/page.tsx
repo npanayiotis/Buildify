@@ -349,9 +349,9 @@ export default async function SitePage({
                 sitemap.xml
               </a>
             ) : null}
-            <a href="/help/google" className="font-semibold text-purple-300 hover:underline">
+            <Link href="/help/google" className="font-semibold text-purple-300 hover:underline">
               {t("Οδηγός: να σας βρίσκουν στο Google")}
-            </a>
+            </Link>
           </div>
         </Section>
       ) : null}

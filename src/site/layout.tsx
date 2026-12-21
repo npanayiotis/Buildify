@@ -172,7 +172,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
             ) : null}
           </div>
           <div>
-            <div className="mb-3 text-sm font-semibold uppercase tracking-wider opacity-60">{siteText(lang, "pages")}</div>
+            <div className="mb-3 text-sm font-semibold uppercase tracking-wider opacity-80">{siteText(lang, "pages")}</div>
             <ul className="space-y-2">
               {nav.map((p) => (
                 <li key={p.path}>
@@ -184,7 +184,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
             </ul>
           </div>
           <div className="space-y-2">
-            <div className="mb-3 text-sm font-semibold uppercase tracking-wider opacity-60">{siteText(lang, "contact")}</div>
+            <div className="mb-3 text-sm font-semibold uppercase tracking-wider opacity-80">{siteText(lang, "contact")}</div>
             {theme.footer.address ? <p className="whitespace-pre-line">{theme.footer.address}</p> : null}
             {theme.footer.phone ? (
               <p>

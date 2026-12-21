@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, formSubmissions, sites, users } from "@/lib/db";
 import { sendFormNotification } from "@/lib/email";
 import { planFor } from "@/lib/plans";
+import { clientIp, rateLimited } from "@/lib/public-api";
 
 /** Public endpoint for the contact / booking forms on published sites (they live on other domains). */
 
@@ -27,6 +28,8 @@ export function OPTIONS() {
 
 export async function POST(req: Request, { params }: { params: Promise<{ siteId: string }> }) {
   const { siteId } = await params;
+  // One visitor can't use up the site's hourly allowance.
+  if (rateLimited(`form:${siteId}:${clientIp(req)}`, 5)) return Response.json({ error: "rate" }, { status: 429, headers: cors });
   const isJson = req.headers.get("content-type")?.includes("application/json");
   const raw: Record<string, unknown> = isJson
     ? ((await req.json().catch(() => null)) ?? {})

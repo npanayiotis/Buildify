@@ -13,7 +13,7 @@ export const construction: Template = {
     language: "el",
     announcement: {},
     whatsapp: "35799334455",
-    brand: "#ea580c",
+    brand: "#c2410c",
     accent: "#facc15",
     mode: "dark",
     headingFont: "Commissioner",

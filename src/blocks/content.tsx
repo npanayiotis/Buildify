@@ -22,6 +22,7 @@ export type TextImageProps = {
   text: string;
   bullets: { text: string }[];
   image: string;
+  imageAlt?: string;
   imagePosition: "left" | "right";
   buttonLabel: string;
   buttonLink: string;
@@ -43,6 +44,7 @@ export const TextImage: ComponentConfig<TextImageProps> = {
       defaultItemProps: { text: "Νέο σημείο" },
     },
     image: imageField(),
+    imageAlt: text("Περιγραφή εικόνας (για όσους δεν βλέπουν και για το Google)"),
     imagePosition: {
       type: "radio",
       label: "Θέση εικόνας",
@@ -68,7 +70,7 @@ export const TextImage: ComponentConfig<TextImageProps> = {
     background: "default",
     anchor: "",
   },
-  render: ({ eyebrow, title, text: body, bullets, image, imagePosition, buttonLabel, buttonLink, background, anchor, puck }) => (
+  render: ({ eyebrow, title, text: body, bullets, image, imageAlt, imagePosition, buttonLabel, buttonLink, background, anchor, puck }) => (
     <Section id={anchor} background={background}>
       <Container className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
         <div className={cn(imagePosition === "left" && "md:order-2")}>
@@ -95,7 +97,7 @@ export const TextImage: ComponentConfig<TextImageProps> = {
             </div>
           ) : null}
         </div>
-        <Img src={image} alt="" className="aspect-[4/3] w-full rounded-site" />
+        <Img src={image} alt={imageAlt ?? ""} className="aspect-[4/3] w-full rounded-site" />
       </Container>
     </Section>
   ),

@@ -1056,4 +1056,6 @@ export const EN: Record<string, string> = {
   "Για να κλείνουν ραντεβού": "So customers book with you",
   "Για να πουλάτε online": "So you sell online",
   "1 ιστοσελίδα": "1 website",
+  "Όνομα site": "Site name",
+  "Περιγραφή εικόνας (για όσους δεν βλέπουν και για το Google)": "Image description (for people who can't see it, and for Google)",
 };

@@ -13,6 +13,7 @@ export type HeroProps = {
   secondaryLabel: string;
   secondaryLink: string;
   image: string;
+  imageAlt?: string;
   height: "normal" | "tall" | "full";
   overlay: number;
 };
@@ -37,6 +38,7 @@ export const Hero: ComponentConfig<HeroProps> = {
     secondaryLabel: text("Κουμπί 2 - κείμενο"),
     secondaryLink: linkField("Κουμπί 2 - σύνδεσμος"),
     image: imageField(),
+    imageAlt: text("Περιγραφή εικόνας (για όσους δεν βλέπουν και για το Google)"),
     height: {
       type: "select",
       label: "Ύψος",
@@ -61,7 +63,7 @@ export const Hero: ComponentConfig<HeroProps> = {
     height: "tall",
     overlay: 45,
   },
-  render: ({ variant, eyebrow, title, subtitle, primaryLabel, primaryLink, secondaryLabel, secondaryLink, image, height, overlay, puck }) => {
+  render: ({ variant, eyebrow, title, subtitle, primaryLabel, primaryLink, secondaryLabel, secondaryLink, image, imageAlt, height, overlay, puck }) => {
     const m = meta(puck);
     const minH = { normal: "min-h-[480px]", tall: "min-h-[640px]", full: "min-h-screen" }[height] ?? "min-h-[640px]";
     const buttons = (light: boolean) =>
@@ -90,7 +92,7 @@ export const Hero: ComponentConfig<HeroProps> = {
               {subtitle ? <p className="bf-muted mt-6 max-w-xl text-lg leading-relaxed">{subtitle}</p> : null}
               {buttons(false)}
             </div>
-            <Img src={image} alt="" className="aspect-[4/5] w-full rounded-site md:aspect-[4/5]" />
+            <Img src={image} alt={imageAlt ?? ""} className="aspect-[4/5] w-full rounded-site md:aspect-[4/5]" />
           </Container>
         </section>
       );

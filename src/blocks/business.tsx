@@ -495,7 +495,7 @@ export const CTA: ComponentConfig<CTAProps> = {
       <Section background={background}>
         <Container narrow className="text-center">
           <h2 className="whitespace-pre-line font-heading text-3xl font-bold tracking-tight md:text-5xl">{title}</h2>
-          {body ? <p className="mx-auto mt-5 max-w-xl text-lg opacity-85">{body}</p> : null}
+          {body ? <p className="mx-auto mt-5 max-w-xl text-lg opacity-95">{body}</p> : null}
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             {buttonLabel ? (
               <Button href={siteHref(m, buttonLink)} variant={background === "brand" || background === "dark" ? "light" : "primary"}>
