@@ -20,6 +20,8 @@
   .bf-site html { scroll-behavior: smooth; }
 
   .bf-muted { color: var(--bf-muted); }
+  .bf-bg-soft { background: color-mix(in srgb, var(--bf-brand) 9%, var(--bf-bg)); }
+  .bf-bg-gradient { background: linear-gradient(135deg, var(--bf-brand), color-mix(in srgb, var(--bf-brand) 45%, var(--bf-accent))); color: var(--bf-brand-fg); }
   .bf-eyebrow { color: var(--bf-brand-ink, var(--bf-brand)); }
   .bf-price, .bf-link { color: var(--bf-brand-ink, var(--bf-brand)); }
   .bf-stars { color: var(--bf-accent); }
@@ -169,3 +171,11 @@
 /* Large and very large screens: everything is in rem, so the page scales up instead of looking tiny. */
 @media (min-width: 1920px) { html { font-size: 17px; } }
 @media (min-width: 2400px) { html { font-size: 19px; } }
+
+/* Colours an owner picked for one section (see src/blocks/section-style.tsx). Unlayered, so they win over the
+   background and text utilities on the section itself. */
+.bf-sstyle { display: contents; }
+.bf-sstyle[data-bg="custom"] > section { background: var(--bf-sec-bg); }
+.bf-sstyle[data-ink] > section,
+.bf-sstyle[data-ink] > section :where(h1, h2, h3, h4, p, li, blockquote, figcaption, summary, dt, dd, td, th, label) { color: var(--bf-text); }
+.bf-sstyle[data-ink] > section .bf-muted { color: var(--bf-muted); }

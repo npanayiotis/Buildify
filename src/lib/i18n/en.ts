@@ -1146,4 +1146,13 @@ export const EN: Record<string, string> = {
   "Όλα διαβάστηκαν": "Mark all read",
   "Δεν έχετε ειδοποιήσεις ακόμα. Εδώ θα βλέπετε κάθε νέα κράτηση, παραγγελία και μήνυμα.": "No notifications yet. Every new booking, order and message will show up here.",
   "Άνοιγμα": "Open",
+  "Φόντο ενότητας": "Section background",
+  "Χρώμα κειμένων": "Text colour",
+  "Δικό σας χρώμα φόντου": "Your background colour",
+  "Δικό σας χρώμα κειμένου": "Your text colour",
+  "Απαλό χρώμα brand": "Soft brand colour",
+  "Διαβάθμιση": "Gradient",
+  "Δικό μου χρώμα": "My own colour",
+  "Αυτόματο": "Automatic",
+  "Αν κάτι δεν διαβάζεται, διαλέξτε «Αυτόματο».": "If something is hard to read, pick “Automatic”.",
 };

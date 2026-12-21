@@ -16,7 +16,8 @@ import {
 import {
   ImageBlock, type ImageBlockProps, Logos, type LogosProps, RichText, type RichTextProps, Steps, type StepsProps,
 } from "@/blocks/extra";
-import { colorField, imageField, linkField } from "@/blocks/fields";
+import { colorField, customBgField, customTextField, imageField, linkField, textColorField } from "@/blocks/fields";
+import { SectionStyle, type SectionStyleProps } from "@/blocks/section-style";
 import { meta } from "@/blocks/ui";
 import { FONT_OPTIONS, normalizeTheme } from "@/lib/theme";
 import type { SiteTheme } from "@/lib/types";
@@ -188,6 +189,37 @@ export const puckConfig: Config<BlockProps, RootProps> = {
     },
   },
 };
+
+/**
+ * Every block with a section background also gets simple colour choices: background swatches (incl. your own
+ * colour) and text colour. The custom colour pickers only show when "your own colour" is picked.
+ */
+for (const component of Object.values(puckConfig.components) as Array<Record<string, any>>) {
+  const fields = component.fields as Record<string, unknown> | undefined;
+  if (!fields || !("background" in fields)) continue;
+  // Colours first in the panel, so they are easy to find without scrolling past the content fields.
+  const ordered: Record<string, unknown> = {
+    background: fields.background,
+    customBg: customBgField,
+    textColor: textColorField,
+    customText: customTextField,
+  };
+  for (const [key, field] of Object.entries(fields)) if (key !== "background") ordered[key] = field;
+  component.fields = ordered;
+  component.defaultProps = { textColor: "auto", ...component.defaultProps };
+  const render = component.render;
+  component.render = (props: SectionStyleProps & Record<string, unknown>) => (
+    <SectionStyle background={props.background} textColor={props.textColor} customBg={props.customBg} customText={props.customText}>
+      {render(props)}
+    </SectionStyle>
+  );
+  component.resolveFields = (data: { props: SectionStyleProps }) => {
+    const out: Record<string, unknown> = { ...ordered };
+    if (data.props.background !== "custom") delete out.customBg;
+    if (data.props.textColor !== "custom") delete out.customText;
+    return out;
+  };
+}
 
 const THEME_KEYS: (keyof SiteTheme)[] = [
   "siteName", "language", "secondLanguage", "announcement", "whatsapp", "logoUrl", "brand", "accent", "mode", "headingFont", "bodyFont", "radius", "header", "footer",

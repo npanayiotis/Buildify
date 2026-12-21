@@ -71,20 +71,27 @@ export function siteHref(m: SiteMetadata, link?: string) {
   return link === "/" ? m.basePath : `${m.basePath}${link}`;
 }
 
-export type Background = "default" | "surface" | "brand" | "dark";
+export type Background = "default" | "surface" | "soft" | "brand" | "gradient" | "dark" | "custom";
 
 export const BACKGROUND_OPTIONS = [
   { label: "Κανονικό", value: "default" },
   { label: "Απαλό", value: "surface" },
+  { label: "Απαλό χρώμα brand", value: "soft" },
   { label: "Χρώμα brand", value: "brand" },
+  { label: "Διαβάθμιση", value: "gradient" },
   { label: "Σκούρο", value: "dark" },
+  { label: "Δικό μου χρώμα", value: "custom" },
 ];
 
 const bgClass: Record<Background, string> = {
   default: "bg-bg text-ink",
   surface: "bg-surface text-ink",
+  soft: "bf-bg-soft text-ink",
   brand: "bg-brand text-brand-fg bf-on-color bf-on-brand",
+  gradient: "bf-bg-gradient bf-on-color bf-on-brand",
   dark: "bg-[#0c0c0e] text-white bf-on-color",
+  // The colour itself comes from SectionStyle (--bf-sec-bg); text picks black or white there.
+  custom: "bg-bg text-ink",
 };
 
 export function Section({

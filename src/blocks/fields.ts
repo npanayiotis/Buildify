@@ -1,5 +1,5 @@
 import type { CustomField, Field } from "@puckeditor/core";
-import { ColorInput, ImageInput } from "@/components/editor/fields";
+import { BackgroundSwatches, ColorInput, ImageInput, TextColorSwatches } from "@/components/editor/fields";
 import { BACKGROUND_OPTIONS } from "./ui";
 
 export const imageField = (label = "Εικόνα"): CustomField<any> => ({
@@ -23,7 +23,13 @@ export const linkField = (label = "Σύνδεσμος"): Field => ({
   placeholder: "/contact, #menu, https://...",
 });
 
-export const backgroundField: Field = { type: "select", label: "Φόντο", options: BACKGROUND_OPTIONS };
+export const backgroundField: CustomField<any> = { type: "custom", label: "Φόντο ενότητας", render: BackgroundSwatches };
+/** Kept for anything that still lists the plain choices (e.g. tests, docs). */
+export const BACKGROUND_CHOICES = BACKGROUND_OPTIONS;
+
+export const textColorField: CustomField<any> = { type: "custom", label: "Χρώμα κειμένων", render: TextColorSwatches };
+export const customBgField = colorField("Δικό σας χρώμα φόντου");
+export const customTextField = colorField("Δικό σας χρώμα κειμένου");
 
 export const anchorField: Field = {
   type: "text",
