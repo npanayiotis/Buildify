@@ -42,7 +42,7 @@ export async function destroySession() {
 }
 
 /** The signed-in user, or null. Cached per request. */
-export const getUser = cache(async (): Promise<Omit<User, "passwordHash"> | null> => {
+export const getUser = cache(async (): Promise<Pick<User, "id" | "email" | "name" | "stripeCustomerId" | "termsAcceptedAt" | "termsVersion" | "createdAt"> | null> => {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;

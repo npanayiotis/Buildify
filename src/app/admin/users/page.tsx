@@ -1,6 +1,7 @@
 import { desc, sql } from "drizzle-orm";
 import { Card } from "@/components/ui";
 import { db, payments, sites, users } from "@/lib/db";
+import { CHANNELS, type Channel } from "@/lib/attribution";
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
@@ -11,6 +12,8 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       email: users.email,
       name: users.name,
       createdAt: users.createdAt,
+      channel: users.signupChannel,
+      campaign: sql<string | null>`coalesce(${users.refCode}, ${users.utmCampaign})`,
       sites: sql<number>`(select count(*)::int from ${sites} where "sites"."user_id" = "users"."id")`,
       live: sql<number>`(select count(*)::int from ${sites} where "sites"."user_id" = "users"."id" and ${sites.status} = 'live')`,
       paying: sql<number>`(select count(*)::int from ${sites} where "sites"."user_id" = "users"."id" and ${sites.subscriptionStatus} in ('active','trialing'))`,
@@ -33,10 +36,11 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         </form>
       </div>
       <Card className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[900px] text-sm">
           <thead className="border-b border-white/10 text-left text-white/50">
             <tr>
               <th scope="col" className="px-5 py-3 font-medium">Χρήστης</th>
+              <th scope="col" className="px-5 py-3 font-medium">Πηγή</th>
               <th scope="col" className="px-5 py-3 text-right font-medium">Sites</th>
               <th scope="col" className="px-5 py-3 text-right font-medium">Online</th>
               <th scope="col" className="px-5 py-3 text-right font-medium">Συνδρομές</th>
@@ -50,6 +54,10 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                 <td className="px-5 py-3">
                   <div className="font-semibold">{r.name || "—"}</div>
                   <a href={`mailto:${r.email}`} className="text-white/55 hover:underline">{r.email}</a>
+                </td>
+                <td className="px-5 py-3 text-white/75">
+                  {CHANNELS[(r.channel ?? "direct") as Channel] ?? r.channel}
+                  {r.campaign ? <div className="text-xs text-white/50">{r.campaign}</div> : null}
                 </td>
                 <td className="px-5 py-3 text-right">
                   <a href={`/admin/sites?owner=${encodeURIComponent(r.email)}`} className="hover:underline">{r.sites}</a>

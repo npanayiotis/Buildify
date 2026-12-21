@@ -1,5 +1,7 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { ATTRIBUTION_COOKIE, channelOf, parseAttribution } from "@/lib/attribution";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -32,7 +34,24 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const existing = await db.query.users.findFirst({ where: eq(users.email, email), columns: { id: true } });
   if (existing) return { error: t("Υπάρχει ήδη λογαριασμός με αυτό το email.") };
 
-  const [user] = await db.insert(users).values({ name, email, passwordHash: await hashPassword(password), termsAcceptedAt: new Date(), termsVersion: LEGAL_VERSION }).returning();
+  const src = parseAttribution((await cookies()).get(ATTRIBUTION_COOKIE)?.value);
+  const [user] = await db
+    .insert(users)
+    .values({
+      name,
+      email,
+      passwordHash: await hashPassword(password),
+      termsAcceptedAt: new Date(),
+      termsVersion: LEGAL_VERSION,
+      signupChannel: channelOf(src),
+      utmSource: src.utmSource,
+      utmMedium: src.utmMedium,
+      utmCampaign: src.utmCampaign,
+      refCode: src.ref,
+      referrer: src.referrer,
+      landingPath: src.landing,
+    })
+    .returning();
   await createSession(user.id);
   redirect(safeNext(form.get("next")));
 }

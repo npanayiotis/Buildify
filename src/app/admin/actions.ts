@@ -30,3 +30,28 @@ export async function importStripePayments(): Promise<{ ok?: string; error?: str
     return { error: "Η φόρτωση από το Stripe απέτυχε. Δοκιμάστε ξανά σε λίγο." };
   }
 }
+
+/** Records money spent on a channel in a month (euro, VAT included as paid). */
+export async function addAdSpend(_: unknown, form: FormData): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const { db, adSpend } = await import("@/lib/db");
+  const { CHANNELS } = await import("@/lib/attribution");
+  const month = String(form.get("month") ?? "");
+  const channel = String(form.get("channel") ?? "");
+  const amount = Math.round(Number(String(form.get("amount") ?? "").replace(",", ".")) * 100);
+  const note = String(form.get("note") ?? "").trim().slice(0, 120) || null;
+  if (!/^\d{4}-\d{2}$/.test(month)) return { error: "Διαλέξτε μήνα." };
+  if (!(channel in CHANNELS)) return { error: "Διαλέξτε κανάλι." };
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 10_000_000) return { error: "Γράψτε ποσό σε ευρώ, π.χ. 150." };
+  await db.insert(adSpend).values({ month, channel, amount, note });
+  revalidatePath("/admin/sources");
+  return { ok: "Η δαπάνη καταχωρήθηκε." };
+}
+
+export async function deleteAdSpend(id: string) {
+  await requireAdmin();
+  const { db, adSpend } = await import("@/lib/db");
+  const { eq } = await import("drizzle-orm");
+  await db.delete(adSpend).where(eq(adSpend.id, id));
+  revalidatePath("/admin/sources");
+}

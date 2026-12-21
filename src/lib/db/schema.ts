@@ -29,6 +29,14 @@ export const users = pgTable("users", {
   // When and which version of the terms and privacy policy the user accepted at sign-up (proof of consent).
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   termsVersion: text("terms_version"),
+  /** Where the person came from before signing up (see src/lib/attribution.ts). */
+  signupChannel: text("signup_channel"),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  refCode: text("ref_code"),
+  referrer: text("referrer"),
+  landingPath: text("landing_path"),
   createdAt: createdAt(),
 });
 
@@ -509,3 +517,17 @@ export const notifications = pgTable(
   (t) => [index("notifications_user_created_idx").on(t.userId, t.createdAt)],
 );
 export type Notification = typeof notifications.$inferSelect;
+
+/** Money spent on advertising per month and channel, entered by an admin, to work out the cost of each customer. */
+export const adSpend = pgTable(
+  "ad_spend",
+  {
+    id: id(),
+    month: text("month").notNull(), // YYYY-MM
+    channel: text("channel").notNull(),
+    amount: integer("amount").notNull(), // cents
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ad_spend_month_idx").on(t.month)],
+);

@@ -55,7 +55,7 @@ export function navFrom(list: Pick<Page, "path" | "title" | "showInNav">[]): Nav
 export function siteExtras(site: Site, published: boolean) {
   const plan = planFor(site.plan);
   return {
-    features: { badge: !plan.removeBadge, whatsapp: plan.whatsapp, badgeUrl: env.appUrl },
+    features: { badge: !plan.removeBadge, whatsapp: plan.whatsapp, badgeUrl: `${env.appUrl}/?utm_source=badge&utm_medium=site&utm_campaign=${encodeURIComponent(site.slug)}` },
     analytics: published && plan.analytics ? { gaId: site.settings?.gaId, metaPixelId: site.settings?.metaPixelId } : undefined,
   };
 }

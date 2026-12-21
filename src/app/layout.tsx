@@ -1,3 +1,4 @@
+import { AttributionCapture } from "@/components/attribution";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Chatbot } from "@/components/chatbot";
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider locale={locale}>
           {children}
           <Chatbot supportEmail={env.supportEmail} />
+          <AttributionCapture />
         </I18nProvider>
       </body>
     </html>
