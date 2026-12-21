@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Globe, Handshake, LayoutTemplate, LifeBuoy, Users } from "lucide-react";
+import { BarChart3, BellRing, CreditCard, Globe, Handshake, LayoutTemplate, LifeBuoy, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/admin", label: "Επισκόπηση", icon: BarChart3 },
+  { href: "/admin/pending", label: "Εκκρεμότητες", icon: BellRing },
+  { href: "/admin/payments", label: "Πληρωμές", icon: CreditCard },
   { href: "/admin/users", label: "Χρήστες", icon: Users },
   { href: "/admin/sites", label: "Sites", icon: Globe },
   { href: "/admin/templates", label: "Templates", icon: LayoutTemplate },
@@ -14,7 +16,7 @@ const TABS = [
   { href: "/admin/support", label: "Υποστήριξη", icon: LifeBuoy },
 ];
 
-export function AdminNav() {
+export function AdminNav({ pending = 0 }: { pending?: number }) {
   const path = usePathname();
   return (
     <nav aria-label="Admin" className="-mb-px flex gap-1 overflow-x-auto">
@@ -31,6 +33,12 @@ export function AdminNav() {
             )}
           >
             <t.icon className="h-4 w-4" aria-hidden /> {t.label}
+            {t.href === "/admin/pending" && pending ? (
+              <span className="rounded-full bg-amber-300 px-1.5 py-0.5 text-[11px] font-bold leading-none text-neutral-900">
+                {pending}
+                <span className="sr-only"> εκκρεμότητες</span>
+              </span>
+            ) : null}
           </Link>
         );
       })}

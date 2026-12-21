@@ -1102,4 +1102,5 @@ export const EN: Record<string, string> = {
   "Τεχνολογία": "Technology",
   "Για εταιρείες IT, τεχνικής υποστήριξης και web: υπηρεσίες, συμβόλαια υποστήριξης, πελάτες και αίτημα βοήθειας.": "For IT, tech support and web companies: services, support contracts, clients and help requests.",
   "Επιτυχίες": "Results",
+  "Πίνακας admin": "Admin panel",
 };

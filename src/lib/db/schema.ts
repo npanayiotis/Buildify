@@ -466,3 +466,25 @@ export const leads = pgTable(
 );
 
 export type Lead = typeof leads.$inferSelect;
+
+/** Subscription payments (Stripe invoices) for sites, recorded by the Stripe webhook. Shown in the admin panel. */
+export const payments = pgTable(
+  "payments",
+  {
+    id: id(),
+    stripeInvoiceId: text("stripe_invoice_id").notNull().unique(),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "set null" }),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    email: text("email"),
+    amount: integer("amount").notNull(), // cents, VAT included
+    currency: text("currency").notNull().default("EUR"),
+    /** paid | failed */
+    status: text("status").notNull(),
+    plan: text("plan"),
+    interval: text("interval"),
+    invoiceUrl: text("invoice_url"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("payments_created_idx").on(t.createdAt)],
+);
+export type Payment = typeof payments.$inferSelect;

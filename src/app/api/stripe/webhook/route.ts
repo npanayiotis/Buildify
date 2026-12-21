@@ -2,6 +2,7 @@ import type Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, sites } from "@/lib/db";
 import { env } from "@/lib/env";
+import { recordInvoice } from "@/lib/payments";
 import { publishSite, suspendSite } from "@/lib/publish";
 import { stripe, syncSubscription } from "@/lib/stripe";
 import { sendSubscriptionEmail } from "@/lib/subscription-notices";
@@ -57,6 +58,12 @@ export async function POST(req: Request) {
       } else if ((synced.status === "active" || synced.status === "trialing") && site.status === "suspended") {
         await publishSite(site.id).catch((e) => console.error("re-publish failed", e));
       }
+      break;
+    }
+    // Subscription payments, for the admin panel's payments list.
+    case "invoice.paid":
+    case "invoice.payment_failed": {
+      await recordInvoice(event.data.object, event.type === "invoice.paid" ? "paid" : "failed").catch((e) => console.error("record invoice failed", e));
       break;
     }
   }

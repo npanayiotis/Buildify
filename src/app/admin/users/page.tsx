@@ -1,6 +1,6 @@
 import { desc, sql } from "drizzle-orm";
 import { Card } from "@/components/ui";
-import { db, sites, users } from "@/lib/db";
+import { db, payments, sites, users } from "@/lib/db";
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
@@ -11,9 +11,11 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       email: users.email,
       name: users.name,
       createdAt: users.createdAt,
-      sites: sql<number>`(select count(*)::int from ${sites} where ${sites.userId} = ${users.id})`,
-      live: sql<number>`(select count(*)::int from ${sites} where ${sites.userId} = ${users.id} and ${sites.status} = 'live')`,
-      paying: sql<number>`(select count(*)::int from ${sites} where ${sites.userId} = ${users.id} and ${sites.subscriptionStatus} in ('active','trialing'))`,
+      sites: sql<number>`(select count(*)::int from ${sites} where "sites"."user_id" = "users"."id")`,
+      live: sql<number>`(select count(*)::int from ${sites} where "sites"."user_id" = "users"."id" and ${sites.status} = 'live')`,
+      paying: sql<number>`(select count(*)::int from ${sites} where "sites"."user_id" = "users"."id" and ${sites.subscriptionStatus} in ('active','trialing'))`,
+      overdue: sql<number>`(select count(*)::int from ${sites} where "sites"."user_id" = "users"."id" and ${sites.subscriptionStatus} = 'past_due')`,
+      paid: sql<number>`(select coalesce(sum(amount),0)::int from ${payments} where "payments"."user_id" = "users"."id" and ${payments.status} = 'paid')`,
     })
     .from(users)
     .where(needle ? sql`lower(${users.email}) like ${`%${needle}%`} or lower(coalesce(${users.name},'')) like ${`%${needle}%`}` : undefined)
@@ -31,13 +33,14 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         </form>
       </div>
       <Card className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-white/10 text-left text-white/50">
             <tr>
               <th scope="col" className="px-5 py-3 font-medium">Χρήστης</th>
               <th scope="col" className="px-5 py-3 text-right font-medium">Sites</th>
               <th scope="col" className="px-5 py-3 text-right font-medium">Online</th>
               <th scope="col" className="px-5 py-3 text-right font-medium">Συνδρομές</th>
+              <th scope="col" className="px-5 py-3 text-right font-medium">Έχει πληρώσει</th>
               <th scope="col" className="px-5 py-3 text-right font-medium">Εγγραφή</th>
             </tr>
           </thead>
@@ -52,7 +55,11 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                   <a href={`/admin/sites?owner=${encodeURIComponent(r.email)}`} className="hover:underline">{r.sites}</a>
                 </td>
                 <td className="px-5 py-3 text-right">{r.live}</td>
-                <td className="px-5 py-3 text-right">{r.paying}</td>
+                <td className="px-5 py-3 text-right">
+                  {r.paying}
+                  {r.overdue ? <span className="ml-1.5 rounded-full bg-red-400/15 px-2 py-0.5 text-xs font-semibold text-red-300 ring-1 ring-red-400/30">{r.overdue} σε καθυστέρηση</span> : null}
+                </td>
+                <td className="px-5 py-3 text-right">{new Intl.NumberFormat("el-GR", { style: "currency", currency: "EUR" }).format(r.paid / 100)}</td>
                 <td className="px-5 py-3 text-right text-white/55">{fmt.format(r.createdAt)}</td>
               </tr>
             ))}

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Menu, ShieldCheck } from "lucide-react";
+import { isAdminEmail } from "@/lib/platform";
 import { getUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { LanguageSwitcher } from "./i18n";
@@ -28,6 +29,11 @@ export async function MarketingHeader() {
               </Link>
             ))}
             <LanguageSwitcher className="mx-1" />
+            {user && isAdminEmail(user.email) ? (
+              <Link href="/admin" className="hidden items-center gap-1.5 rounded-full bg-amber-300 px-3.5 py-2 text-sm font-bold text-neutral-900 hover:bg-amber-200 sm:inline-flex">
+                <ShieldCheck className="h-4 w-4" aria-hidden /> Admin
+              </Link>
+            ) : null}
             {user ? (
               <span className="hidden sm:block">
                 <ButtonLink href="/dashboard">{t("Οι σελίδες μου")}</ButtonLink>
@@ -55,6 +61,11 @@ export async function MarketingHeader() {
                   </Link>
                 ))}
                 <div className="my-2 border-t border-white/10" />
+                {user && isAdminEmail(user.email) ? (
+                  <Link href="/admin" className="mb-1 flex items-center justify-center gap-1.5 rounded-xl bg-amber-300 px-4 py-3 font-bold text-neutral-900">
+                    <ShieldCheck className="h-4 w-4" aria-hidden /> {t("Πίνακας admin")}
+                  </Link>
+                ) : null}
                 {user ? (
                   <Link href="/dashboard" className="block rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-3 text-center font-semibold">
                     {t("Οι σελίδες μου")}

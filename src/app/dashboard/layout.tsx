@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
 import { GlowOrbs } from "@/components/effects";
 import { Logo } from "@/components/ui";
@@ -19,7 +19,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/templates", label: "Templates", className: item },
     { href: "/help", label: t("Οδηγοί"), className: item },
     { href: "/dashboard/support", label: t("Υποστήριξη"), className: item },
-    ...(isAdminEmail(user.email) ? [{ href: "/admin", label: "Admin", className: "rounded-lg px-3 py-2 text-sm font-semibold text-amber-200 hover:bg-white/5" }] : []),
   ];
   return (
     <div className="mn-bg relative isolate min-h-screen overflow-x-clip">
@@ -40,6 +39,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </nav>
           </div>
           <div className="flex items-center gap-3">
+            {isAdminEmail(user.email) ? (
+              <Link href="/admin" className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-3.5 py-2 text-sm font-bold text-neutral-900 shadow-lg shadow-amber-500/20 hover:bg-amber-200">
+                <ShieldCheck className="h-4 w-4" aria-hidden /> <span>{t("Πίνακας admin")}</span>
+              </Link>
+            ) : null}
             <LanguageSwitcher />
             <span className="hidden text-sm text-white/60 md:block">{user.email}</span>
             <form action={logout}>
