@@ -25,10 +25,18 @@ export async function sendEmail(input: { to: string; subject: string; html: stri
 
 /** Simple branded layout for transactional emails. */
 export function emailLayout(title: string, body: string, footer = "Monderna") {
-  return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:auto;padding:24px;color:#18181b">
-  <h2 style="margin:0 0 16px;font-size:22px">${esc(title)}</h2>
+  // Platform emails carry the Monderna brand; emails sent for a customer's business carry its name only.
+  const platform = footer === "Monderna";
+  const head = platform
+    ? `<div style="height:4px;border-radius:4px;background:linear-gradient(90deg,#2563eb,#7c3aed,#db2777);margin-bottom:20px"></div>
+  <p style="margin:0 0 20px;font-weight:800;font-size:18px;letter-spacing:-0.3px;color:#7c3aed">Monderna</p>`
+    : "";
+  const foot = platform ? `Monderna · ${esc(env.appUrl.replace(/^https?:\/\//, ""))}` : esc(footer);
+  return `<div lang="el" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:560px;margin:auto;padding:24px;color:#18181b;line-height:1.55">
+  ${head}
+  <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${esc(title)}</h1>
   ${body}
-  <p style="margin-top:32px;color:#a1a1aa;font-size:12px">${esc(footer)}</p>
+  <p style="margin-top:32px;color:#71717a;font-size:12px">${foot}</p>
 </div>`;
 }
 
@@ -48,8 +56,10 @@ export async function sendFormNotification(input: {
   phone?: string;
   message?: string;
   data: Record<string, string>;
+  kind?: "message" | "booking";
 }) {
   if (!env.resendApiKey) return;
+  const booking = input.kind === "booking";
   const rows: [string, string | undefined][] = [
     ["Όνομα / Name", input.name],
     ["Email", input.email],
@@ -59,7 +69,7 @@ export async function sendFormNotification(input: {
   ];
   const html = `
 <div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#18181b">
-  <h2 style="margin:0 0 4px">Νέο μήνυμα · New message</h2>
+  <h2 style="margin:0 0 4px">${booking ? "Νέο αίτημα κράτησης · New booking request" : "Νέο μήνυμα · New message"}</h2>
   <p style="margin:0 0 20px;color:#71717a">${esc(input.siteName)}</p>
   <table style="width:100%;border-collapse:collapse">
     ${rows
@@ -70,13 +80,14 @@ export async function sendFormNotification(input: {
       )
       .join("")}
   </table>
-  <p style="margin-top:24px"><a href="${env.appUrl}/dashboard/sites/${input.siteId}" style="color:#7c3aed">Monderna →</a></p>
+  ${input.email ? `<p style="margin-top:20px;color:#71717a">Απαντήστε σε αυτό το email για να γράψετε απευθείας στον πελάτη. · Reply to this email to write to the customer.</p>` : ""}
+  <p style="margin-top:24px"><a href="${env.appUrl}/dashboard/sites/${input.siteId}#messages" style="color:#7c3aed">Άνοιγμα στη Monderna →</a></p>
 </div>`;
 
   await sendEmail({
     to: input.to,
     replyTo: input.email,
-    subject: `${input.siteName}: ${input.name || input.email || "νέο μήνυμα / new message"}`,
+    subject: `${booking ? "Αίτημα κράτησης" : input.siteName}: ${input.name || input.email || "νέο μήνυμα / new message"}${booking ? ` · ${input.siteName}` : ""}`,
     html,
   });
 }

@@ -84,6 +84,8 @@ export type BookingSettings = {
   leadMinutes: number; // earliest booking from now
   daysAhead: number;
   autoConfirm: boolean;
+  /** Days with no bookings (holidays, time off), inclusive date ranges. */
+  closures?: { from: string; to: string; label: string }[];
 };
 
 export type ShopSettings = {
@@ -183,6 +185,8 @@ export const formSubmissions = pgTable(
     email: text("email"),
     phone: text("phone"),
     message: text("message").notNull(),
+    /** "message" from a contact form, "booking" from a booking request form. */
+    kind: text("kind").notNull().default("message"),
     // Answers to the extra fields of a form (e.g. date, time, number of people)
     data: jsonb("data").$type<Record<string, string>>(),
     read: boolean("read").notNull().default(false),
@@ -232,11 +236,14 @@ export const bookings = pgTable(
     duration: integer("duration").notNull(),
     people: integer("people").notNull().default(1),
     name: text("name").notNull(),
-    email: text("email").notNull(),
+    email: text("email"),
     phone: text("phone"),
     notes: text("notes"),
     status: bookingStatus("status").notNull().default("pending"),
+    /** "online" from the site, "manual" added by the owner (e.g. a phone booking). */
+    source: text("source").notNull().default("online"),
     cancelToken: text("cancel_token").notNull(),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("bookings_site_date_idx").on(t.siteId, t.date)],
@@ -329,3 +336,35 @@ export type Product = typeof products.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type Page = typeof pages.$inferSelect;
 export type User = typeof users.$inferSelect;
+
+/** Platform-wide settings managed by the Monderna admins, e.g. which templates are for sale. */
+export const platformSettings = pgTable("platform_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").$type<unknown>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const ticketStatus = pgEnum("ticket_status", ["open", "answered", "closed"]);
+
+export type TicketMessage = { from: "user" | "admin"; text: string; at: string };
+
+/** Support requests from customers to the Monderna team. */
+export const supportTickets = pgTable(
+  "support_tickets",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "set null" }),
+    subject: text("subject").notNull(),
+    messages: jsonb("messages").$type<TicketMessage[]>().notNull(),
+    status: ticketStatus("status").notNull().default("open"),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("support_tickets_user_idx").on(t.userId), index("support_tickets_status_idx").on(t.status, t.updatedAt)],
+);
+
+export type SupportTicket = typeof supportTickets.$inferSelect;
+

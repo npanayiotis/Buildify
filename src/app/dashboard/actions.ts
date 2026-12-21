@@ -11,6 +11,7 @@ import { canPublish, publishSite } from "@/lib/publish";
 import { createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, stripe } from "@/lib/stripe";
 import * as vercel from "@/lib/vercel";
+import { isTemplateSellable } from "@/lib/platform";
 import { getTemplate } from "@/templates";
 import { PLANS, planFor, type PlanId } from "@/lib/plans";
 import { getT } from "@/lib/i18n/server";
@@ -23,7 +24,7 @@ export async function createSite(_: ActionState, form: FormData): Promise<Action
   const name = String(form.get("name") ?? "").trim();
   const templateId = String(form.get("templateId") ?? "");
   if (name.length < 2) return { error: t("Γράψτε ένα όνομα για τη σελίδα (π.χ. το όνομα της επιχείρησης).") };
-  if (!getTemplate(templateId)) return { error: t("Επιλέξτε ένα template.") };
+  if (!getTemplate(templateId) || !(await isTemplateSellable(templateId))) return { error: t("Επιλέξτε ένα template.") };
   const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80));
   redirect(`/editor/${site.id}`);
 }

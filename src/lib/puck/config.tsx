@@ -123,6 +123,16 @@ export const puckConfig: Config<BlockProps, RootProps> = {
           },
           ctaLabel: { type: "text", label: "Κουμπί - κείμενο" },
           ctaLink: linkField("Κουμπί - σύνδεσμος"),
+          links: {
+            type: "array",
+            label: "Επιπλέον σύνδεσμοι στο μενού",
+            getItemSummary: (item: { label?: string }) => item.label || "Σύνδεσμος",
+            defaultItemProps: { label: "Νέος σύνδεσμος", href: "https://" },
+            arrayFields: {
+              label: { type: "text", label: "Κείμενο" },
+              href: linkField("Σύνδεσμος (https://..., /σελίδα ή #ενότητα)"),
+            },
+          },
         },
       },
       secondLanguage: {

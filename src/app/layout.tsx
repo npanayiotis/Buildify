@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Chatbot } from "@/components/chatbot";
 import { I18nProvider } from "@/components/i18n";
@@ -10,8 +10,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: t("Monderna · Η ιστοσελίδα της επιχείρησής σας σε λίγα λεπτά"), template: "%s · Monderna" },
     description: t("Επιλέξτε template, αλλάξτε ό,τι θέλετε με drag & drop και βγείτε online με δικό σας domain."),
+    metadataBase: new URL(env.appUrl),
+    applicationName: "Monderna",
+    openGraph: { siteName: "Monderna", type: "website" },
   };
 }
+
+export const viewport: Viewport = { themeColor: "#1e1038", colorScheme: "dark" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();

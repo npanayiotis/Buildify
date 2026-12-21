@@ -11,7 +11,7 @@ export type Plan = {
   removeBadge: boolean;
   analytics: boolean; // Google Analytics + Meta Pixel
   whatsapp: boolean; // floating WhatsApp button
-  emailNotifications: boolean; // email for every form message
+  emailNotifications: boolean; // send notifications to another address than the account email
   exportMessages: boolean; // CSV export of form messages
   blog: boolean;
   bilingual: boolean; // site in two languages
@@ -90,7 +90,8 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Όλα τα templates και οι ενότητες",
     "Έως 5 σελίδες",
     "Δωρεάν διεύθυνση Monderna με SSL",
-    "Φόρμες επικοινωνίας και αιτημάτων",
+    "Φόρμες επικοινωνίας και αιτημάτων κράτησης",
+    "Email για κάθε νέο μήνυμα",
     "Blog με άρθρα και κατηγορίες",
     "Ανέβασμα φωτογραφιών",
     "Μικρό σήμα «Φτιαγμένο με Monderna»",
@@ -100,7 +101,7 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Έως 20 σελίδες",
     "Δικό σας domain (www.epixeirisi.com)",
     "Χωρίς το σήμα Monderna",
-    "Online κρατήσεις με ημερολόγιο",
+    "Online κρατήσεις με ημερολόγιο και υπενθυμίσεις",
     "Site σε δύο γλώσσες (Ελληνικά + English)",
     "Google Analytics και Meta Pixel",
     "Κουμπί WhatsApp στη σελίδα",
@@ -109,7 +110,6 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Όλα όσα έχει το Pro",
     "Απεριόριστες σελίδες",
     "E-shop με καλάθι και πληρωμή με κάρτα",
-    "Email για κάθε νέο μήνυμα ή κράτηση",
     "Εξαγωγή μηνυμάτων σε Excel (CSV)",
     "Ειδοποιήσεις σε όποιο email θέλετε",
   ],

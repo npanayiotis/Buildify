@@ -30,6 +30,7 @@ export default async function EditorPage({
       site={{ id: site.id, name: site.name, status: site.status, liveUrl: site.liveUrl, canPublish: canPublish(site), maxPages: plan.maxPages, bilingual: plan.bilingual }}
       posts={ctx.posts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, coverImage: p.coverImage, category: p.category, publishedAt: (p.publishedAt ?? p.createdAt).toISOString(), lang: p.lang as "el" | "en" }))}
       products={ctx.products}
+      bookingEnabled={ctx.bookingEnabled}
       shop={ctx.shop ?? (plan.shop ? { currency: "EUR", shippingFee: 0, freeShippingOver: 0, delivery: true, pickup: true, cod: true, card: false } : null)}
       features={siteExtras(site, false).features}
       theme={siteTheme(site)}

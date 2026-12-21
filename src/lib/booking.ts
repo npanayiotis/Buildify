@@ -21,10 +21,27 @@ export const DEFAULT_BOOKING: BookingSettings = {
   leadMinutes: 60,
   daysAhead: 30,
   autoConfirm: true,
+  closures: [],
 };
 
 export function normalizeBooking(b: Partial<BookingSettings> | null | undefined): BookingSettings {
-  return { ...DEFAULT_BOOKING, ...b, hours: { ...DEFAULT_BOOKING.hours, ...b?.hours }, services: b?.services?.length ? b.services : DEFAULT_BOOKING.services };
+  return {
+    ...DEFAULT_BOOKING,
+    ...b,
+    hours: { ...DEFAULT_BOOKING.hours, ...b?.hours },
+    services: b?.services?.length ? b.services : DEFAULT_BOOKING.services,
+    closures: (b?.closures ?? []).filter((c) => isDate(c.from) && isDate(c.to)),
+  };
+}
+
+/** True when the date falls in one of the closures (holidays, time off). */
+export const isClosed = (settings: BookingSettings, date: string) => (settings.closures ?? []).some((c) => date >= c.from && date <= (c.to < c.from ? c.from : c.to));
+
+/** Closed dates between two dates (inclusive), for the visitor's calendar. */
+export function closedDates(settings: BookingSettings, from: string, to: string) {
+  const out: string[] = [];
+  for (let d = from; d <= to && out.length < 400; d = addDays(d, 1)) if (isClosed(settings, d)) out.push(d);
+  return out;
 }
 
 export const toMinutes = (hhmm: string) => {
@@ -58,7 +75,7 @@ export function availableSlots(settings: BookingSettings, existing: Pick<Booking
   const service = settings.services.find((s) => s.id === serviceId);
   if (!service || !isDate(date)) return [];
   const lastDay = addDays(now.date, settings.daysAhead);
-  if (date < now.date || date > lastDay) return [];
+  if (date < now.date || date > lastDay || isClosed(settings, date)) return [];
 
   const active = existing.filter((b) => b.status !== "cancelled");
   const earliest = date === now.date ? now.minutes + settings.leadMinutes : date === addDays(now.date, 1) ? now.minutes + settings.leadMinutes - 1440 : -Infinity;

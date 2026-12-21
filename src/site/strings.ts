@@ -3,6 +3,8 @@ export type SiteLang = "el" | "en";
 
 const STRINGS = {
   pages: { el: "Σελίδες", en: "Pages" },
+  skip: { el: "Μετάβαση στο περιεχόμενο", en: "Skip to content" },
+  mainNav: { el: "Κύριο μενού", en: "Main menu" },
   contact: { el: "Επικοινωνία", en: "Contact" },
   menu: { el: "Μενού", en: "Menu" },
   madeWith: { el: "Φτιαγμένο με Monderna", en: "Made with Monderna" },
@@ -39,6 +41,13 @@ const STRINGS = {
   cart: { el: "Καλάθι", en: "Cart" },
   bookNow: { el: "Κλείστε ραντεβού", en: "Book now" },
   bookingOff: { el: "Οι online κρατήσεις δεν είναι ενεργές ακόμα.", en: "Online booking isn't active yet." },
+  requestTitle: { el: "Αίτημα κράτησης", en: "Booking request" },
+  requestNote: { el: "Θα σας επιβεβαιώσουμε την κράτηση τηλεφωνικά ή με email.", en: "We'll confirm your booking by phone or email." },
+  date: { el: "Ημερομηνία", en: "Date" },
+  people: { el: "Άτομα", en: "People" },
+  notes: { el: "Σημειώσεις (προαιρετικά)", en: "Notes (optional)" },
+  sendRequest: { el: "Αποστολή αιτήματος", en: "Send request" },
+  requestSent: { el: "Ευχαριστούμε! Λάβαμε το αίτημά σας και θα σας επιβεβαιώσουμε σύντομα.", en: "Thank you! We received your request and will confirm shortly." },
 } as const;
 
 export type SiteStringKey = keyof typeof STRINGS;

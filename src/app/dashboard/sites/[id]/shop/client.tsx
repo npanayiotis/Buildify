@@ -32,7 +32,7 @@ export function OrderRow({ siteId, order }: { siteId: string; order: OrderView }
     pending_payment: t("Αναμονή πληρωμής"),
     new: t("Νέα"),
     paid: t("Πληρωμένη"),
-    shipped: t("Στάλθηκε"),
+    shipped: order.fulfilment === "pickup" ? t("Έτοιμη για παραλαβή") : t("Στάλθηκε"),
     completed: t("Ολοκληρώθηκε"),
     cancelled: t("Ακυρώθηκε"),
   };
@@ -81,6 +81,7 @@ export function OrderRow({ siteId, order }: { siteId: string; order: OrderView }
             {c.notes ? <p className="italic">“{c.notes}”</p> : null}
             <div className="flex items-center gap-2 pt-2">
               <span className="text-white/50">{t("Κατάσταση:")}</span>
+              <span className="sr-only">{t("Ο πελάτης ενημερώνεται με email όταν αλλάζει η κατάσταση.")}</span>
               <select
                 disabled={pending}
                 value={order.status === "pending_payment" ? "" : order.status}
@@ -96,6 +97,7 @@ export function OrderRow({ siteId, order }: { siteId: string; order: OrderView }
               </select>
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             </div>
+            <p className="text-xs text-white/40">{t("Ο πελάτης ενημερώνεται με email όταν αλλάζει η κατάσταση.")}</p>
           </div>
         </div>
       ) : null}

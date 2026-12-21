@@ -13,6 +13,7 @@ import { republishIfLive } from "@/lib/publish";
 import { normalizeShop, parseMoney } from "@/lib/shop";
 import { getOwnedSite } from "@/lib/sites";
 import { stripe } from "@/lib/stripe";
+import { sendOrderStatusEmail } from "@/lib/orders";
 
 async function shopSite(siteId: string) {
   const user = await requireUser();
@@ -140,6 +141,9 @@ export async function deleteProduct(siteId: string, productId: string) {
 
 export async function setOrderStatus(siteId: string, orderId: string, status: "new" | "paid" | "shipped" | "completed" | "cancelled") {
   const { site } = await shopSite(siteId);
-  await db.update(orders).set({ status }).where(and(eq(orders.id, orderId), eq(orders.siteId, site.id)));
+  const before = await db.query.orders.findFirst({ where: and(eq(orders.id, orderId), eq(orders.siteId, site.id)) });
+  if (!before) return;
+  const [order] = await db.update(orders).set({ status }).where(eq(orders.id, before.id)).returning();
+  if (order && before.status !== status) after(() => sendOrderStatusEmail(site, order, status).catch((e) => console.error("order email failed", e)));
   revalidatePath(`/dashboard/sites/${site.id}/shop`);
 }

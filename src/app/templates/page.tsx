@@ -2,17 +2,19 @@ import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { PagePreview } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
-import { TEMPLATES } from "@/templates";
+import { sellableTemplates } from "@/lib/platform";
 import { getT } from "@/lib/i18n/server";
 
 export const metadata = { title: "Templates" };
+export const dynamic = "force-dynamic";
 
 export default async function TemplatesPage() {
   const tr = await getT();
+  const TEMPLATES = await sellableTemplates();
   return (
     <div className="mn-bg min-h-screen">
       <MarketingHeader />
-      <div className="mx-auto max-w-6xl px-6 py-16">
+      <main id="content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-16 outline-none">
         <h1 className="font-display text-4xl font-extrabold tracking-tight">Templates</h1>
         <p className="mt-3 text-lg text-white/70">{tr("Διαλέξτε ένα σημείο εκκίνησης. Μπορείτε να αλλάξετε τα πάντα αργότερα.")}</p>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -21,7 +23,7 @@ export default async function TemplatesPage() {
               <PagePreview src={`/templates/${t.id}/view`} />
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-purple-300">{tr(t.category)}</span>
+                  <span className="text-sm font-semibold text-purple-200">{tr(t.category)}</span>
                   {t.plan && t.plan !== "basic" ? (
                     <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/70">{tr("Πακέτο {plan}", { plan: PLANS[t.plan].name })}</span>
                   ) : null}
@@ -33,7 +35,7 @@ export default async function TemplatesPage() {
             </Link>
           ))}
         </div>
-      </div>
+      </main>
       <MarketingFooter />
     </div>
   );

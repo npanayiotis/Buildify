@@ -1,13 +1,12 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ButtonLink, Logo } from "@/components/ui";
-import { getTemplate, TEMPLATES } from "@/templates";
+import { getTemplate } from "@/templates";
+import { isAdmin, isTemplateSellable } from "@/lib/platform";
 import { TemplateViewer } from "./viewer";
 import { getT } from "@/lib/i18n/server";
 
-export function generateStaticParams() {
-  return TEMPLATES.map((t) => ({ id: t.id }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const t = getTemplate((await params).id);
@@ -17,16 +16,18 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function TemplateDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const t = getTemplate(id);
-  if (!t) notFound();
+  if (!t || (!(await isTemplateSellable(id)) && !(await isAdmin()))) notFound();
   const tr = await getT();
   return (
     <div className="mn-bg flex h-screen flex-col">
       <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-white/10 bg-white/[0.06] px-4">
         <div className="flex items-center gap-4">
           <Logo />
-          <ButtonLink href="/templates" variant="ghost" className="hidden sm:inline-flex">
-            <ArrowLeft className="h-4 w-4" /> {tr("Όλα τα templates")}
-          </ButtonLink>
+          <span className="hidden sm:block">
+            <ButtonLink href="/templates" variant="ghost">
+              <ArrowLeft className="h-4 w-4" aria-hidden /> {tr("Όλα τα templates")}
+            </ButtonLink>
+          </span>
         </div>
         <div className="hidden font-semibold md:block">{tr(t.name)}</div>
         <ButtonLink href={`/dashboard/new?template=${t.id}`}>{tr("Χρησιμοποιήστε αυτό το template")}</ButtonLink>

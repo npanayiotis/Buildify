@@ -27,6 +27,8 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
   const lang = meta.lang ?? theme.language;
   const transparent = theme.header.style === "transparent" && Boolean(meta.heroOverlay);
   const nav = meta.pages;
+  const extraLinks = (theme.header.links ?? []).filter((l) => l.label?.trim() && l.href?.trim());
+  const external = (href: string) => /^https?:\/\//.test(href);
   const social = Object.entries(theme.footer.social ?? {}).filter(([, url]) => url);
   const year = new Date().getFullYear();
   const isActive = (path: string) => meta.currentPath === path;
@@ -55,6 +57,11 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link rel="stylesheet" href={googleFontsUrl(theme)} />
+      {!meta.editing ? (
+        <a href="#main" className="sr-only z-[100] rounded-site bg-bg px-4 py-3 font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+          {siteText(lang, "skip")}
+        </a>
+      ) : null}
 
       {announcement ? (
         <div className="relative z-50 bg-brand px-4 py-2 text-center text-sm font-medium text-brand-fg">
@@ -84,7 +91,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
               <span className={cn(theme.logoUrl && "sr-only sm:not-sr-only")}>{theme.siteName}</span>
             </a>
 
-            <nav className="hidden items-center gap-7 md:flex">
+            <nav aria-label={siteText(lang, "mainNav")} className="hidden items-center gap-7 md:flex">
               {nav.map((p) => (
                 <a
                   key={p.path}
@@ -93,6 +100,16 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
                   className={cn("text-[15px] font-medium transition hover:opacity-100", isActive(p.path) ? "opacity-100" : "opacity-70")}
                 >
                   {p.title}
+                </a>
+              ))}
+              {extraLinks.map((l, i) => (
+                <a
+                  key={`x${i}`}
+                  href={siteHref(meta, l.href)}
+                  {...(external(l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="text-[15px] font-medium opacity-70 transition hover:opacity-100"
+                >
+                  {l.label}
                 </a>
               ))}
               {langSwitch}
@@ -115,6 +132,16 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
                     {p.title}
                   </a>
                 ))}
+                {extraLinks.map((l, i) => (
+                  <a
+                    key={`x${i}`}
+                    href={siteHref(meta, l.href)}
+                    {...(external(l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="block rounded-site px-4 py-3 font-medium hover:bg-surface"
+                  >
+                    {l.label}
+                  </a>
+                ))}
                 {theme.header.ctaLabel ? (
                   <a href={siteHref(meta, theme.header.ctaLink)} className="bf-btn-primary mt-1 block rounded-site px-4 py-3 text-center font-semibold">
                     {theme.header.ctaLabel}
@@ -126,7 +153,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       </div>
 
       <footer className="border-t border-line bg-surface text-ink">

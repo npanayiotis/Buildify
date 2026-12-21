@@ -11,8 +11,8 @@ function money(c,cur,lang){ try { return new Intl.NumberFormat(lang==="el"?"el-G
 export const BOOKING_SCRIPT = `
 (function(){
 ${HELPERS}
-var S={el:{service:"Υπηρεσία",date:"Ημέρα",time:"Ώρα",noTimes:"Δεν υπάρχουν ελεύθερες ώρες αυτή την ημέρα.",loading:"Φόρτωση...",name:"Ονοματεπώνυμο",email:"Email",phone:"Τηλέφωνο",people:"Άτομα",notes:"Σημειώσεις (προαιρετικά)",book:"Επιβεβαίωση κράτησης",back:"Πίσω",min:"λεπτά",done:"Η κράτησή σας έγινε!",pending:"Λάβαμε το αίτημά σας! Θα σας στείλουμε επιβεβαίωση σύντομα.",emailSent:"Θα λάβετε email με τις λεπτομέρειες.",taken:"Αυτή η ώρα μόλις κλείστηκε. Διαλέξτε άλλη.",error:"Κάτι πήγε στραβά. Δοκιμάστε ξανά.",off:"Οι online κρατήσεις δεν είναι διαθέσιμες αυτή τη στιγμή.",another:"Νέα κράτηση",closed:"Κλειστά"},
-       en:{service:"Service",date:"Day",time:"Time",noTimes:"No free times on this day.",loading:"Loading...",name:"Full name",email:"Email",phone:"Phone",people:"People",notes:"Notes (optional)",book:"Confirm booking",back:"Back",min:"min",done:"You're booked!",pending:"We received your request! We'll confirm shortly.",emailSent:"You'll receive an email with the details.",taken:"This time was just booked. Please pick another.",error:"Something went wrong. Please try again.",off:"Online booking isn't available right now.",another:"New booking",closed:"Closed"}};
+var S={el:{service:"Υπηρεσία",date:"Ημέρα",time:"Ώρα",noTimes:"Δεν υπάρχουν ελεύθερες ώρες αυτή την ημέρα.",loading:"Φόρτωση...",name:"Ονοματεπώνυμο",email:"Email",phone:"Τηλέφωνο",people:"Άτομα",notes:"Σημειώσεις (προαιρετικά)",book:"Επιβεβαίωση κράτησης",back:"Πίσω",min:"λεπτά",done:"Η κράτησή σας έγινε!",pending:"Λάβαμε το αίτημά σας! Θα σας στείλουμε επιβεβαίωση σύντομα.",emailSent:"Θα λάβετε email με τις λεπτομέρειες.",taken:"Αυτή η ώρα μόλις κλείστηκε. Διαλέξτε άλλη.",error:"Κάτι πήγε στραβά. Δοκιμάστε ξανά.",off:"Οι online κρατήσεις δεν είναι διαθέσιμες αυτή τη στιγμή.",another:"Νέα κράτηση",closed:"Κλειστά",prevWeek:"Προηγούμενη εβδομάδα",nextWeek:"Επόμενη εβδομάδα"},
+       en:{service:"Service",date:"Day",time:"Time",noTimes:"No free times on this day.",loading:"Loading...",name:"Full name",email:"Email",phone:"Phone",people:"People",notes:"Notes (optional)",book:"Confirm booking",back:"Back",min:"min",done:"You're booked!",pending:"We received your request! We'll confirm shortly.",emailSent:"You'll receive an email with the details.",taken:"This time was just booked. Please pick another.",error:"Something went wrong. Please try again.",off:"Online booking isn't available right now.",another:"New booking",closed:"Closed",prevWeek:"Previous week",nextWeek:"Next week"}};
 document.querySelectorAll("[data-bf-booking]").forEach(function(root){
   var api=root.getAttribute("data-api"), site=root.getAttribute("data-site"), lang=root.getAttribute("data-lang")==="en"?"en":"el", T=S[lang];
   var cfg=null, st={service:null,date:null,time:null,offset:0};
@@ -40,12 +40,12 @@ document.querySelectorAll("[data-bf-booking]").forEach(function(root){
     var days=[], maxOff=cfg.daysAhead;
     for(var i=st.offset;i<Math.min(st.offset+7,maxOff+1);i++) days.push(addDays(cfg.today,i));
     var strip=h("div",{class:"bf-w-days"},[
-      h("button",{type:"button",class:"bf-w-nav","aria-label":"‹",disabled:st.offset===0,onclick:function(){ st.offset=Math.max(0,st.offset-7); render(); }},["‹"])
+      h("button",{type:"button",class:"bf-w-nav","aria-label":T.prevWeek,disabled:st.offset===0,onclick:function(){ st.offset=Math.max(0,st.offset-7); render(); }},["‹"])
     ].concat(days.map(function(d){
-      var dt=new Date(d+"T12:00:00Z"), open=cfg.openDays.indexOf(dt.getUTCDay())>-1;
+      var dt=new Date(d+"T12:00:00Z"), open=cfg.openDays.indexOf(dt.getUTCDay())>-1&&(cfg.closed||[]).indexOf(d)<0;
       return h("button",{type:"button",class:"bf-w-day",disabled:!open,"aria-pressed":String(st.date===d),onclick:function(){ st.date=d; st.time=null; render(); loadSlots(); }},
         [h("span",{class:"bf-w-sub",text:dt.toLocaleDateString(loc,{weekday:"short",timeZone:"UTC"})}),h("strong",{text:String(dt.getUTCDate())}),h("span",{class:"bf-w-sub",text:open?dt.toLocaleDateString(loc,{month:"short",timeZone:"UTC"}):T.closed})]);
-    })).concat([h("button",{type:"button",class:"bf-w-nav","aria-label":"›",disabled:st.offset+7>maxOff,onclick:function(){ st.offset+=7; render(); }},["›"])]));
+    })).concat([h("button",{type:"button",class:"bf-w-nav","aria-label":T.nextWeek,disabled:st.offset+7>maxOff,onclick:function(){ st.offset+=7; render(); }},["›"])]));
     root.appendChild(strip);
     root.appendChild(h("div",{id:"bf-slots-"+site}));
     if(st.date) loadSlots(true);

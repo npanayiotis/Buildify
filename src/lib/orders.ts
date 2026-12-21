@@ -44,9 +44,11 @@ export async function sendOrderEmails(site: Site, order: Order) {
   const lang = theme.language;
   const en = lang === "en";
   const c = order.customer;
+  const owner = await ownerEmail(site);
   const payment = order.payment === "card" ? (en ? "Paid by card" : "Πληρώθηκε με κάρτα") : en ? "Pay on delivery / pickup" : "Πληρωμή κατά την παράδοση / παραλαβή";
   await sendEmail({
     to: c.email,
+    replyTo: owner ?? undefined,
     subject: en ? `Order #${order.number} · ${theme.siteName}` : `Παραγγελία #${order.number} · ${theme.siteName}`,
     html: emailLayout(
       en ? `Thank you for your order!` : `Ευχαριστούμε για την παραγγελία!`,
@@ -54,7 +56,6 @@ export async function sendOrderEmails(site: Site, order: Order) {
       theme.siteName,
     ),
   });
-  const owner = await ownerEmail(site);
   if (owner) {
     const addr = [c.address, c.city, c.postcode].filter(Boolean).map((x) => escapeHtml(String(x))).join(", ");
     await sendEmail({
@@ -84,4 +85,30 @@ export async function markOrderPaid(orderId: string) {
   await decrementStock(order);
   if (site) await sendOrderEmails(site, order);
   return order;
+}
+
+/** Tells the buyer that their order moved on: shipped (or ready for pickup), completed or cancelled. */
+export async function sendOrderStatusEmail(site: Site, order: Order, status: Order["status"]) {
+  if (!["shipped", "completed", "cancelled"].includes(status)) return;
+  const theme = normalizeTheme(site.publishedTheme ?? site.theme);
+  const en = theme.language === "en";
+  const pickup = order.fulfilment === "pickup";
+  const text: Record<string, [string, string]> = en
+    ? {
+        shipped: pickup ? ["Your order is ready for pickup", `Order #${order.number} is ready. ${theme.footer.address ? `Pick it up at ${theme.footer.address}.` : ""}`] : ["Your order is on its way", `Order #${order.number} has been shipped.`],
+        completed: ["Thank you!", `Order #${order.number} is complete. We hope you enjoy it.`],
+        cancelled: ["Your order was cancelled", `Order #${order.number} was cancelled. Reply to this email if you have any questions.`],
+      }
+    : {
+        shipped: pickup ? ["Η παραγγελία σας είναι έτοιμη για παραλαβή", `Η παραγγελία #${order.number} είναι έτοιμη. ${theme.footer.address ? `Παραλαβή από: ${theme.footer.address}.` : ""}`] : ["Η παραγγελία σας στάλθηκε", `Η παραγγελία #${order.number} είναι καθ' οδόν.`],
+        completed: ["Ευχαριστούμε!", `Η παραγγελία #${order.number} ολοκληρώθηκε. Ελπίζουμε να σας αρέσει.`],
+        cancelled: ["Η παραγγελία σας ακυρώθηκε", `Η παραγγελία #${order.number} ακυρώθηκε. Απαντήστε σε αυτό το email για οποιαδήποτε απορία.`],
+      };
+  const [title, body] = text[status];
+  await sendEmail({
+    to: order.customer.email,
+    replyTo: (await ownerEmail(site)) ?? undefined,
+    subject: `${title} · ${theme.siteName}`,
+    html: emailLayout(title, `<p>${escapeHtml(body)}</p>${itemsTable(order, theme.language)}`, theme.siteName),
+  });
 }

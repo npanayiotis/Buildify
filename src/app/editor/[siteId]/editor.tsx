@@ -4,8 +4,8 @@ import "@puckeditor/core/puck.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Puck, type Data } from "@puckeditor/core";
-import { ArrowLeft, Check, ChevronDown, Eye, FilePlus2, Loader2, Rocket, Trash2, TriangleAlert } from "lucide-react";
+import { Puck, useGetPuck, type Data } from "@puckeditor/core";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Eye, Plus, FilePlus2, Loader2, Rocket, Trash2, TriangleAlert } from "lucide-react";
 import { publish } from "@/app/dashboard/actions";
 import { puckConfig, splitTheme, startsWithImageHero, withTheme } from "@/lib/puck/config";
 import type { SiteMetadata, SiteTheme } from "@/lib/types";
@@ -24,6 +24,7 @@ export function Editor(props: {
   posts: SiteMetadata["posts"];
   products: SiteMetadata["products"];
   shop: SiteMetadata["shop"];
+  bookingEnabled: boolean;
   features: SiteMetadata["features"];
   theme: SiteTheme;
   pages: EditorPage[];
@@ -133,9 +134,10 @@ export function Editor(props: {
       posts: (props.posts ?? []).filter((p) => !p.lang || p.lang === editLang),
       products: props.products,
       shop: props.shop,
-      bookingEnabled: false,
+      bookingEnabled: props.bookingEnabled,
+      formEndpoint: "#",
     }),
-    [site.id, pages, page?.path, heroOverlay, props.features, editLang, alt, props.posts, props.products, props.shop],
+    [site.id, pages, page?.path, heroOverlay, props.features, editLang, alt, props.posts, props.products, props.shop, props.bookingEnabled],
   );
 
   async function switchPage(id: string) {
@@ -195,6 +197,22 @@ export function Editor(props: {
     openPage(pages[0]);
   }
 
+  async function movePage(id: string, dir: -1 | 1) {
+    const i = pages.findIndex((p) => p.id === id);
+    const j = i + dir;
+    if (i < 1 || j < 1 || j >= pages.length) return; // the home page stays first
+    const next = [...pages];
+    [next[i], next[j]] = [next[j], next[i]];
+    const before = pages;
+    setPages(next); // optimistic
+    const res = await fetch(`/api/sites/${site.id}/pages`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ order: next.map((p) => p.id) }),
+    }).catch(() => null);
+    if (!res?.ok) setPages(before);
+  }
+
   async function toggleNav(id: string, show: boolean) {
     const set = (value: boolean) => setPages((ps) => ps.map((p) => (p.id === id ? { ...p, showInNav: value } : p)));
     set(show); // optimistic
@@ -241,6 +259,7 @@ export function Editor(props: {
             onRename={renamePage}
             onDelete={deletePage}
             onToggleNav={toggleNav}
+            onMove={movePage}
             maxPages={site.maxPages}
             alt={alt}
           />
@@ -322,7 +341,7 @@ export function Editor(props: {
           headerTitle={alt ? page.titleAlt || page.title : page.title}
           headerPath={page.path}
           height="100%"
-          overrides={{ headerActions: () => <></> }}
+          overrides={{ headerActions: () => <></>, drawerItem: DrawerItem }}
         />
       </div>
     </div>
@@ -353,6 +372,40 @@ function SaveIndicator({ state, error, onRetry }: { state: SaveState; error: str
   );
 }
 
+/**
+ * A block in the left list: drag it onto the page, or press + to add it right after the selected
+ * section (or at the end of the page).
+ */
+function DrawerItem({ children, name }: { children: React.ReactNode; name: string }) {
+  const t = useT();
+  const getPuck = useGetPuck();
+  const add = () => {
+    const { appState, dispatch } = getPuck();
+    const zone = "root:default-zone";
+    const sel = appState.ui.itemSelector;
+    const index = sel && (!sel.zone || sel.zone === zone) ? sel.index + 1 : appState.data.content.length;
+    dispatch({ type: "insert", componentType: name, destinationIndex: index, destinationZone: zone });
+    dispatch({ type: "setUi", ui: { itemSelector: { index, zone } } });
+  };
+  const label = getPuck().config.components[name]?.label ?? name;
+  return (
+    <div className="group relative">
+      {children}
+      <button
+        type="button"
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={add}
+        aria-label={t("Προσθήκη ενότητας: {name}", { name: String(label) })}
+        title={t("Προσθήκη στη σελίδα")}
+        className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md bg-indigo-600 text-white opacity-80 shadow-sm transition hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100"
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
 function PageMenu(props: {
   pages: EditorPage[];
   current: EditorPage;
@@ -361,6 +414,7 @@ function PageMenu(props: {
   onRename: (id: string, title: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onToggleNav: (id: string, show: boolean) => Promise<void>;
+  onMove: (id: string, dir: -1 | 1) => Promise<void>;
   maxPages: number;
   alt: boolean;
 }) {
@@ -409,24 +463,44 @@ function PageMenu(props: {
           {mode === "list" ? (
             <>
               <div className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t("Σελίδες")} <span className="font-normal normal-case">({props.pages.length}/{props.maxPages >= 100 ? "∞" : props.maxPages})</span></div>
-              {props.pages.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => {
-                    props.onSelect(p.id);
-                    setOpen(false);
-                  }}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-zinc-100",
-                    p.id === props.current.id && "bg-indigo-50 text-indigo-700",
-                  )}
-                >
-                  <span className="font-medium">{props.alt ? p.titleAlt || p.title : p.title}</span>
-                  <span className="flex items-center gap-2 font-mono text-xs text-zinc-400">
-                    {!p.showInNav ? <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-500">{t("κρυφή")}</span> : null}
-                    {p.path}
-                  </span>
-                </button>
+              {props.pages.map((p, i) => (
+                <div key={p.id} className={cn("group flex items-center rounded-lg hover:bg-zinc-100", p.id === props.current.id && "bg-indigo-50 text-indigo-700")}>
+                  <button
+                    onClick={() => {
+                      props.onSelect(p.id);
+                      setOpen(false);
+                    }}
+                    className="flex min-w-0 flex-1 items-center justify-between px-3 py-2 text-left text-sm"
+                  >
+                    <span className="truncate font-medium">{props.alt ? p.titleAlt || p.title : p.title}</span>
+                    <span className="flex items-center gap-2 font-mono text-xs text-zinc-400">
+                      {!p.showInNav ? <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-zinc-500">{t("κρυφή")}</span> : null}
+                      {p.path}
+                    </span>
+                  </button>
+                  {i > 0 ? (
+                    <span className="flex shrink-0 pr-1 opacity-60 group-hover:opacity-100">
+                      <button
+                        onClick={() => void props.onMove(p.id, -1)}
+                        disabled={i < 2}
+                        aria-label={t("Μετακίνηση πάνω στο μενού: {title}", { title: p.title })}
+                        title={t("Πάνω")}
+                        className="grid h-7 w-7 place-items-center rounded-md hover:bg-white disabled:opacity-30"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => void props.onMove(p.id, 1)}
+                        disabled={i === props.pages.length - 1}
+                        aria-label={t("Μετακίνηση κάτω στο μενού: {title}", { title: p.title })}
+                        title={t("Κάτω")}
+                        className="grid h-7 w-7 place-items-center rounded-md hover:bg-white disabled:opacity-30"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  ) : null}
+                </div>
               ))}
               <div className="mt-2 grid grid-cols-2 gap-1 border-t border-zinc-100 pt-2">
                 <button onClick={() => setMode("add")} className="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100">
@@ -439,7 +513,7 @@ function PageMenu(props: {
                   }}
                   className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100"
                 >
-                  {t("Μετονομασία")}
+                  {t("Μετονομασία (όνομα στο μενού)")}
                 </button>
                 <label className="col-span-2 flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-medium hover:bg-zinc-100">
                   {t("Εμφάνιση στο μενού")}

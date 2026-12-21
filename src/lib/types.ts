@@ -25,6 +25,8 @@ export type SiteTheme = {
     style: "solid" | "transparent";
     ctaLabel?: string;
     ctaLink?: string;
+    /** Extra menu links after the pages: another site, a section (#menu) or a file. */
+    links?: { label: string; href: string }[];
   };
   /** Optional second language for bilingual sites (Pro+). */
   secondLanguage?: "el" | "en" | "";

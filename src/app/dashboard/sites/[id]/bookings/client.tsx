@@ -7,7 +7,7 @@ import { useLocale, useT } from "@/components/i18n";
 import { Button, Card, Label } from "@/components/ui";
 import type { BookingSettings } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
-import { saveBookingSettings, setBookingStatus } from "./actions";
+import { addManualBooking, saveBookingSettings, setBookingStatus } from "./actions";
 
 export function BookingActions({ siteId, bookingId, status }: { siteId: string; bookingId: string; status: string }) {
   const t = useT();
@@ -110,6 +110,33 @@ export function BookingSettingsForm({ siteId, initial }: { siteId: string; initi
         </div>
       </div>
 
+      <div>
+        <Label>{t("Κλειστές μέρες (αργίες, άδειες)")}</Label>
+        <div className="space-y-2">
+          {(s.closures ?? []).map((c, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-2">
+              <input type="date" value={c.from} aria-label={t("Από")} onChange={(e) => set("closures", (s.closures ?? []).map((x, k) => (k === i ? { ...x, from: e.target.value, to: x.to < e.target.value ? e.target.value : x.to } : x)))} className={cn(fieldClass, "w-40 py-1.5")} />
+              –
+              <input type="date" value={c.to} min={c.from} aria-label={t("Έως")} onChange={(e) => set("closures", (s.closures ?? []).map((x, k) => (k === i ? { ...x, to: e.target.value } : x)))} className={cn(fieldClass, "w-40 py-1.5")} />
+              <input value={c.label} placeholder={t("π.χ. Χριστούγεννα")} onChange={(e) => set("closures", (s.closures ?? []).map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))} className={cn(fieldClass, "min-w-40 flex-1 py-1.5")} />
+              <button type="button" onClick={() => set("closures", (s.closures ?? []).filter((_, k) => k !== i))} className="p-1 text-white/40 hover:text-red-300" aria-label={t("Αφαίρεση")}>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              const today = new Date().toISOString().slice(0, 10);
+              set("closures", [...(s.closures ?? []), { from: today, to: today, label: "" }]);
+            }}
+            className="flex items-center gap-1.5 text-sm font-semibold text-purple-300 hover:text-purple-200"
+          >
+            <Plus className="h-4 w-4" /> {t("Προσθήκη κλειστών ημερών")}
+          </button>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <Label>{t("Κάθε πόσα λεπτά ξεκινά ραντεβού")}</Label>
@@ -156,6 +183,91 @@ export function BookingSettingsForm({ siteId, initial }: { siteId: string; initi
         {msg?.ok ? <span className="text-sm text-emerald-300">{t("Αποθηκεύτηκε.")}</span> : null}
         {msg?.error ? <span className="text-sm text-red-300">{msg.error}</span> : null}
       </div>
+    </Card>
+  );
+}
+
+export function ManualBooking({ siteId, services }: { siteId: string; services: { id: string; name: string }[] }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState<{ ok?: boolean; error?: string; taken?: boolean } | null>(null);
+  const [v, setV] = useState({ serviceId: services[0]?.id ?? "", date: new Date().toISOString().slice(0, 10), time: "12:00", people: 2, name: "", phone: "", email: "", notes: "" });
+  const submit = (force: boolean) =>
+    start(async () => {
+      const res = await addManualBooking(siteId, { ...v, force });
+      setMsg(res);
+      if (res.ok) {
+        setV((x) => ({ ...x, name: "", phone: "", email: "", notes: "" }));
+        setOpen(false);
+      }
+    });
+  if (!open)
+    return (
+      <div className="flex items-center gap-3">
+        <Button onClick={() => { setOpen(true); setMsg(null); }}>
+          <Plus className="h-4 w-4" /> {t("Νέα κράτηση")}
+        </Button>
+        {msg?.ok ? <span className="text-sm text-emerald-300">{t("Η κράτηση προστέθηκε.")}</span> : null}
+      </div>
+    );
+  return (
+    <Card className="space-y-4 p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-bold">{t("Νέα κράτηση")}</h2>
+        <button onClick={() => setOpen(false)} className="text-white/50 hover:text-white" aria-label={t("Κλείσιμο")}>
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+      <p className="text-sm text-white/60">{t("Για κρατήσεις από τηλέφωνο ή από κοντά. Η ώρα κλείνει και στο site.")}</p>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <div className="sm:col-span-2">
+          <Label htmlFor="mb-service">{t("Υπηρεσία")}</Label>
+          <select id="mb-service" value={v.serviceId} onChange={(e) => setV({ ...v, serviceId: e.target.value })} className={fieldClass}>
+            {services.map((s) => (
+              <option key={s.id} value={s.id} className="bg-neutral-900">{s.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="mb-date">{t("Ημερομηνία")}</Label>
+          <input id="mb-date" type="date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} className={fieldClass} />
+        </div>
+        <div>
+          <Label htmlFor="mb-time">{t("Ώρα")}</Label>
+          <input id="mb-time" type="time" step={300} value={v.time} onChange={(e) => setV({ ...v, time: e.target.value })} className={fieldClass} />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="mb-name">{t("Όνομα πελάτη")}</Label>
+          <input id="mb-name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={fieldClass} />
+        </div>
+        <div>
+          <Label htmlFor="mb-phone">{t("Τηλέφωνο")}</Label>
+          <input id="mb-phone" type="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} className={fieldClass} />
+        </div>
+        <div>
+          <Label htmlFor="mb-people">{t("Άτομα")}</Label>
+          <input id="mb-people" type="number" min={1} value={v.people} onChange={(e) => setV({ ...v, people: Number(e.target.value) })} className={fieldClass} />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="mb-email">{t("Email (προαιρετικό)")}</Label>
+          <input id="mb-email" type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} className={fieldClass} />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="mb-notes">{t("Σημειώσεις")}</Label>
+          <input id="mb-notes" value={v.notes} onChange={(e) => setV({ ...v, notes: e.target.value })} className={fieldClass} />
+        </div>
+      </div>
+      {msg?.error ? <p className="text-sm text-red-300">{msg.error}</p> : null}
+      {msg?.taken ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200 ring-1 ring-amber-400/30">
+          {t("Αυτή η ώρα είναι ήδη γεμάτη. Να προστεθεί παρόλα αυτά;")}
+          <Button disabled={pending} onClick={() => submit(true)}>{t("Ναι, προσθήκη")}</Button>
+        </div>
+      ) : null}
+      <Button disabled={pending} onClick={() => submit(false)}>
+        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("Αποθήκευση κράτησης")}
+      </Button>
     </Card>
   );
 }

@@ -6,6 +6,7 @@ export const medical: Template = {
   id: "medical",
   name: "Ιατρείο & Κλινική",
   category: "Ιατρείο",
+  plan: "pro",
   description: "Φιλικό και αξιόπιστο template για ιατρεία, οδοντιατρεία και φυσιοθεραπευτήρια.",
   theme: {
     siteName: "Ιατρείο Δρ. Σοφίας Ανδρέου",
@@ -137,10 +138,18 @@ export const medical: Template = {
       }),
     ]),
     page("/contact", "Ραντεβού", "Κλείστε ραντεβού στο ιατρείο.", [
-      b("Contact", {
+      b("BookingWidget", {
         eyebrow: "Ραντεβού",
-        title: "Κλείστε ραντεβού",
-        subtitle: "Στείλτε μας το αίτημά σας και θα σας καλέσουμε για επιβεβαίωση.",
+        title: "Κλείστε ραντεβού online",
+        subtitle: "Διαλέξτε είδος επίσκεψης, ημέρα και ώρα. Θα λάβετε email επιβεβαίωσης.",
+        background: "default",
+        anchor: "booking",
+      }),
+      b("Contact", {
+        eyebrow: "Επικοινωνία",
+        title: "Για επείγοντα, καλέστε μας",
+        subtitle: "Για οτιδήποτε άλλο, στείλτε μας μήνυμα.",
+        background: "surface",
         address: "Γρίβα Διγενή 18, Λευκωσία",
         phone: "+357 22 445566",
         email: "info@dr-andreou.cy",
@@ -150,4 +159,29 @@ export const medical: Template = {
       }),
     ]),
   ],
+  seed: {
+    booking: {
+      enabled: true,
+      services: [
+        { id: "visit", name: "Επίσκεψη", duration: 20, price: "€40" },
+        { id: "checkup", name: "Check-up", duration: 40, price: "€80" },
+        { id: "results", name: "Αποτελέσματα εξετάσεων", duration: 10, price: "€20" },
+      ],
+      hours: {
+        "0": [],
+        "1": [["08:30", "13:30"]],
+        "2": [["15:30", "19:30"]],
+        "3": [["08:30", "13:30"]],
+        "4": [["15:30", "19:30"]],
+        "5": [["08:30", "13:30"]],
+        "6": [],
+      },
+      interval: 10,
+      capacity: 1,
+      maxPeople: 1,
+      leadMinutes: 120,
+      daysAhead: 30,
+      autoConfirm: false,
+    },
+  },
 };

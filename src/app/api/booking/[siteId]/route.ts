@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { availableSlots, nowIn, normalizeBooking, toHHMM, toMinutes } from "@/lib/booking";
+import { addDays, availableSlots, closedDates, nowIn, normalizeBooking, toHHMM, toMinutes } from "@/lib/booking";
 import { bookings, db } from "@/lib/db";
 import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
@@ -28,10 +28,12 @@ export async function GET(_req: Request, ctx: Ctx) {
   const res = await bookable(siteId);
   if (!res) return cors({ enabled: false, services: [] });
   const { settings } = res;
+  const today = nowIn(settings.timezone).date;
   return cors({
+    closed: closedDates(settings, today, addDays(today, settings.daysAhead)),
     enabled: true,
     services: settings.services.map((s) => ({ id: s.id, name: s.name, duration: s.duration, price: s.price })),
-    today: nowIn(settings.timezone).date,
+    today,
     daysAhead: settings.daysAhead,
     openDays: Object.entries(settings.hours)
       .filter(([, ranges]) => ranges.length > 0)
@@ -102,9 +104,11 @@ export async function POST(req: Request, ctx: Ctx) {
     const en = theme.language === "en";
     const when = `${new Date(`${d.date}T12:00:00Z`).toLocaleDateString(en ? "en-GB" : "el-GR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })} · ${toHHMM(start)}`;
     const cancelUrl = `${env.appUrl}/booking/cancel/${created.cancelToken}`;
+    const owner = await ownerEmail(site);
     const confirmed = created.status === "confirmed";
     await sendEmail({
       to: d.email,
+      replyTo: owner ?? undefined,
       subject: en ? `${confirmed ? "Booking confirmed" : "Booking received"} · ${theme.siteName}` : `${confirmed ? "Η κράτησή σας επιβεβαιώθηκε" : "Λάβαμε την κράτησή σας"} · ${theme.siteName}`,
       html: emailLayout(
         en ? (confirmed ? "Your booking is confirmed" : "We received your booking") : confirmed ? "Η κράτησή σας επιβεβαιώθηκε" : "Λάβαμε την κράτησή σας",
@@ -114,7 +118,6 @@ export async function POST(req: Request, ctx: Ctx) {
         theme.siteName,
       ),
     });
-    const owner = await ownerEmail(site);
     if (owner) {
       await sendEmail({
         to: owner,

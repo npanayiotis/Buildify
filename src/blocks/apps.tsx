@@ -173,6 +173,70 @@ export const Products: ComponentConfig<ProductsProps> = {
 
 /* ------------------------------------------------------------------ */
 
+const reqField = "w-full rounded-site border border-line bg-bg px-4 py-3 text-[15px] text-ink outline-none transition focus:border-brand";
+
+/** Booking request form: date, time and people, sent as a message to the owner. */
+function BookingRequestForm({ lang, action, maxPeople }: { lang: "el" | "en"; action?: string; maxPeople: number }) {
+  const L = (k: Parameters<typeof siteText>[1]) => siteText(lang, k);
+  const label = (text: string, req = false) => (
+    <span className="bf-muted mb-1.5 block text-sm font-medium">
+      {text}
+      {req ? " *" : ""}
+    </span>
+  );
+  return (
+    <form data-bf-form data-bf-sent={L("requestSent")} action={action ?? "#"} method="post" className="bf-card space-y-4 rounded-site p-6 md:p-8">
+      <div className="flex items-center gap-3">
+        <span className="bf-icon-badge flex h-11 w-11 items-center justify-center rounded-site">
+          <Calendar className="h-5 w-5" />
+        </span>
+        <div>
+          <div className="font-heading text-lg font-semibold">{L("requestTitle")}</div>
+          <p className="bf-muted text-sm">{L("requestNote")}</p>
+        </div>
+      </div>
+      <input type="hidden" name="kind" value="booking" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="block">
+          {label(L("date"), true)}
+          <input name={`extra:${L("date")}`} type="date" required className={reqField} />
+        </label>
+        <label className="block">
+          {label(L("time"), true)}
+          <input name={`extra:${L("time")}`} type="time" required step={900} className={reqField} />
+        </label>
+        <label className="block">
+          {label(L("people"), true)}
+          <input name={`extra:${L("people")}`} type="number" min={1} max={maxPeople} defaultValue={2} required className={reqField} />
+        </label>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          {label(L("name"), true)}
+          <input name="name" required autoComplete="name" className={reqField} />
+        </label>
+        <label className="block">
+          {label(L("phone"), true)}
+          <input name="phone" type="tel" required autoComplete="tel" className={reqField} />
+        </label>
+      </div>
+      <label className="block">
+        {label(L("email"))}
+        <input name="email" type="email" autoComplete="email" className={reqField} />
+      </label>
+      <label className="block">
+        {label(L("notes"))}
+        <textarea name="message" rows={3} className={reqField} />
+      </label>
+      <input name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+      <button type="submit" className="bf-btn-primary w-full rounded-site px-6 py-3.5 font-semibold transition sm:w-auto">
+        {L("sendRequest")}
+      </button>
+      <p data-bf-form-status role="status" aria-live="polite" className="hidden text-sm font-medium" />
+    </form>
+  );
+}
+
 export type BookingWidgetProps = {
   eyebrow: string;
   title: string;
@@ -182,7 +246,7 @@ export type BookingWidgetProps = {
 };
 
 export const BookingWidget: ComponentConfig<BookingWidgetProps> = {
-  label: "Online κρατήσεις (ημερολόγιο)",
+  label: "Κρατήσεις (ημερολόγιο ή αίτημα)",
   fields: {
     eyebrow: text("Μικρός τίτλος", true),
     title: text("Τίτλος", true),
@@ -202,9 +266,9 @@ export const BookingWidget: ComponentConfig<BookingWidgetProps> = {
             <div data-bf-booking data-site={m.siteId} data-api={m.apiBase} data-lang={lang} className="bf-card min-h-[320px] rounded-site p-6 md:p-8">
               <p className="bf-muted text-center">…</p>
             </div>
-          ) : (
-            // Shown in the editor and when bookings are off: what visitors will see.
-            <div className="bf-card rounded-site p-6 md:p-8">
+          ) : m.bookingEnabled ? (
+            // Editor preview of the live calendar.
+            <div className="bf-card rounded-site p-6 md:p-8" aria-hidden>
               <div className="flex items-center gap-3">
                 <span className="bf-icon-badge flex h-11 w-11 items-center justify-center rounded-site">
                   <Calendar className="h-5 w-5" />
@@ -214,7 +278,7 @@ export const BookingWidget: ComponentConfig<BookingWidgetProps> = {
               <div className="mt-6 grid grid-cols-7 gap-2 text-center text-sm">
                 {Array.from({ length: 7 }, (_, i) => (
                   <div key={i} className={cn("rounded-site border border-line py-3", i === 1 && "bf-btn-primary")}>
-                    <div className="text-xs opacity-70">{["Δε", "Τρ", "Τε", "Πε", "Πα", "Σα", "Κυ"][i]}</div>
+                    <div className="text-xs opacity-70">{(lang === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Δε", "Τρ", "Τε", "Πε", "Πα", "Σα", "Κυ"])[i]}</div>
                     <div className="font-semibold">{i + 12}</div>
                   </div>
                 ))}
@@ -227,8 +291,10 @@ export const BookingWidget: ComponentConfig<BookingWidgetProps> = {
                   </span>
                 ))}
               </div>
-              {!m.bookingEnabled ? <p className="bf-muted mt-5 text-sm">{siteText(lang, "bookingOff")}</p> : null}
             </div>
+          ) : (
+            // Online booking off (or not in the plan): a booking request that arrives in the owner's messages.
+            <BookingRequestForm lang={lang} action={m.formEndpoint} maxPeople={20} />
           )}
         </Container>
       </Section>

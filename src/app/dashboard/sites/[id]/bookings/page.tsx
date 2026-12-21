@@ -7,7 +7,7 @@ import { bookings, db } from "@/lib/db";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
 import { getOwnedSite, listPages } from "@/lib/sites";
-import { BookingActions, BookingSettingsForm } from "./client";
+import { BookingActions, BookingSettingsForm, ManualBooking } from "./client";
 
 export async function generateMetadata() {
   return { title: (await getT())("Κρατήσεις") };
@@ -58,6 +58,8 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
         </div>
       ) : null}
 
+      <ManualBooking siteId={site.id} services={settings.services.map((s) => ({ id: s.id, name: s.name }))} />
+
       <Card className="p-6">
         <h2 className="mb-4 font-display text-lg font-bold">{t("Επόμενες κρατήσεις")}</h2>
         {upcoming.length === 0 ? (
@@ -77,8 +79,10 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
                     {b.name} {b.people > 1 ? <span className="text-white/50">· {t("{n} άτομα", { n: b.people })}</span> : null}
                   </p>
                   <p className="truncate text-sm text-white/55">
-                    {b.serviceName} · <a href={`mailto:${b.email}`} className="hover:underline">{b.email}</a>
+                    {b.serviceName}
+                    {b.email ? <> · <a href={`mailto:${b.email}`} className="hover:underline">{b.email}</a></> : null}
                     {b.phone ? <> · <a href={`tel:${b.phone}`} className="hover:underline">{b.phone}</a></> : null}
+                    {b.source === "manual" ? <> · <span className="text-white/40">{t("Από τον ιδιοκτήτη")}</span></> : null}
                   </p>
                   {b.notes ? <p className="mt-0.5 text-sm text-white/70">“{b.notes}”</p> : null}
                 </div>

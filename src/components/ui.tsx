@@ -14,7 +14,7 @@ const variants: Record<Variant, string> = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-500 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e1038] disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Button({ variant = "primary", className, ...props }: ComponentProps<"button"> & { variant?: Variant }) {
   return <button className={cn(base, variants[variant], className)} {...props} />;
@@ -66,7 +66,7 @@ export function Badge({ color = "gray", children }: { color?: keyof typeof badge
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight", className)}>
+    <Link href="/" aria-label="Monderna" className={cn("flex items-center gap-2.5 rounded-lg font-display text-xl font-extrabold tracking-tight", className)}>
       <RingsMark size={30} />
       <span className="mn-gradient-text">Monderna</span>
     </Link>
@@ -74,12 +74,13 @@ export function Logo({ className }: { className?: string }) {
 }
 
 /** Live, scaled-down preview of a page. */
-export function PagePreview({ src, className }: { src: string; className?: string }) {
+export function PagePreview({ src, className, aspect = "aspect-[4/3]", title = "Προεπισκόπηση" }: { src: string; className?: string; aspect?: string; title?: string }) {
   return (
-    <div className={cn("relative aspect-[4/3] overflow-hidden bg-white/5", className)}>
+    <div className={cn("relative overflow-hidden bg-white/5", aspect, className)}>
       <iframe
         src={src}
-        title="Προεπισκόπηση"
+        title={title}
+        aria-hidden
         loading="lazy"
         tabIndex={-1}
         className="pointer-events-none absolute left-0 top-0 h-[400%] w-[400%] origin-top-left scale-25 border-0"

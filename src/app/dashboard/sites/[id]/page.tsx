@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Pencil, Plug, Settings } from "lucide-react";
+import { CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -16,6 +16,33 @@ import { ChangePlanButton, DomainForm, IntegrationsForm, PublishButton, RenameFo
 
 export async function generateMetadata() {
   return { title: (await getT())("Διαχείριση σελίδας") };
+}
+
+/** Quick ways for the owner to answer a message: email (with subject), phone call, WhatsApp. */
+function ReplyLinks({ email, phone, subject, labels }: { email: string | null; phone: string | null; subject: string; labels: { email: string; call: string; whatsapp: string } }) {
+  const digits = (phone ?? "").replace(/[^\d+]/g, "");
+  const wa = digits ? (digits.startsWith("+") ? digits.slice(1) : digits.length === 8 ? `357${digits}` : digits.replace(/^00/, "")) : "";
+  if (!email && !digits) return null;
+  const cls = "inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15";
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {email ? (
+        <a className={cls} href={`mailto:${email}?subject=${encodeURIComponent(subject)}`}>
+          <Mail className="h-3.5 w-3.5" aria-hidden /> {labels.email}
+        </a>
+      ) : null}
+      {digits ? (
+        <a className={cls} href={`tel:${digits}`}>
+          <Phone className="h-3.5 w-3.5" aria-hidden /> {labels.call}
+        </a>
+      ) : null}
+      {wa ? (
+        <a className={cls} href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">
+          <MessageCircle className="h-3.5 w-3.5" aria-hidden /> {labels.whatsapp}
+        </a>
+      ) : null}
+    </div>
+  );
 }
 
 function Section({ icon: Icon, title, children, id }: { icon: typeof Globe; title: string; children: React.ReactNode; id?: string }) {
@@ -268,7 +295,7 @@ export default async function SitePage({
       </Section>
 
       {/* Messages */}
-      <Section icon={Inbox} title={unread ? t("Μηνύματα από τη φόρμα ({n} νέα)", { n: unread }) : t("Μηνύματα από τη φόρμα")}>
+      <Section id="messages" icon={Inbox} title={unread ? t("Μηνύματα από τη φόρμα ({n} νέα)", { n: unread }) : t("Μηνύματα από τη φόρμα")}>
         {submissions.length ? (
           <div className="mb-3 flex justify-end">
             {plan.exportMessages ? (
@@ -291,8 +318,11 @@ export default async function SitePage({
               <li key={s.id} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-semibold">
-                    {!s.read ? <span className="h-2 w-2 rounded-full bg-purple-400" /> : null}
+                    {!s.read ? <span className="h-2 w-2 rounded-full bg-purple-400" aria-label={t("Νέο")} /> : null}
                     {s.name || t("Χωρίς όνομα")}
+                    {s.kind === "booking" ? (
+                      <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[11px] font-bold text-blue-200 ring-1 ring-blue-400/30">{t("Αίτημα κράτησης")}</span>
+                    ) : null}
                     <span className="text-sm font-normal text-white/60">
                       {s.email ? (
                         <a href={`mailto:${s.email}`} className="hover:underline">
@@ -321,6 +351,12 @@ export default async function SitePage({
                   </div>
                 ) : null}
                 {s.message ? <p className="mt-2 whitespace-pre-line text-sm text-white/80">{s.message}</p> : null}
+                <ReplyLinks
+                  email={s.email}
+                  phone={s.phone}
+                  subject={`${s.kind === "booking" ? t("Η κράτησή σας") : t("Το μήνυμά σας")} · ${site.name}`}
+                  labels={{ email: t("Απάντηση με email"), call: t("Κλήση"), whatsapp: "WhatsApp" }}
+                />
               </li>
             ))}
           </ul>

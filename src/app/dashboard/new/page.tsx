@@ -1,5 +1,5 @@
 import { PLANS } from "@/lib/plans";
-import { TEMPLATES } from "@/templates";
+import { sellableTemplates } from "@/lib/platform";
 import { NewSiteForm } from "./form";
 import { getT } from "@/lib/i18n/server";
 
@@ -10,6 +10,7 @@ export async function generateMetadata() {
 export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ template?: string }> }) {
   const { template } = await searchParams;
   const t = await getT();
+  const TEMPLATES = await sellableTemplates();
   return (
     <div>
       <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("Νέα σελίδα")}</h1>

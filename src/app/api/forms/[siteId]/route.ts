@@ -18,6 +18,7 @@ const schema = z.object({
   phone: z.string().trim().max(40).optional(),
   message: z.string().trim().max(5000).optional(),
   company: z.string().optional(), // honeypot
+  kind: z.enum(["message", "booking"]).optional(),
 });
 
 export function OPTIONS() {
@@ -41,7 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
     data[key.slice(6, 80)] = value.trim().slice(0, 1000);
   }
 
-  const { name, email, phone, message, company } = parsed.data;
+  const { name, email, phone, message, company, kind } = parsed.data;
   if (!name && !email && !phone && !message && !Object.keys(data).length) {
     return Response.json({ error: "empty" }, { status: 400, headers: cors });
   }
@@ -66,14 +67,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       email,
       phone,
       message: message ?? "",
+      kind: kind ?? "message",
       data: Object.keys(data).length ? data : null,
     });
 
-    if (planFor(site.plan).emailNotifications) {
+    // Every plan gets an email for new messages and booking requests, so nothing is missed.
+    {
       const owner = await db.query.users.findFirst({ where: eq(users.id, site.userId), columns: { email: true } });
       const to = site.settings?.notifyEmail || owner?.email;
       if (to) {
-        await sendFormNotification({ to, siteName: site.name, siteId: site.id, name, email, phone, message, data }).catch((e) =>
+        await sendFormNotification({ to, siteName: site.name, siteId: site.id, name, email, phone, message, data, kind: kind ?? "message" }).catch((e) =>
           console.error("form notification failed", e),
         );
       }

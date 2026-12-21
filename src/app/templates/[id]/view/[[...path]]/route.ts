@@ -1,5 +1,6 @@
 import { renderPageHtml } from "@/lib/render";
 import { getTemplate } from "@/templates";
+import { isAdmin, isTemplateSellable } from "@/lib/platform";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string; path?: string[] }> }) {
   const { id, path } = await params;
@@ -7,6 +8,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const current = path?.length ? `/${path.join("/")}` : "/";
   const page = template?.pages.find((p) => p.path === current);
   if (!template || !page) return new Response("Not found", { status: 404 });
+  if (!(await isTemplateSellable(id)) && !(await isAdmin())) return new Response("Not found", { status: 404 });
 
   const html = await renderPageHtml({
     theme: template.theme,
@@ -41,6 +43,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   });
   return new Response(html, {
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" },
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, max-age=60" },
   });
 }

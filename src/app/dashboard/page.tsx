@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { ExternalLink, Pencil, Plus, Settings } from "lucide-react";
+import { CalendarDays, ExternalLink, Inbox, Pencil, Plus, Settings, ShoppingBag } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { ButtonLink, Card, PagePreview } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, sites } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
+import { siteActivity } from "@/lib/activity";
 
 export async function generateMetadata() {
   return { title: (await getT())("Οι σελίδες μου") };
@@ -16,6 +17,7 @@ export default async function Dashboard() {
   const user = await requireUser("/dashboard");
   const t = await getT();
   const list = await db.select().from(sites).where(eq(sites.userId, user.id)).orderBy(desc(sites.updatedAt));
+  const activity = await siteActivity(list.map((s) => s.id));
 
   return (
     <div>
@@ -62,6 +64,7 @@ export default async function Dashboard() {
                   </div>
                   <SiteStatusBadge status={site.status} />
                 </div>
+                <ActivityRow siteId={site.id} a={activity[site.id]} t={t} />
                 <div className="mt-5 flex gap-2">
                   <ButtonLink href={`/editor/${site.id}`} className="flex-1">
                     <Pencil className="h-4 w-4" /> {t("Επεξεργασία")}
@@ -75,6 +78,24 @@ export default async function Dashboard() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function ActivityRow({ siteId, a, t }: { siteId: string; a: { messages: number; bookings: number; orders: number }; t: (k: string, v?: Record<string, string | number>) => string }) {
+  const items = [
+    { n: a.messages, href: `/dashboard/sites/${siteId}#messages`, icon: Inbox, label: t("{n} νέα μηνύματα", { n: a.messages }) },
+    { n: a.bookings, href: `/dashboard/sites/${siteId}/bookings`, icon: CalendarDays, label: t("{n} κρατήσεις για επιβεβαίωση", { n: a.bookings }) },
+    { n: a.orders, href: `/dashboard/sites/${siteId}/shop`, icon: ShoppingBag, label: t("{n} νέες παραγγελίες", { n: a.orders }) },
+  ].filter((i) => i.n > 0);
+  if (!items.length) return null;
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {items.map((i) => (
+        <Link key={i.href} href={i.href} className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 px-2.5 py-1 text-xs font-semibold text-purple-100 ring-1 ring-purple-400/30 hover:bg-purple-500/25">
+          <i.icon className="h-3.5 w-3.5" aria-hidden /> {i.label}
+        </Link>
+      ))}
     </div>
   );
 }

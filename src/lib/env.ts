@@ -16,6 +16,11 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY,
   emailFrom: process.env.EMAIL_FROM ?? "Monderna <notifications@monderna.app>",
   supportEmail: process.env.SUPPORT_EMAIL,
+  /** Monderna admins (comma separated emails): they get the /admin panel. */
+  adminEmails: (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
 };
 
 export const billingEnabled = () =>

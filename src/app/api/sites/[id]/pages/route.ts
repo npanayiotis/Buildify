@@ -52,3 +52,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .returning({ id: pages.id, path: pages.path, title: pages.title, showInNav: pages.showInNav });
   return json({ page });
 }
+
+const orderSchema = z.object({ order: z.array(z.string().min(1)).min(1).max(200) });
+
+/** Changes the order of the pages (and so of the navigation menu). The home page stays first. */
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const res = await ownedSiteOrError((await params).id);
+  if ("error" in res) return res.error;
+  const parsed = orderSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "invalid" }, { status: 400 });
+  const list = await db.select({ id: pages.id, path: pages.path }).from(pages).where(eq(pages.siteId, res.site.id));
+  const known = new Set(list.map((p) => p.id));
+  const home = list.find((p) => p.path === "/")?.id;
+  const ordered = [...(home ? [home] : []), ...parsed.data.order.filter((pid) => known.has(pid) && pid !== home)];
+  for (const p of list) if (!ordered.includes(p.id)) ordered.push(p.id);
+  await db.transaction(async (tx) => {
+    for (const [i, pid] of ordered.entries()) await tx.update(pages).set({ position: i }).where(eq(pages.id, pid));
+  });
+  return Response.json({ order: ordered });
+}

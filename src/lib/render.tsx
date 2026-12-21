@@ -47,7 +47,7 @@ document.querySelectorAll("img.bf-img").forEach(function(i){
   function fix(){ i.removeEventListener("error", fix); i.removeAttribute("srcset"); i.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; }
   if (i.complete && i.naturalWidth === 0) fix(); else i.addEventListener("error", fix);
 });
-function status(f,msg,err){ var s=f.querySelector("[data-bf-form-status]"); if(!s) return alert(msg); s.textContent=msg; s.className="text-sm font-medium "+(err?"text-red-600":"bf-eyebrow"); }
+function status(f,msg,err){ var s=f.querySelector("[data-bf-form-status]"); if(!s) return alert(msg); s.setAttribute("role","status"); s.setAttribute("aria-live","polite"); s.textContent=msg; s.className="text-sm font-medium "+(err?"text-red-600":"bf-eyebrow"); }
 document.querySelectorAll("form[data-bf-form]").forEach(function(f){
   f.addEventListener("submit", function(e){
     e.preventDefault();
@@ -57,7 +57,7 @@ document.querySelectorAll("form[data-bf-form]").forEach(function(f){
     if (btn) btn.disabled = true;
     fetch(f.action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function(r){ if(!r.ok) throw r; return r.json(); })
-      .then(function(){ f.reset(); status(f,SENT,false); })
+      .then(function(){ f.reset(); status(f,f.getAttribute("data-bf-sent")||SENT,false); })
       .catch(function(){ status(f,FAILED,true); })
       .finally(function(){ if (btn) btn.disabled = false; });
   });
