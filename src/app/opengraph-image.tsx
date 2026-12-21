@@ -30,7 +30,7 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, maxWidth: 980 }}>Your business website, bookings and shop. Ready today.</div>
-          <div style={{ fontSize: 32, color: "rgba(255,255,255,0.75)" }}>13 templates for restaurants, salons, hotels, shops and more.</div>
+          <div style={{ fontSize: 32, color: "rgba(255,255,255,0.75)" }}>18 templates for restaurants, shops, offices, salons, hotels and more.</div>
         </div>
         <div style={{ display: "flex", height: 8, width: 360, borderRadius: 8, background: "linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899)" }} />
       </div>

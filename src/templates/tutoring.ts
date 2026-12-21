@@ -150,6 +150,18 @@ export const tutoring: Template = {
         buttonLabel: "Αποστολή",
       }),
     ]),
+    page("/results", "Επιτυχίες", "Τα αποτελέσματα των μαθητών μας.", [
+      b("Stats", { background: "brand", items: [{ value: "94%", label: "Επιτυχία στις Παγκύπριες" }, { value: "18", label: "Χρόνια" }, { value: "350+", label: "Μαθητές τον χρόνο" }, { value: "8", label: "Μαθητές ανά τμήμα" }] }),
+      b("Testimonials", {
+        title: "Τι λένε μαθητές και γονείς",
+        items: [
+          { quote: "Πέρασα στην Ιατρική με 19,2. Χωρίς τους καθηγητές μου δεν θα τα κατάφερνα.", name: "Μαρία Κ.", role: "Απόφοιτη 2025", avatar: "", rating: 5 },
+          { quote: "Ο γιος μας απέκτησε σιγουριά και μέθοδο. Ευχαριστούμε!", name: "Οικογένεια Χαραλάμπους", role: "Γονείς", avatar: "", rating: 5 },
+          { quote: "Μικρά τμήματα και προσωπική προσοχή. Αυτό κάνει τη διαφορά.", name: "Αντρέας Π.", role: "Β' Λυκείου", avatar: "", rating: 5 },
+        ],
+      }),
+      b("CTA", { title: "Δωρεάν δοκιμαστικό μάθημα", text: "Γνωρίστε μας πριν αποφασίσετε.", buttonLabel: "Κλείστε θέση", buttonLink: "/contact", background: "dark" }),
+    ]),
   ],
   seed: {
     posts: [

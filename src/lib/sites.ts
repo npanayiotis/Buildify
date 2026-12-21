@@ -144,6 +144,7 @@ export async function createSiteFromTemplate(userId: string, templateId: string,
         path: p.path,
         title: p.title,
         position: i,
+        showInNav: p.showInNav ?? true,
         draft: structuredClone(p.data) as Data,
       })),
     );

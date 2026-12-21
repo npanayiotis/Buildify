@@ -158,5 +158,25 @@ export const business: Template = {
         hours: "Δευ - Παρ: 09:00 - 18:00",
       }),
     ]),
+    page("/pricing", "Πακέτα", "Πακέτα συνεργασίας και τιμές.", [
+      b("Pricing", {
+        eyebrow: "Πακέτα",
+        title: "Ξεκάθαρες τιμές, χωρίς εκπλήξεις",
+        subtitle: "Τιμές χωρίς ΦΠΑ. Προσαρμόζουμε κάθε πακέτο στις ανάγκες σας.",
+        plans: [
+          { name: "Βασικό", price: "€290", period: "/ μήνα", description: "Για μικρές επιχειρήσεις που ξεκινούν.", features: "Μηνιαία συνάντηση\nΑναφορά αποτελεσμάτων\nΥποστήριξη με email", highlighted: "no", buttonLabel: "Ξεκινήστε", buttonLink: "/contact" },
+          { name: "Ανάπτυξη", price: "€590", period: "/ μήνα", description: "Το πιο δημοφιλές.", features: "Δύο συναντήσεις τον μήνα\nΣτρατηγική και υλοποίηση\nΤηλεφωνική υποστήριξη", highlighted: "yes", buttonLabel: "Ξεκινήστε", buttonLink: "/contact" },
+          { name: "Ολοκληρωμένο", price: "Κατόπιν συζήτησης", period: "", description: "Για μεγαλύτερες ομάδες.", features: "Αφοσιωμένος σύμβουλος\nΕβδομαδιαία παρακολούθηση\nΠροτεραιότητα", highlighted: "no", buttonLabel: "Επικοινωνία", buttonLink: "/contact" },
+        ],
+      }),
+      b("FAQ", {
+        title: "Συχνές ερωτήσεις",
+        background: "surface",
+        items: [
+          { question: "Υπάρχει δέσμευση;", answer: "Όχι, η συνεργασία είναι μηνιαία και σταματά όποτε θέλετε." },
+          { question: "Πώς ξεκινάμε;", answer: "Με μια δωρεάν γνωριμία 30 λεπτών, για να καταλάβουμε τι χρειάζεστε." },
+        ],
+      }),
+    ]),
   ],
 };

@@ -28,6 +28,14 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
   const transparent = theme.header.style === "transparent" && Boolean(meta.heroOverlay);
   const nav = meta.pages;
   const extraLinks = (theme.header.links ?? []).filter((l) => l.label?.trim() && l.href?.trim());
+  // Longer menus switch to the mobile menu at a wider screen, so the desktop menu never overflows.
+  const menuItems = nav.length + extraLinks.length;
+  const bp =
+    menuItems <= 4
+      ? { desktop: "md:flex", mobile: "md:hidden" }
+      : menuItems <= 6
+        ? { desktop: "lg:flex", mobile: "lg:hidden" }
+        : { desktop: "xl:flex", mobile: "xl:hidden" };
   const external = (href: string) => /^https?:\/\//.test(href);
   const social = Object.entries(theme.footer.social ?? {}).filter(([, url]) => url);
   const year = new Date().getFullYear();
@@ -91,7 +99,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
               <span className={cn(theme.logoUrl && "sr-only sm:not-sr-only")}>{theme.siteName}</span>
             </a>
 
-            <nav aria-label={siteText(lang, "mainNav")} className="hidden items-center gap-7 md:flex">
+            <nav aria-label={siteText(lang, "mainNav")} className={cn("hidden items-center gap-7", bp.desktop)}>
               {nav.map((p) => (
                 <a
                   key={p.path}
@@ -120,7 +128,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
               ) : null}
             </nav>
 
-            <div className="flex items-center gap-3 md:hidden">
+            <div className={cn("flex items-center gap-3", bp.mobile)}>
             {langSwitch}
             <details className="bf-mobile-nav relative">
               <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-site" aria-label={siteText(lang, "menu")}>
@@ -204,8 +212,15 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
         </div>
         <div className="border-t border-line">
           <div className="bf-muted mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-sm md:px-8">
-            <span>
-              © {year} {theme.siteName}
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>
+                © {year} {theme.siteName}
+              </span>
+              {(meta.legal ?? []).map((p) => (
+                <a key={p.path} href={siteHref(meta, p.path)} className="hover:underline">
+                  {p.title}
+                </a>
+              ))}
             </span>
             {meta.features?.badge ? (
               <a href={meta.features.badgeUrl ?? "#"} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:underline">

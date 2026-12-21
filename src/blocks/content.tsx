@@ -297,7 +297,7 @@ export const Stats: ComponentConfig<StatsProps> = {
           {items?.map((item, i) => (
             <div key={i}>
               <div className="font-heading text-4xl font-bold tracking-tight md:text-5xl">{item.value}</div>
-              <div className="mt-2 text-sm font-medium uppercase tracking-wider opacity-75">{item.label}</div>
+              <div className="mt-2 text-sm font-medium uppercase tracking-wider">{item.label}</div>
             </div>
           ))}
         </div>

@@ -6,7 +6,8 @@ export const law: Template = {
   id: "law",
   name: "Δικηγορικό Γραφείο",
   category: "Δικηγόρος",
-  description: "Κομψό, σοβαρό template που εμπνέει εμπιστοσύνη, για δικηγόρους και λογιστές.",
+  description: "Κομψό, σοβαρό template για δικηγορικά γραφεία, με τομείς δικαίου, ομάδα, αμοιβές και online ραντεβού.",
+  plan: "pro",
   theme: {
     siteName: "Χριστοδούλου & Συνεργάτες",
     language: "el",
@@ -17,7 +18,7 @@ export const law: Template = {
     headingFont: "Noto Serif",
     bodyFont: "Inter",
     radius: "none",
-    header: { style: "solid", ctaLabel: "Συμβουλευτείτε μας", ctaLink: "/contact" },
+    header: { style: "solid", ctaLabel: "Κλείστε ραντεβού", ctaLink: "/booking" },
     footer: {
       tagline: "Δικηγορικό γραφείο στη Λευκωσία από το 1995.",
       address: "Λεωφόρος Ευαγόρου 31, 3ος όροφος, Λευκωσία",
@@ -128,5 +129,56 @@ export const law: Template = {
         hours: "Δευ - Παρ: 08:00 - 17:00",
       }),
     ]),
+    page("/booking", "Ραντεβού", "Κλείστε συνάντηση με δικηγόρο online.", [
+      b("BookingWidget", { eyebrow: "Online ραντεβού", title: "Κλείστε συνάντηση", subtitle: "Διαλέξτε το είδος της συνάντησης και την ώρα που σας βολεύει. Θα λάβετε επιβεβαίωση με email." }),
+      b("Features", {
+        columns: 3,
+        style: "plain",
+        items: [
+          { icon: "shield", title: "Απόλυτη εχεμύθεια", text: "Ό,τι μας πείτε μένει μεταξύ μας." },
+          { icon: "languages", title: "Τρεις γλώσσες", text: "Ελληνικά, Αγγλικά, Ρωσικά." },
+          { icon: "laptop", title: "Και online", text: "Συνάντηση μέσω βιντεοκλήσης αν δεν μπορείτε να έρθετε." },
+        ],
+      }),
+    ]),
+    page("/fees", "Αμοιβές & διαδικασία", "Πώς δουλεύουμε και πώς χρεώνουμε.", [
+      b("Steps", { eyebrow: "Η διαδικασία", title: "Από την πρώτη επαφή στη λύση", columns: 4, steps: [{ title: "Πρώτη επαφή", text: "Δωρεάν τηλεφωνική ενημέρωση 15 λεπτών." }, { title: "Συνάντηση", text: "Μελετάμε την υπόθεση και τα έγγραφά σας." }, { title: "Πρόταση", text: "Γραπτή εκτίμηση κόστους και χρόνου." }, { title: "Υλοποίηση", text: "Σας ενημερώνουμε σε κάθε βήμα." }] }),
+      b("Pricing", {
+        eyebrow: "Αμοιβές",
+        title: "Διαφάνεια από την αρχή",
+        subtitle: "Ενδεικτικές τιμές χωρίς ΦΠΑ. Η τελική αμοιβή συμφωνείται γραπτώς πριν ξεκινήσουμε.",
+        background: "surface",
+        plans: [
+          { name: "Συμβουλευτική συνάντηση", price: "€80", period: "/ ώρα", description: "Νομική γνώμη για το θέμα σας.", features: "Μελέτη εγγράφων\nΓραπτή περίληψη", highlighted: "no", buttonLabel: "Κλείστε ραντεβού", buttonLink: "/booking" },
+          { name: "Σύσταση εταιρείας", price: "€650", period: "", description: "Ιδιωτική εταιρεία στην Κύπρο.", features: "Καταστατικό\nΕγγραφή στον Έφορο\nΠρώτα πρακτικά", highlighted: "yes", buttonLabel: "Ζητήστε προσφορά", buttonLink: "/contact" },
+          { name: "Αγοραπωλησία ακινήτου", price: "από 0,5%", period: "", description: "Της αξίας του ακινήτου.", features: "Έλεγχος τίτλου\nΣύμβαση πώλησης\nΚατάθεση στο Κτηματολόγιο", highlighted: "no", buttonLabel: "Ζητήστε προσφορά", buttonLink: "/contact" },
+        ],
+      }),
+    ]),
   ],
+  seed: {
+    booking: {
+      enabled: true,
+      services: [
+        { id: "consult", name: "Συμβουλευτική συνάντηση", duration: 60, price: "€80" },
+        { id: "phone", name: "Τηλεφωνική ενημέρωση", duration: 15, price: "Δωρεάν" },
+        { id: "online", name: "Συνάντηση μέσω βιντεοκλήσης", duration: 45, price: "€70" },
+      ],
+        hours: {
+          "0": [],
+          "1": [["09:00", "17:00"]],
+          "2": [["09:00", "17:00"]],
+          "3": [["09:00", "17:00"]],
+          "4": [["09:00", "17:00"]],
+          "5": [["09:00", "14:00"]],
+          "6": [],
+        },
+      interval: 30,
+      capacity: 2,
+      maxPeople: 1,
+      leadMinutes: 240,
+      daysAhead: 30,
+      autoConfirm: false,
+    },
+  },
 };

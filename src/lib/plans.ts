@@ -135,6 +135,10 @@ export function planByPrice(price: { id?: string; lookup_key?: string | null; me
 export const PLATFORM_FEE_PERCENT = Math.min(10, Math.max(0, Number(process.env.PLATFORM_FEE_PERCENT ?? 1) || 0));
 
 /** Feature lines shown on pricing cards (Greek source text, translated by t()). */
+/** Legal pages every site may have on top of its page allowance; kept out of the menu and linked in the footer. */
+export const LEGAL_PAGE_PATHS = ["/privacy", "/terms-of-sale"];
+export const countsTowardLimit = (path: string) => !LEGAL_PAGE_PATHS.includes(path);
+
 export const PLAN_FEATURES: Record<PlanId, string[]> = {
   basic: [
     "1 ιστοσελίδα, όλα τα templates",

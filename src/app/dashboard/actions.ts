@@ -15,7 +15,7 @@ import { customerFor, priceFor, stripe } from "@/lib/stripe";
 import * as vercel from "@/lib/vercel";
 import { isTemplateSellable } from "@/lib/platform";
 import { getTemplate } from "@/templates";
-import { isPlanId, PLANS, planFor, type Interval, type PlanId } from "@/lib/plans";
+import { countsTowardLimit, isPlanId, PLANS, planFor, type Interval, type PlanId } from "@/lib/plans";
 import { getLocale, getT } from "@/lib/i18n/server";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
@@ -91,7 +91,7 @@ export async function changePlan(siteId: string, planId: PlanId, interval?: Inte
   const wantInterval: Interval = interval ?? (site.billingInterval === "year" ? "year" : "month");
   if (plan.id === site.plan && wantInterval === site.billingInterval) return { ok: t("Είστε ήδη σε αυτό το πακέτο.") };
 
-  const pageCount = (await db.select({ id: pages.id }).from(pages).where(eq(pages.siteId, site.id))).length;
+  const pageCount = (await db.select({ path: pages.path }).from(pages).where(eq(pages.siteId, site.id))).filter((p) => countsTowardLimit(p.path)).length;
   if (pageCount > plan.maxPages) {
     return { error: t("Το πακέτο {plan} επιτρέπει έως {max} σελίδες. Διαγράψτε πρώτα {n} σελίδες.", { plan: t(plan.name), max: plan.maxPages, n: pageCount - plan.maxPages }) };
   }

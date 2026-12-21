@@ -10,7 +10,7 @@ const presetOwner = (site: { theme: unknown }) => {
   const th = normalizeTheme(site.theme as never);
   return { name: th.siteName, email: th.footer.email, address: th.footer.address, lang: th.language === "en" ? ("en" as const) : ("el" as const) };
 };
-import { planFor } from "@/lib/plans";
+import { countsTowardLimit, planFor } from "@/lib/plans";
 import { getT } from "@/lib/i18n/server";
 
 const schema = z.object({
@@ -38,15 +38,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { title, preset } = parsed.data;
 
   const plan = planFor(res.site.plan);
-  const existing = await db.select({ id: pages.id }).from(pages).where(eq(pages.siteId, res.site.id));
-  if (existing.length >= plan.maxPages) {
+  const existing = await db.select({ id: pages.id, path: pages.path }).from(pages).where(eq(pages.siteId, res.site.id));
+  const legal = preset === "privacy";
+  if (!legal && existing.filter((p) => countsTowardLimit(p.path)).length >= plan.maxPages) {
     return json(
       { error: t("Το πακέτο {plan} επιτρέπει έως {max} σελίδες. Αναβαθμίστε το πακέτο για περισσότερες.", { plan: t(plan.name), max: plan.maxPages }) },
       403,
     );
   }
 
-  let path = normalizePath(title);
+  let path = legal && !existing.some((p) => p.path === "/privacy") ? "/privacy" : normalizePath(title);
   if (path === "/") path = `/page-${randomSuffix(4)}`;
   const exists = await db.query.pages.findFirst({ where: and(eq(pages.siteId, res.site.id), eq(pages.path, path)) });
   if (exists) path = `${path}-${randomSuffix(3)}`;
@@ -54,7 +55,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const [{ value: last }] = await db.select({ value: max(pages.position) }).from(pages).where(eq(pages.siteId, res.site.id));
   const [page] = await db
     .insert(pages)
-    .values({ siteId: res.site.id, path, title, position: (last ?? 0) + 1, draft: presetContent(preset, title, presetOwner(res.site)) })
+    .values({ siteId: res.site.id, path, title, position: (last ?? 0) + 1, draft: presetContent(preset, title, presetOwner(res.site)), showInNav: !(legal && path === "/privacy") })
     .returning({ id: pages.id, path: pages.path, title: pages.title, showInNav: pages.showInNav });
   return json({ page });
 }

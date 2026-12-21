@@ -198,6 +198,20 @@ export const cafe: Template = {
         buttonLabel: "Αποστολή",
       }),
     ]),
+    page("/cakes", "Τούρτες", "Τούρτες και γλυκά κατά παραγγελία.", [
+      b("Hero", { variant: "centered", eyebrow: "Κατά παραγγελία", title: "Τούρτες για κάθε γιορτή", subtitle: "Γενέθλια, βαπτίσεις, γάμοι. Μας λέτε τι ονειρεύεστε και το φτιάχνουμε.", primaryLabel: "Παραγγείλετε", primaryLink: "#order", secondaryLabel: "", height: "normal" }),
+      b("Cards", {
+        title: "Οι αγαπημένες",
+        columns: 3,
+        items: [
+          { image: img("photo-1509440159596-0249088772ff", 900), title: "Σοκολάτα & φουντούκι", text: "Η πιο δημοφιλής μας.", price: "από €32", linkLabel: "", link: "" },
+          { image: img("photo-1495474472287-4d71bcdd2085", 900), title: "Φράουλα & σαντιγί", text: "Ελαφριά, με φρέσκα φρούτα εποχής.", price: "από €30", linkLabel: "", link: "" },
+          { image: img("photo-1501339847302-ac426a4a7cbb", 900), title: "Θεματικές τούρτες", text: "Σχέδιο της επιλογής σας.", price: "από €45", linkLabel: "", link: "" },
+        ],
+      }),
+      b("Steps", { title: "Πώς παραγγέλνετε", columns: 3, steps: [{ title: "Στείλτε μας τι θέλετε", text: "Μέγεθος, γεύση, ημερομηνία, φωτογραφία ιδέας." }, { title: "Σας στέλνουμε τιμή", text: "Μέσα στη μέρα, με όλες τις λεπτομέρειες." }, { title: "Παραλαβή ή παράδοση", text: "Από το κατάστημα ή στην πόρτα σας." }] }),
+      b("Contact", { anchor: "order", eyebrow: "", title: "Παραγγελία τούρτας", subtitle: "Τουλάχιστον 3 ημέρες πριν.", showMap: "no", extraFields: [{ label: "Ημερομηνία", type: "date", options: "", required: "yes" }, { label: "Άτομα", type: "select", options: "8-10, 12-15, 20-25, 30+", required: "yes" }] }),
+    ]),
   ],
   seed: {
     posts: [

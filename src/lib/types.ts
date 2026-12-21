@@ -87,6 +87,8 @@ export type SiteMetadata = {
   siteId?: string;
   basePath: string; // "" on a deployed site, "/preview/xyz" in previews
   pages: NavPage[];
+  /** Privacy policy and terms of sale, linked in the footer. */
+  legal?: NavPage[];
   currentPath: string;
   formEndpoint?: string; // absolute URL for contact forms
   editing?: boolean;

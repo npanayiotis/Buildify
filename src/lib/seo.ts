@@ -62,6 +62,11 @@ const BUSINESS_TYPE: Record<string, string> = {
   tutoring: "EducationalOrganization",
   portfolio: "ProfessionalService",
   business: "ProfessionalService",
+  accounting: "AccountingService",
+  insurance: "InsuranceAgency",
+  architect: "ProfessionalService",
+  consultant: "ProfessionalService",
+  itservices: "ProfessionalService",
 };
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

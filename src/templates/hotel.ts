@@ -178,5 +178,18 @@ export const hotel: Template = {
         ],
       }),
     ]),
+    page("/location", "Τοποθεσία", "Πώς θα έρθετε και τι θα κάνετε στην περιοχή.", [
+      b("Hero", { variant: "centered", eyebrow: "Η περιοχή", title: "Ανάμεσα σε βουνό και θάλασσα", subtitle: "20 λεπτά από το αεροδρόμιο, 5 λεπτά από την παραλία.", primaryLabel: "", secondaryLabel: "", height: "normal" }),
+      b("Cards", {
+        title: "Τι να κάνετε",
+        columns: 3,
+        items: [
+          { image: img("photo-1507525428034-b723cf961d3e", 900), title: "Παραλίες", text: "Γαλάζια σημαία, 5 λεπτά με το αυτοκίνητο.", price: "", linkLabel: "", link: "" },
+          { image: img("photo-1506905925346-21bda4d32df4", 900), title: "Πεζοπορία", text: "Μονοπάτια στο βουνό με θέα στη θάλασσα.", price: "", linkLabel: "", link: "" },
+          { image: img("photo-1469474968028-56623f02e42e", 900), title: "Χωριά & κρασί", text: "Οινοποιεία και παραδοσιακές ταβέρνες.", price: "", linkLabel: "", link: "" },
+        ],
+      }),
+      b("Contact", { eyebrow: "Πώς θα έρθετε", title: "Βρείτε μας", subtitle: "Δωρεάν μεταφορά από το αεροδρόμιο για διαμονή 5+ νυχτών.", showForm: "no", showMap: "yes" }),
+    ]),
   ],
 };

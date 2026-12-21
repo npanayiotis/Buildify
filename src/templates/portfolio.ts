@@ -150,5 +150,18 @@ export const portfolio: Template = {
         showMap: "no",
       }),
     ]),
+    page("/pricing", "Πακέτα", "Πακέτα φωτογράφισης και τιμές.", [
+      b("Pricing", {
+        eyebrow: "Πακέτα",
+        title: "Φωτογράφιση για κάθε περίσταση",
+        subtitle: "Όλα τα πακέτα περιλαμβάνουν επεξεργασία και online γκαλερί.",
+        plans: [
+          { name: "Πορτρέτο", price: "€180", period: "", description: "1 ώρα, εξωτερικός χώρος ή studio.", features: "30 επεξεργασμένες φωτογραφίες\nΠαράδοση σε 7 ημέρες", highlighted: "no", buttonLabel: "Κλείστε", buttonLink: "/contact" },
+          { name: "Γάμος", price: "€1.200", period: "", description: "Όλη η μέρα, από την προετοιμασία μέχρι το πάρτι.", features: "500+ φωτογραφίες\nΆλμπουμ 30x30\nΔεύτερος φωτογράφος", highlighted: "yes", buttonLabel: "Κλείστε", buttonLink: "/contact" },
+          { name: "Επιχειρήσεις", price: "από €350", period: "", description: "Προϊόντα, χώροι, ομάδα.", features: "Άδεια εμπορικής χρήσης\nΠαράδοση σε 5 ημέρες", highlighted: "no", buttonLabel: "Ζητήστε προσφορά", buttonLink: "/contact" },
+        ],
+      }),
+      b("FAQ", { title: "Συχνές ερωτήσεις", background: "surface", items: [{ question: "Πόσο νωρίς να κλείσω για γάμο;", answer: "Ιδανικά 6 έως 12 μήνες πριν." }, { question: "Ταξιδεύετε;", answer: "Ναι, σε όλη την Κύπρο και στο εξωτερικό." }] }),
+    ]),
   ],
 };

@@ -43,6 +43,7 @@ export function meta(puck?: PuckContext): SiteMetadata {
   return {
     basePath: m.basePath ?? "",
     pages: m.pages ?? [],
+    legal: m.legal,
     currentPath: m.currentPath ?? "/",
     siteId: m.siteId,
     formEndpoint: m.formEndpoint,

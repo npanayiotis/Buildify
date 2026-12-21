@@ -1,4 +1,9 @@
+import { accounting } from "./accounting";
+import { architect } from "./architect";
 import { business } from "./business";
+import { consultant } from "./consultant";
+import { insurance } from "./insurance";
+import { itservices } from "./itservices";
 import { cafe } from "./cafe";
 import { construction } from "./construction";
 import { hotel } from "./hotel";
@@ -11,9 +16,10 @@ import { law } from "./law";
 import { medical } from "./medical";
 import { portfolio } from "./portfolio";
 import { restaurant } from "./restaurant";
+import { withLegalPages } from "./legal-pages";
 import type { Template } from "./types";
 
-export const TEMPLATES: Template[] = [
+const ALL: Template[] = [
   restaurant,
   cafe,
   shop,
@@ -26,8 +32,16 @@ export const TEMPLATES: Template[] = [
   gym,
   medical,
   law,
+  accounting,
+  insurance,
+  architect,
+  consultant,
+  itservices,
   tutoring,
 ];
+
+/** All templates, each with its privacy page (and terms of sale for shops). */
+export const TEMPLATES: Template[] = ALL.map(withLegalPages);
 
 export function getTemplate(id: string) {
   return TEMPLATES.find((t) => t.id === id);

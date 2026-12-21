@@ -219,6 +219,44 @@ export const restaurant: Template = {
         buttonLabel: "Αποστολή αιτήματος",
       }),
     ]),
+    page("/gallery", "Φωτογραφίες", "Ο χώρος, τα πιάτα και οι στιγμές μας.", [
+      b("Gallery", {
+        eyebrow: "Φωτογραφίες",
+        title: "Μια ματιά στην ταβέρνα",
+        columns: 3,
+        aspect: "square",
+        images: [
+          { url: img("photo-1414235077428-338989a2e8c0", 900), caption: "Η αυλή μας" },
+          { url: img("photo-1504674900247-0877df9cc836", 900), caption: "Ψητά στα κάρβουνα" },
+          { url: img("photo-1555396273-367ea4eb4db5", 900), caption: "Το εσωτερικό" },
+          { url: img("photo-1540189549336-e6e99c3679fe", 900), caption: "Φρέσκες σαλάτες" },
+          { url: img("photo-1517248135467-4c7edcad34c4", 900), caption: "Βραδιές με φίλους" },
+          { url: img("photo-1559339352-11d035aa65de", 900), caption: "Το τραπέζι σας περιμένει" },
+        ],
+      }),
+    ]),
+    page("/events", "Εκδηλώσεις", "Ιδιωτικές εκδηλώσεις και catering.", [
+      b("Hero", { variant: "centered", eyebrow: "Εκδηλώσεις & catering", title: "Γιορτάστε μαζί μας", subtitle: "Βαπτίσεις, γενέθλια, εταιρικά τραπέζια έως 120 άτομα.", primaryLabel: "Ζητήστε προσφορά", primaryLink: "#offer", secondaryLabel: "", height: "normal" }),
+      b("Cards", {
+        title: "Μενού εκδηλώσεων",
+        columns: 3,
+        items: [
+          { image: img("photo-1504674900247-0877df9cc836", 900), title: "Παραδοσιακό μεζέ", text: "15 πιάτα, κρασί και αναψυκτικά.", price: "€28 / άτομο", linkLabel: "", link: "" },
+          { image: img("photo-1540189549336-e6e99c3679fe", 900), title: "Μπουφές", text: "Ορεκτικά, κυρίως, γλυκό, για όρθιες εκδηλώσεις.", price: "€22 / άτομο", linkLabel: "", link: "" },
+          { image: img("photo-1414235077428-338989a2e8c0", 900), title: "Catering", text: "Μαγειρεύουμε εμείς, απολαμβάνετε στον χώρο σας.", price: "από €18 / άτομο", linkLabel: "", link: "" },
+        ],
+      }),
+      b("FAQ", {
+        title: "Καλό να ξέρετε",
+        background: "surface",
+        items: [
+          { question: "Πόσο νωρίτερα πρέπει να κλείσω;", answer: "Για Σαββατοκύριακα, τουλάχιστον 3 εβδομάδες πριν." },
+          { question: "Χρειάζεται προκαταβολή;", answer: "Ναι, 30% για να κρατήσουμε την ημερομηνία." },
+          { question: "Έχετε επιλογές για χορτοφάγους;", answer: "Φυσικά, προσαρμόζουμε κάθε μενού." },
+        ],
+      }),
+      b("Contact", { anchor: "offer", eyebrow: "", title: "Ζητήστε προσφορά", subtitle: "Πείτε μας ημερομηνία και αριθμό ατόμων και σας απαντάμε μέσα στη μέρα.", showMap: "no", extraFields: [{ label: "Ημερομηνία", type: "date", options: "", required: "yes" }, { label: "Άτομα", type: "number", options: "", required: "yes" }] }),
+    ]),
   ],
   seed: {
     booking: {

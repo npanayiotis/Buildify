@@ -175,6 +175,35 @@ export const salon: Template = {
         buttonLabel: "Αποστολή",
       }),
     ]),
+    page("/team", "Η ομάδα", "Οι stylists και οι αισθητικοί μας.", [
+      b("Team", {
+        eyebrow: "Η ομάδα",
+        title: "Τα χέρια πίσω από κάθε look",
+        columns: 3,
+        members: [
+          { photo: img("photo-1494790108377-be9c29b29330", 700), name: "Ελένη Γεωργίου", role: "Ιδρύτρια, hair stylist", bio: "15 χρόνια εμπειρίας, ειδίκευση στο χρώμα." },
+          { photo: img("photo-1534528741775-53994a69daeb", 700), name: "Σοφία Ανδρέου", role: "Colorist", bio: "Balayage και φυσικές αποχρώσεις." },
+          { photo: img("photo-1500648767791-00dcc994a43e", 700), name: "Μάριος Κώστα", role: "Barber", bio: "Κλασικά και μοντέρνα ανδρικά κουρέματα." },
+        ],
+      }),
+      b("CTA", { title: "Κλείστε με τον αγαπημένο σας stylist", text: "Διαλέξτε υπηρεσία και ώρα online.", buttonLabel: "Κράτηση", buttonLink: "/booking", background: "brand" }),
+    ]),
+    page("/gallery", "Δουλειές μας", "Πριν και μετά, χρώματα και χτενίσματα.", [
+      b("Gallery", {
+        eyebrow: "Δουλειές μας",
+        title: "Έμπνευση για την επόμενη επίσκεψη",
+        columns: 3,
+        aspect: "portrait",
+        images: [
+          { url: img("photo-1560066984-138dadb4c035", 800), caption: "Χρώμα & χτένισμα" },
+          { url: img("photo-1522337360788-8b13dee7a37e", 800), caption: "Balayage" },
+          { url: img("photo-1534528741775-53994a69daeb", 800), caption: "Νυφικό χτένισμα" },
+          { url: img("photo-1494790108377-be9c29b29330", 800), caption: "Φυσικό look" },
+          { url: img("photo-1487412947147-5cebf100ffc2", 800), caption: "Μακιγιάζ" },
+          { url: img("photo-1544005313-94ddf0286df2", 800), caption: "Κούρεμα bob" },
+        ],
+      }),
+    ]),
   ],
   seed: {
     booking: {

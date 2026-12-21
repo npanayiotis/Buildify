@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { blogPosts, db, products as productsTable, type BlogPost, type Page, type Site } from "@/lib/db";
 import { normalizeBooking } from "@/lib/booking";
 import { env } from "@/lib/env";
-import { planFor } from "@/lib/plans";
+import { LEGAL_PAGE_PATHS, planFor } from "@/lib/plans";
 import { renderPageHtml } from "@/lib/render";
 import { normalizeShop, shippingRates } from "@/lib/shop";
 import { listPages, navFrom, siteExtras } from "@/lib/sites";
@@ -117,6 +117,10 @@ function nav(ctx: SiteContext, alt: boolean): NavPage[] {
   return navFrom(ctx.pages.map((p) => ({ ...p, title: titleOf(p, alt) })));
 }
 
+function legalNav(ctx: SiteContext, alt: boolean): NavPage[] {
+  return ctx.pages.filter((p) => LEGAL_PAGE_PATHS.includes(p.path)).map((p) => ({ path: p.path, title: titleOf(p, alt) }));
+}
+
 function postSummaries(ctx: SiteContext, lang: Lang): PostSummary[] {
   return ctx.posts
     .filter((p) => p.lang === lang)
@@ -218,7 +222,7 @@ export async function renderSitePath(ctx: SiteContext, path: string, opts: Rende
     cssHref: opts.cssHref,
     banner: opts.banner,
     lang,
-    extra,
+    extra: { ...extra, legal: legalNav(ctx, alt) },
     ...siteExtras(ctx.site, published),
   };
 

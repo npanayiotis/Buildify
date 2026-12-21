@@ -4,7 +4,7 @@ import type { BookingSettings } from "@/lib/db/schema";
 import type { PlanId } from "@/lib/plans";
 import type { SiteTheme } from "@/lib/types";
 
-export type TemplatePage = { path: string; title: string; description?: string; data: Data };
+export type TemplatePage = { path: string; title: string; description?: string; data: Data; showInNav?: boolean };
 
 /** Sample content created with the site, so blog, shop and booking templates work right away. */
 export type TemplateSeed = {
