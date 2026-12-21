@@ -46,6 +46,17 @@ function ReplyLinks({ email, phone, subject, labels }: { email: string | null; p
   );
 }
 
+/** The records to add at the domain provider: the main domain plus its www / non-www pair. */
+function dnsRows(domain: string) {
+  const apex = domain.replace(/^www\./, "");
+  const twoPart = apex.split(".").length === 2 || /\.(com|co|org|net|gov|ac|ltd)\.[a-z]{2}$/.test(apex);
+  if (!twoPart) return [{ type: "CNAME", name: domain.split(".")[0], value: "cname.vercel-dns.com" }];
+  return [
+    { type: "A", name: "@", value: "76.76.21.21" },
+    { type: "CNAME", name: "www", value: "cname.vercel-dns.com" },
+  ];
+}
+
 function Section({ icon: Icon, title, children, id }: { icon: typeof Globe; title: string; children: React.ReactNode; id?: string }) {
   return (
     <Card className="p-6">
@@ -90,7 +101,6 @@ export default async function SitePage({
   const unpublishedChanges =
     JSON.stringify(site.theme) !== JSON.stringify(site.publishedTheme) ||
     pageList.some((p) => JSON.stringify(p.draft) !== JSON.stringify(p.published));
-  const isApex = site.customDomain ? site.customDomain.split(".").length === 2 : false;
   const unread = submissions.filter((s) => !s.read).length;
   const needsCheckout = !canPublish(site);
 
@@ -279,11 +289,13 @@ export default async function SitePage({
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
-                          <td className="py-1">{isApex ? "A" : "CNAME"}</td>
-                          <td className="py-1">{isApex ? "@" : site.customDomain.split(".")[0]}</td>
-                          <td className="py-1">{isApex ? "76.76.21.21" : "cname.vercel-dns.com"}</td>
-                        </tr>
+                        {dnsRows(site.customDomain).map((r) => (
+                          <tr key={r.name}>
+                            <td className="py-1">{r.type}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1">{r.value}</td>
+                          </tr>
+                        ))}
                         {dns?.verification?.map((v) => (
                           <tr key={v.value}>
                             <td className="py-1">{v.type}</td>

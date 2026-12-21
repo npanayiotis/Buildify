@@ -875,4 +875,8 @@ export const EN: Record<string, string> = {
   "Κουπόνια, δικά σας μεταφορικά και αποδείξεις με ΦΠΑ": "Coupons, your own shipping rates and VAT receipts",
   "Επιστροφές χρημάτων από τον πίνακα": "Refunds from your dashboard",
   "Ιδιοκτήτης": "Owner",
+  "Γράψτε ένα domain που σας ανήκει, π.χ. www.epixeirisi.com.": "Enter a domain you own, e.g. www.mybusiness.com.",
+  "Αυτό το domain χρησιμοποιείται ήδη από άλλη σελίδα.": "This domain is already used by another site.",
+  "Το {domain} δεν είναι κατοχυρωμένο ακόμα. Αγοράστε το πρώτα από έναν πάροχο domain (π.χ. Papaki, GoDaddy ή, για .com.cy, έναν πάροχο στην Κύπρο) και μετά συνδέστε το εδώ.": "{domain} isn't registered yet. Buy it first from a domain provider (e.g. Namecheap, GoDaddy or, for .com.cy, a Cyprus provider) and then connect it here.",
+  "Αυτό το domain είναι ήδη συνδεδεμένο σε άλλη υπηρεσία. Αφαιρέστε το από εκεί ή επιβεβαιώστε ότι σας ανήκει με την εγγραφή TXT που θα σας δείξουμε.": "This domain is already connected to another service. Remove it there, or prove it's yours with the TXT record we'll show you.",
 };

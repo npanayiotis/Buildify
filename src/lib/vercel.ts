@@ -75,11 +75,17 @@ export async function deleteProject(idOrName: string) {
   }
 }
 
-export async function addDomain(projectId: string, domain: string) {
+/** Adds a domain to a project. With `redirectTo`, visitors of this domain are sent to the main one (www <-> non-www). */
+export async function addDomain(projectId: string, domain: string, redirectTo?: string) {
   return api<{ name: string; verified: boolean }>(`/v10/projects/${projectId}/domains`, {
     method: "POST",
-    body: JSON.stringify({ name: domain }),
+    body: JSON.stringify(redirectTo ? { name: domain, redirect: redirectTo, redirectStatusCode: 308 } : { name: domain }),
   });
+}
+
+/** Whether a domain is still free to register (throws for endings Vercel doesn't sell, e.g. some country domains). */
+export async function registrarAvailability(domain: string) {
+  return api<{ available: boolean }>(`/v1/registrar/domains/${encodeURIComponent(domain)}/availability`);
 }
 
 export async function removeDomain(projectId: string, domain: string) {

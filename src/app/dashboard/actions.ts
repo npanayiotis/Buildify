@@ -1,13 +1,15 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { db, formSubmissions, pages, sites } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
-import { canPublish, publishSite } from "@/lib/publish";
+import { canPublish, publishSite, republishIfLive } from "@/lib/publish";
+import { domainRegistered, pairOf, registrable } from "@/lib/domains";
 import { createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, stripe } from "@/lib/stripe";
 import * as vercel from "@/lib/vercel";
@@ -164,15 +166,31 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
   if (!vercelEnabled()) return { error: t("Τα δικά σας domains χρειάζονται ρύθμιση Vercel στον server.") };
   if (!site.vercelProjectId) return { error: t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε domain.") };
   const domain = parsed.data;
-  const taken = await db.query.sites.findFirst({ where: eq(sites.customDomain, domain), columns: { id: true } });
-  if (taken && taken.id !== site.id) return { error: t("Αυτό το domain χρησιμοποιείται ήδη.") };
+  if (/(^|\.)(vercel\.app|monderna\.[a-z]+)$/.test(domain)) return { error: t("Γράψτε ένα domain που σας ανήκει, π.χ. www.epixeirisi.com.") };
+  const pair = pairOf(domain);
+  const taken = await db.query.sites.findFirst({ where: inArray(sites.customDomain, [domain, ...(pair ? [pair] : [])]), columns: { id: true } });
+  if (taken && taken.id !== site.id) return { error: t("Αυτό το domain χρησιμοποιείται ήδη από άλλη σελίδα.") };
+  // The domain must exist (be bought) before it can point to the site.
+  if ((await domainRegistered(domain)) === "missing") {
+    return { error: t("Το {domain} δεν είναι κατοχυρωμένο ακόμα. Αγοράστε το πρώτα από έναν πάροχο domain (π.χ. Papaki, GoDaddy ή, για .com.cy, έναν πάροχο στην Κύπρο) και μετά συνδέστε το εδώ.", { domain: registrable(domain) }) };
+  }
   try {
-    if (site.customDomain && site.customDomain !== domain) await vercel.removeDomain(site.vercelProjectId, site.customDomain);
+    if (site.customDomain && site.customDomain !== domain) {
+      await vercel.removeDomain(site.vercelProjectId, site.customDomain);
+      const oldPair = pairOf(site.customDomain);
+      if (oldPair) await vercel.removeDomain(site.vercelProjectId, oldPair);
+    }
     await vercel.addDomain(site.vercelProjectId, domain);
+    // epixeirisi.com and www.epixeirisi.com both work: the second one redirects to the first.
+    if (pair) await vercel.addDomain(site.vercelProjectId, pair, domain).catch((e) => console.error("pair domain failed", e));
   } catch (e) {
-    return { error: e instanceof Error ? e.message : t("Δεν ήταν δυνατή η σύνδεση του domain.") };
+    const msg = e instanceof Error ? e.message : "";
+    if (/already in use|owned by another/i.test(msg)) return { error: t("Αυτό το domain είναι ήδη συνδεδεμένο σε άλλη υπηρεσία. Αφαιρέστε το από εκεί ή επιβεβαιώστε ότι σας ανήκει με την εγγραφή TXT που θα σας δείξουμε.") };
+    return { error: msg || t("Δεν ήταν δυνατή η σύνδεση του domain.") };
   }
   await db.update(sites).set({ customDomain: domain, liveUrl: `https://${domain}` }).where(eq(sites.id, site.id));
+  // Links, sitemap and Google tags must use the new address.
+  after(() => republishIfLive(site.id));
   revalidatePath(`/dashboard/sites/${siteId}`);
   return { ok: t("Το domain προστέθηκε. Ρυθμίστε τα DNS όπως φαίνεται παρακάτω.") };
 }
@@ -181,7 +199,11 @@ export async function disconnectDomain(siteId: string) {
   const t = await getT();
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId, "owner");
-  if (site.customDomain && site.vercelProjectId) await vercel.removeDomain(site.vercelProjectId, site.customDomain);
+  if (site.customDomain && site.vercelProjectId) {
+    await vercel.removeDomain(site.vercelProjectId, site.customDomain);
+    const pair = pairOf(site.customDomain);
+    if (pair) await vercel.removeDomain(site.vercelProjectId, pair);
+  }
   await db
     .update(sites)
     .set({ customDomain: null, liveUrl: site.vercelProjectId ? `https://${vercel.projectNameFor(site.slug)}.vercel.app` : site.liveUrl })
