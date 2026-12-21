@@ -11,7 +11,7 @@ const field = "w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-
 /** One form for: "build it for me", several sites, or a question. */
 export function ContactForm({ topic, templates, plans }: { topic: string; templates: { id: string; name: string }[]; plans: { id: string; name: string }[] }) {
   const t = useT();
-  const [kind, setKind] = useState(["setup", "multisite", "contact"].includes(topic) ? topic : "setup");
+  const [kind, setKind] = useState(["setup", "multisite", "contact", "report"].includes(topic) ? topic : "setup");
   const [state, action, pending] = useActionState(submitLead, undefined);
   if (state?.ok)
     return (
@@ -29,6 +29,7 @@ export function ContactForm({ topic, templates, plans }: { topic: string; templa
     { id: "setup", label: t("Φτιάξτε τη σελίδα για μένα") },
     { id: "multisite", label: t("Χρειάζομαι πολλές σελίδες") },
     { id: "contact", label: t("Έχω μια ερώτηση") },
+    { id: "report", label: t("Αναφορά παράνομου περιεχομένου") },
   ];
   return (
     <form action={action} className="space-y-5 rounded-2xl border border-white/12 bg-white/[0.05] p-6 md:p-8">
@@ -85,7 +86,7 @@ export function ContactForm({ topic, templates, plans }: { topic: string; templa
         ) : null}
       </div>
       <label className="block text-sm font-medium text-white/80">
-        {kind === "setup" ? t("Πείτε μας λίγα για την επιχείρησή σας (προαιρετικό)") : kind === "multisite" ? t("Πόσες σελίδες χρειάζεστε και για τι;") : t("Μήνυμα")}
+        {kind === "setup" ? t("Πείτε μας λίγα για την επιχείρησή σας (προαιρετικό)") : kind === "multisite" ? t("Πόσες σελίδες χρειάζεστε και για τι;") : kind === "report" ? t("Η διεύθυνση (URL) της σελίδας, τι ακριβώς είναι παράνομο και γιατί. Με την αποστολή δηλώνετε ότι οι πληροφορίες είναι ακριβείς και καλόπιστες.") : t("Μήνυμα")}
         <textarea name="message" rows={4} required={kind !== "setup"} className={`mt-1.5 ${field}`} />
       </label>
       <div className="flex flex-wrap items-center gap-4">

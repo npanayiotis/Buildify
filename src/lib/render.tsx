@@ -90,20 +90,42 @@ document.querySelectorAll("[data-bf-gallery]").forEach(function(g){
 `;
 }
 
-function analyticsTags(a: RenderInput["analytics"]) {
+/**
+ * Google Analytics and Meta Pixel load only after the visitor accepts cookies (GDPR / ePrivacy).
+ * "Reject" is as prominent as "Accept", the choice is remembered in localStorage, and a "Cookies"
+ * link in the footer lets the visitor change it at any time. Nothing is shown when neither tool is set.
+ */
+function analyticsTags(a: RenderInput["analytics"], lang: string) {
   if (!a) return "";
-  const out: string[] = [];
-  if (a.gaId && /^G-[A-Z0-9]+$/.test(a.gaId)) {
-    out.push(
-      `<script async src="https://www.googletagmanager.com/gtag/js?id=${a.gaId}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${a.gaId}");</script>`,
-    );
-  }
-  if (a.metaPixelId && /^\d+$/.test(a.metaPixelId)) {
-    out.push(
-      `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","${a.metaPixelId}");fbq("track","PageView");</script>`,
-    );
-  }
-  return out.join("\n");
+  const ga = a.gaId && /^G-[A-Z0-9]+$/.test(a.gaId) ? a.gaId : "";
+  const px = a.metaPixelId && /^\d+$/.test(a.metaPixelId) ? a.metaPixelId : "";
+  if (!ga && !px) return "";
+  const en = lang === "en";
+  const tools = [ga && "Google Analytics", px && "Meta Pixel"].filter(Boolean).join(en ? " and " : " και ");
+  const text = {
+    msg: en
+      ? `We would like to use cookies for statistics and advertising (${tools}). They load only if you accept.`
+      : `Θα θέλαμε να χρησιμοποιήσουμε cookies για στατιστικά και διαφήμιση (${tools}). Φορτώνουν μόνο αν συμφωνήσετε.`,
+    yes: en ? "Accept" : "Αποδοχή",
+    no: en ? "Reject" : "Απόρριψη",
+    label: en ? "Cookie consent" : "Συγκατάθεση για cookies",
+    link: "Cookies",
+  };
+  const cfg = JSON.stringify({ ga, px, t: text }).replace(/</g, "\\u003c");
+  return `<script>(function(){var C=${cfg},K="mn-consent";
+function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+function put(v){try{localStorage.setItem(K,v)}catch(e){}}
+function load(){if(window.__mnLoaded)return;window.__mnLoaded=1;
+if(C.ga){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+C.ga;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",C.ga);}
+if(C.px){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init",C.px);fbq("track","PageView");}}
+function btn(label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="flex:1;min-width:8rem;padding:.7rem 1rem;border-radius:var(--bf-radius,10px);border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer";b.onclick=fn;return b;}
+function banner(){if(document.getElementById("mn-cc"))return;var d=document.createElement("div");d.id="mn-cc";d.setAttribute("role","dialog");d.setAttribute("aria-label",C.t.label);
+d.style.cssText="position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;max-width:34rem;margin:0 auto;padding:1rem 1.1rem;border-radius:14px;background:var(--bf-bg,#fff);color:var(--bf-text,#18181b);border:1px solid var(--bf-line,#e4e4e7);box-shadow:0 18px 50px -12px rgba(0,0,0,.35);font:15px/1.5 var(--bf-body,system-ui,sans-serif)";
+var p=document.createElement("p");p.textContent=C.t.msg;p.style.margin="0 0 .8rem";d.appendChild(p);var r=document.createElement("div");r.style.cssText="display:flex;gap:.6rem;flex-wrap:wrap";
+r.appendChild(btn(C.t.no,function(){var had=get()==="yes";put("no");d.remove();if(had)location.reload();}));r.appendChild(btn(C.t.yes,function(){put("yes");d.remove();load();}));d.appendChild(r);document.body.appendChild(d);}
+function link(){var f=document.querySelector("footer");if(!f||document.getElementById("mn-cc-link"))return;var b=document.createElement("button");b.id="mn-cc-link";b.type="button";b.textContent=C.t.link;b.style.cssText="display:block;margin:0 auto 1rem;background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem";b.onclick=banner;f.appendChild(b);}
+function init(){var v=get();if(v==="yes")load();else if(v!=="no")banner();link();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>`;
 }
 
 export async function renderPageHtml(input: RenderInput) {
@@ -162,7 +184,7 @@ export async function renderPageHtml(input: RenderInput) {
 ${input.theme.logoUrl ? `<link rel="icon" href="${escapeHtml(input.theme.logoUrl)}">` : ""}
 ${css}
 ${seoHead(input.seo, title, description)}
-${analyticsTags(input.analytics)}
+${analyticsTags(input.analytics, pageLang)}
 ${hreflang}
 <style>html{scroll-behavior:smooth}body{margin:0}</style>
 </head>

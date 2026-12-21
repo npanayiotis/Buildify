@@ -52,6 +52,8 @@ export const getUser = cache(async (): Promise<Omit<User, "passwordHash"> | null
       email: users.email,
       name: users.name,
       stripeCustomerId: users.stripeCustomerId,
+      termsAcceptedAt: users.termsAcceptedAt,
+      termsVersion: users.termsVersion,
       createdAt: users.createdAt,
     })
     .from(sessions)

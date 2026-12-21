@@ -7,6 +7,7 @@ import { createSession, destroySession, hashPassword, verifyPassword } from "@/l
 import { db, users } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { loginBlocked, recordFailedLogin } from "@/lib/login-guard";
+import { LEGAL_VERSION } from "@/lib/legal/docs";
 
 export type AuthState = { error?: string } | undefined;
 
@@ -26,11 +27,12 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = signupSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: t(parsed.error.issues[0]?.message ?? "Μη έγκυρα δεδομένα.") };
   const { name, email, password } = parsed.data;
+  if (form.get("terms") !== "on") return { error: t("Για να συνεχίσετε, αποδεχτείτε τους Όρους χρήσης και την Πολιτική απορρήτου.") };
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, email), columns: { id: true } });
   if (existing) return { error: t("Υπάρχει ήδη λογαριασμός με αυτό το email.") };
 
-  const [user] = await db.insert(users).values({ name, email, passwordHash: await hashPassword(password) }).returning();
+  const [user] = await db.insert(users).values({ name, email, passwordHash: await hashPassword(password), termsAcceptedAt: new Date(), termsVersion: LEGAL_VERSION }).returning();
   await createSession(user.id);
   redirect(safeNext(form.get("next")));
 }

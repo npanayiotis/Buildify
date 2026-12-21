@@ -5,7 +5,7 @@ import { planFor } from "@/lib/plans";
 import { getTemplate } from "@/templates";
 import { LeadControls } from "./controls";
 
-const KIND: Record<string, string> = { setup: "Σελίδα από εκπρόσωπο", multisite: "Πολλές σελίδες", contact: "Ερώτηση" };
+const KIND: Record<string, string> = { setup: "Σελίδα από εκπρόσωπο", multisite: "Πολλές σελίδες", contact: "Ερώτηση", report: "Αναφορά περιεχομένου (DSA)" };
 
 /** Requests from the "With a representative" card and the contact page. */
 export default async function AdminLeads() {

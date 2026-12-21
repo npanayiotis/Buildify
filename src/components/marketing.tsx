@@ -106,10 +106,20 @@ export async function MarketingFooter() {
         { href: "/brand", label: t("Το brand μας") },
       ],
     },
+    {
+      title: t("Νομικά"),
+      links: [
+        { href: "/legal/terms", label: t("Όροι χρήσης") },
+        { href: "/legal/privacy", label: t("Πολιτική απορρήτου") },
+        { href: "/legal/cookies", label: t("Πολιτική cookies") },
+        { href: "/legal/dpa", label: t("Σύμβαση επεξεργασίας δεδομένων") },
+        { href: "/legal/acceptable-use", label: t("Αναφορά περιεχομένου") },
+      ],
+    },
   ];
   return (
     <footer className="relative border-t border-white/10 bg-black/10">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">

@@ -57,6 +57,22 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
                 autoComplete={isSignup ? "new-password" : "current-password"}
               />
             </div>
+            {isSignup ? (
+              <label className="flex items-start gap-2.5 text-sm leading-relaxed text-white/75">
+                <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 shrink-0 accent-purple-500" />
+                <span>
+                  {t("Αποδέχομαι τους")}{" "}
+                  <Link href="/legal/terms" target="_blank" className="font-semibold text-purple-300 underline underline-offset-2">
+                    {t("Όρους χρήσης")}
+                  </Link>{" "}
+                  {t("και έχω διαβάσει την")}{" "}
+                  <Link href="/legal/privacy" target="_blank" className="font-semibold text-purple-300 underline underline-offset-2">
+                    {t("Πολιτική απορρήτου")}
+                  </Link>
+                  .
+                </span>
+              </label>
+            ) : null}
             {state?.error ? <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{state.error}</p> : null}
             <Button type="submit" disabled={pending} className="w-full py-3">
               {pending ? t("Παρακαλώ περιμένετε...") : isSignup ? t("Δημιουργία λογαριασμού") : t("Σύνδεση")}

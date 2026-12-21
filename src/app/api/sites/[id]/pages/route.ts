@@ -4,6 +4,12 @@ import { json, ownedSiteOrError } from "@/lib/api";
 import { db, pages } from "@/lib/db";
 import { normalizePath, randomSuffix } from "@/lib/utils";
 import { presetContent } from "@/templates/presets";
+import { normalizeTheme } from "@/lib/theme";
+
+const presetOwner = (site: { theme: unknown }) => {
+  const th = normalizeTheme(site.theme as never);
+  return { name: th.siteName, email: th.footer.email, address: th.footer.address, lang: th.language === "en" ? ("en" as const) : ("el" as const) };
+};
 import { planFor } from "@/lib/plans";
 import { getT } from "@/lib/i18n/server";
 
@@ -48,7 +54,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const [{ value: last }] = await db.select({ value: max(pages.position) }).from(pages).where(eq(pages.siteId, res.site.id));
   const [page] = await db
     .insert(pages)
-    .values({ siteId: res.site.id, path, title, position: (last ?? 0) + 1, draft: presetContent(preset, title) })
+    .values({ siteId: res.site.id, path, title, position: (last ?? 0) + 1, draft: presetContent(preset, title, presetOwner(res.site)) })
     .returning({ id: pages.id, path: pages.path, title: pages.title, showInNav: pages.showInNav });
   return json({ page });
 }

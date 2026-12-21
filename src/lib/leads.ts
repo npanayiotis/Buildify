@@ -16,7 +16,7 @@ import { getTemplate } from "@/templates";
 export type LeadState = { error?: string; ok?: boolean } | undefined;
 
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
-const KINDS = ["setup", "contact", "multisite"] as const;
+const KINDS = ["setup", "contact", "multisite", "report"] as const;
 const inbox = () => (env.adminEmails.length ? env.adminEmails : env.supportEmail ? [env.supportEmail] : []);
 
 /**
@@ -57,7 +57,7 @@ export async function submitLead(_prev: LeadState, form: FormData): Promise<Lead
     })
     .returning();
 
-  const label = ({ setup: "Σελίδα από εκπρόσωπο", contact: "Επικοινωνία", multisite: "Πολλές σελίδες" } as Record<string, string>)[kind] ?? "Επικοινωνία";
+  const label = ({ setup: "Σελίδα από εκπρόσωπο", contact: "Επικοινωνία", multisite: "Πολλές σελίδες", report: "Αναφορά περιεχομένου (DSA)" } as Record<string, string>)[kind] ?? "Επικοινωνία";
   after(async () => {
     const lines = [
       ["Όνομα", name],

@@ -1,0 +1,505 @@
+/**
+ * The platform's legal documents, in Greek and English.
+ * Tokens in braces are filled in at render time from src/lib/legal/company.ts:
+ * {brand} {company} {address} {reg} {vat} {email} {app} {fee} {date}.
+ * A line starting with "- " is a bullet. **bold** works inside lines.
+ * When the wording changes in a way users must accept again, bump LEGAL_VERSION.
+ */
+
+export const LEGAL_VERSION = "2026-12-21";
+
+type L = { el: string; en: string };
+export type LegalSection = { h: L; el: string[]; en: string[] };
+export type LegalDoc = { slug: string; title: L; summary: L; sections: LegalSection[] };
+
+const terms: LegalDoc = {
+  slug: "terms",
+  title: { el: "Όροι χρήσης", en: "Terms of service" },
+  summary: {
+    el: "Οι κανόνες για τη χρήση της {brand}: συνδρομές, πληρωμές, το περιεχόμενό σας και οι υποχρεώσεις και των δύο μας.",
+    en: "The rules for using {brand}: subscriptions, payments, your content and what each of us is responsible for.",
+  },
+  sections: [
+    {
+      h: { el: "1. Ποιοι είμαστε", en: "1. Who we are" },
+      el: [
+        "Η {brand} είναι υπηρεσία της εταιρείας **{company}**, {address}, αρ. εγγραφής {reg}, ΑΦΜ/ΦΠΑ {vat} («εμείς»). Επικοινωνία: {email}.",
+        "Οι όροι αυτοί ισχύουν για κάθε χρήση της πλατφόρμας {app} και των sites που φτιάχνονται με αυτήν. Με τη δημιουργία λογαριασμού τους αποδέχεστε.",
+      ],
+      en: [
+        "{brand} is a service of **{company}**, {address}, registration no. {reg}, VAT no. {vat} (\"we\"). Contact: {email}.",
+        "These terms apply to any use of the {app} platform and the websites made with it. By creating an account you accept them.",
+      ],
+    },
+    {
+      h: { el: "2. Η υπηρεσία", en: "2. The service" },
+      el: [
+        "Σας παρέχουμε έτοιμα templates, εργαλεία επεξεργασίας και φιλοξενία για να έχετε τη δική σας ιστοσελίδα, με κρατήσεις και e-shop ανάλογα με το πακέτο.",
+        "Ουσιαστικά «νοικιάζετε» ένα έτοιμο site με μηνιαία ή ετήσια συνδρομή. Εσείς το διαχειρίζεστε πλήρως: το περιεχόμενο, οι πελάτες, οι πωλήσεις και τα έσοδα είναι δικά σας.",
+        "Πρέπει να είστε τουλάχιστον 18 ετών και να μας δίνετε αληθινά στοιχεία. Είστε υπεύθυνοι για την ασφάλεια του κωδικού σας και για ό,τι γίνεται από τον λογαριασμό σας, και από τα μέλη της ομάδας σας.",
+      ],
+      en: [
+        "We provide ready-made templates, editing tools and hosting so you can have your own website, with bookings and an online shop depending on your plan.",
+        "In short, you \"rent\" a ready-made website for a monthly or yearly subscription. You run it fully: the content, customers, sales and income are yours.",
+        "You must be at least 18 and give us accurate details. You are responsible for keeping your password safe and for everything done from your account, including by your team members.",
+      ],
+    },
+    {
+      h: { el: "3. Συνδρομές και πληρωμές", en: "3. Subscriptions and payments" },
+      el: [
+        "- Οι τιμές των πακέτων φαίνονται στη σελίδα τιμών και περιλαμβάνουν ΦΠΑ.",
+        "- Η συνδρομή χρεώνεται προκαταβολικά, κάθε μήνα ή κάθε χρόνο, και **ανανεώνεται αυτόματα** μέχρι να την ακυρώσετε.",
+        "- Οι πληρωμές γίνονται μέσω Stripe. Δεν βλέπουμε ούτε αποθηκεύουμε τα στοιχεία της κάρτας σας.",
+        "- Μπορείτε να αλλάξετε πακέτο ή να ακυρώσετε οποιαδήποτε στιγμή από το dashboard. Η ακύρωση ισχύει στο τέλος της περιόδου που έχετε πληρώσει.",
+        "- Αν αλλάξουμε τις τιμές, θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν. Η νέα τιμή ισχύει από την επόμενη ανανέωση και μπορείτε να ακυρώσετε πριν από αυτήν.",
+        "- Για πληρωμές με κάρτα στο e-shop σας κρατάμε προμήθεια {fee}% ανά πληρωμή, που αφαιρείται αυτόματα από το Stripe. Σε επιστροφή χρημάτων επιστρέφεται και η προμήθεια.",
+      ],
+      en: [
+        "- Plan prices are shown on the pricing page and include VAT.",
+        "- Subscriptions are charged in advance, monthly or yearly, and **renew automatically** until you cancel.",
+        "- Payments are handled by Stripe. We never see or store your card details.",
+        "- You can change plan or cancel at any time from your dashboard. Cancellation takes effect at the end of the period you have paid for.",
+        "- If we change prices, we will email you at least 30 days in advance. The new price applies from your next renewal, and you can cancel before it.",
+        "- For card payments in your online shop we keep a {fee}% fee per payment, deducted automatically by Stripe. If you refund a payment, the fee is refunded too.",
+      ],
+    },
+    {
+      h: { el: "4. Δικαίωμα υπαναχώρησης και επιστροφές", en: "4. Right of withdrawal and refunds" },
+      el: [
+        "Μέσα σε **14 ημέρες** από την πρώτη πληρωμή μιας νέας συνδρομής μπορείτε να την ακυρώσετε χωρίς να δώσετε λόγο και να πάρετε **πίσω όλο το ποσό**. Γράψτε μας στο {email} ή μέσω της φόρμας επικοινωνίας.",
+        "Μετά τις 14 ημέρες, η ακύρωση σταματά τις επόμενες χρεώσεις, αλλά δεν επιστρέφουμε το ποσό της τρέχουσας περιόδου, εκτός αν το προβλέπει ο νόμος.",
+      ],
+      en: [
+        "Within **14 days** of the first payment for a new subscription you can cancel without giving a reason and get a **full refund**. Write to {email} or use the contact form.",
+        "After 14 days, cancelling stops future charges, but we do not refund the current period unless the law requires it.",
+      ],
+    },
+    {
+      h: { el: "5. Αν η πληρωμή δεν ολοκληρωθεί", en: "5. If a payment fails" },
+      el: [
+        "Αν μια χρέωση αποτύχει, σας ειδοποιούμε με email και το Stripe ξαναδοκιμάζει τη χρέωση. Μπορείτε να αλλάξετε κάρτα από το dashboard.",
+        "Αν η πληρωμή δεν ολοκληρωθεί ή ακυρώσετε, το site σας τίθεται εκτός λειτουργίας και σας ενημερώνουμε ξανά. **Το περιεχόμενό σας δεν διαγράφεται**: επανέρχεται μόλις ξαναενεργοποιήσετε τη συνδρομή.",
+        "Διατηρούμε τα δεδομένα ενός ανενεργού site για τουλάχιστον 90 ημέρες. Πριν διαγράψουμε οτιδήποτε, θα σας στείλουμε email τουλάχιστον 30 ημέρες νωρίτερα, ώστε να κατεβάσετε ό,τι χρειάζεστε.",
+      ],
+      en: [
+        "If a charge fails, we email you and Stripe retries the payment. You can update your card from your dashboard.",
+        "If payment is not completed or you cancel, your website is switched off and we notify you again. **Your content is not deleted**: it comes back as soon as you reactivate your subscription.",
+        "We keep the data of an inactive website for at least 90 days. Before deleting anything, we will email you at least 30 days in advance so you can download what you need.",
+      ],
+    },
+    {
+      h: { el: "6. Το περιεχόμενό σας", en: "6. Your content" },
+      el: [
+        "Ό,τι ανεβάζετε (κείμενα, φωτογραφίες, προϊόντα, άρθρα) **παραμένει δικό σας**. Μας δίνετε μόνο την άδεια να το αποθηκεύουμε, να το επεξεργαζόμαστε τεχνικά και να το εμφανίζουμε στο site σας, για όσο χρησιμοποιείτε την υπηρεσία.",
+        "Εσείς ευθύνεστε για το περιεχόμενο και τη λειτουργία του site σας. Ειδικά:",
+        "- να έχετε τα δικαιώματα για ό,τι δημοσιεύετε (φωτογραφίες, λογότυπα, κείμενα)",
+        "- να έχετε δική σας πολιτική απορρήτου για τους επισκέπτες και τους πελάτες σας (σας δίνουμε έτοιμο πρότυπο)",
+        "- να τηρείτε τη νομοθεσία για τους καταναλωτές στο e-shop σας: τιμές, ΦΠΑ, όροι πώλησης, δικαίωμα επιστροφής 14 ημερών, αποδείξεις",
+        "- να απαντάτε στους πελάτες σας για τις κρατήσεις, τις παραγγελίες και τις επιστροφές τους",
+        "Τα templates, ο κώδικας, το design και το όνομα {brand} ανήκουν σε εμάς. Δεν επιτρέπεται να τα αντιγράψετε ή να τα μεταπωλήσετε.",
+      ],
+      en: [
+        "Everything you upload (text, photos, products, articles) **stays yours**. You only give us permission to store it, process it technically and show it on your website for as long as you use the service.",
+        "You are responsible for the content and operation of your website. In particular:",
+        "- you must have the rights to what you publish (photos, logos, text)",
+        "- you need your own privacy policy for your visitors and customers (we give you a ready-made template)",
+        "- you must follow consumer law in your online shop: prices, VAT, terms of sale, the 14-day right of return, receipts",
+        "- you answer your own customers about their bookings, orders and returns",
+        "The templates, code, design and the {brand} name belong to us. You may not copy or resell them.",
+      ],
+    },
+    {
+      h: { el: "7. Επιτρεπόμενη χρήση και αφαίρεση περιεχομένου", en: "7. Acceptable use and content removal" },
+      el: [
+        "Απαγορεύεται η χρήση της {brand} για παράνομο περιεχόμενο ή δραστηριότητα. Οι αναλυτικοί κανόνες είναι στη σελίδα [Κανόνες χρήσης και αναφορά περιεχομένου](/legal/acceptable-use).",
+        "Δεν ελέγχουμε από πριν τι δημοσιεύετε. Αν μας αναφερθεί ή μάθουμε ότι κάτι είναι παράνομο ή παραβιάζει αυτούς τους όρους, μπορεί να το αφαιρέσουμε ή να περιορίσουμε το site. Θα σας εξηγήσουμε γραπτώς τον λόγο και μπορείτε να ζητήσετε επανεξέταση.",
+        "Σε σοβαρές ή επαναλαμβανόμενες παραβάσεις μπορούμε να κλείσουμε τον λογαριασμό. Αν η παράβαση δεν είναι δική σας ευθύνη, επιστρέφουμε το ποσό για την περίοδο που δεν χρησιμοποιήσατε.",
+      ],
+      en: [
+        "You may not use {brand} for illegal content or activity. The detailed rules are on the [Acceptable use and content reports](/legal/acceptable-use) page.",
+        "We do not check what you publish in advance. If something is reported to us, or we learn that it is illegal or breaks these terms, we may remove it or restrict the website. We will explain the reason in writing and you can ask us to review the decision.",
+        "For serious or repeated breaches we may close the account. If the breach is not your fault, we refund the period you did not use.",
+      ],
+    },
+    {
+      h: { el: "8. Domains και άλλες υπηρεσίες", en: "8. Domains and other services" },
+      el: [
+        "Το δικό σας domain (π.χ. www.epixeirisi.com) το αγοράζετε και το κατέχετε εσείς, από όποιον πάροχο θέλετε. Εμείς απλώς το συνδέουμε με το site σας.",
+        "Κάποιες λειτουργίες βασίζονται σε άλλες εταιρείες, όπως το Stripe για πληρωμές και τα Google Analytics και Meta Pixel αν τα ενεργοποιήσετε. Για αυτές ισχύουν και οι δικοί τους όροι.",
+      ],
+      en: [
+        "You buy and own your own domain (e.g. www.yourbusiness.com) from any provider you like. We only connect it to your website.",
+        "Some features rely on other companies, such as Stripe for payments, and Google Analytics and Meta Pixel if you turn them on. Their own terms also apply to those.",
+      ],
+    },
+    {
+      h: { el: "9. Διαθεσιμότητα και υποστήριξη", en: "9. Availability and support" },
+      el: [
+        "Προσπαθούμε η υπηρεσία να λειτουργεί συνεχώς, αλλά μπορεί να υπάρξουν σύντομες διακοπές για συντήρηση ή λόγω τρίτων παρόχων. Για προγραμματισμένες διακοπές σας ειδοποιούμε από πριν όπου είναι δυνατό.",
+        "Υποστήριξη παρέχουμε μέσω της σελίδας Επικοινωνία, με email και με τον βοηθό μέσα στην πλατφόρμα.",
+      ],
+      en: [
+        "We aim to keep the service running at all times, but there may be short interruptions for maintenance or because of third-party providers. We announce planned interruptions in advance where possible.",
+        "Support is available through the Contact page, by email and through the assistant in the platform.",
+      ],
+    },
+    {
+      h: { el: "10. Ευθύνη", en: "10. Liability" },
+      el: [
+        "Η συνολική μας ευθύνη για οποιαδήποτε ζημιά περιορίζεται στο ποσό που μας πληρώσατε τους τελευταίους 12 μήνες. Δεν ευθυνόμαστε για διαφυγόντα κέρδη ή έμμεσες ζημιές, ούτε για το περιεχόμενο των sites ή τις συναλλαγές σας με τους πελάτες σας.",
+        "Οι περιορισμοί αυτοί δεν ισχύουν για δόλο ή βαριά αμέλεια, για θάνατο ή σωματική βλάβη, ούτε περιορίζουν δικαιώματα που σας δίνει υποχρεωτικά ο νόμος ως καταναλωτή.",
+      ],
+      en: [
+        "Our total liability for any damage is limited to the amount you paid us in the last 12 months. We are not liable for lost profits or indirect damage, or for the content of websites or your dealings with your customers.",
+        "These limits do not apply to intent or gross negligence, death or personal injury, and do not limit rights the law gives you as a consumer.",
+      ],
+    },
+    {
+      h: { el: "11. Αλλαγές στους όρους και λήξη", en: "11. Changes and termination" },
+      el: [
+        "Αν αλλάξουμε ουσιαστικά τους όρους, θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν ισχύσουν. Αν δεν συμφωνείτε, μπορείτε να ακυρώσετε πριν από αυτή την ημερομηνία.",
+        "Μπορείτε να κλείσετε τον λογαριασμό σας οποιαδήποτε στιγμή. Πριν το κλείσιμο μπορείτε να κατεβάσετε τα μηνύματα, τις παραγγελίες, τις κρατήσεις και τους πελάτες σας σε αρχεία CSV.",
+      ],
+      en: [
+        "If we change these terms substantially, we will email you at least 30 days before they take effect. If you do not agree, you can cancel before that date.",
+        "You can close your account at any time. Before closing it you can download your messages, orders, bookings and customers as CSV files.",
+      ],
+    },
+    {
+      h: { el: "12. Δίκαιο και επικοινωνία", en: "12. Law and contact" },
+      el: [
+        "Οι όροι διέπονται από το δίκαιο της Κυπριακής Δημοκρατίας. Αρμόδια είναι τα δικαστήρια της Κύπρου, χωρίς να περιορίζεται το δικαίωμα ενός καταναλωτή να προσφύγει στα δικαστήρια της χώρας του.",
+        "Για οποιοδήποτε θέμα, και ως ενιαίο σημείο επικοινωνίας για χρήστες και αρχές βάσει της Πράξης για τις Ψηφιακές Υπηρεσίες (DSA), γράψτε μας στο {email}, στα ελληνικά ή στα αγγλικά.",
+        "Ισχύουν από {date}.",
+      ],
+      en: [
+        "These terms are governed by the law of the Republic of Cyprus. The courts of Cyprus have jurisdiction, without limiting a consumer's right to go to the courts of their own country.",
+        "For any matter, and as the single point of contact for users and authorities under the Digital Services Act (DSA), write to {email}, in Greek or English.",
+        "Effective from {date}.",
+      ],
+    },
+  ],
+};
+
+const privacy: LegalDoc = {
+  slug: "privacy",
+  title: { el: "Πολιτική απορρήτου", en: "Privacy policy" },
+  summary: {
+    el: "Ποια προσωπικά δεδομένα συλλέγουμε, γιατί, με ποιους τα μοιραζόμαστε και ποια δικαιώματα έχετε σύμφωνα με τον GDPR.",
+    en: "What personal data we collect, why, who we share it with and what rights you have under the GDPR.",
+  },
+  sections: [
+    {
+      h: { el: "1. Υπεύθυνος επεξεργασίας", en: "1. Data controller" },
+      el: [
+        "Υπεύθυνος για τα δεδομένα των χρηστών της πλατφόρμας είναι η **{company}**, {address}. Επικοινωνία για θέματα απορρήτου: {email}.",
+        "Για τα δεδομένα των **επισκεπτών και πελατών των sites** (μηνύματα, κρατήσεις, παραγγελίες) υπεύθυνος είναι ο ιδιοκτήτης κάθε site. Εμείς τα επεξεργαζόμαστε μόνο για λογαριασμό του, σύμφωνα με τη [Σύμβαση επεξεργασίας δεδομένων](/legal/dpa). Για αυτά απευθυνθείτε πρώτα στον ιδιοκτήτη του site.",
+      ],
+      en: [
+        "The controller for the data of platform users is **{company}**, {address}. Privacy contact: {email}.",
+        "For the data of **website visitors and customers** (messages, bookings, orders) the controller is the owner of each website. We only process it on their behalf, under the [Data processing agreement](/legal/dpa). For that data, please contact the website owner first.",
+      ],
+    },
+    {
+      h: { el: "2. Τι δεδομένα συλλέγουμε", en: "2. What data we collect" },
+      el: [
+        "- **Λογαριασμός:** όνομα, email, κωδικός (αποθηκεύεται μόνο κρυπτογραφημένος), γλώσσα, μέλη ομάδας που προσκαλείτε.",
+        "- **Χρέωση:** πακέτο, ιστορικό συνδρομής, στοιχεία τιμολόγησης. Τα στοιχεία κάρτας τα έχει μόνο το Stripe.",
+        "- **Περιεχόμενο:** ό,τι βάζετε στα sites σας (κείμενα, φωτογραφίες, προϊόντα, άρθρα).",
+        "- **Επικοινωνία:** μηνύματα υποστήριξης και αιτήματα που μας στέλνετε.",
+        "- **Τεχνικά:** διεύθυνση IP, τύπος συσκευής και αρχεία καταγραφής του server, για ασφάλεια και εντοπισμό σφαλμάτων.",
+        "Δεν πουλάμε δεδομένα, δεν τα χρησιμοποιούμε για διαφημίσεις και δεν βάζουμε διαφημιστικά cookies στην πλατφόρμα.",
+      ],
+      en: [
+        "- **Account:** name, email, password (stored only in encrypted form), language, team members you invite.",
+        "- **Billing:** plan, subscription history, invoicing details. Only Stripe holds card details.",
+        "- **Content:** what you put on your websites (text, photos, products, articles).",
+        "- **Communication:** support messages and requests you send us.",
+        "- **Technical:** IP address, device type and server logs, for security and troubleshooting.",
+        "We do not sell data, do not use it for advertising and do not set advertising cookies on the platform.",
+      ],
+    },
+    {
+      h: { el: "3. Γιατί και με ποια νομική βάση", en: "3. Why, and on what legal basis" },
+      el: [
+        "- **Εκτέλεση σύμβασης:** για να λειτουργεί ο λογαριασμός και τα sites σας, να χρεώνεται η συνδρομή και να σας εξυπηρετούμε.",
+        "- **Νομική υποχρέωση:** για τιμολόγηση, φορολογικά αρχεία και αιτήματα αρχών.",
+        "- **Έννομο συμφέρον:** για την ασφάλεια (π.χ. κλείδωμα μετά από πολλές λάθος συνδέσεις), την πρόληψη απάτης και τη βελτίωση της υπηρεσίας.",
+        "- **Συγκατάθεση:** για ό,τι προαιρετικό, όπως ενημερωτικά email. Μπορείτε να την ανακαλέσετε οποιαδήποτε στιγμή.",
+      ],
+      en: [
+        "- **Performance of a contract:** to run your account and websites, charge your subscription and support you.",
+        "- **Legal obligation:** for invoicing, tax records and requests from authorities.",
+        "- **Legitimate interest:** for security (e.g. locking sign-in after many wrong attempts), fraud prevention and improving the service.",
+        "- **Consent:** for anything optional, such as newsletters. You can withdraw it at any time.",
+      ],
+    },
+    {
+      h: { el: "4. Με ποιους τα μοιραζόμαστε", en: "4. Who we share it with" },
+      el: [
+        "Χρησιμοποιούμε αξιόπιστους παρόχους που επεξεργάζονται δεδομένα μόνο για λογαριασμό μας, με σύμβαση επεξεργασίας:",
+        "- **Vercel Inc.:** φιλοξενία της πλατφόρμας και των sites, και αποθήκευση φωτογραφιών. Servers στη Φρανκφούρτη.",
+        "- **Neon:** βάση δεδομένων, σε servers στη Φρανκφούρτη (ΕΕ).",
+        "- **Stripe:** πληρωμές συνδρομών και e-shop.",
+        "- **Resend:** αποστολή email (επιβεβαιώσεις, ειδοποιήσεις, επαναφορά κωδικού).",
+        "Όπου δεδομένα μεταφέρονται εκτός ΕΟΧ (π.χ. σε εταιρείες με έδρα τις ΗΠΑ), προστατεύονται από το Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ ή από Τυποποιημένες Συμβατικές Ρήτρες της Ευρωπαϊκής Επιτροπής.",
+        "Δίνουμε δεδομένα σε αρχές μόνο όταν το απαιτεί ο νόμος.",
+      ],
+      en: [
+        "We use trusted providers that process data only on our behalf, under a data processing agreement:",
+        "- **Vercel Inc.:** hosting of the platform and websites, and photo storage. Servers in Frankfurt.",
+        "- **Neon:** database, on servers in Frankfurt (EU).",
+        "- **Stripe:** subscription and online shop payments.",
+        "- **Resend:** sending email (confirmations, notifications, password resets).",
+        "Where data is transferred outside the EEA (e.g. to companies based in the US), it is protected by the EU-US Data Privacy Framework or the European Commission's Standard Contractual Clauses.",
+        "We give data to authorities only when the law requires it.",
+      ],
+    },
+    {
+      h: { el: "5. Πόσο καιρό τα κρατάμε", en: "5. How long we keep it" },
+      el: [
+        "- Τα δεδομένα του λογαριασμού και των sites, για όσο είναι ενεργός ο λογαριασμός. Μετά το κλείσιμο διαγράφονται μέσα σε 90 ημέρες.",
+        "- Τα στοιχεία χρέωσης και τιμολόγησης, για όσο απαιτεί η φορολογική νομοθεσία.",
+        "- Τα αρχεία καταγραφής ασφαλείας, έως 12 μήνες. Οι αποτυχημένες συνδέσεις, έως 24 ώρες.",
+      ],
+      en: [
+        "- Account and website data, for as long as the account is active. After closing, it is deleted within 90 days.",
+        "- Billing and invoicing records, for as long as tax law requires.",
+        "- Security logs, up to 12 months. Failed sign-in attempts, up to 24 hours.",
+      ],
+    },
+    {
+      h: { el: "6. Τα δικαιώματά σας", en: "6. Your rights" },
+      el: [
+        "Έχετε δικαίωμα **πρόσβασης**, **διόρθωσης**, **διαγραφής**, **περιορισμού**, **φορητότητας** (λήψη των δεδομένων σας σε αρχείο) και **εναντίωσης** στην επεξεργασία, καθώς και να ανακαλέσετε μια συγκατάθεση.",
+        "Γράψτε μας στο {email}. Απαντάμε μέσα σε έναν μήνα. Πολλά από αυτά μπορείτε να τα κάνετε και μόνοι σας από το dashboard.",
+        "Αν θεωρείτε ότι παραβιάζονται τα δικαιώματά σας, μπορείτε να υποβάλετε καταγγελία στο **Γραφείο Επιτρόπου Προστασίας Δεδομένων Προσωπικού Χαρακτήρα**, Κυπράνορος 15, 1061 Λευκωσία (Τ.Θ. 23378, 1682 Λευκωσία), τηλ. +357 22 818456, commissioner@dataprotection.gov.cy, www.dataprotection.gov.cy.",
+      ],
+      en: [
+        "You have the right of **access**, **rectification**, **erasure**, **restriction**, **portability** (getting your data in a file) and to **object** to processing, and to withdraw any consent.",
+        "Write to {email}. We reply within one month. You can do many of these yourself from your dashboard.",
+        "If you believe your rights are being breached, you can complain to the **Office of the Commissioner for Personal Data Protection**, 15 Kypranoros Street, 1061 Nicosia (P.O. Box 23378, 1682 Nicosia), Cyprus, tel. +357 22 818456, commissioner@dataprotection.gov.cy, www.dataprotection.gov.cy.",
+      ],
+    },
+    {
+      h: { el: "7. Ασφάλεια", en: "7. Security" },
+      el: [
+        "Όλη η επικοινωνία γίνεται κρυπτογραφημένα (HTTPS). Οι κωδικοί αποθηκεύονται με bcrypt, η πρόσβαση στα δεδομένα κάθε site επιτρέπεται μόνο στον ιδιοκτήτη και την ομάδα του, και η σύνδεση κλειδώνει μετά από επαναλαμβανόμενες λάθος προσπάθειες.",
+        "Αν συμβεί παραβίαση δεδομένων που σας αφορά, θα ενημερώσουμε την αρμόδια αρχή και εσάς, όπως ορίζει ο GDPR.",
+      ],
+      en: [
+        "All communication is encrypted (HTTPS). Passwords are stored with bcrypt, each website's data is accessible only to its owner and their team, and sign-in locks after repeated wrong attempts.",
+        "If a data breach affects you, we will notify the supervisory authority and you, as the GDPR requires.",
+      ],
+    },
+    {
+      h: { el: "8. Ανήλικοι και αλλαγές", en: "8. Children and changes" },
+      el: [
+        "Η πλατφόρμα απευθύνεται σε ενήλικες και δεν συλλέγουμε εν γνώσει μας δεδομένα ανηλίκων κάτω των 16.",
+        "Αν αλλάξουμε ουσιαστικά αυτή την πολιτική, θα σας ενημερώσουμε με email. Ισχύει από {date}.",
+      ],
+      en: [
+        "The platform is meant for adults and we do not knowingly collect data from children under 16.",
+        "If we change this policy substantially, we will email you. Effective from {date}.",
+      ],
+    },
+  ],
+};
+
+const cookies: LegalDoc = {
+  slug: "cookies",
+  title: { el: "Πολιτική cookies", en: "Cookie policy" },
+  summary: {
+    el: "Η πλατφόρμα χρησιμοποιεί μόνο απαραίτητα cookies. Τα sites των πελατών μας ζητούν συγκατάθεση πριν από οποιοδήποτε cookie στατιστικών ή διαφήμισης.",
+    en: "The platform uses only essential cookies. Our customers' websites ask for consent before any analytics or advertising cookie.",
+  },
+  sections: [
+    {
+      h: { el: "1. Cookies της πλατφόρμας", en: "1. Platform cookies" },
+      el: [
+        "Στο {app} χρησιμοποιούμε μόνο cookies απαραίτητα για τη λειτουργία, γι' αυτό δεν χρειάζεται συγκατάθεση:",
+        "- **bf_session:** σας κρατά συνδεδεμένους. Διαρκεί έως 30 ημέρες ή μέχρι την αποσύνδεση.",
+        "- **mn-lang:** θυμάται τη γλώσσα που διαλέξατε. Διαρκεί 1 χρόνο.",
+        "Χρησιμοποιούμε επίσης την προσωρινή μνήμη του browser (sessionStorage) για μικρές ρυθμίσεις, όπως το ιστορικό του βοηθού, που σβήνονται όταν κλείσετε την καρτέλα.",
+        "Δεν χρησιμοποιούμε cookies στατιστικών ή διαφήμισης στην πλατφόρμα.",
+      ],
+      en: [
+        "On {app} we use only cookies that are essential for the service to work, so no consent is needed:",
+        "- **bf_session:** keeps you signed in. Lasts up to 30 days or until you sign out.",
+        "- **mn-lang:** remembers the language you chose. Lasts 1 year.",
+        "We also use the browser's temporary storage (sessionStorage) for small settings, such as the assistant's history, which are cleared when you close the tab.",
+        "We do not use analytics or advertising cookies on the platform.",
+      ],
+    },
+    {
+      h: { el: "2. Cookies στα sites των πελατών μας", en: "2. Cookies on our customers' websites" },
+      el: [
+        "Τα sites που φτιάχνονται με τη {brand} δεν βάζουν cookies από μόνα τους. Το καλάθι του e-shop αποθηκεύεται μόνο στον browser του επισκέπτη (localStorage) για να μη χαθούν τα προϊόντα.",
+        "Αν ο ιδιοκτήτης ενός site ενεργοποιήσει Google Analytics ή Meta Pixel, το site **εμφανίζει μήνυμα συγκατάθεσης** και φορτώνει αυτά τα εργαλεία **μόνο αν ο επισκέπτης πατήσει «Αποδοχή»**. Η «Απόρριψη» έχει την ίδια θέση και το ίδιο μέγεθος, και ο επισκέπτης μπορεί να αλλάξει γνώμη από τον σύνδεσμο «Cookies» στο κάτω μέρος κάθε σελίδας.",
+        "Για αυτά τα cookies υπεύθυνος είναι ο ιδιοκτήτης του site και ισχύουν και οι πολιτικές της Google και της Meta.",
+      ],
+      en: [
+        "Websites made with {brand} do not set cookies on their own. The online shop cart is stored only in the visitor's browser (localStorage) so the products are not lost.",
+        "If a website owner turns on Google Analytics or Meta Pixel, the website **shows a consent message** and loads those tools **only if the visitor clicks \"Accept\"**. \"Reject\" has the same place and size, and visitors can change their mind from the \"Cookies\" link at the bottom of every page.",
+        "The website owner is responsible for those cookies, and Google's and Meta's policies also apply.",
+      ],
+    },
+    {
+      h: { el: "3. Πώς τα ελέγχετε", en: "3. How to control them" },
+      el: [
+        "Μπορείτε να διαγράψετε ή να μπλοκάρετε cookies από τις ρυθμίσεις του browser σας. Αν μπλοκάρετε τα απαραίτητα cookies της πλατφόρμας, δεν θα μπορείτε να συνδεθείτε. Ισχύει από {date}.",
+      ],
+      en: [
+        "You can delete or block cookies in your browser settings. If you block the platform's essential cookies, you will not be able to sign in. Effective from {date}.",
+      ],
+    },
+  ],
+};
+
+const dpa: LegalDoc = {
+  slug: "dpa",
+  title: { el: "Σύμβαση επεξεργασίας δεδομένων", en: "Data processing agreement" },
+  summary: {
+    el: "Για τους ιδιοκτήτες sites: πώς επεξεργαζόμαστε τα δεδομένα των πελατών σας για λογαριασμό σας, σύμφωνα με το άρθρο 28 του GDPR.",
+    en: "For website owners: how we process your customers' data on your behalf, under Article 28 of the GDPR.",
+  },
+  sections: [
+    {
+      h: { el: "1. Ρόλοι", en: "1. Roles" },
+      el: [
+        "Η σύμβαση αυτή είναι μέρος των [Όρων χρήσης](/legal/terms) και ισχύει αυτόματα για κάθε ιδιοκτήτη site («Υπεύθυνος επεξεργασίας»). Η **{company}** είναι ο «Εκτελών την επεξεργασία».",
+        "Αφορά τα προσωπικά δεδομένα που συλλέγει το site σας: μηνύματα φορμών, κρατήσεις, παραγγελίες, στοιχεία αποστολής, λίστες πελατών και email που στέλνονται στους πελάτες σας.",
+        "Υποκείμενα των δεδομένων είναι οι επισκέπτες και οι πελάτες σας. Κατηγορίες δεδομένων: όνομα, email, τηλέφωνο, διεύθυνση, μηνύματα, στοιχεία κράτησης και παραγγελίας. Τα στοιχεία κάρτας τα επεξεργάζεται μόνο το Stripe.",
+      ],
+      en: [
+        "This agreement is part of the [Terms of service](/legal/terms) and applies automatically to every website owner (\"Controller\"). **{company}** is the \"Processor\".",
+        "It covers the personal data your website collects: form messages, bookings, orders, delivery details, customer lists and emails sent to your customers.",
+        "The data subjects are your visitors and customers. Categories of data: name, email, phone, address, messages, booking and order details. Only Stripe processes card details.",
+      ],
+    },
+    {
+      h: { el: "2. Οι υποχρεώσεις μας", en: "2. Our obligations" },
+      el: [
+        "- Επεξεργαζόμαστε τα δεδομένα **μόνο** για να λειτουργεί η υπηρεσία και σύμφωνα με τις οδηγίες σας, όπως τις δίνετε μέσα από τις ρυθμίσεις της πλατφόρμας.",
+        "- Όσοι έχουν πρόσβαση δεσμεύονται για εμπιστευτικότητα.",
+        "- Εφαρμόζουμε κατάλληλα τεχνικά και οργανωτικά μέτρα: κρυπτογράφηση σε μετάδοση, έλεγχο πρόσβασης ανά ρόλο, κρυπτογραφημένους κωδικούς, περιορισμό προσπαθειών, αντίγραφα ασφαλείας.",
+        "- Σας βοηθάμε να απαντάτε σε αιτήματα των πελατών σας (πρόσβαση, διαγραφή, φορητότητα). Μπορείτε να εξάγετε ή να διαγράψετε δεδομένα από το dashboard.",
+        "- Σας ενημερώνουμε για παραβίαση δεδομένων **χωρίς αδικαιολόγητη καθυστέρηση και το αργότερο σε 48 ώρες** από τη στιγμή που τη μάθουμε, με όσες πληροφορίες έχουμε.",
+        "- Στη λήξη της υπηρεσίας διαγράφουμε τα δεδομένα μέσα σε 90 ημέρες, αφού σας δοθεί η δυνατότητα να τα κατεβάσετε, εκτός αν ο νόμος απαιτεί να τα κρατήσουμε.",
+        "- Σας δίνουμε τις πληροφορίες που χρειάζονται για να αποδείξετε ότι τηρείται ο GDPR, και δεχόμαστε εύλογους ελέγχους με προειδοποίηση 30 ημερών.",
+      ],
+      en: [
+        "- We process the data **only** to run the service and according to your instructions, as given through the platform's settings.",
+        "- Everyone with access is bound by confidentiality.",
+        "- We apply appropriate technical and organisational measures: encryption in transit, role-based access control, hashed passwords, rate limiting, backups.",
+        "- We help you answer your customers' requests (access, erasure, portability). You can export or delete data from your dashboard.",
+        "- We notify you of a data breach **without undue delay and at most within 48 hours** of becoming aware of it, with the information we have.",
+        "- When the service ends we delete the data within 90 days, after giving you the chance to download it, unless the law requires us to keep it.",
+        "- We give you the information you need to show GDPR compliance, and accept reasonable audits with 30 days' notice.",
+      ],
+    },
+    {
+      h: { el: "3. Υπεκτελούντες", en: "3. Sub-processors" },
+      el: [
+        "Μας δίνετε γενική άδεια να χρησιμοποιούμε τους παρακάτω υπεκτελούντες, με συμβάσεις που τους δεσμεύουν με τις ίδιες υποχρεώσεις:",
+        "- **Vercel Inc.:** φιλοξενία και αποθήκευση αρχείων (Φρανκφούρτη)",
+        "- **Neon:** βάση δεδομένων (Φρανκφούρτη)",
+        "- **Stripe:** πληρωμές με κάρτα",
+        "- **Resend:** αποστολή email",
+        "Θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν προσθέσουμε ή αλλάξουμε υπεκτελούντα. Μπορείτε να διαφωνήσετε για εύλογο λόγο και, αν δεν βρεθεί λύση, να ακυρώσετε με επιστροφή χρημάτων για την περίοδο που δεν χρησιμοποιήσατε.",
+        "Μεταφορές εκτός ΕΟΧ γίνονται μόνο με το Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ ή με Τυποποιημένες Συμβατικές Ρήτρες.",
+      ],
+      en: [
+        "You give us general authorisation to use the following sub-processors, under contracts that bind them to the same obligations:",
+        "- **Vercel Inc.:** hosting and file storage (Frankfurt)",
+        "- **Neon:** database (Frankfurt)",
+        "- **Stripe:** card payments",
+        "- **Resend:** sending email",
+        "We will email you at least 30 days before adding or replacing a sub-processor. You may object on reasonable grounds and, if no solution is found, cancel with a refund for the unused period.",
+        "Transfers outside the EEA take place only under the EU-US Data Privacy Framework or Standard Contractual Clauses.",
+      ],
+    },
+    {
+      h: { el: "4. Οι δικές σας υποχρεώσεις", en: "4. Your obligations" },
+      el: [
+        "Ως υπεύθυνος επεξεργασίας, εσείς αποφασίζετε τι δεδομένα συλλέγει το site σας και πρέπει να έχετε νόμιμη βάση γι' αυτό. Πρέπει επίσης να ενημερώνετε τους επισκέπτες σας με πολιτική απορρήτου: η πλατφόρμα σάς δίνει έτοιμη σελίδα «Πολιτική απορρήτου» που μπορείτε να προσθέσετε και να προσαρμόσετε. Ισχύει από {date}.",
+      ],
+      en: [
+        "As controller, you decide what data your website collects and must have a lawful basis for it. You must also inform your visitors with a privacy policy: the platform gives you a ready-made \"Privacy policy\" page you can add and adapt. Effective from {date}.",
+      ],
+    },
+  ],
+};
+
+const acceptableUse: LegalDoc = {
+  slug: "acceptable-use",
+  title: { el: "Κανόνες χρήσης και αναφορά περιεχομένου", en: "Acceptable use and content reports" },
+  summary: {
+    el: "Τι δεν επιτρέπεται στα sites της {brand} και πώς μπορείτε να μας αναφέρετε παράνομο περιεχόμενο.",
+    en: "What is not allowed on {brand} websites, and how to report illegal content to us.",
+  },
+  sections: [
+    {
+      h: { el: "1. Τι δεν επιτρέπεται", en: "1. What is not allowed" },
+      el: [
+        "- Παράνομο περιεχόμενο ή πώληση παράνομων προϊόντων και υπηρεσιών",
+        "- Παραβίαση πνευματικών δικαιωμάτων ή σημάτων άλλων",
+        "- Απάτη, phishing, ψεύτικα καταστήματα ή παραπλανητικές προσφορές",
+        "- Κακόβουλο λογισμικό, spam ή επιθέσεις σε άλλα συστήματα",
+        "- Υλικό σεξουαλικής κακοποίησης παιδιών, ρητορική μίσους, υποκίνηση βίας ή τρομοκρατίας",
+        "- Δημοσίευση προσωπικών δεδομένων άλλων χωρίς νόμιμη βάση",
+        "- Προσπάθεια παράκαμψης των ορίων, της ασφάλειας ή των χρεώσεων της πλατφόρμας",
+      ],
+      en: [
+        "- Illegal content, or selling illegal products and services",
+        "- Infringing other people's copyright or trademarks",
+        "- Fraud, phishing, fake shops or misleading offers",
+        "- Malware, spam or attacks on other systems",
+        "- Child sexual abuse material, hate speech, incitement to violence or terrorism",
+        "- Publishing other people's personal data without a lawful basis",
+        "- Trying to get around the platform's limits, security or charges",
+      ],
+    },
+    {
+      h: { el: "2. Πώς να αναφέρετε περιεχόμενο", en: "2. How to report content" },
+      el: [
+        "Αν βρείτε σε site της {brand} περιεχόμενο που θεωρείτε παράνομο, στείλτε μας αναφορά από τη [φόρμα αναφοράς](/contact?topic=report) ή στο {email}, με:",
+        "- την ακριβή διεύθυνση (URL) της σελίδας",
+        "- τι ακριβώς είναι το πρόβλημα και γιατί το θεωρείτε παράνομο",
+        "- το όνομα και το email σας (εκτός αν πρόκειται για υλικό κακοποίησης παιδιών, όπου η αναφορά μπορεί να είναι ανώνυμη)",
+        "- μια δήλωση ότι οι πληροφορίες είναι ακριβείς και την κάνετε καλόπιστα",
+        "Σας στέλνουμε επιβεβαίωση παραλαβής και, όταν αποφασίσουμε, σας ενημερώνουμε για το αποτέλεσμα.",
+      ],
+      en: [
+        "If you find content on a {brand} website that you believe is illegal, send us a report from the [report form](/contact?topic=report) or to {email}, with:",
+        "- the exact address (URL) of the page",
+        "- what exactly the problem is and why you believe it is illegal",
+        "- your name and email (except for child sexual abuse material, where reports may be anonymous)",
+        "- a statement that the information is accurate and given in good faith",
+        "We confirm receipt and, once we decide, we let you know the outcome.",
+      ],
+    },
+    {
+      h: { el: "3. Πώς αποφασίζουμε", en: "3. How we decide" },
+      el: [
+        "Εξετάζουμε κάθε αναφορά έγκαιρα, αντικειμενικά και με ανθρώπινο έλεγχο. Αν κρίνουμε ότι κάτι είναι παράνομο ή παραβιάζει τους όρους, μπορεί να το αφαιρέσουμε, να περιορίσουμε το site ή, σε σοβαρές περιπτώσεις, να κλείσουμε τον λογαριασμό.",
+        "Ο ιδιοκτήτης του site λαμβάνει γραπτή αιτιολόγηση: τι έγινε, γιατί, σε ποια βάση και πώς μπορεί να ζητήσει επανεξέταση. Μπορεί να απαντήσει στο {email} και θα εξετάσουμε ξανά την απόφαση.",
+        "Αν υποψιαστούμε αδίκημα που απειλεί τη ζωή ή την ασφάλεια ανθρώπων, ενημερώνουμε τις αρμόδιες αρχές. Δεν ελέγχουμε γενικά από πριν τα sites, σύμφωνα με την Πράξη για τις Ψηφιακές Υπηρεσίες (DSA).",
+      ],
+      en: [
+        "We review every report promptly, objectively and with human review. If we find that something is illegal or breaks our terms, we may remove it, restrict the website or, in serious cases, close the account.",
+        "The website owner receives a written statement of reasons: what was done, why, on what basis and how to ask for a review. They can reply to {email} and we will reconsider the decision.",
+        "If we suspect a criminal offence that threatens people's life or safety, we inform the competent authorities. In line with the Digital Services Act (DSA), we do not generally monitor websites in advance.",
+      ],
+    },
+    {
+      h: { el: "4. Σημείο επικοινωνίας", en: "4. Point of contact" },
+      el: ["Ενιαίο σημείο επικοινωνίας για χρήστες και αρχές: {email}, στα ελληνικά ή στα αγγλικά. Ισχύει από {date}."],
+      en: ["Single point of contact for users and authorities: {email}, in Greek or English. Effective from {date}."],
+    },
+  ],
+};
+
+export const LEGAL_DOCS: LegalDoc[] = [terms, privacy, cookies, dpa, acceptableUse];
+
+export const legalDoc = (slug: string) => LEGAL_DOCS.find((d) => d.slug === slug);

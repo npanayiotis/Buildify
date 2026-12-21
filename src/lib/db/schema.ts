@@ -26,10 +26,12 @@ export const users = pgTable("users", {
   name: text("name"),
   passwordHash: text("password_hash").notNull(),
   stripeCustomerId: text("stripe_customer_id").unique(),
+  // When and which version of the terms and privacy policy the user accepted at sign-up (proof of consent).
+  termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+  termsVersion: text("terms_version"),
   createdAt: createdAt(),
 });
 
-/** One-time password reset links (only the sha256 of the token is stored). */
 /** Failed sign-ins, so passwords can't be guessed by trying again and again. Rows older than a day are cleaned up. */
 export const authAttempts = pgTable(
   "auth_attempts",
@@ -41,6 +43,7 @@ export const authAttempts = pgTable(
   (t) => [index("auth_attempts_key_idx").on(t.key, t.createdAt)],
 );
 
+/** One-time password reset links (only the sha256 of the token is stored). */
 export const passwordResets = pgTable("password_resets", {
   id: text("id").primaryKey(),
   userId: text("user_id")
