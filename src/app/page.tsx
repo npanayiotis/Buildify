@@ -4,6 +4,7 @@ import {
   LayoutTemplate, MessageSquare, MousePointerClick, Plus, Rocket, Scissors, Search, ServerCog, ShieldCheck, ShoppingBag, Stethoscope, UtensilsCrossed,
 } from "lucide-react";
 import { GlowOrbs, IntroSplash, Particles } from "@/components/effects";
+import { Logo3D, Shapes3D } from "@/components/scene3d";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { ButtonLink, PagePreview } from "@/components/ui";
 import { PricingCards } from "@/components/pricing";
@@ -191,8 +192,10 @@ export default async function Home() {
         <section aria-labelledby="hero-title" className="relative isolate -mt-[68px]">
           <div aria-hidden className="mn-grid pointer-events-none absolute inset-0 -z-10" />
           <GlowOrbs />
-          <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-[132px] md:pt-[164px]">
+          <Shapes3D set="hero" />
+          <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-[124px] md:pt-[148px]">
             <div className="mx-auto max-w-4xl text-center">
+              <Logo3D size={96} className="mx-auto mb-10" />
               <h1 id="hero-title" className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.6rem]">
                 {t("Η επαγγελματική σας ιστοσελίδα, έτοιμη σήμερα.")} {t("Χωρίς προγραμματιστή.")}
               </h1>
@@ -226,7 +229,8 @@ export default async function Home() {
         </section>
 
         {/* Who it's for */}
-        <section aria-labelledby="for-title" className="relative pb-24">
+        <section aria-labelledby="for-title" className="isolate relative pb-24">
+          <Shapes3D set="a" />
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="for-title" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">{t("Φτιαγμένο για τη δική σας δουλειά")}</h2>
             <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Κάθε σχέδιο έρχεται με τις σελίδες, τα κείμενα και τις λειτουργίες που χρειάζεται ο κλάδος σας.")}</p>
@@ -254,7 +258,8 @@ export default async function Home() {
         </section>
 
         {/* What the website does: light band for a calmer, more readable middle of the page */}
-        <section aria-labelledby="jobs-title" className="relative bg-[#f7f5fc] py-24 text-zinc-900">
+        <section aria-labelledby="jobs-title" className="isolate relative bg-[#f7f5fc] py-24 text-zinc-900">
+          <Shapes3D set="light" light />
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="jobs-title" className="max-w-2xl font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">
               {t("Δεν είναι απλώς μια σελίδα. Δουλεύει για την επιχείρησή σας.")}
@@ -281,7 +286,8 @@ export default async function Home() {
         </section>
 
         {/* How it works: a real sequence, so it is numbered */}
-        <section aria-labelledby="steps-title" className="relative border-t border-zinc-200 bg-[#f7f5fc] py-24 text-zinc-900">
+        <section aria-labelledby="steps-title" className="isolate relative border-t border-zinc-200 bg-[#f7f5fc] py-24 text-zinc-900">
+          <Shapes3D set="light" light />
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="steps-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">
               {t("Από την ιδέα σε online σελίδα, σε ένα απόγευμα")}
@@ -317,7 +323,8 @@ export default async function Home() {
         </section>
 
         {/* Templates */}
-        <section aria-labelledby="templates-title" className="relative py-24">
+        <section aria-labelledby="templates-title" className="isolate relative py-24">
+          <Shapes3D set="b" />
           <div className="mx-auto max-w-6xl px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -351,7 +358,8 @@ export default async function Home() {
         </section>
 
         {/* Pricing */}
-        <section id="pricing" aria-labelledby="pricing-title" className="relative scroll-mt-20 py-24">
+        <section id="pricing" aria-labelledby="pricing-title" className="isolate relative scroll-mt-20 py-24">
+          <Shapes3D set="a" />
           <div className="mx-auto max-w-6xl px-6">
             <div className="max-w-2xl">
               <h2 id="pricing-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Πακέτα για κάθε επιχείρηση")}</h2>
@@ -392,7 +400,8 @@ export default async function Home() {
         </section>
 
         {/* Support: people behind the product */}
-        <section aria-labelledby="support-title" className="relative py-24">
+        <section aria-labelledby="support-title" className="isolate relative py-24">
+          <Shapes3D set="b" />
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2">
             <div>
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
@@ -443,6 +452,7 @@ export default async function Home() {
 
         {/* Final CTA */}
         <section aria-labelledby="cta-title" className="relative isolate overflow-hidden py-28">
+          <Shapes3D set="cta" />
           <Particles count={16} />
           <div className="relative mx-auto max-w-3xl px-6 text-center">
             <h2 id="cta-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-6xl">{t("Η επόμενη κράτησή σας μπορεί να έρθει απόψε.")}</h2>
