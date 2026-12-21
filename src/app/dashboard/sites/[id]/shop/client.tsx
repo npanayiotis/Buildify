@@ -26,7 +26,7 @@ type OrderView = {
   vat: string | null;
   refunded: string | null;
   refundable: string; // amount still refundable, "12.50"
-  platformFee: string | null; // Voquish's 1% on a card payment
+  platformFee: string | null; // Syrvane's 1% on a card payment
   receiptUrl: string;
 };
 
@@ -102,7 +102,7 @@ export function OrderRow({ siteId, order, canRefund }: { siteId: string; order: 
             ) : null}
             {order.platformFee ? (
               <div className="flex justify-between gap-3 text-xs text-white/45">
-                <span>{t("Προμήθεια Voquish")}</span>
+                <span>{t("Προμήθεια Syrvane")}</span>
                 <span>−{order.platformFee}</span>
               </div>
             ) : null}

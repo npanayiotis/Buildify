@@ -33,27 +33,27 @@ export default async function BrandPage() {
       <MarketingHeader />
       <main id="content" tabIndex={-1} className="mx-auto max-w-5xl space-y-20 px-6 py-16 outline-none">
         <header className="max-w-2xl">
-          <h1 className="font-display text-5xl font-bold tracking-[-0.04em]">{t("Το brand της Voquish")}</h1>
+          <h1 className="font-display text-5xl font-bold tracking-[-0.04em]">{t("Το brand της Syrvane")}</h1>
           <p className="mt-4 text-lg leading-relaxed text-white/80">
-            {t("Η Voquish φτιάχνει ιστοσελίδες που δουλεύουν για μικρές επιχειρήσεις. Το brand μας είναι φωτεινό, καθαρό και φιλικό, με το βάθος ενός νυχτερινού ουρανού και μια διαβάθμιση από μπλε σε ροζ.")}
+            {t("Η Syrvane φτιάχνει ιστοσελίδες που δουλεύουν για μικρές επιχειρήσεις. Το brand μας είναι φωτεινό, καθαρό και φιλικό, με το βάθος ενός νυχτερινού ουρανού και μια διαβάθμιση από μπλε σε ροζ.")}
           </p>
         </header>
 
         <section aria-labelledby="logo-title">
           <h2 id="logo-title" className="font-display text-2xl font-bold">{t("Λογότυπο")}</h2>
-          <p className="mt-2 max-w-2xl text-white/75">{t("Το σήμα είναι ένα ανοιχτό «V» κάτω από μια τελεία: η επιχείρηση που ανοίγει την πόρτα της στους πελάτες. Αφήστε γύρω του κενό ίσο με το μισό ύψος του σήματος.")}</p>
+          <p className="mt-2 max-w-2xl text-white/75">{t("Το σήμα είναι ένα «S» σε μία κίνηση, σαν υπογραφή: κομψό και προσωπικό, όπως κάθε σελίδα που φτιάχνεται εδώ. Αφήστε γύρω του κενό ίσο με το μισό ύψος του σήματος.")}</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/15 bg-[#0f172a] p-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/voquish-logo.svg" alt={t("Λογότυπο Voquish για σκούρο φόντο")} className="h-12 w-auto" />
-              <a href="/brand/voquish-logo.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15">
+              <img src="/brand/syrvane-logo.svg" alt={t("Λογότυπο Syrvane για σκούρο φόντο")} className="h-12 w-auto" />
+              <a href="/brand/syrvane-logo.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15">
                 <Download className="h-3.5 w-3.5" aria-hidden /> {t("Κατέβασμα SVG (σκούρο φόντο)")}
               </a>
             </div>
             <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-white p-10 text-neutral-900">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/voquish-logo-light.svg" alt={t("Λογότυπο Voquish για ανοιχτό φόντο")} className="h-12 w-auto" />
-              <a href="/brand/voquish-logo-light.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-semibold ring-1 ring-neutral-300 hover:bg-neutral-200">
+              <img src="/brand/syrvane-logo-light.svg" alt={t("Λογότυπο Syrvane για ανοιχτό φόντο")} className="h-12 w-auto" />
+              <a href="/brand/syrvane-logo-light.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-semibold ring-1 ring-neutral-300 hover:bg-neutral-200">
                 <Download className="h-3.5 w-3.5" aria-hidden /> {t("Κατέβασμα SVG (ανοιχτό φόντο)")}
               </a>
             </div>
@@ -61,9 +61,9 @@ export default async function BrandPage() {
           <div className="mt-4 flex flex-wrap items-center gap-6 rounded-2xl border border-white/15 bg-white/[0.04] p-6">
             <BrandMark size={48} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/voquish-icon.svg" alt={t("Εικονίδιο εφαρμογής Voquish")} className="h-12 w-12" />
-            <p className="max-w-md text-sm text-white/75">{t("Το σήμα μένει πάντα πάνω στη διαβάθμιση. Το όνομα γράφεται με μικρά: voquish.")}</p>
-            <a href="/brand/voquish-icon.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15">
+            <img src="/brand/syrvane-icon.svg" alt={t("Εικονίδιο εφαρμογής Syrvane")} className="h-12 w-12" />
+            <p className="max-w-md text-sm text-white/75">{t("Το σήμα μένει πάντα πάνω στη διαβάθμιση. Το όνομα γράφεται με μικρά: syrvane.")}</p>
+            <a href="/brand/syrvane-icon.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15">
               <Download className="h-3.5 w-3.5" aria-hidden /> {t("Κατέβασμα εικονιδίου")}
             </a>
           </div>
@@ -86,7 +86,7 @@ export default async function BrandPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 h-16 rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600" role="img" aria-label={t("Η διαβάθμιση της Voquish: μπλε, βιολετί, ροζ")} />
+          <div className="mt-4 h-16 rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600" role="img" aria-label={t("Η διαβάθμιση της Syrvane: μπλε, βιολετί, ροζ")} />
         </section>
 
         <section aria-labelledby="type-title">

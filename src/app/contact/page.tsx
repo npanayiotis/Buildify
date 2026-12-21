@@ -21,7 +21,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const phone = process.env.NEXT_PUBLIC_SUPPORT_PHONE;
   const hours = process.env.NEXT_PUBLIC_SUPPORT_HOURS ?? t("Δευτέρα έως Παρασκευή, 9:00–18:00");
   const channels = [
-    { icon: MessageCircle, title: t("Βοηθός Voquish"), text: t("Άμεσες απαντήσεις, όλο το 24ωρο. Πατήστε το κουμπί κάτω δεξιά."), href: undefined },
+    { icon: MessageCircle, title: t("Βοηθός Syrvane"), text: t("Άμεσες απαντήσεις, όλο το 24ωρο. Πατήστε το κουμπί κάτω δεξιά."), href: undefined },
     ...(env.supportEmail ? [{ icon: Mail, title: "Email", text: env.supportEmail, href: `mailto:${env.supportEmail}` }] : []),
     ...(phone
       ? [{ icon: Phone, title: t("Τηλέφωνο και WhatsApp"), text: phone, href: `https://wa.me/${phone.replace(/\D/g, "")}` }]

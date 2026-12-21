@@ -192,14 +192,14 @@ export const GUIDES: Guide[] = [
     summary: { el: "π.χ. www.epixeirisi.com, στα πακέτα Pro και Business.", en: "e.g. www.yourbusiness.com, on Pro and Business." },
     steps: {
       el: [
-        "Αγοράστε το domain από έναν πάροχο (π.χ. Papaki, GoDaddy, ή για .com.cy έναν πάροχο στην Κύπρο). Η Voquish δεν πουλάει domains.",
+        "Αγοράστε το domain από έναν πάροχο (π.χ. Papaki, GoDaddy, ή για .com.cy έναν πάροχο στην Κύπρο). Η Syrvane δεν πουλάει domains.",
         "Δημοσιεύστε πρώτα τη σελίδα σας.",
         "Στη σελίδα διαχείρισης, στο **Δικό σας domain**, γράψτε το domain και πατήστε **Σύνδεση domain**. Ελέγχουμε ότι υπάρχει και ότι δεν το χρησιμοποιεί άλλη σελίδα.",
         "Στον πάροχό σας, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που σας δείχνουμε (συνήθως `A @ → 76.76.21.21` και `CNAME www → cname.vercel-dns.com`).",
         "Μέσα σε λίγη ώρα (έως 24 ώρες) εμφανίζεται **Συνδεδεμένο**. Το https ενεργοποιείται μόνο του, και το www και το σκέτο domain δουλεύουν και τα δύο.",
       ],
       en: [
-        "Buy the domain from a provider (e.g. Namecheap, GoDaddy). Voquish doesn't sell domains.",
+        "Buy the domain from a provider (e.g. Namecheap, GoDaddy). Syrvane doesn't sell domains.",
         "Publish your site first.",
         "On the management page, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.",
         "At your provider, in the DNS settings, add the records we show you (usually `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com`).",
@@ -247,14 +247,14 @@ export const GUIDES: Guide[] = [
         "Ανοίξτε την καρτέλα **E-shop** και πατήστε **Νέο προϊόν**: όνομα, περιγραφή, τιμή, απόθεμα, κατηγορία, φωτογραφίες.",
         "Για μεγέθη ή χρώματα, στις **Παραλλαγές** πατήστε **Προσθήκη επιλογής** (π.χ. Μέγεθος: S, M, L). Κάθε συνδυασμός έχει δικό του απόθεμα και, αν θέλετε, δική του τιμή.",
         "Στις ρυθμίσεις, στους **Τρόπους αποστολής**, ορίστε εσείς πόσο χρεώνετε (π.χ. Courier Κύπρος €5) και από ποιο ποσό η αποστολή είναι δωρεάν.",
-        "Διαλέξτε αν δέχεστε αντικαταβολή, πληρωμή με κάρτα ή και τα δύο. Για κάρτα πατήστε **Σύνδεση με Stripe**: τα χρήματα πάνε κατευθείαν στον δικό σας λογαριασμό. Η Voquish κρατά 1% μόνο στις πληρωμές με κάρτα.",
+        "Διαλέξτε αν δέχεστε αντικαταβολή, πληρωμή με κάρτα ή και τα δύο. Για κάρτα πατήστε **Σύνδεση με Stripe**: τα χρήματα πάνε κατευθείαν στον δικό σας λογαριασμό. Η Syrvane κρατά 1% μόνο στις πληρωμές με κάρτα.",
         "Στον editor βάλτε την ενότητα **Προϊόντα (e-shop)** σε μια σελίδα. Κάθε προϊόν αποκτά και δική του σελίδα.",
       ],
       en: [
         "Open the **E-shop** tab and press **New product**: name, description, price, stock, category, photos.",
         "For sizes or colours, under **Variants** press **Add option** (e.g. Size: S, M, L). Each combination has its own stock and, if you like, its own price.",
         "In the settings, under **Shipping methods**, set what you charge (e.g. Courier €5) and from what amount shipping is free.",
-        "Choose cash on delivery, card payments or both. For cards press **Connect with Stripe**: the money goes straight to your own account. Voquish keeps 1% of card payments only.",
+        "Choose cash on delivery, card payments or both. For cards press **Connect with Stripe**: the money goes straight to your own account. Syrvane keeps 1% of card payments only.",
         "In the editor put the **Products (e-shop)** section on a page. Every product also gets its own page.",
       ],
     },

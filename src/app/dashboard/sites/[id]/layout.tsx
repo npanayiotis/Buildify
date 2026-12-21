@@ -1,9 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ExternalLink, Eye, Pencil } from "lucide-react";
+import { SiteStatusBadge } from "@/components/site-status";
+import { Badge, ButtonLink } from "@/components/ui";
+import { canPublish } from "@/lib/publish";
+import { PublishButton } from "./client";
 import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
-import { can, getOwnedSite, getSiteRole } from "@/lib/sites";
+import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { siteActivity } from "@/lib/activity";
 import { SubscriptionBanner } from "@/components/subscription-banner";
 import { subscriptionNotice } from "@/lib/subscription-notices";
@@ -17,13 +21,62 @@ export default async function SiteLayout({ children, params }: { children: React
   const role = (await getSiteRole(user.id, id))!.role;
   const plan = planFor(site.plan);
   const activity = (await siteActivity([site.id]))[site.id];
+  const canManage = can(role, "manage");
+  const pageList = canManage ? await listPages(site.id) : [];
+  const unpublished =
+    site.lastPublishedAt != null &&
+    (JSON.stringify(site.theme) !== JSON.stringify(site.publishedTheme) || pageList.some((p) => JSON.stringify(p.draft) !== JSON.stringify(p.published)));
+  const live = site.status === "live" && site.liveUrl;
   return (
     <div className="space-y-6">
       <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> {t("Οι σελίδες μου")}
       </Link>
       <SubscriptionBanner notice={subscriptionNotice(site)} siteId={site.id} isOwner={role === "owner"} />
-      <SiteTabs siteId={site.id} locks={{ booking: !plan.booking, shop: !plan.shop }} counts={activity} canManage={can(role, "manage")} />
+
+      {/* The site's control bar: same on every section. */}
+      <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 md:flex-row md:items-center md:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="truncate font-display text-2xl font-bold tracking-[-0.04em] sm:text-3xl">{site.name}</h1>
+            <SiteStatusBadge status={site.status} />
+            <Badge color="blue">{t(plan.name)}</Badge>
+          </div>
+          {live ? (
+            <a href={site.liveUrl!} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-purple-200 hover:underline">
+              {site.liveUrl!.replace(/^https?:\/\//, "")} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              <span className="sr-only">{t("(ανοίγει σε νέα καρτέλα)")}</span>
+            </a>
+          ) : (
+            <p className="mt-1 text-sm text-white/60">{t("Η σελίδα δεν είναι ακόμα online.")}</p>
+          )}
+          {unpublished ? <p className="mt-1 text-sm font-medium text-amber-300">{t("Υπάρχουν αλλαγές που δεν έχουν δημοσιευτεί.")}</p> : null}
+        </div>
+        {canManage ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <ButtonLink href={live ? site.liveUrl! : `/preview/${site.id}`} target="_blank" variant="secondary">
+              <Eye className="h-4 w-4" aria-hidden /> {live ? t("Δείτε τη σελίδα") : t("Προεπισκόπηση")}
+            </ButtonLink>
+            <ButtonLink href={`/editor/${site.id}`} variant={unpublished || !site.lastPublishedAt ? "secondary" : "primary"}>
+              <Pencil className="h-4 w-4" aria-hidden /> {t("Επεξεργασία")}
+            </ButtonLink>
+            {canPublish(site) && (unpublished || !site.lastPublishedAt || site.status === "failed") ? (
+              <PublishButton siteId={site.id} label={site.lastPublishedAt ? t("Δημοσίευση αλλαγών") : t("Δημοσίευση")} />
+            ) : !canPublish(site) ? (
+              <ButtonLink href={`/dashboard/sites/${site.id}/settings#plan`}>{t("Βγείτε online")}</ButtonLink>
+            ) : null}
+          </div>
+        ) : (
+          <Badge color="gray">{role === "staff" ? t("Προσωπικό") : t("Διαχειριστής")}</Badge>
+        )}
+      </div>
+      {site.status === "failed" && site.lastDeployError && canManage ? (
+        <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-200 ring-1 ring-red-400/30">
+          {t("Σφάλμα:")} {site.lastDeployError}
+        </p>
+      ) : null}
+
+      <SiteTabs siteId={site.id} locks={{ booking: !plan.booking, shop: !plan.shop }} counts={activity} canManage={canManage} />
       {children}
     </div>
   );

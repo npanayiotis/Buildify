@@ -34,7 +34,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     description: g.summary[lang],
     inLanguage: lang,
     step: steps.map((s, k) => ({ "@type": "HowToStep", position: k + 1, text: plain(s) })),
-    publisher: { "@type": "Organization", name: "Voquish", url: env.appUrl },
+    publisher: { "@type": "Organization", name: "Syrvane", url: env.appUrl },
   };
   return (
     <div className="mn-bg relative min-h-screen">

@@ -6,7 +6,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export const emailEnabled = () => Boolean(env.resendApiKey);
 
 /** Sends one email through Resend's HTTP API. Returns false when email isn't configured. */
-/** "Café Lena <hello@mail.voquish.app>": the business name in front of the platform's verified sending address. */
+/** "Café Lena <hello@mail.syrvane.app>": the business name in front of the platform's verified sending address. */
 export function fromWithName(name: string) {
   const addr = env.emailFrom.match(/<([^>]+)>/)?.[1] ?? env.emailFrom;
   const clean = name.replace(/["<>\r\n]/g, "").trim().slice(0, 60);
@@ -31,14 +31,14 @@ export async function sendEmail(input: { to: string; subject: string; html: stri
 }
 
 /** Simple branded layout for transactional emails. */
-export function emailLayout(title: string, body: string, footer = "Voquish") {
-  // Platform emails carry the Voquish brand; emails sent for a customer's business carry its name only.
-  const platform = footer === "Voquish";
+export function emailLayout(title: string, body: string, footer = "Syrvane") {
+  // Platform emails carry the Syrvane brand; emails sent for a customer's business carry its name only.
+  const platform = footer === "Syrvane";
   const head = platform
     ? `<div style="height:4px;border-radius:4px;background:linear-gradient(90deg,#2563eb,#7c3aed,#db2777);margin-bottom:20px"></div>
-  <p style="margin:0 0 20px;font-weight:800;font-size:18px;letter-spacing:-0.3px;color:#7c3aed">Voquish</p>`
+  <p style="margin:0 0 20px;font-weight:800;font-size:18px;letter-spacing:-0.3px;color:#7c3aed">Syrvane</p>`
     : "";
-  const foot = platform ? `Voquish · ${esc(env.appUrl.replace(/^https?:\/\//, ""))}` : esc(footer);
+  const foot = platform ? `Syrvane · ${esc(env.appUrl.replace(/^https?:\/\//, ""))}` : esc(footer);
   return `<div lang="el" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:560px;margin:auto;padding:24px;color:#18181b;line-height:1.55">
   ${head}
   <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${esc(title)}</h1>
@@ -88,7 +88,7 @@ export async function sendFormNotification(input: {
       .join("")}
   </table>
   ${input.email ? `<p style="margin-top:20px;color:#71717a">Απαντήστε σε αυτό το email για να γράψετε απευθείας στον πελάτη. · Reply to this email to write to the customer.</p>` : ""}
-  <p style="margin-top:24px"><a href="${env.appUrl}/dashboard/sites/${input.siteId}#messages" style="color:#7c3aed">Άνοιγμα στη Voquish →</a></p>
+  <p style="margin-top:24px"><a href="${env.appUrl}/dashboard/sites/${input.siteId}/messages" style="color:#7c3aed">Άνοιγμα στη Syrvane →</a></p>
 </div>`;
 
   await sendEmail({

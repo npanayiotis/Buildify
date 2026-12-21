@@ -2,7 +2,7 @@
 @import "../site/theme.css";
 
 /* ------------------------------------------------------------------
-   Voquish brand: deep slate/purple backgrounds, blue -> purple -> pink
+   Syrvane brand: deep slate/purple backgrounds, blue -> purple -> pink
    gradients, glass surfaces and glowing, floating light.
    (Customer sites use their own theme from src/site/theme.css.)
 ------------------------------------------------------------------- */
@@ -132,3 +132,17 @@
 /* Large and very large screens: scale the whole interface (Tailwind sizes are in rem) so pages don't look tiny. */
 @media (min-width: 1920px) { html { font-size: 17px; } }
 @media (min-width: 2400px) { html { font-size: 19px; } }
+
+/* Notification bell: a short swing when something new is waiting. */
+@keyframes mn-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(8deg); }
+  60% { transform: rotate(-5deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes mn-toast {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}

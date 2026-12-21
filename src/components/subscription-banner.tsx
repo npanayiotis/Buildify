@@ -18,7 +18,7 @@ export async function SubscriptionBanner({ notice, siteId, isOwner }: { notice: 
       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <p className="min-w-0 flex-1">{text}</p>
       {isOwner ? (
-        <a href={`/dashboard/sites/${siteId}#plan`} className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/25">
+        <a href={`/dashboard/sites/${siteId}/settings#plan`} className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/25">
           {notice.kind === "past_due" ? t("Ενημέρωση κάρτας") : notice.kind === "ending" ? t("Συνέχεια συνδρομής") : t("Ενεργοποίηση ξανά")}
         </a>
       ) : null}

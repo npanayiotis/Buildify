@@ -14,7 +14,7 @@ import { sellableTemplates } from "@/lib/platform";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-/** Starting price of a site built by a Voquish representative (one-off). */
+/** Starting price of a site built by a Syrvane representative (one-off). */
 const SETUP_FROM = process.env.NEXT_PUBLIC_SETUP_FROM ?? "€149";
 
 /** What the customer's website does for them, grouped by the owner's everyday jobs. */
@@ -84,7 +84,7 @@ const steps = [
 
 const faqs = [
   { q: "Πώς πληρώνω και πότε χρεώνομαι;", a: "Με κάρτα, μέσω Stripe, τη στιγμή που δημοσιεύετε τη σελίδα. Μετά η κάρτα χρεώνεται αυτόματα κάθε μήνα (ή κάθε χρόνο, αν διαλέξετε ετήσια χρέωση με 2 μήνες δώρο) και το τιμολόγιο έρχεται στο email σας. Αλλάζετε πακέτο ή ακυρώνετε όποτε θέλετε." },
-  { q: "Παίρνει η Voquish προμήθεια από τις πωλήσεις μου;", a: "Μόνο στο e-shop και μόνο στις πληρωμές με κάρτα: 1% της παραγγελίας. Τα υπόλοιπα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Στην αντικαταβολή και στις κρατήσεις δεν κρατάμε τίποτα. Το Stripe έχει τις δικές του χρεώσεις για τις κάρτες." },
+  { q: "Παίρνει η Syrvane προμήθεια από τις πωλήσεις μου;", a: "Μόνο στο e-shop και μόνο στις πληρωμές με κάρτα: 1% της παραγγελίας. Τα υπόλοιπα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Στην αντικαταβολή και στις κρατήσεις δεν κρατάμε τίποτα. Το Stripe έχει τις δικές του χρεώσεις για τις κάρτες." },
   { q: "Μπορεί να μου φτιάξει κάποιος τη σελίδα;", a: "Ναι. Με την επιλογή «Με εκπρόσωπο» σας καλούμε, μαθαίνουμε την επιχείρησή σας και στήνουμε τη σελίδα με τα δικά σας κείμενα και φωτογραφίες, από €149 εφάπαξ μαζί με ένα από τα πακέτα." },
   { q: "Χρειάζομαι γνώσεις προγραμματισμού;", a: "Όχι. Ό,τι βλέπετε το αλλάζετε με κλικ, όπως σε ένα έγγραφο." },
   { q: "Μπορώ να αλλάζω κείμενα και φωτογραφίες μόνος μου, και μετά τη δημοσίευση;", a: "Ναι, όσες φορές θέλετε και χωρίς χρέωση. Ανοίγετε τον editor, κάνετε κλικ σε ό,τι θέλετε να αλλάξετε, ανεβάζετε φωτογραφίες από τον υπολογιστή ή το κινητό και πατάτε Δημοσίευση. Υπάρχουν βήμα-βήμα οδηγοί για όλα." },
@@ -106,7 +106,7 @@ function ProductShot({ templateId, t }: { templateId: string; t: (k: string, v?:
   ];
   return (
     <figure className="relative mx-auto w-full">
-      <figcaption className="sr-only">{t("Ο editor της Voquish με ένα template εστιατορίου και μια νέα κράτηση")}</figcaption>
+      <figcaption className="sr-only">{t("Ο editor της Syrvane με ένα template εστιατορίου και μια νέα κράτηση")}</figcaption>
       <div aria-hidden className="mn-frame shadow-2xl shadow-black/60">
       <div className="overflow-hidden rounded-[1.35rem] bg-[#140d2b]">
         <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
@@ -164,15 +164,15 @@ export default async function Home() {
             {
               "@context": "https://schema.org",
               "@type": "Organization",
-              name: "Voquish",
+              name: "Syrvane",
               url: env.appUrl,
-              logo: `${env.appUrl}/brand/voquish-icon.svg`,
+              logo: `${env.appUrl}/brand/syrvane-icon.svg`,
               description: t("Ιστοσελίδες με κρατήσεις και e-shop για μικρές επιχειρήσεις, επαγγελματίες και όποιον θέλει τη δική του σελίδα."),
             },
             {
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
-              name: "Voquish",
+              name: "Syrvane",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web",
               offers: PLAN_IDS.map((id) => ({ "@type": "Offer", name: t(PLANS[id].name), price: (PLANS[id].monthly / 100).toFixed(2), priceCurrency: "EUR" })),
@@ -402,7 +402,7 @@ export default async function Home() {
                 {t("Δεν είστε μόνοι σας. Είμαστε εδώ για να σας βοηθάμε.")}
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-white/75">
-                {t("Πίσω από τη Voquish υπάρχουν άνθρωποι που μιλούν τη γλώσσα σας και ξέρουν τις μικρές επιχειρήσεις. Από την πρώτη μέρα μέχρι την πρώτη σας κράτηση ή παραγγελία, είμαστε δίπλα σας.")}
+                {t("Πίσω από τη Syrvane υπάρχουν άνθρωποι που μιλούν τη γλώσσα σας και ξέρουν τις μικρές επιχειρήσεις. Από την πρώτη μέρα μέχρι την πρώτη σας κράτηση ή παραγγελία, είμαστε δίπλα σας.")}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink href="/contact">{t("Μιλήστε μαζί μας")}</ButtonLink>

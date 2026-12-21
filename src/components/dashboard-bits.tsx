@@ -17,7 +17,7 @@ export function PlanLock({ siteId, title, text }: { siteId: string; title: strin
       </span>
       <h2 className="mt-4 font-display text-xl font-bold">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-white/65">{text}</p>
-      <Link href={`/dashboard/sites/${siteId}#plan`} className="mt-5 inline-flex rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white">
+      <Link href={`/dashboard/sites/${siteId}/settings#plan`} className="mt-5 inline-flex rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white">
         {t("Αναβάθμιση πακέτου")}
       </Link>
     </div>

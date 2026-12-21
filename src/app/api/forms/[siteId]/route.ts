@@ -1,3 +1,4 @@
+import { notifySite } from "@/lib/notifications";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, formSubmissions, sites, users } from "@/lib/db";
@@ -73,6 +74,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       kind: kind ?? "message",
       data: Object.keys(data).length ? data : null,
     });
+    await notifySite(site.id, "message", { name: name || "", detail: (message ?? "").slice(0, 120), type: kind ?? "message" }, `/dashboard/sites/${site.id}/messages`);
 
     // Every plan gets an email for new messages and booking requests, so nothing is missed.
     {

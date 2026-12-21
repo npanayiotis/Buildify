@@ -111,7 +111,7 @@ export async function MarketingFooter() {
       ],
     },
     {
-      title: "Voquish",
+      title: "Syrvane",
       links: [
         { href: "/login", label: t("Σύνδεση") },
         { href: "/brand", label: t("Το brand μας") },
@@ -153,7 +153,7 @@ export async function MarketingFooter() {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-6 py-5 text-sm text-white/60">© {new Date().getFullYear()} Voquish. {t("Φτιαγμένο με αγάπη στην Κύπρο")}</p>
+        <p className="mx-auto max-w-6xl px-6 py-5 text-sm text-white/60">© {new Date().getFullYear()} Syrvane. {t("Φτιαγμένο με αγάπη στην Κύπρο")}</p>
       </div>
     </footer>
   );

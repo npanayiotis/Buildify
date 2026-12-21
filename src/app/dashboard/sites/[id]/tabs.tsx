@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutDashboard, Lock, Newspaper, ShoppingBag } from "lucide-react";
+import { CalendarDays, Inbox, LayoutDashboard, Lock, Newspaper, Settings, ShoppingBag } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +24,16 @@ export function SiteTabs({
   const path = usePathname();
   const base = `/dashboard/sites/${siteId}`;
   const tabs: Tab[] = [
-    { href: base, label: t("Επισκόπηση"), icon: LayoutDashboard, count: counts.messages },
-    ...(canManage ? [{ href: `${base}/blog`, label: t("Blog"), icon: Newspaper }] : []),
+    { href: base, label: t("Αρχική"), icon: LayoutDashboard },
+    { href: `${base}/messages`, label: t("Μηνύματα"), icon: Inbox, count: counts.messages },
     { href: `${base}/bookings`, label: t("Κρατήσεις"), icon: CalendarDays, locked: locks.booking, count: counts.bookings },
     { href: `${base}/shop`, label: t("E-shop"), icon: ShoppingBag, locked: locks.shop, count: counts.orders },
+    ...(canManage
+      ? [
+          { href: `${base}/blog`, label: t("Blog"), icon: Newspaper },
+          { href: `${base}/settings`, label: t("Ρυθμίσεις"), icon: Settings },
+        ]
+      : []),
   ];
   return (
     <nav aria-label={t("Ενότητες της σελίδας")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-white/10 pb-px">

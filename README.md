@@ -1,4 +1,4 @@
-# Voquish
+# Syrvane
 
 Πλατφόρμα (SaaS) όπου ο πελάτης διαλέγει template, φτιάχνει τη δική του ιστοσελίδα με drag & drop,
 πληρώνει μηνιαία συνδρομή και η σελίδα του ανεβαίνει online με δικό του domain.
@@ -23,7 +23,7 @@
 | --- | --- | --- | --- |
 | Τιμή ανά μήνα, με ΦΠΑ | €19 | €29 | €39 |
 | Σελίδες | 5 | 20 | απεριόριστες |
-| Σήμα «Φτιαγμένο με Voquish» | ✓ | – | – |
+| Σήμα «Φτιαγμένο με Syrvane» | ✓ | – | – |
 | Google Analytics / Meta Pixel | – | ✓ | ✓ |
 | Κουμπί WhatsApp | – | ✓ | ✓ |
 | Email για κάθε μήνυμα στο email της επιχείρησης | ✓ | ✓ | ✓ |
@@ -36,7 +36,7 @@
 Πακέτα (με ΦΠΑ): **Παρουσία €19**, **Επιχείρηση €29**, **E-shop €39** τον μήνα, ή ετήσια με 2 μήνες δώρο (`src/lib/plans.ts`).
 Οι τιμές δημιουργούνται αυτόματα στο Stripe την πρώτη φορά που κάποιος πληρώνει (με lookup key), οπότε αρκεί το `STRIPE_SECRET_KEY`.
 Αν αλλάξετε ποσό, φτιάχνεται νέα τιμή για τους νέους πελάτες και οι παλιοί κρατούν τη δική τους.
-Στο e-shop η Voquish κρατά `PLATFORM_FEE_PERCENT` (1%) στις πληρωμές με κάρτα, ως application fee του Stripe Connect. Επιστρέφεται αναλογικά στις επιστροφές χρημάτων.
+Στο e-shop η Syrvane κρατά `PLATFORM_FEE_PERCENT` (1%) στις πληρωμές με κάρτα, ως application fee του Stripe Connect. Επιστρέφεται αναλογικά στις επιστροφές χρημάτων.
 Η αλλαγή πακέτου γίνεται από τη σελίδα διαχείρισης του site, με αναλογική χρέωση, και η σελίδα ξαναδημοσιεύεται αυτόματα.
 Χωρίς Stripe (development) η αλλαγή πακέτου γίνεται χωρίς πληρωμή.
 
@@ -65,7 +65,7 @@
 
 ## Εμφάνιση
 
-Η πλατφόρμα κρατά το στιλ της Voquish: σκούρο φόντο από slate σε μωβ, gradient μπλε, μωβ και ροζ, γυάλινες κάρτες,
+Η πλατφόρμα κρατά το στιλ της Syrvane: σκούρο φόντο από slate σε μωβ, gradient μπλε, μωβ και ροζ, γυάλινες κάρτες,
 φωτεινά σωματίδια και σφαίρες που αιωρούνται, κινούμενο gradient περίγραμμα και animations εμφάνισης (Motion).
 Τα χρώματα και τα animations βρίσκονται στο `src/app/globals.css` και στο `src/components/effects.tsx`.
 Τα sites των πελατών έχουν το δικό τους θέμα και δεν επηρεάζονται.
@@ -98,10 +98,10 @@ npm run dev
 | Μεταβλητή | Τι κάνει |
 | --- | --- |
 | `DATABASE_URL` | Postgres (π.χ. Neon) |
-| `NEXT_PUBLIC_APP_URL` | Το URL της πλατφόρμας, π.χ. `https://voquish.cy` |
+| `NEXT_PUBLIC_APP_URL` | Το URL της πλατφόρμας, π.χ. `https://syrvane.cy` |
 | `STRIPE_SECRET_KEY` | Συνδρομές: οι τιμές (μηνιαίες και ετήσιες) φτιάχνονται αυτόματα |
 | `STRIPE_TAX_RATE_ID` | Προαιρετικό: φορολογικός συντελεστής ΦΠΑ 19% (inclusive) για να φαίνεται ο ΦΠΑ στα τιμολόγια |
-| `PLATFORM_FEE_PERCENT` | Προμήθεια Voquish στις πληρωμές με κάρτα των e-shop (προεπιλογή 1) |
+| `PLATFORM_FEE_PERCENT` | Προμήθεια Syrvane στις πληρωμές με κάρτα των e-shop (προεπιλογή 1) |
 | `NEXT_PUBLIC_SUPPORT_PHONE`, `NEXT_PUBLIC_SUPPORT_HOURS` | Τηλέφωνο/WhatsApp και ωράριο υποστήριξης στη σελίδα επικοινωνίας |
 | `STRIPE_WEBHOOK_SECRET` | Webhook στο `https://<app>/api/stripe/webhook` με events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` |
 | `STRIPE_CONNECT_WEBHOOK_SECRET` | E-shop: webhook **Connected accounts** στο `https://<app>/api/stripe/connect-webhook` με events `checkout.session.completed`, `account.updated`. Ενεργοποιήστε το Stripe Connect (Express). |

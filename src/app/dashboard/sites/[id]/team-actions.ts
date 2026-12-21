@@ -34,7 +34,7 @@ export async function inviteMember(siteId: string, _prev: TeamState, form: FormD
     sendEmail({
       to: email,
       replyTo: user.email,
-      subject: `Πρόσκληση: ${site.name} · Voquish`,
+      subject: `Πρόσκληση: ${site.name} · Syrvane`,
       html: emailLayout(
         `Ο/Η ${escapeHtml(user.name || user.email)} σας προσκαλεί στη σελίδα «${escapeHtml(site.name)}»`,
         `<p>Ρόλος: <strong>${role === "manager" ? "Διαχειριστής" : "Προσωπικό"}</strong></p>${emailButton(link, "Αποδοχή πρόσκλησης")}`,

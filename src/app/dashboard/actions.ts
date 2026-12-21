@@ -193,7 +193,7 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
   if (!vercelEnabled()) return { error: t("Τα δικά σας domains χρειάζονται ρύθμιση Vercel στον server.") };
   if (!site.vercelProjectId) return { error: t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε domain.") };
   const domain = parsed.data;
-  if (/(^|\.)(vercel\.app|voquish\.[a-z]+)$/.test(domain)) return { error: t("Γράψτε ένα domain που σας ανήκει, π.χ. www.epixeirisi.com.") };
+  if (/(^|\.)(vercel\.app|syrvane\.[a-z]+)$/.test(domain)) return { error: t("Γράψτε ένα domain που σας ανήκει, π.χ. www.epixeirisi.com.") };
   const pair = pairOf(domain);
   const taken = await db.query.sites.findFirst({ where: inArray(sites.customDomain, [domain, ...(pair ? [pair] : [])]), columns: { id: true } });
   if (taken && taken.id !== site.id) return { error: t("Αυτό το domain χρησιμοποιείται ήδη από άλλη σελίδα.") };

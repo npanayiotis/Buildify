@@ -8,7 +8,7 @@ import { AdminNav } from "./nav";
 export const metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-/** Voquish admin panel. Only emails in ADMIN_EMAILS get in; everyone else sees a 404. */
+/** Syrvane admin panel. Only emails in ADMIN_EMAILS get in; everyone else sees a 404. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
   const pending = await pendingCount();

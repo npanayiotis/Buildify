@@ -49,7 +49,7 @@ export default async function SupportPage() {
                 {tk.messages.map((m, i) => (
                   <li key={i} className={m.from === "admin" ? "rounded-xl bg-purple-500/10 p-4 ring-1 ring-purple-400/25" : "rounded-xl bg-white/[0.04] p-4 ring-1 ring-white/10"}>
                     <p className="mb-1 text-xs font-semibold text-white/50">
-                      {m.from === "admin" ? t("Ομάδα Voquish") : t("Εσείς")} · {fmt.format(new Date(m.at))}
+                      {m.from === "admin" ? t("Ομάδα Syrvane") : t("Εσείς")} · {fmt.format(new Date(m.at))}
                     </p>
                     <p className="whitespace-pre-line text-sm text-white/85">{m.text}</p>
                   </li>

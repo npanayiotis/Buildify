@@ -8,11 +8,11 @@ import { getLocale, getT } from "@/lib/i18n/server";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: { default: t("Voquish · Ιστοσελίδα για την επιχείρησή σας, με κρατήσεις και e-shop"), template: "%s · Voquish" },
+    title: { default: t("Syrvane · Ιστοσελίδα για την επιχείρησή σας, με κρατήσεις και e-shop"), template: "%s · Syrvane" },
     description: t("Φτιάξτε επαγγελματική ιστοσελίδα χωρίς προγραμματιστή: έτοιμα templates, online κρατήσεις, e-shop με πληρωμή με κάρτα και δικό σας domain. Από €15 τον μήνα, χωρίς δέσμευση."),
     metadataBase: new URL(env.appUrl),
-    applicationName: "Voquish",
-    openGraph: { siteName: "Voquish", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },
+    applicationName: "Syrvane",
+    openGraph: { siteName: "Syrvane", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,

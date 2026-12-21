@@ -66,9 +66,9 @@ export function Badge({ color = "gray", children }: { color?: keyof typeof badge
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="Voquish" className={cn("flex items-center gap-2.5 rounded-lg font-display text-[1.35rem] font-bold tracking-[-0.045em] text-white", className)}>
+    <Link href="/" aria-label="Syrvane" className={cn("flex items-center gap-2.5 rounded-lg font-display text-[1.35rem] font-bold tracking-[-0.045em] text-white", className)}>
       <BrandMark size={30} />
-      <span>voquish</span>
+      <span>syrvane</span>
     </Link>
   );
 }

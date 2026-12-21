@@ -20,7 +20,7 @@ const KINDS = ["setup", "contact", "multisite", "report"] as const;
 const inbox = () => (env.adminEmails.length ? env.adminEmails : env.supportEmail ? [env.supportEmail] : []);
 
 /**
- * Someone asks a Voquish representative to build their site (or asks a sales question).
+ * Someone asks a Syrvane representative to build their site (or asks a sales question).
  * Saved for the team in /admin/leads, emailed to the team, and confirmed to the person.
  */
 export async function submitLead(_prev: LeadState, form: FormData): Promise<LeadState> {
@@ -80,7 +80,7 @@ export async function submitLead(_prev: LeadState, form: FormData): Promise<Lead
     }
     await sendEmail({
       to: email,
-      subject: t("Λάβαμε το αίτημά σας · Voquish"),
+      subject: t("Λάβαμε το αίτημά σας · Syrvane"),
       html: emailLayout(
         t("Ευχαριστούμε, {name}!", { name: escapeHtml(name.split(" ")[0]) }),
         `<p>${escapeHtml(

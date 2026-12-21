@@ -1,6 +1,6 @@
 /**
  * A ready-made privacy policy for a customer's own website. The owner is the controller for
- * their visitors' data; Voquish is the processor. Owners should read it and adapt it.
+ * their visitors' data; Syrvane is the processor. Owners should read it and adapt it.
  */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -11,14 +11,14 @@ export function privacyPolicyHtml(o: { name: string; email?: string; address?: s
   if (o.lang === "en") {
     return `<h2>Who we are</h2><p>This website belongs to <strong>${name}</strong>, ${address}. For any question about your data, write to ${email}.</p>
 <h2>What data we collect and why</h2><ul><li><strong>Contact form:</strong> your name, email, phone and message, to reply to you.</li><li><strong>Bookings:</strong> your details and the time you chose, to confirm and remind you of your appointment.</li><li><strong>Orders:</strong> your details, delivery address and order, to deliver it and issue a receipt.</li></ul><p>The legal basis is the performance of our agreement with you or steps you ask for before it, and our legal obligations (e.g. tax records).</p>
-<h2>Who processes it</h2><p>The website runs on the Voquish platform, which stores the data for us under a data processing agreement. Card payments are handled by Stripe; we never see your card details. We do not sell your data.</p>
+<h2>Who processes it</h2><p>The website runs on the Syrvane platform, which stores the data for us under a data processing agreement. Card payments are handled by Stripe; we never see your card details. We do not sell your data.</p>
 <h2>Cookies</h2><p>We use statistics or advertising cookies (e.g. Google Analytics, Meta Pixel) only if you accept them in the cookie message. You can change your choice from the "Cookies" link at the bottom of the page.</p>
 <h2>How long we keep it</h2><p>For as long as needed for the purpose, and receipts for as long as tax law requires.</p>
 <h2>Your rights</h2><p>You can ask to see, correct or delete your data, to get a copy, or to object to its use, by writing to ${email}. You can also complain to the Office of the Commissioner for Personal Data Protection of Cyprus (www.dataprotection.gov.cy) or to the authority of your country.</p>`;
   }
   return `<h2>Ποιοι είμαστε</h2><p>Η ιστοσελίδα ανήκει στην επιχείρηση <strong>${name}</strong>, ${address}. Για οποιοδήποτε θέμα σχετικά με τα δεδομένα σας, γράψτε μας στο ${email}.</p>
 <h2>Τι δεδομένα συλλέγουμε και γιατί</h2><ul><li><strong>Φόρμα επικοινωνίας:</strong> όνομα, email, τηλέφωνο και μήνυμα, για να σας απαντήσουμε.</li><li><strong>Κρατήσεις:</strong> τα στοιχεία σας και την ώρα που διαλέξατε, για να επιβεβαιώσουμε και να σας υπενθυμίσουμε το ραντεβού.</li><li><strong>Παραγγελίες:</strong> τα στοιχεία σας, τη διεύθυνση αποστολής και την παραγγελία, για να την παραδώσουμε και να εκδώσουμε απόδειξη.</li></ul><p>Νομική βάση είναι η εκτέλεση της συμφωνίας μαζί σας ή όσα ζητάτε πριν από αυτήν, και οι νομικές μας υποχρεώσεις (π.χ. φορολογικά αρχεία).</p>
-<h2>Ποιος τα επεξεργάζεται</h2><p>Η ιστοσελίδα λειτουργεί στην πλατφόρμα Voquish, που αποθηκεύει τα δεδομένα για λογαριασμό μας με σύμβαση επεξεργασίας. Οι πληρωμές με κάρτα γίνονται μέσω Stripe και δεν βλέπουμε ποτέ τα στοιχεία της κάρτας σας. Δεν πουλάμε τα δεδομένα σας.</p>
+<h2>Ποιος τα επεξεργάζεται</h2><p>Η ιστοσελίδα λειτουργεί στην πλατφόρμα Syrvane, που αποθηκεύει τα δεδομένα για λογαριασμό μας με σύμβαση επεξεργασίας. Οι πληρωμές με κάρτα γίνονται μέσω Stripe και δεν βλέπουμε ποτέ τα στοιχεία της κάρτας σας. Δεν πουλάμε τα δεδομένα σας.</p>
 <h2>Cookies</h2><p>Cookies στατιστικών ή διαφήμισης (π.χ. Google Analytics, Meta Pixel) χρησιμοποιούμε μόνο αν τα αποδεχτείτε στο σχετικό μήνυμα. Μπορείτε να αλλάξετε την επιλογή σας από τον σύνδεσμο «Cookies» στο κάτω μέρος της σελίδας.</p>
 <h2>Πόσο καιρό τα κρατάμε</h2><p>Για όσο χρειάζεται για τον σκοπό τους, και τις αποδείξεις για όσο ορίζει η φορολογική νομοθεσία.</p>
 <h2>Τα δικαιώματά σας</h2><p>Μπορείτε να ζητήσετε να δείτε, να διορθώσετε ή να διαγράψετε τα δεδομένα σας, να πάρετε αντίγραφο ή να αντιταχθείτε στη χρήση τους, γράφοντάς μας στο ${email}. Μπορείτε επίσης να υποβάλετε καταγγελία στο Γραφείο Επιτρόπου Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (www.dataprotection.gov.cy).</p>`;

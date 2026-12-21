@@ -334,7 +334,7 @@ export const orders = pgTable(
     vat: integer("vat").notNull().default(0), // VAT included in the total, cents
     total: integer("total").notNull(),
     refunded: integer("refunded").notNull().default(0),
-    // Voquish's share of a card payment (PLATFORM_FEE_PERCENT), taken by Stripe at payment time.
+    // Syrvane's share of a card payment (PLATFORM_FEE_PERCENT), taken by Stripe at payment time.
     platformFee: integer("platform_fee").notNull().default(0), // cents
     stripePaymentIntent: text("stripe_payment_intent"),
     receiptToken: text("receipt_token"),
@@ -388,7 +388,7 @@ export type Order = typeof orders.$inferSelect;
 export type Page = typeof pages.$inferSelect;
 export type User = typeof users.$inferSelect;
 
-/** Platform-wide settings managed by the Voquish admins, e.g. which templates are for sale. */
+/** Platform-wide settings managed by the Syrvane admins, e.g. which templates are for sale. */
 export const platformSettings = pgTable("platform_settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
@@ -399,7 +399,7 @@ export const ticketStatus = pgEnum("ticket_status", ["open", "answered", "closed
 
 export type TicketMessage = { from: "user" | "admin"; text: string; at: string };
 
-/** Support requests from customers to the Voquish team. */
+/** Support requests from customers to the Syrvane team. */
 export const supportTickets = pgTable(
   "support_tickets",
   {
@@ -444,7 +444,7 @@ export type SiteMember = typeof siteMembers.$inferSelect;
 
 export const leadStatus = pgEnum("lead_status", ["new", "contacted", "won", "lost"]);
 
-/** Requests for a site built by a Voquish representative ("Με εκπρόσωπο"), and other sales enquiries. */
+/** Requests for a site built by a Syrvane representative ("Με εκπρόσωπο"), and other sales enquiries. */
 export const leads = pgTable(
   "leads",
   {
@@ -488,3 +488,24 @@ export const payments = pgTable(
   (t) => [index("payments_created_idx").on(t.createdAt)],
 );
 export type Payment = typeof payments.$inferSelect;
+
+/** In-app notifications for site owners and their team: a new booking, order or message. */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
+    /** booking | order | message */
+    kind: text("kind").notNull(),
+    /** What to show, e.g. { name, detail, number, amount }. Rendered in the reader's language. */
+    data: jsonb("data").$type<Record<string, string | number>>().notNull(),
+    href: text("href").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notifications_user_created_idx").on(t.userId, t.createdAt)],
+);
+export type Notification = typeof notifications.$inferSelect;

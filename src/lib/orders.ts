@@ -1,4 +1,5 @@
 import "server-only";
+import { notifySite } from "@/lib/notifications";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, orders, products, type Order, type Site } from "@/lib/db";
 import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
@@ -100,6 +101,7 @@ export async function markOrderPaid(orderId: string, paymentIntent?: string | nu
   if (!order) return null;
   const site = await db.query.sites.findFirst({ where: (s, { eq }) => eq(s.id, order.siteId) });
   await decrementStock(order);
+  await notifySite(order.siteId, "order", { name: order.customer.name, number: order.number, amount: order.total, payment: "card" }, `/dashboard/sites/${order.siteId}/shop`);
   if (site) await sendOrderEmails(site, order);
   return order;
 }

@@ -83,7 +83,7 @@ export default async function Dashboard() {
                   if (!n) return null;
                   const msg = n.kind === "past_due" ? t("Η πληρωμή απέτυχε: ενημερώστε την κάρτα") : n.kind === "ending" ? t("Η συνδρομή λήγει σύντομα") : t("Εκτός λειτουργίας: η συνδρομή σταμάτησε");
                   return (
-                    <a href={`/dashboard/sites/${site.id}#plan`} className={`mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ring-1 ${n.kind === "ending" ? "bg-amber-500/10 text-amber-200 ring-amber-400/30" : "bg-red-500/10 text-red-200 ring-red-400/30"}`}>
+                    <a href={`/dashboard/sites/${site.id}/settings#plan`} className={`mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ring-1 ${n.kind === "ending" ? "bg-amber-500/10 text-amber-200 ring-amber-400/30" : "bg-red-500/10 text-red-200 ring-red-400/30"}`}>
                       <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden /> {msg}
                     </a>
                   );
@@ -114,7 +114,7 @@ export default async function Dashboard() {
 
 function ActivityRow({ siteId, a, t }: { siteId: string; a: { messages: number; bookings: number; orders: number }; t: (k: string, v?: Record<string, string | number>) => string }) {
   const items = [
-    { n: a.messages, href: `/dashboard/sites/${siteId}#messages`, icon: Inbox, label: t("{n} νέα μηνύματα", { n: a.messages }) },
+    { n: a.messages, href: `/dashboard/sites/${siteId}/messages`, icon: Inbox, label: t("{n} νέα μηνύματα", { n: a.messages }) },
     { n: a.bookings, href: `/dashboard/sites/${siteId}/bookings`, icon: CalendarDays, label: t("{n} κρατήσεις για επιβεβαίωση", { n: a.bookings }) },
     { n: a.orders, href: `/dashboard/sites/${siteId}/shop`, icon: ShoppingBag, label: t("{n} νέες παραγγελίες", { n: a.orders }) },
   ].filter((i) => i.n > 0);

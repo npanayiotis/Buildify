@@ -60,7 +60,7 @@ export function ChangePlanButton({ siteId, plan, interval, label }: { siteId: st
           start(async () => {
             const res = await changePlan(siteId, plan, interval);
             setResult(res);
-            if (res?.ok) router.push(`/dashboard/sites/${siteId}?plan=${plan}#plan`);
+            if (res?.ok) router.push(`/dashboard/sites/${siteId}/settings?plan=${plan}#plan`);
             else router.refresh();
           })
         }

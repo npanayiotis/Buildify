@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Voquish: websites for Cypriot businesses";
+export const alt = "Syrvane: websites for Cypriot businesses";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -30,10 +30,9 @@ export default function OpenGraphImage() {
               </linearGradient>
             </defs>
             <rect width="64" height="64" rx="18" fill="url(#g)" />
-            <path d="M17 22 L32 47 L47 22" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="32" cy="17" r="4.5" fill="#fff" fillOpacity="0.85" />
+            <path d="M44.5 20.5C42 17.2 37.6 15.5 32.6 15.5C25.4 15.5 20.5 19.2 20.5 24.6C20.5 36.6 44.5 31.6 44.5 41.8C44.5 47.2 39.4 50.5 32.2 50.5C26.6 50.5 21.9 48.4 19.5 44.8" fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" />
           </svg>
-          <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: -3, color: "#ffffff" }}>voquish</div>
+          <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: -3, color: "#ffffff" }}>syrvane</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, maxWidth: 980 }}>Your business website, bookings and shop. Ready today.</div>

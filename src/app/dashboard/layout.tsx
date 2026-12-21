@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogOut, ShieldCheck } from "lucide-react";
+import { NotificationBell } from "@/components/notifications";
 import { logout } from "@/app/(auth)/actions";
 import { GlowOrbs } from "@/components/effects";
 import { Logo } from "@/components/ui";
@@ -27,7 +28,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </a>
       <GlowOrbs className="opacity-60" />
       <header className="border-b border-white/10 bg-white/[0.06]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           <div className="flex items-center gap-8">
             <Logo />
             <nav aria-label={t("Κύριο μενού")} className="hidden gap-1 sm:flex">
@@ -38,10 +39,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <NotificationBell />
             {isAdminEmail(user.email) ? (
-              <Link href="/admin" className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-3.5 py-2 text-sm font-bold text-neutral-900 shadow-lg shadow-amber-500/20 hover:bg-amber-200">
-                <ShieldCheck className="h-4 w-4" aria-hidden /> <span>{t("Πίνακας admin")}</span>
+              <Link href="/admin" className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-2.5 py-2 text-sm font-bold sm:px-3.5 text-neutral-900 shadow-lg shadow-amber-500/20 hover:bg-amber-200">
+                <ShieldCheck className="h-4 w-4" aria-hidden /> <span className="sr-only sm:not-sr-only">{t("Πίνακας admin")}</span>
               </Link>
             ) : null}
             <LanguageSwitcher />

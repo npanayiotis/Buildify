@@ -1,3 +1,4 @@
+import { notifySite } from "@/lib/notifications";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -115,7 +116,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
         fulfilment: d.fulfilment,
         payment: d.payment,
         status: d.payment === "card" ? "pending_payment" : "new",
-        // Voquish's 1% is only taken on card payments, which go through Stripe.
+        // Syrvane's 1% is only taken on card payments, which go through Stripe.
         platformFee: d.payment === "card" ? Math.round((total * PLATFORM_FEE_PERCENT) / 100) : 0,
         receiptToken: randomBytes(18).toString("base64url"),
       })
@@ -126,6 +127,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
   if (d.payment === "cod") {
     after(async () => {
       await decrementStock(order);
+      await notifySite(site.id, "order", { name: order.customer.name, number: order.number, amount: order.total, payment: "cod" }, `/dashboard/sites/${site.id}/shop`);
       await sendOrderEmails(site, order);
     });
     return cors({ number: order.number });
@@ -150,7 +152,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       metadata: { orderId: order.id, siteId: site.id },
       payment_intent_data: {
         metadata: { orderId: order.id, siteId: site.id },
-        // Stripe passes this share to Voquish's platform account; the rest is the shop owner's.
+        // Stripe passes this share to Syrvane's platform account; the rest is the shop owner's.
         ...(order.platformFee > 0 ? { application_fee_amount: order.platformFee } : {}),
       },
       success_url: `${env.appUrl}/api/shop/${site.id}/return?session_id={CHECKOUT_SESSION_ID}&to=${encodeURIComponent(d.returnUrl)}`,

@@ -1,3 +1,4 @@
+import { notifySite } from "@/lib/notifications";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
@@ -106,6 +107,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const cancelUrl = `${env.appUrl}/booking/cancel/${created.cancelToken}`;
     const owner = await ownerEmail(site);
     const confirmed = created.status === "confirmed";
+    await notifySite(site.id, "booking", { name: d.name, detail: `${service.name} · ${when}`, status: created.status }, `/dashboard/sites/${site.id}/bookings`);
     await sendEmail({
       to: d.email,
       fromName: theme.siteName,

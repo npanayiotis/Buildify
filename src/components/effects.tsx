@@ -89,7 +89,7 @@ export function PopIn({ children, delay = 0, className }: { children: ReactNode;
   );
 }
 
-/** The Voquish mark: an open "V" (a business opening its door to customers) under a dot, on the brand gradient. */
+/** The Syrvane mark: an "S" drawn in one stroke, like a signature, on the brand gradient. */
 export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 64 64" width={size} height={size} className={cn("shrink-0", className)}>
@@ -101,8 +101,7 @@ export function BrandMark({ size = 32, className }: { size?: number; className?:
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="18" fill="url(#vq-mark)" />
-      <path d="M17 22 L32 47 L47 22" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="32" cy="17" r="4.5" fill="#fff" fillOpacity=".85" />
+      <path d="M44.5 20.5C42 17.2 37.6 15.5 32.6 15.5C25.4 15.5 20.5 19.2 20.5 24.6C20.5 36.6 44.5 31.6 44.5 41.8C44.5 47.2 39.4 50.5 32.2 50.5C26.6 50.5 21.9 48.4 19.5 44.8" fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -149,7 +148,7 @@ export function IntroSplash() {
             transition={{ delay: 0.4, duration: 0.7 }}
             className="mt-7 font-display text-5xl font-bold tracking-[-0.045em] text-white md:text-7xl"
           >
-            voquish
+            syrvane
           </motion.div>
           <motion.p
             initial={{ opacity: 0 }}

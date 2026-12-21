@@ -28,7 +28,7 @@ export default async function AdminTicket({ params }: { params: Promise<{ id: st
             {ticket.messages.map((m, i) => (
               <li key={i} className={m.from === "admin" ? "ml-8 rounded-xl bg-amber-400/10 p-4 ring-1 ring-amber-300/25" : "mr-8 rounded-xl bg-white/[0.05] p-4 ring-1 ring-white/10"}>
                 <p className="mb-1 text-xs font-semibold text-white/50">
-                  {m.from === "admin" ? "Voquish" : owner?.name || owner?.email} · {fmt.format(new Date(m.at))}
+                  {m.from === "admin" ? "Syrvane" : owner?.name || owner?.email} · {fmt.format(new Date(m.at))}
                 </p>
                 <p className="whitespace-pre-line text-sm text-white/90">{m.text}</p>
               </li>

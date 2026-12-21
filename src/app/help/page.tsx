@@ -8,7 +8,7 @@ export async function generateMetadata() {
   const t = await getT();
   return {
     title: t("Οδηγοί βοήθειας"),
-    description: t("Βήμα-βήμα οδηγοί για να αλλάζετε κείμενα και φωτογραφίες, να δημοσιεύετε, να δέχεστε κρατήσεις και παραγγελίες με τη Voquish."),
+    description: t("Βήμα-βήμα οδηγοί για να αλλάζετε κείμενα και φωτογραφίες, να δημοσιεύετε, να δέχεστε κρατήσεις και παραγγελίες με τη Syrvane."),
     alternates: { canonical: "/help" },
   };
 }

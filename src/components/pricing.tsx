@@ -70,7 +70,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
           );
         })}
 
-        {/* Built for you by a Voquish representative */}
+        {/* Built for you by a Syrvane representative */}
         <div className="flex h-full flex-col rounded-3xl border border-dashed border-white/30 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-7">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-xl font-bold">{t("Με εκπρόσωπο")}</h3>
