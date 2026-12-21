@@ -60,7 +60,7 @@ export async function replyTicket(ticketId: string, _prev: TicketState, form: Fo
   return { ok: true };
 }
 
-/** A Monderna admin answers; the customer gets an email. */
+/** A Voquish admin answers; the customer gets an email. */
 export async function adminReplyTicket(ticketId: string, _prev: TicketState, form: FormData): Promise<TicketState> {
   await requireAdmin();
   const text = clean(form.get("message"), 5000);
@@ -82,7 +82,7 @@ export async function adminReplyTicket(ticketId: string, _prev: TicketState, for
           replyTo: env.supportEmail,
           subject: `Απάντηση: ${ticket.subject}`,
           html: emailLayout(
-            "Η ομάδα της Monderna σας απάντησε",
+            "Η ομάδα της Voquish σας απάντησε",
             `<p style="white-space:pre-wrap">${escapeHtml(text)}</p>${emailButton(`${env.appUrl}/dashboard/support`, "Άνοιγμα συζήτησης")}`,
           ),
         }).catch(() => null);

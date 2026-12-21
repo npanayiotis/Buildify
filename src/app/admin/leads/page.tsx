@@ -14,7 +14,7 @@ export default async function AdminLeads() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">Αιτήματα πελατών</h1>
+        <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Αιτήματα πελατών</h1>
         <p className="mt-1 text-white/60">Από την κάρτα «Με εκπρόσωπο» και τη σελίδα επικοινωνίας. Ο πελάτης έχει υπόσχεση για απάντηση μέσα σε μία εργάσιμη.</p>
       </div>
       {rows.length === 0 ? <Card className="p-8 text-center text-white/60">Δεν υπάρχουν αιτήματα ακόμα.</Card> : null}

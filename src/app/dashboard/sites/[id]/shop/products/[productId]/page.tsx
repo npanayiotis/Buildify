@@ -25,7 +25,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <Link href={`/dashboard/sites/${site.id}/shop`} className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> E-shop
       </Link>
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">{product ? t("Επεξεργασία προϊόντος") : t("Νέο προϊόν")}</h1>
+      <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">{product ? t("Επεξεργασία προϊόντος") : t("Νέο προϊόν")}</h1>
       <ProductForm
         siteId={site.id}
         currency={normalizeShop(site.shop).currency}

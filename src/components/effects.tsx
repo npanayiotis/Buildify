@@ -11,7 +11,7 @@ function seeded(i: number) {
   return x - Math.floor(x);
 }
 
-/** Small glowing dots that rise and fade, like the original Monderna hero. */
+/** Small glowing dots that rise and fade, like the original hero. */
 export function Particles({ count = 24, className }: { count?: number; className?: string }) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}>
@@ -89,14 +89,21 @@ export function PopIn({ children, delay = 0, className }: { children: ReactNode;
   );
 }
 
-/** The Monderna mark: two counter-rotating rings, from the original loader. */
-export function RingsMark({ size = 32, className }: { size?: number; className?: string }) {
+/** The Voquish mark: an open "V" (a business opening its door to customers) under a dot, on the brand gradient. */
+export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <span className={cn("relative inline-grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
-      <span className="absolute inset-0 animate-spin-slow rounded-full border-[3px] border-white/90 border-r-transparent" />
-      <span className="absolute inset-[22%] animate-spin-reverse rounded-full border-[3px] border-mn-blue border-l-transparent" />
-      <span className="h-[18%] w-[18%] rounded-full bg-gradient-to-br from-mn-blue via-mn-purple to-mn-pink" />
-    </span>
+    <svg aria-hidden viewBox="0 0 64 64" width={size} height={size} className={cn("shrink-0", className)}>
+      <defs>
+        <linearGradient id="vq-mark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2563eb" />
+          <stop offset=".5" stopColor="#7c3aed" />
+          <stop offset="1" stopColor="#db2777" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="18" fill="url(#vq-mark)" />
+      <path d="M17 22 L32 47 L47 22" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="32" cy="17" r="4.5" fill="#fff" fillOpacity=".85" />
+    </svg>
   );
 }
 
@@ -134,15 +141,15 @@ export function IntroSplash() {
           <GlowOrbs />
           <Particles count={30} />
           <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 18 }}>
-            <RingsMark size={120} />
+            <BrandMark size={112} />
           </motion.div>
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.7 }}
-            className="mn-gradient-text mt-8 font-display text-5xl font-extrabold tracking-tight md:text-7xl"
+            className="mt-7 font-display text-5xl font-bold tracking-[-0.045em] text-white md:text-7xl"
           >
-            Monderna
+            voquish
           </motion.div>
           <motion.p
             initial={{ opacity: 0 }}

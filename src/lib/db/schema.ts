@@ -334,7 +334,7 @@ export const orders = pgTable(
     vat: integer("vat").notNull().default(0), // VAT included in the total, cents
     total: integer("total").notNull(),
     refunded: integer("refunded").notNull().default(0),
-    // Monderna's share of a card payment (PLATFORM_FEE_PERCENT), taken by Stripe at payment time.
+    // Voquish's share of a card payment (PLATFORM_FEE_PERCENT), taken by Stripe at payment time.
     platformFee: integer("platform_fee").notNull().default(0), // cents
     stripePaymentIntent: text("stripe_payment_intent"),
     receiptToken: text("receipt_token"),
@@ -388,7 +388,7 @@ export type Order = typeof orders.$inferSelect;
 export type Page = typeof pages.$inferSelect;
 export type User = typeof users.$inferSelect;
 
-/** Platform-wide settings managed by the Monderna admins, e.g. which templates are for sale. */
+/** Platform-wide settings managed by the Voquish admins, e.g. which templates are for sale. */
 export const platformSettings = pgTable("platform_settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
@@ -399,7 +399,7 @@ export const ticketStatus = pgEnum("ticket_status", ["open", "answered", "closed
 
 export type TicketMessage = { from: "user" | "admin"; text: string; at: string };
 
-/** Support requests from customers to the Monderna team. */
+/** Support requests from customers to the Voquish team. */
 export const supportTickets = pgTable(
   "support_tickets",
   {
@@ -444,7 +444,7 @@ export type SiteMember = typeof siteMembers.$inferSelect;
 
 export const leadStatus = pgEnum("lead_status", ["new", "contacted", "won", "lost"]);
 
-/** Requests for a site built by a Monderna representative ("Με εκπρόσωπο"), and other sales enquiries. */
+/** Requests for a site built by a Voquish representative ("Με εκπρόσωπο"), and other sales enquiries. */
 export const leads = pgTable(
   "leads",
   {

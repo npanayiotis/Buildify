@@ -13,7 +13,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Prom
   const TEMPLATES = await sellableTemplates();
   return (
     <div>
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("Νέα σελίδα")}</h1>
+      <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">{t("Νέα σελίδα")}</h1>
       <p className="mt-1 text-white/60">{t("Διαλέξτε template και δώστε ένα όνομα. Θα μπορείτε να αλλάξετε τα πάντα στον editor.")}</p>
       {isPlanId(plan) ? (
         <p className="mt-3 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm">

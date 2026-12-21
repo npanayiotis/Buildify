@@ -14,7 +14,7 @@ import { sellableTemplates } from "@/lib/platform";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-/** Starting price of a site built by a Monderna representative (one-off). */
+/** Starting price of a site built by a Voquish representative (one-off). */
 const SETUP_FROM = process.env.NEXT_PUBLIC_SETUP_FROM ?? "€149";
 
 /** What the customer's website does for them, grouped by the owner's everyday jobs. */
@@ -84,7 +84,7 @@ const steps = [
 
 const faqs = [
   { q: "Πώς πληρώνω και πότε χρεώνομαι;", a: "Με κάρτα, μέσω Stripe, τη στιγμή που δημοσιεύετε τη σελίδα. Μετά η κάρτα χρεώνεται αυτόματα κάθε μήνα (ή κάθε χρόνο, αν διαλέξετε ετήσια χρέωση με 2 μήνες δώρο) και το τιμολόγιο έρχεται στο email σας. Αλλάζετε πακέτο ή ακυρώνετε όποτε θέλετε." },
-  { q: "Παίρνει η Monderna προμήθεια από τις πωλήσεις μου;", a: "Μόνο στο e-shop και μόνο στις πληρωμές με κάρτα: 1% της παραγγελίας. Τα υπόλοιπα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Στην αντικαταβολή και στις κρατήσεις δεν κρατάμε τίποτα. Το Stripe έχει τις δικές του χρεώσεις για τις κάρτες." },
+  { q: "Παίρνει η Voquish προμήθεια από τις πωλήσεις μου;", a: "Μόνο στο e-shop και μόνο στις πληρωμές με κάρτα: 1% της παραγγελίας. Τα υπόλοιπα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Στην αντικαταβολή και στις κρατήσεις δεν κρατάμε τίποτα. Το Stripe έχει τις δικές του χρεώσεις για τις κάρτες." },
   { q: "Μπορεί να μου φτιάξει κάποιος τη σελίδα;", a: "Ναι. Με την επιλογή «Με εκπρόσωπο» σας καλούμε, μαθαίνουμε την επιχείρησή σας και στήνουμε τη σελίδα με τα δικά σας κείμενα και φωτογραφίες, από €149 εφάπαξ μαζί με ένα από τα πακέτα." },
   { q: "Χρειάζομαι γνώσεις προγραμματισμού;", a: "Όχι. Ό,τι βλέπετε το αλλάζετε με κλικ, όπως σε ένα έγγραφο." },
   { q: "Μπορώ να αλλάζω κείμενα και φωτογραφίες μόνος μου, και μετά τη δημοσίευση;", a: "Ναι, όσες φορές θέλετε και χωρίς χρέωση. Ανοίγετε τον editor, κάνετε κλικ σε ό,τι θέλετε να αλλάξετε, ανεβάζετε φωτογραφίες από τον υπολογιστή ή το κινητό και πατάτε Δημοσίευση. Υπάρχουν βήμα-βήμα οδηγοί για όλα." },
@@ -105,19 +105,21 @@ function ProductShot({ templateId, t }: { templateId: string; t: (k: string, v?:
     { icon: MessageSquare, label: t("Επικοινωνία") },
   ];
   return (
-    <figure className="relative mx-auto w-full max-w-xl lg:max-w-none">
-      <figcaption className="sr-only">{t("Ο editor της Monderna με ένα template εστιατορίου και μια νέα κράτηση")}</figcaption>
-      <div aria-hidden className="overflow-hidden rounded-2xl border border-white/15 bg-[#140d2b] shadow-2xl shadow-black/50">
+    <figure className="relative mx-auto w-full">
+      <figcaption className="sr-only">{t("Ο editor της Voquish με ένα template εστιατορίου και μια νέα κράτηση")}</figcaption>
+      <div aria-hidden className="mn-frame shadow-2xl shadow-black/60">
+      <div className="overflow-hidden rounded-[1.35rem] bg-[#140d2b]">
         <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
           <span className="h-3 w-3 rounded-full bg-white/20" />
           <span className="h-3 w-3 rounded-full bg-white/20" />
           <span className="h-3 w-3 rounded-full bg-white/20" />
           <span className="ml-3 truncate rounded-md bg-white/[0.06] px-3 py-1 text-xs text-white/55">tolimani.cy</span>
         </div>
-        <PagePreview src={`/templates/${templateId}/view`} aspect="aspect-[16/11]" />
+        <PagePreview src={`/templates/${templateId}/view`} aspect="aspect-[16/9]" />
+      </div>
       </div>
 
-      <div aria-hidden className="absolute -left-6 top-16 hidden w-48 rounded-xl border border-white/15 bg-[#1b1236]/95 p-3 shadow-2xl backdrop-blur sm:block lg:-left-14">
+      <div aria-hidden className="absolute -left-4 top-24 hidden w-52 rounded-2xl border border-white/15 bg-[#1b1236]/90 p-3 shadow-2xl backdrop-blur-xl md:block lg:-left-16">
         <p className="mb-2 px-1 text-xs font-semibold text-white/60">{t("Ενότητες")}</p>
         <ul className="space-y-1.5">
           {blocks.map((b, i) => (
@@ -131,7 +133,7 @@ function ProductShot({ templateId, t }: { templateId: string; t: (k: string, v?:
         </ul>
       </div>
 
-      <div aria-hidden className="absolute -bottom-6 -right-3 w-64 rounded-xl border border-white/15 bg-white p-4 text-neutral-900 shadow-2xl sm:-right-8">
+      <div aria-hidden className="absolute -bottom-8 right-3 w-64 rounded-2xl bg-white p-4 text-neutral-900 shadow-2xl ring-1 ring-black/5 sm:-right-10">
         <div className="flex items-start gap-3">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
             <Bell className="h-4 w-4" />
@@ -162,15 +164,15 @@ export default async function Home() {
             {
               "@context": "https://schema.org",
               "@type": "Organization",
-              name: "Monderna",
+              name: "Voquish",
               url: env.appUrl,
-              logo: `${env.appUrl}/brand/monderna-icon.svg`,
+              logo: `${env.appUrl}/brand/voquish-icon.svg`,
               description: t("Ιστοσελίδες με κρατήσεις και e-shop για μικρές επιχειρήσεις, επαγγελματίες και όποιον θέλει τη δική του σελίδα."),
             },
             {
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
-              name: "Monderna",
+              name: "Voquish",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web",
               offers: PLAN_IDS.map((id) => ({ "@type": "Offer", name: t(PLANS[id].name), price: (PLANS[id].monthly / 100).toFixed(2), priceCurrency: "EUR" })),
@@ -186,22 +188,18 @@ export default async function Home() {
 
       <main id="content" tabIndex={-1} className="outline-none">
         {/* Hero */}
-        <section aria-labelledby="hero-title" className="relative isolate">
+        <section aria-labelledby="hero-title" className="relative isolate -mt-[68px]">
+          <div aria-hidden className="mn-grid pointer-events-none absolute inset-0 -z-10" />
           <GlowOrbs />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 pb-28 pt-16 md:pt-24 lg:grid-cols-[1.05fr_1fr]">
-            <div>
-              <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-sm font-medium text-white/85">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
-                {t("Για μικρές επιχειρήσεις και επαγγελματίες")}
-              </p>
-              <h1 id="hero-title" className="font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3rem]">
-                {t("Η επαγγελματική σας ιστοσελίδα, έτοιμη σήμερα.")}{" "}
-                <span className="mn-gradient-text">{t("Χωρίς προγραμματιστή.")}</span>
+          <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-[132px] md:pt-[164px]">
+            <div className="mx-auto max-w-4xl text-center">
+              <h1 id="hero-title" className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.6rem]">
+                {t("Η επαγγελματική σας ιστοσελίδα, έτοιμη σήμερα.")} {t("Χωρίς προγραμματιστή.")}
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
+              <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/75 md:text-xl">
                 {t("Διαλέξτε ένα από τα {n} έτοιμα σχέδια, βάλτε τα δικά σας κείμενα και φωτογραφίες και βγείτε online. Κρατήσεις, παραγγελίες και μηνύματα έρχονται σε ένα σημείο, και τα αλλάζετε όλα μόνοι σας, όποτε θέλετε.", { n: TEMPLATES.length })}
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-4">
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
                 <ButtonLink href="/signup" className="group px-7 py-3.5 text-base">
                   {t("Ξεκινήστε δωρεάν")}
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -210,7 +208,7 @@ export default async function Home() {
                   {t("Δείτε τα templates")}
                 </ButtonLink>
               </div>
-              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
+              <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70">
                 {["Χωρίς κάρτα για να ξεκινήσετε", "Από €15 τον μήνα", "Ακύρωση όποτε θέλετε"].map((x) => (
                   <li key={x} className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden /> {t(x)}
@@ -218,14 +216,19 @@ export default async function Home() {
                 ))}
               </ul>
             </div>
-            {heroTemplate ? <ProductShot templateId={heroTemplate.id} t={t} /> : null}
+            {heroTemplate ? (
+              <div className="relative mx-auto mt-20 max-w-5xl">
+                <div aria-hidden className="absolute -inset-x-10 -bottom-10 top-10 -z-10 rounded-[3rem] bg-gradient-to-r from-blue-600/40 via-purple-600/40 to-pink-600/40 blur-3xl" />
+                <ProductShot templateId={heroTemplate.id} t={t} />
+              </div>
+            ) : null}
           </div>
         </section>
 
         {/* Who it's for */}
         <section aria-labelledby="for-title" className="relative pb-24">
           <div className="mx-auto max-w-6xl px-6">
-            <h2 id="for-title" className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("Φτιαγμένο για τη δική σας δουλειά")}</h2>
+            <h2 id="for-title" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">{t("Φτιαγμένο για τη δική σας δουλειά")}</h2>
             <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Κάθε σχέδιο έρχεται με τις σελίδες, τα κείμενα και τις λειτουργίες που χρειάζεται ο κλάδος σας.")}</p>
             <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {audiences
@@ -253,7 +256,7 @@ export default async function Home() {
         {/* What the website does: light band for a calmer, more readable middle of the page */}
         <section aria-labelledby="jobs-title" className="relative bg-[#f7f5fc] py-24 text-zinc-900">
           <div className="mx-auto max-w-6xl px-6">
-            <h2 id="jobs-title" className="max-w-2xl font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+            <h2 id="jobs-title" className="max-w-2xl font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">
               {t("Δεν είναι απλώς μια σελίδα. Δουλεύει για την επιχείρησή σας.")}
             </h2>
             <p className="mt-4 max-w-2xl text-lg text-zinc-600">{t("Οι πελάτες σας σας βρίσκουν, κλείνουν, αγοράζουν και σας γράφουν. Εσείς τα βλέπετε όλα σε ένα σημείο.")}</p>
@@ -280,7 +283,7 @@ export default async function Home() {
         {/* How it works: a real sequence, so it is numbered */}
         <section aria-labelledby="steps-title" className="relative border-t border-zinc-200 bg-[#f7f5fc] py-24 text-zinc-900">
           <div className="mx-auto max-w-6xl px-6">
-            <h2 id="steps-title" className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+            <h2 id="steps-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">
               {t("Από την ιδέα σε online σελίδα, σε ένα απόγευμα")}
             </h2>
             <ol className="mt-14 grid gap-10 md:grid-cols-3">
@@ -318,7 +321,7 @@ export default async function Home() {
           <div className="mx-auto max-w-6xl px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 id="templates-title" className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">{t("Templates για κάθε επιχείρηση")}</h2>
+                <h2 id="templates-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Templates για κάθε επιχείρηση")}</h2>
                 <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Κάθε template έχει πολλές σελίδες, αληθινά κείμενα και έτοιμα δείγματα, ώστε να δουλεύει από την πρώτη μέρα.")}</p>
               </div>
               <ButtonLink href="/templates" variant="secondary">
@@ -351,7 +354,7 @@ export default async function Home() {
         <section id="pricing" aria-labelledby="pricing-title" className="relative scroll-mt-20 py-24">
           <div className="mx-auto max-w-6xl px-6">
             <div className="max-w-2xl">
-              <h2 id="pricing-title" className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">{t("Πακέτα για κάθε επιχείρηση")}</h2>
+              <h2 id="pricing-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Πακέτα για κάθε επιχείρηση")}</h2>
               <p className="mt-3 text-lg text-white/75">{t("Διαλέξτε ανάλογα με το τι θέλετε να κάνει η σελίδα σας. Ή αφήστε έναν εκπρόσωπό μας να τη φτιάξει για εσάς.")}</p>
             </div>
             <PricingCards
@@ -372,7 +375,7 @@ export default async function Home() {
         {/* How the subscription works */}
         <section aria-labelledby="billing-title" className="relative border-y border-white/10 bg-white/[0.03] py-20">
           <div className="mx-auto max-w-6xl px-6">
-            <h2 id="billing-title" className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("Πώς λειτουργεί η συνδρομή")}</h2>
+            <h2 id="billing-title" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">{t("Πώς λειτουργεί η συνδρομή")}</h2>
             <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Απλά και διαφανή, χωρίς κρυφές χρεώσεις.")}</p>
             <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               {billingSteps.map((b, i) => (
@@ -395,11 +398,11 @@ export default async function Home() {
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
                 <Headset className="h-4 w-4" aria-hidden /> {t("Υποστήριξη")}
               </p>
-              <h2 id="support-title" className="mt-3 font-display text-3xl font-extrabold tracking-tight md:text-5xl">
+              <h2 id="support-title" className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] md:text-5xl">
                 {t("Δεν είστε μόνοι σας. Είμαστε εδώ για να σας βοηθάμε.")}
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-white/75">
-                {t("Πίσω από τη Monderna υπάρχουν άνθρωποι που μιλούν τη γλώσσα σας και ξέρουν τις μικρές επιχειρήσεις. Από την πρώτη μέρα μέχρι την πρώτη σας κράτηση ή παραγγελία, είμαστε δίπλα σας.")}
+                {t("Πίσω από τη Voquish υπάρχουν άνθρωποι που μιλούν τη γλώσσα σας και ξέρουν τις μικρές επιχειρήσεις. Από την πρώτη μέρα μέχρι την πρώτη σας κράτηση ή παραγγελία, είμαστε δίπλα σας.")}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink href="/contact">{t("Μιλήστε μαζί μας")}</ButtonLink>
@@ -423,7 +426,7 @@ export default async function Home() {
         {/* FAQ */}
         <section aria-labelledby="faq-title" className="relative py-24">
           <div className="mx-auto max-w-3xl px-6">
-            <h2 id="faq-title" className="font-display text-4xl font-extrabold tracking-tight">{t("Συχνές ερωτήσεις")}</h2>
+            <h2 id="faq-title" className="font-display text-4xl font-bold tracking-[-0.04em]">{t("Συχνές ερωτήσεις")}</h2>
             <div className="mt-10 divide-y divide-white/10 rounded-2xl border border-white/15 bg-white/[0.04]">
               {faqs.map((f) => (
                 <details key={f.q} className="group p-6">
@@ -442,7 +445,7 @@ export default async function Home() {
         <section aria-labelledby="cta-title" className="relative isolate overflow-hidden py-28">
           <Particles count={16} />
           <div className="relative mx-auto max-w-3xl px-6 text-center">
-            <h2 id="cta-title" className="font-display text-4xl font-extrabold tracking-tight md:text-6xl">{t("Η επόμενη κράτησή σας μπορεί να έρθει απόψε.")}</h2>
+            <h2 id="cta-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-6xl">{t("Η επόμενη κράτησή σας μπορεί να έρθει απόψε.")}</h2>
             <p className="mx-auto mt-5 max-w-xl text-lg text-white/75">{t("Φτιάξτε τη σελίδα σας τώρα και βγείτε online όταν είστε έτοιμοι.")}</p>
             <ButtonLink href="/signup" className="group mt-10 px-8 py-4 text-base">
               {t("Ξεκινήστε δωρεάν")}

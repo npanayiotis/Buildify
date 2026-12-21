@@ -14,9 +14,9 @@ export const env = {
   vercelProjectPrefix: process.env.VERCEL_PROJECT_PREFIX ?? "mn-",
   blobToken: process.env.BLOB_READ_WRITE_TOKEN,
   resendApiKey: process.env.RESEND_API_KEY,
-  emailFrom: process.env.EMAIL_FROM ?? "Monderna <notifications@monderna.app>",
+  emailFrom: process.env.EMAIL_FROM ?? "Voquish <notifications@voquish.app>",
   supportEmail: process.env.SUPPORT_EMAIL,
-  /** Monderna admins (comma separated emails): they get the /admin panel. */
+  /** Voquish admins (comma separated emails): they get the /admin panel. */
   adminEmails: (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())

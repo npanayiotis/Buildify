@@ -47,7 +47,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
               </div>
               <p className="mt-1 text-sm text-white/65">{plan.tagline}</p>
               <p className="mt-5 flex items-baseline gap-1">
-                <span className="font-display text-5xl font-extrabold tracking-tight">{interval === "year" ? plan.yearlyPerMonth : plan.monthly}</span>
+                <span className="font-display text-5xl font-bold tracking-[-0.04em]">{interval === "year" ? plan.yearlyPerMonth : plan.monthly}</span>
                 <span className="text-white/70">{t("/ μήνα")}</span>
               </p>
               <p className="mt-1 h-5 text-xs text-white/55">{interval === "year" ? t("{amount} τον χρόνο, με ΦΠΑ", { amount: plan.yearly }) : t("με ΦΠΑ")}</p>
@@ -70,7 +70,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
           );
         })}
 
-        {/* Built for you by a Monderna representative */}
+        {/* Built for you by a Voquish representative */}
         <div className="flex h-full flex-col rounded-3xl border border-dashed border-white/30 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-7">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-xl font-bold">{t("Με εκπρόσωπο")}</h3>
@@ -79,7 +79,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
           <p className="mt-1 text-sm text-white/65">{t("Τη φτιάχνουμε εμείς για εσάς")}</p>
           <p className="mt-5 flex items-baseline gap-1">
             <span className="text-white/70">{t("από")}</span>
-            <span className="font-display text-5xl font-extrabold tracking-tight">{setupFrom}</span>
+            <span className="font-display text-5xl font-bold tracking-[-0.04em]">{setupFrom}</span>
           </p>
           <p className="mt-1 h-5 text-xs text-white/55">{t("εφάπαξ, μαζί με ένα από τα πακέτα")}</p>
           <ul className="mt-6 flex-1 space-y-3">

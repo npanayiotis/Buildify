@@ -118,7 +118,7 @@ export const formatEuro = (c: number) => euro(c);
 /** Stripe price "lookup key" for a plan, interval and amount: a new amount means a new price, old subscribers keep theirs. */
 export const lookupKey = (id: PlanId, interval: Interval) => {
   const p = PLANS[id];
-  return `monderna_${id}_${interval}_${interval === "year" ? p.yearly : p.monthly}`;
+  return `voquish_${id}_${interval}_${interval === "year" ? p.yearly : p.monthly}`;
 };
 
 /** Which plan a Stripe price belongs to: from our lookup key, or an old fixed price id. */
@@ -126,12 +126,12 @@ export function planByPrice(price: { id?: string; lookup_key?: string | null; me
   if (!price) return null;
   const fromMeta = price.metadata?.plan;
   if (isPlanId(fromMeta)) return fromMeta;
-  const m = price.lookup_key?.match(/^monderna_(basic|pro|business)_/);
+  const m = price.lookup_key?.match(/^voquish_(basic|pro|business)_/);
   if (m) return m[1] as PlanId;
   return PLAN_IDS.find((p) => price.id && PLANS[p].legacyPriceIds.includes(price.id)) ?? null;
 }
 
-/** Monderna's share of card payments in e-shops, in percent (shown to owners, taken by Stripe at payment). */
+/** Voquish's share of card payments in e-shops, in percent (shown to owners, taken by Stripe at payment). */
 export const PLATFORM_FEE_PERCENT = Math.min(10, Math.max(0, Number(process.env.PLATFORM_FEE_PERCENT ?? 1) || 0));
 
 /** Feature lines shown on pricing cards (Greek source text, translated by t()). */
@@ -147,14 +147,14 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Φόρμες επικοινωνίας και αιτήματα κράτησης",
     "Blog και email για κάθε μήνυμα",
     "Εξαγωγή δεδομένων και συνεργάτες",
-    "Μικρό σήμα «Φτιαγμένο με Monderna»",
+    "Μικρό σήμα «Φτιαγμένο με Voquish»",
   ],
   pro: [
     "Όλα όσα έχει η Παρουσία",
     "Online κρατήσεις με ημερολόγιο και υπενθυμίσεις",
     "Site σε δύο γλώσσες (Ελληνικά + English)",
     "Έως 20 σελίδες",
-    "Χωρίς το σήμα Monderna",
+    "Χωρίς το σήμα Voquish",
     "Google Analytics, Meta Pixel, κουμπί WhatsApp",
   ],
   business: [
@@ -163,6 +163,6 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Παραλλαγές, κουπόνια, δικά σας μεταφορικά",
     "Αποδείξεις με ΦΠΑ και επιστροφές χρημάτων",
     "Απεριόριστες σελίδες",
-    `Προμήθεια Monderna ${PLATFORM_FEE_PERCENT}% μόνο στις πληρωμές με κάρτα`,
+    `Προμήθεια Voquish ${PLATFORM_FEE_PERCENT}% μόνο στις πληρωμές με κάρτα`,
   ],
 };

@@ -10,7 +10,7 @@ export function companyInfo(lang: "el" | "en") {
   const el = lang === "el";
   const v = (key: string, fallbackEl: string, fallbackEn: string) => process.env[key]?.trim() || (el ? fallbackEl : fallbackEn);
   return {
-    brand: process.env.NEXT_PUBLIC_BRAND_NAME?.trim() || "Monderna",
+    brand: process.env.NEXT_PUBLIC_BRAND_NAME?.trim() || "Voquish",
     company: v("LEGAL_COMPANY_NAME", "[Επωνυμία εταιρείας]", "[Company name]"),
     address: v("LEGAL_COMPANY_ADDRESS", "[Διεύθυνση έδρας]", "[Registered address]"),
     reg: v("LEGAL_COMPANY_REG", "[Αρ. εγγραφής ΗΕ]", "[Registration no.]"),

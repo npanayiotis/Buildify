@@ -24,7 +24,7 @@ export default async function SupportPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight">
+        <h1 className="flex items-center gap-3 font-display text-3xl font-bold tracking-[-0.04em]">
           <LifeBuoy className="h-7 w-7 text-purple-300" aria-hidden /> {t("Υποστήριξη")}
         </h1>
         <p className="mt-1 text-white/60">{t("Γράψτε μας για οτιδήποτε χρειάζεστε. Απαντάμε συνήθως μέσα σε μία εργάσιμη μέρα, εδώ και με email.")}</p>
@@ -49,7 +49,7 @@ export default async function SupportPage() {
                 {tk.messages.map((m, i) => (
                   <li key={i} className={m.from === "admin" ? "rounded-xl bg-purple-500/10 p-4 ring-1 ring-purple-400/25" : "rounded-xl bg-white/[0.04] p-4 ring-1 ring-white/10"}>
                     <p className="mb-1 text-xs font-semibold text-white/50">
-                      {m.from === "admin" ? t("Ομάδα Monderna") : t("Εσείς")} · {fmt.format(new Date(m.at))}
+                      {m.from === "admin" ? t("Ομάδα Voquish") : t("Εσείς")} · {fmt.format(new Date(m.at))}
                     </p>
                     <p className="whitespace-pre-line text-sm text-white/85">{m.text}</p>
                   </li>

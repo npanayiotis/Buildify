@@ -8,7 +8,7 @@ export async function generateMetadata() {
   const t = await getT();
   return {
     title: t("Οδηγοί βοήθειας"),
-    description: t("Βήμα-βήμα οδηγοί για να αλλάζετε κείμενα και φωτογραφίες, να δημοσιεύετε, να δέχεστε κρατήσεις και παραγγελίες με τη Monderna."),
+    description: t("Βήμα-βήμα οδηγοί για να αλλάζετε κείμενα και φωτογραφίες, να δημοσιεύετε, να δέχεστε κρατήσεις και παραγγελίες με τη Voquish."),
     alternates: { canonical: "/help" },
   };
 }
@@ -23,7 +23,7 @@ export default async function HelpIndex() {
         <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
           <BookOpen className="h-4 w-4" aria-hidden /> {t("Κέντρο βοήθειας")}
         </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight md:text-5xl">{t("Οδηγοί βοήθειας")}</h1>
+        <h1 className="mt-3 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Οδηγοί βοήθειας")}</h1>
         <p className="mt-4 max-w-2xl text-lg text-white/75">
           {t("Όλα όσα χρειάζεστε για να αλλάζετε τη σελίδα σας μόνοι σας, βήμα βήμα. Χωρίς τεχνικές γνώσεις.")}
         </p>

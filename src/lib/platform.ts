@@ -9,7 +9,7 @@ import { TEMPLATES, type Template } from "@/templates";
 
 export const isAdminEmail = (email: string | null | undefined) => Boolean(email && env.adminEmails.includes(email.toLowerCase()));
 
-/** The signed-in Monderna admin, or a 404 for everyone else (the panel's existence stays hidden). */
+/** The signed-in Voquish admin, or a 404 for everyone else (the panel's existence stays hidden). */
 export async function requireAdmin() {
   const user = await requireUser("/admin");
   if (!isAdminEmail(user.email)) notFound();

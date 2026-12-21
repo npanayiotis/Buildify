@@ -17,7 +17,7 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
           <LanguageSwitcher />
         </div>
         <Card className="p-7">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight">{title}</h1>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.04em]">{title}</h1>
           <p className="mt-1 text-sm text-white/60">{subtitle}</p>
           {children}
         </Card>

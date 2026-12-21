@@ -21,7 +21,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const phone = process.env.NEXT_PUBLIC_SUPPORT_PHONE;
   const hours = process.env.NEXT_PUBLIC_SUPPORT_HOURS ?? t("Δευτέρα έως Παρασκευή, 9:00–18:00");
   const channels = [
-    { icon: MessageCircle, title: t("Βοηθός Monderna"), text: t("Άμεσες απαντήσεις, όλο το 24ωρο. Πατήστε το κουμπί κάτω δεξιά."), href: undefined },
+    { icon: MessageCircle, title: t("Βοηθός Voquish"), text: t("Άμεσες απαντήσεις, όλο το 24ωρο. Πατήστε το κουμπί κάτω δεξιά."), href: undefined },
     ...(env.supportEmail ? [{ icon: Mail, title: "Email", text: env.supportEmail, href: `mailto:${env.supportEmail}` }] : []),
     ...(phone
       ? [{ icon: Phone, title: t("Τηλέφωνο και WhatsApp"), text: phone, href: `https://wa.me/${phone.replace(/\D/g, "")}` }]
@@ -37,7 +37,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
               <Sparkles className="h-4 w-4" aria-hidden /> {t("Είμαστε εδώ για εσάς")}
             </p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight md:text-5xl">{t("Άνθρωποι που απαντούν, στη γλώσσα σας.")}</h1>
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Άνθρωποι που απαντούν, στη γλώσσα σας.")}</h1>
             <p className="mt-4 text-lg leading-relaxed text-white/75">
               {t("Είτε θέλετε να σας φτιάξουμε εμείς τη σελίδα, είτε κολλήσατε κάπου, είτε έχετε απλώς μια ερώτηση: γράψτε μας. Απαντάμε μέσα σε μία εργάσιμη μέρα.")}
             </p>

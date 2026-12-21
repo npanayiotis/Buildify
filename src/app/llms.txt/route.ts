@@ -5,16 +5,16 @@ import { formatEuro, PLAN_FEATURES, PLAN_IDS, PLANS } from "@/lib/plans";
 const EN_NAME = { basic: "Presence", pro: "Business", business: "E-shop" } as const;
 import { sellableTemplates } from "@/lib/platform";
 
-/** Plain summary of Monderna for AI assistants (https://llmstxt.org). */
+/** Plain summary of Voquish for AI assistants (https://llmstxt.org). */
 export async function GET() {
   const b = env.appUrl;
   const templates = await sellableTemplates().catch(() => []);
   const text = [
-    "# Monderna",
+    "# Voquish",
     "",
     "> Website builder for small businesses, professionals and individuals. Pick a ready-made template, change text and photos yourself, and publish. Includes online bookings, an e-shop with card payments straight to the owner's Stripe account, a blog, two languages, contact forms and email notifications. Interface in Greek and English.",
     "",
-    "## Plans (per website, VAT included, no commitment; Monderna keeps 1% of e-shop card payments)",
+    "## Plans (per website, VAT included, no commitment; Voquish keeps 1% of e-shop card payments)",
     ...PLAN_IDS.map((id) => `- ${EN_NAME[id]} ${PLANS[id].price}/month or ${formatEuro(PLANS[id].yearly)}/year: ${PLAN_FEATURES[id].join("; ")}`),
     "",
     "## Templates",
@@ -24,7 +24,7 @@ export async function GET() {
     ...GUIDES.map((g) => `- [${g.title.en}](${b}/help/${g.slug}): ${g.summary.en}`),
     "",
     "## Done for you",
-    `- [Built by a Monderna representative](${b}/contact?topic=setup): we set up the site with your texts and photos, from €149 one-off plus the plan.`,
+    `- [Built by a Voquish representative](${b}/contact?topic=setup): we set up the site with your texts and photos, from €149 one-off plus the plan.`,
     "",
     "## Links",
     `- [Home](${b}/)`,

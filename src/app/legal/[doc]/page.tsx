@@ -99,7 +99,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             </Link>
           ))}
         </nav>
-        <h1 className="mt-8 font-display text-4xl font-extrabold tracking-tight md:text-5xl">{d.title[lang]}</h1>
+        <h1 className="mt-8 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{d.title[lang]}</h1>
         <p className="mt-4 text-lg text-white/75">{fill(d.summary[lang])}</p>
         <div className="mt-10 space-y-10 text-[16.5px] leading-relaxed text-white/85">
           {d.sections.map((s, i) => (

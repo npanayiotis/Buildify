@@ -1,5 +1,5 @@
 /**
- * Knowledge base of the Monderna help chatbot. Every answer describes what the platform really does.
+ * Knowledge base of the Voquish help chatbot. Every answer describes what the platform really does.
  * `k` are search keywords (Greek, English or greeklish; accents and spelling variants don't matter).
  */
 export type Entry = {
@@ -15,12 +15,12 @@ export const KB: Entry[] = [
   {
     id: "what",
     topic: "start",
-    q: { el: "Τι είναι η Monderna;", en: "What is Monderna?" },
+    q: { el: "Τι είναι η Voquish;", en: "What is Voquish?" },
     a: {
-      el: "Η **Monderna** είναι πλατφόρμα για να φτιάξετε μόνοι σας την ιστοσελίδα της επιχείρησής σας:\n1. Διαλέγετε ένα [template](/templates).\n2. Αλλάζετε κείμενα, φωτογραφίες, χρώματα και ενότητες με drag & drop.\n3. Τη δημοσιεύετε με ένα κλικ, και με δικό σας domain αν θέλετε.\n\nΔεν χρειάζονται γνώσεις προγραμματισμού.",
-      en: "**Monderna** lets you build your business website yourself:\n1. Pick a [template](/templates).\n2. Change texts, photos, colors and sections with drag & drop.\n3. Publish it in one click, with your own domain if you like.\n\nNo coding needed.",
+      el: "Η **Voquish** είναι πλατφόρμα για να φτιάξετε μόνοι σας την ιστοσελίδα της επιχείρησής σας:\n1. Διαλέγετε ένα [template](/templates).\n2. Αλλάζετε κείμενα, φωτογραφίες, χρώματα και ενότητες με drag & drop.\n3. Τη δημοσιεύετε με ένα κλικ, και με δικό σας domain αν θέλετε.\n\nΔεν χρειάζονται γνώσεις προγραμματισμού.",
+      en: "**Voquish** lets you build your business website yourself:\n1. Pick a [template](/templates).\n2. Change texts, photos, colors and sections with drag & drop.\n3. Publish it in one click, with your own domain if you like.\n\nNo coding needed.",
     },
-    k: ["τι ειναι", "monderna", "μοντερνα", "πλατφορμα", "what is", "about", "πως δουλευει", "how does it work"],
+    k: ["τι ειναι", "voquish", "βοκουις", "πλατφορμα", "what is", "about", "πως δουλευει", "how does it work"],
     related: ["start", "pricing", "templates"],
   },
   {
@@ -61,8 +61,8 @@ export const KB: Entry[] = [
     topic: "billing",
     q: { el: "Ποια η διαφορά Παρουσία, Επιχείρηση και E-shop;", en: "What's the difference between Presence, Business and E-shop?" },
     a: {
-      el: "- **Παρουσία**: όλα τα templates και οι ενότητες, έως 5 σελίδες, φόρμες και αιτήματα κράτησης, blog, δικό σας domain, email σε κάθε μήνυμα (στο email της επιχείρησής σας), εξαγωγή δεδομένων σε Excel, συνεργάτες. Μικρό σήμα «Φτιαγμένο με Monderna».\n- **Επιχείρηση**: ό,τι έχει η Παρουσία, έως 20 σελίδες, χωρίς σήμα, **online κρατήσεις με ημερολόγιο**, **δύο γλώσσες**, **Google Analytics / Meta Pixel**, **κουμπί WhatsApp**.\n- **E-shop**: ό,τι έχει η Επιχείρηση, απεριόριστες σελίδες και **e-shop**: καλάθι, κάρτα στον δικό σας Stripe, παραλλαγές προϊόντων, κουπόνια, δικά σας μεταφορικά, αποδείξεις με ΦΠΑ και επιστροφές χρημάτων. Στις πληρωμές με κάρτα κρατάμε 1%.",
-      en: "- **Presence**: all templates and sections, up to 5 pages, forms and booking requests, blog, your own domain, an email for every message (to your business email), data export to Excel, team members. A small \"Made with Monderna\" badge.\n- **Business**: everything in Presence, up to 20 pages, no badge, **online bookings with a calendar**, **two languages**, **Google Analytics / Meta Pixel**, **WhatsApp button**.\n- **E-shop**: everything in Business, unlimited pages and an **e-shop**: cart, card payments to your own Stripe, product variants, coupons, your own shipping rates, VAT receipts and refunds. We keep 1% of card payments.",
+      el: "- **Παρουσία**: όλα τα templates και οι ενότητες, έως 5 σελίδες, φόρμες και αιτήματα κράτησης, blog, δικό σας domain, email σε κάθε μήνυμα (στο email της επιχείρησής σας), εξαγωγή δεδομένων σε Excel, συνεργάτες. Μικρό σήμα «Φτιαγμένο με Voquish».\n- **Επιχείρηση**: ό,τι έχει η Παρουσία, έως 20 σελίδες, χωρίς σήμα, **online κρατήσεις με ημερολόγιο**, **δύο γλώσσες**, **Google Analytics / Meta Pixel**, **κουμπί WhatsApp**.\n- **E-shop**: ό,τι έχει η Επιχείρηση, απεριόριστες σελίδες και **e-shop**: καλάθι, κάρτα στον δικό σας Stripe, παραλλαγές προϊόντων, κουπόνια, δικά σας μεταφορικά, αποδείξεις με ΦΠΑ και επιστροφές χρημάτων. Στις πληρωμές με κάρτα κρατάμε 1%.",
+      en: "- **Presence**: all templates and sections, up to 5 pages, forms and booking requests, blog, your own domain, an email for every message (to your business email), data export to Excel, team members. A small \"Made with Voquish\" badge.\n- **Business**: everything in Presence, up to 20 pages, no badge, **online bookings with a calendar**, **two languages**, **Google Analytics / Meta Pixel**, **WhatsApp button**.\n- **E-shop**: everything in Business, unlimited pages and an **e-shop**: cart, card payments to your own Stripe, product variants, coupons, your own shipping rates, VAT receipts and refunds. We keep 1% of card payments.",
     },
     k: ["διαφορα", "basic", "pro", "business", "μπεισικ", "μπιζνες", "difference", "compare", "συγκριση", "ποιο πακετο", "which plan"],
     related: ["pricing", "change_plan"],
@@ -303,8 +303,8 @@ export const KB: Entry[] = [
     topic: "domain",
     q: { el: "Πού αγοράζω domain;", en: "Where do I buy a domain?" },
     a: {
-      el: "Η Monderna δεν πουλάει domains. Αγοράστε το από οποιονδήποτε πάροχο (π.χ. Papaki, GoDaddy, Namecheap, ή για .cy από το nic.cy) και μετά συνδέστε το από τη σελίδα διαχείρισης.",
-      en: "Monderna doesn't sell domains. Buy one from any provider (e.g. GoDaddy, Namecheap, Cloudflare) and then connect it from the management page.",
+      el: "Η Voquish δεν πουλάει domains. Αγοράστε το από οποιονδήποτε πάροχο (π.χ. Papaki, GoDaddy, Namecheap, ή για .cy από το nic.cy) και μετά συνδέστε το από τη σελίδα διαχείρισης.",
+      en: "Voquish doesn't sell domains. Buy one from any provider (e.g. GoDaddy, Namecheap, Cloudflare) and then connect it from the management page.",
     },
     k: ["αγορασω domain", "αγορα domain", "buy domain", "purchase domain", "register domain", ".cy", ".gr", ".com"],
     related: ["domain"],
@@ -446,8 +446,8 @@ export const KB: Entry[] = [
     topic: "other",
     q: { el: "Μπορώ να πουλάω προϊόντα online (e-shop);", en: "Can I sell products online (e-shop)?" },
     a: {
-      el: "Ναι, στο πακέτο **E-shop**. Στην καρτέλα **E-shop** προσθέτετε προϊόντα (φωτογραφίες, τιμή, απόθεμα, κατηγορία) και ορίζετε μεταφορικά, αποστολή ή παραλαβή, αντικαταβολή ή κάρτα. Για κάρτες συνδέετε τον δικό σας λογαριασμό Stripe και τα χρήματα πάνε απευθείας σε εσάς (η Monderna κρατά 1% στις πληρωμές με κάρτα). Προσθέστε το block **Προϊόντα (e-shop)** σε μια σελίδα· οι παραγγελίες έρχονται στο dashboard και με email.",
-      en: "Yes, on the **E-shop** plan. In the **E-shop** tab you add products (photos, price, stock, category) and set shipping, delivery or pickup, cash on delivery or card. For cards you connect your own Stripe account and the money goes straight to you (Monderna keeps 1% of card payments). Add the **Products (e-shop)** block to a page; orders arrive in the dashboard and by email.",
+      el: "Ναι, στο πακέτο **E-shop**. Στην καρτέλα **E-shop** προσθέτετε προϊόντα (φωτογραφίες, τιμή, απόθεμα, κατηγορία) και ορίζετε μεταφορικά, αποστολή ή παραλαβή, αντικαταβολή ή κάρτα. Για κάρτες συνδέετε τον δικό σας λογαριασμό Stripe και τα χρήματα πάνε απευθείας σε εσάς (η Voquish κρατά 1% στις πληρωμές με κάρτα). Προσθέστε το block **Προϊόντα (e-shop)** σε μια σελίδα· οι παραγγελίες έρχονται στο dashboard και με email.",
+      en: "Yes, on the **E-shop** plan. In the **E-shop** tab you add products (photos, price, stock, category) and set shipping, delivery or pickup, cash on delivery or card. For cards you connect your own Stripe account and the money goes straight to you (Voquish keeps 1% of card payments). Add the **Products (e-shop)** block to a page; orders arrive in the dashboard and by email.",
     },
     k: ["eshop", "e-shop", "καταστημα", "πωλησεις", "πουλαω", "προιοντα", "καλαθι", "shop", "store", "sell", "products", "cart", "ecommerce"],
     related: ["booking_form", "whatsapp"],

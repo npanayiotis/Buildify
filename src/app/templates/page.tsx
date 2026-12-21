@@ -19,7 +19,7 @@ export default async function TemplatesPage() {
     <div className="mn-bg min-h-screen">
       <MarketingHeader />
       <main id="content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-16 outline-none">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight">Templates</h1>
+        <h1 className="font-display text-4xl font-bold tracking-[-0.04em]">Templates</h1>
         <p className="mt-3 text-lg text-white/70">{tr("Διαλέξτε ένα σημείο εκκίνησης. Μπορείτε να αλλάξετε τα πάντα αργότερα.")}</p>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TEMPLATES.map((t) => (

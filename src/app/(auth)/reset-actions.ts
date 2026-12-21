@@ -36,7 +36,7 @@ export async function requestReset(_: ResetState, form: FormData): Promise<Reset
   if (emailEnabled()) {
     await sendEmail({
       to: user.email,
-      subject: t("Νέος κωδικός για τη Monderna"),
+      subject: t("Νέος κωδικός για τη Voquish"),
       html: emailLayout(
         t("Ορίστε νέο κωδικό"),
         `<p>${t("Λάβαμε αίτημα για αλλαγή του κωδικού σας. Ο σύνδεσμος ισχύει για 1 ώρα.")}</p>${emailButton(link, t("Ορισμός νέου κωδικού"))}<p style="color:#71717a;font-size:13px">${t("Αν δεν το ζητήσατε εσείς, αγνοήστε αυτό το email.")}</p>`,

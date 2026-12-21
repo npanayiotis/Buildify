@@ -49,7 +49,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("Κρατήσεις")}</h1>
+        <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">{t("Κρατήσεις")}</h1>
         <p className="mt-1 text-white/60">{t("Ορίστε υπηρεσίες και ωράριο. Οι πελάτες βλέπουν μόνο τις ελεύθερες ώρες.")}</p>
       </div>
 

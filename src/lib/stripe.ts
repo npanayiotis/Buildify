@@ -69,8 +69,8 @@ export async function priceFor(planId: PlanId, interval: Interval) {
   if (found.data[0]) return found.data[0].id;
   const plan = PLANS[planId];
   const product =
-    (await stripe().products.search({ query: `metadata['monderna_plan']:'${planId}'`, limit: 1 }).catch(() => null))?.data[0] ??
-    (await stripe().products.create({ name: `Monderna ${plan.name}`, metadata: { monderna_plan: planId } }));
+    (await stripe().products.search({ query: `metadata['voquish_plan']:'${planId}'`, limit: 1 }).catch(() => null))?.data[0] ??
+    (await stripe().products.create({ name: `Voquish ${plan.name}`, metadata: { voquish_plan: planId } }));
   const price = await stripe().prices.create({
     product: product.id,
     currency: "eur",

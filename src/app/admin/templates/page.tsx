@@ -14,7 +14,7 @@ export default async function AdminTemplates() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">Templates</h1>
+        <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Templates</h1>
         <p className="mt-1 max-w-2xl text-white/60">
           Διαλέξτε ποια templates πωλούνται. Ένα κρυφό template δεν εμφανίζεται στους πελάτες και δεν μπορεί να χρησιμοποιηθεί για νέα σελίδα. Τα sites που το χρησιμοποιούν ήδη συνεχίζουν κανονικά.
         </p>

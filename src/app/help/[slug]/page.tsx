@@ -34,7 +34,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     description: g.summary[lang],
     inLanguage: lang,
     step: steps.map((s, k) => ({ "@type": "HowToStep", position: k + 1, text: plain(s) })),
-    publisher: { "@type": "Organization", name: "Monderna", url: env.appUrl },
+    publisher: { "@type": "Organization", name: "Voquish", url: env.appUrl },
   };
   return (
     <div className="mn-bg relative min-h-screen">
@@ -44,7 +44,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <Link href="/help" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 hover:text-white">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t("Όλοι οι οδηγοί")}
         </Link>
-        <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-5xl">{g.title[lang]}</h1>
+        <h1 className="mt-6 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{g.title[lang]}</h1>
         <p className="mt-4 text-lg text-white/75">{g.summary[lang]}</p>
 
         <ol className="mt-10 space-y-5">

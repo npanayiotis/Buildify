@@ -121,7 +121,7 @@ export default async function SitePage({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight">{site.name}</h1>
+            <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">{site.name}</h1>
             <SiteStatusBadge status={site.status} />
             <Badge color="blue">{plan.name}</Badge>
           </div>

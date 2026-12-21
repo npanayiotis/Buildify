@@ -56,7 +56,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">E-shop</h1>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">E-shop</h1>
           <p className="mt-1 text-white/60">{t("Προϊόντα, παραγγελίες και πληρωμές της σελίδας σας.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -161,7 +161,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
         <h2 className="mb-1 flex items-center gap-2 font-display text-lg font-bold">
           <CreditCard className="h-5 w-5 text-white/45" /> {t("Πληρωμές με κάρτα")}
         </h2>
-        <p className="mb-4 text-sm text-white/60">{t("Τα χρήματα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Η Monderna κρατά {fee}% σε κάθε πληρωμή με κάρτα (στην αντικαταβολή τίποτα). Το Stripe έχει τις δικές του χρεώσεις.", { fee: PLATFORM_FEE_PERCENT })}</p>
+        <p className="mb-4 text-sm text-white/60">{t("Τα χρήματα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Η Voquish κρατά {fee}% σε κάθε πληρωμή με κάρτα (στην αντικαταβολή τίποτα). Το Stripe έχει τις δικές του χρεώσεις.", { fee: PLATFORM_FEE_PERCENT })}</p>
         {!env.stripeSecretKey ? (
           <p className="text-sm text-amber-300">{t("Οι πληρωμές με κάρτα δεν είναι ρυθμισμένες στην πλατφόρμα ακόμα (Stripe). Μέχρι τότε δέχεστε αντικαταβολή / πληρωμή στο κατάστημα.")}</p>
         ) : shop.stripeReady ? (

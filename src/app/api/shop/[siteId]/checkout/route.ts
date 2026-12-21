@@ -115,7 +115,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
         fulfilment: d.fulfilment,
         payment: d.payment,
         status: d.payment === "card" ? "pending_payment" : "new",
-        // Monderna's 1% is only taken on card payments, which go through Stripe.
+        // Voquish's 1% is only taken on card payments, which go through Stripe.
         platformFee: d.payment === "card" ? Math.round((total * PLATFORM_FEE_PERCENT) / 100) : 0,
         receiptToken: randomBytes(18).toString("base64url"),
       })
@@ -150,7 +150,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       metadata: { orderId: order.id, siteId: site.id },
       payment_intent_data: {
         metadata: { orderId: order.id, siteId: site.id },
-        // Stripe passes this share to Monderna's platform account; the rest is the shop owner's.
+        // Stripe passes this share to Voquish's platform account; the rest is the shop owner's.
         ...(order.platformFee > 0 ? { application_fee_amount: order.platformFee } : {}),
       },
       success_url: `${env.appUrl}/api/shop/${site.id}/return?session_id={CHECKOUT_SESSION_ID}&to=${encodeURIComponent(d.returnUrl)}`,

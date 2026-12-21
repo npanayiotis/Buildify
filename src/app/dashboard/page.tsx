@@ -34,7 +34,7 @@ export default async function Dashboard() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("Οι σελίδες μου")}</h1>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">{t("Οι σελίδες μου")}</h1>
           <p className="mt-1 text-white/60">{user.name ? t("Γεια σου, {name}! Εδώ είναι όλες οι ιστοσελίδες σου.", { name: user.name.split(" ")[0] }) : t("Εδώ είναι όλες οι ιστοσελίδες σου.")}</p>
         </div>
         <ButtonLink href="/dashboard/new">

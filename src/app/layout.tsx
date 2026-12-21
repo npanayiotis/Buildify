@@ -8,18 +8,18 @@ import { getLocale, getT } from "@/lib/i18n/server";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: { default: t("Monderna · Ιστοσελίδα για την επιχείρησή σας, με κρατήσεις και e-shop"), template: "%s · Monderna" },
+    title: { default: t("Voquish · Ιστοσελίδα για την επιχείρησή σας, με κρατήσεις και e-shop"), template: "%s · Voquish" },
     description: t("Φτιάξτε επαγγελματική ιστοσελίδα χωρίς προγραμματιστή: έτοιμα templates, online κρατήσεις, e-shop με πληρωμή με κάρτα και δικό σας domain. Από €15 τον μήνα, χωρίς δέσμευση."),
     metadataBase: new URL(env.appUrl),
-    applicationName: "Monderna",
-    openGraph: { siteName: "Monderna", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },
+    applicationName: "Voquish",
+    openGraph: { siteName: "Voquish", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   };
 }
 
-export const viewport: Viewport = { themeColor: "#1e1038", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0f0b22", colorScheme: "dark" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
         />
       </head>
       <body className="bg-mn-night font-sans text-white antialiased">

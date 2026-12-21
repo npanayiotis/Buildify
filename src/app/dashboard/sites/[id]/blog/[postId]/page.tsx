@@ -25,7 +25,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
       <Link href={`/dashboard/sites/${site.id}/blog`} className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> {t("Όλα τα άρθρα")}
       </Link>
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">{post ? t("Επεξεργασία άρθρου") : t("Νέο άρθρο")}</h1>
+      <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">{post ? t("Επεξεργασία άρθρου") : t("Νέο άρθρο")}</h1>
       <PostForm
         siteId={site.id}
         justSaved={Boolean(saved)}

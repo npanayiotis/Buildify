@@ -24,7 +24,7 @@ export default async function AdminSupport({ searchParams }: { searchParams: Pro
   ];
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">Αιτήματα υποστήριξης</h1>
+      <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Αιτήματα υποστήριξης</h1>
       <nav aria-label="Φίλτρο" className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link

@@ -49,7 +49,7 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">Επισκόπηση</h1>
+      <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Επισκόπηση</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {stats.map((s) => {
           const inner = (

@@ -21,7 +21,7 @@ export default async function AdminSites({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">Sites <span className="text-lg font-semibold text-white/45">({rows.length})</span></h1>
+        <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Sites <span className="text-lg font-semibold text-white/45">({rows.length})</span></h1>
         <form role="search" className="flex gap-2">
           <label htmlFor="q" className="sr-only">Αναζήτηση site</label>
           <input id="q" name="q" defaultValue={q || owner} placeholder="Όνομα, διεύθυνση ή email" className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm outline-none focus:border-amber-300/60" />

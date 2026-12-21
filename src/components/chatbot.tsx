@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
-import { RingsMark } from "./effects";
+import { BrandMark } from "./effects";
 import { useLocale, useT } from "./i18n";
 import type { Entry } from "@/lib/chatbot/kb";
 import { byId, search, smallTalk } from "@/lib/chatbot/match";
@@ -193,7 +193,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
   }
 
   const showStarter = !messages.length;
-  // Pages that belong to a customer's business (their buyers see them), not to Monderna.
+  // Pages that belong to a customer's business (their buyers see them), not to Voquish.
   if (pathname.startsWith("/receipt") || pathname.startsWith("/booking/cancel")) return null;
 
   return (
@@ -207,16 +207,16 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
             role="dialog"
-            aria-label={t("Βοήθεια Monderna")}
+            aria-label={t("Βοήθεια Voquish")}
             className="absolute bottom-[4.5rem] right-0 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#120f2a]/95 text-[15px] text-white/85 shadow-2xl shadow-black/50 backdrop-blur-xl"
           >
             <div className="relative flex items-center gap-3 overflow-hidden border-b border-white/10 px-4 py-3.5">
               <div className="absolute inset-0 -z-10 bg-gradient-to-r from-blue-600/25 via-purple-600/25 to-pink-600/25" />
               <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 shadow-lg shadow-purple-900/50">
-                <RingsMark size={24} />
+                <BrandMark size={24} />
               </div>
               <div className="flex-1">
-                <div className="font-display font-bold text-white">{t("Βοήθεια Monderna")}</div>
+                <div className="font-display font-bold text-white">{t("Βοήθεια Voquish")}</div>
                 <div className="flex items-center gap-1.5 text-xs text-white/60">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> {t("Απαντήσεις αμέσως, 24/7")}
                 </div>
@@ -233,7 +233,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
 
             <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
               <Bubble role="assistant">
-                <Markdown text={t("Γεια σας! Είμαι ο βοηθός της **Monderna**. Ρωτήστε με για templates, επεξεργασία, δημοσίευση, domain, πακέτα και πληρωμές.")} />
+                <Markdown text={t("Γεια σας! Είμαι ο βοηθός της **Voquish**. Ρωτήστε με για templates, επεξεργασία, δημοσίευση, domain, πακέτα και πληρωμές.")} />
               </Bubble>
               {showStarter ? <Chips label={t("Δημοφιλείς ερωτήσεις")} ids={popular} qText={qText} onPick={(id) => ask(qText(id), id)} /> : null}
               {messages.map((m, i) => (
@@ -356,7 +356,7 @@ function Bubble({ role, children }: { role: Msg["role"]; children: ReactNode }) 
     >
       {role === "assistant" ? (
         <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-r from-blue-600 to-purple-600">
-          <RingsMark size={16} />
+          <BrandMark size={16} />
         </div>
       ) : null}
       <div

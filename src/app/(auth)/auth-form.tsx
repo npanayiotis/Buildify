@@ -23,7 +23,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
           <LanguageSwitcher />
         </div>
         <Card className="p-7">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight">{isSignup ? t("Δημιουργία λογαριασμού") : t("Σύνδεση")}</h1>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.04em]">{isSignup ? t("Δημιουργία λογαριασμού") : t("Σύνδεση")}</h1>
           <p className="mt-1 text-sm text-white/60">
             {isSignup ? t("Φτιάξτε τη σελίδα σας δωρεάν.") : t("Καλώς ήρθατε ξανά.")}
           </p>

@@ -22,7 +22,7 @@ const fmt = (d: Date) => new Intl.DateTimeFormat("el-GR", { dateStyle: "long", t
 
 /**
  * Emails the site owner (in Greek, the platform's language) when their subscription is about to stop
- * or has stopped. Monderna sends these as the landlord: the site's content is not touched, only switched off.
+ * or has stopped. Voquish sends these as the landlord: the site's content is not touched, only switched off.
  */
 export async function sendSubscriptionEmail(site: Site, kind: SubscriptionNotice["kind"]) {
   const owner = await db.query.users.findFirst({ where: eq(users.id, site.userId), columns: { email: true } });

@@ -27,7 +27,7 @@ export default async function BlogPage({ params }: { params: Promise<{ id: strin
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">Blog</h1>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Blog</h1>
           <p className="mt-1 text-white/60">{t("Άρθρα και νέα για τη σελίδα σας. Κάθε άρθρο έχει τη δική του διεύθυνση.")}</p>
         </div>
         <ButtonLink href={`/dashboard/sites/${site.id}/blog/new`}>

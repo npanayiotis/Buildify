@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { RingsMark } from "./effects";
+import { BrandMark } from "./effects";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-[length:200%_auto] bg-left text-white shadow-lg shadow-purple-900/40 hover:bg-right hover:shadow-purple-500/30",
-  secondary: "bg-white/[0.07] text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/[0.14]",
+    "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-[length:200%_auto] bg-left text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_30px_-10px_rgb(124_58_237/0.7)] hover:bg-right",
+  secondary: "bg-white/[0.06] text-white ring-1 ring-inset ring-white/15 backdrop-blur hover:bg-white/[0.12] hover:ring-white/25",
   ghost: "text-white/75 hover:bg-white/10 hover:text-white",
   danger: "bg-red-500/10 text-red-300 ring-1 ring-red-400/30 hover:bg-red-500/20",
 };
@@ -66,9 +66,9 @@ export function Badge({ color = "gray", children }: { color?: keyof typeof badge
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="Monderna" className={cn("flex items-center gap-2.5 rounded-lg font-display text-xl font-extrabold tracking-tight", className)}>
-      <RingsMark size={30} />
-      <span className="mn-gradient-text">Monderna</span>
+    <Link href="/" aria-label="Voquish" className={cn("flex items-center gap-2.5 rounded-lg font-display text-[1.35rem] font-bold tracking-[-0.045em] text-white", className)}>
+      <BrandMark size={30} />
+      <span>voquish</span>
     </Link>
   );
 }

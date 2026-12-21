@@ -18,12 +18,12 @@ export async function MarketingHeader() {
       <a href="#content" className="sr-only z-50 rounded-lg bg-white px-4 py-2 font-semibold text-neutral-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t("Μετάβαση στο περιεχόμενο")}
       </a>
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#120d28]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-6">
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#120d28]/70 pl-4 pr-2 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:pl-5">
           <Logo />
           <nav aria-label={t("Κύριο μενού")} className="flex items-center gap-1 sm:gap-2">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="hidden rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:text-white md:block">
+              <Link key={l.href} href={l.href} className="hidden rounded-full px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white md:block">
                 {l.label}
               </Link>
             ))}
@@ -100,7 +100,7 @@ export async function MarketingFooter() {
       ],
     },
     {
-      title: "Monderna",
+      title: "Voquish",
       links: [
         { href: "/login", label: t("Σύνδεση") },
         { href: "/brand", label: t("Το brand μας") },
@@ -118,7 +118,7 @@ export async function MarketingFooter() {
     },
   ];
   return (
-    <footer className="relative border-t border-white/10 bg-black/10">
+    <footer className="relative mt-8 border-t border-white/10 bg-[#0b0818]/60">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />
@@ -142,7 +142,7 @@ export async function MarketingFooter() {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-6 py-5 text-sm text-white/60">© {new Date().getFullYear()} Monderna. {t("Φτιαγμένο με αγάπη στην Κύπρο")}</p>
+        <p className="mx-auto max-w-6xl px-6 py-5 text-sm text-white/60">© {new Date().getFullYear()} Voquish. {t("Φτιαγμένο με αγάπη στην Κύπρο")}</p>
       </div>
     </footer>
   );
