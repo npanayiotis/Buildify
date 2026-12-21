@@ -17,6 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     pages: template.pages.map((p) => ({ path: p.path, title: p.title })),
     currentPath: current,
     basePath: `/templates/${id}/view`,
+    seo: { noindex: true }, // demo content: the template's own page (/templates/<id>) is the one to index
     // Sample posts and products, so blog and shop templates look the way they will once created.
     extra: {
       posts: (template.seed?.posts ?? []).map((p, i) => ({
@@ -43,6 +44,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   });
   return new Response(html, {
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, max-age=60" },
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, max-age=60", "X-Robots-Tag": "noindex" },
   });
 }

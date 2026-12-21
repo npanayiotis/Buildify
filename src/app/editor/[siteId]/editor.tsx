@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Puck, useGetPuck, type Data } from "@puckeditor/core";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Eye, Plus, FilePlus2, Loader2, Rocket, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, CircleHelp, Eye, Plus, FilePlus2, Loader2, Rocket, Trash2, TriangleAlert } from "lucide-react";
 import { publish } from "@/app/dashboard/actions";
 import { puckConfig, splitTheme, startsWithImageHero, withTheme } from "@/lib/puck/config";
 import type { SiteMetadata, SiteTheme } from "@/lib/types";
@@ -280,6 +280,16 @@ export function Editor(props: {
 
         <div className="flex items-center gap-2">
           <SaveIndicator state={saveState} error={saveError} onRetry={flush} />
+          <a
+            href="/help/edit-text"
+            target="_blank"
+            rel="noreferrer"
+            title={t("Οδηγοί βοήθειας")}
+            aria-label={t("Οδηγοί βοήθειας")}
+            className="hidden items-center rounded-lg p-2 text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 md:flex"
+          >
+            <CircleHelp className="h-4 w-4" />
+          </a>
           <a
             href={`/preview/${site.id}${alt && secondLang ? `/${secondLang}` : ""}${page.path === "/" ? "" : page.path}`}
             target="_blank"

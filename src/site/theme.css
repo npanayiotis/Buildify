@@ -165,3 +165,7 @@
   .bf-on-brand .bf-btn-primary { background: var(--bf-brand-fg); color: var(--bf-brand); }
   .bf-on-brand .bf-plan-highlight { background: var(--bf-brand-fg); color: var(--bf-brand); }
 }
+
+/* Large and very large screens: everything is in rem, so the page scales up instead of looking tiny. */
+@media (min-width: 1920px) { html { font-size: 17px; } }
+@media (min-width: 2400px) { html { font-size: 19px; } }

@@ -1,14 +1,17 @@
 import Link from "next/link";
 import {
-  ArrowRight, Bell, CalendarCheck, CheckCircle2, Crown, GripVertical, Image as ImageIcon, LayoutTemplate, MessageSquare, MousePointerClick,
-  Plus, Rocket, Search, ShoppingBag, UtensilsCrossed,
+  ArrowRight, BadgeEuro, Bell, Briefcase, Camera, CalendarCheck, CheckCircle2, Crown, Dumbbell, GripVertical, HandCoins, Hotel, Image as ImageIcon,
+  LayoutTemplate, MessageSquare, MousePointerClick, Plus, Rocket, Scissors, Search, ServerCog, ShieldCheck, ShoppingBag, Stethoscope, UtensilsCrossed,
 } from "lucide-react";
 import { GlowOrbs, IntroSplash, Particles } from "@/components/effects";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { ButtonLink, PagePreview } from "@/components/ui";
+import { env } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
 import { PLAN_FEATURES, PLAN_IDS, PLANS } from "@/lib/plans";
 import { sellableTemplates } from "@/lib/platform";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 /** What the customer's website does for them, grouped by the owner's everyday jobs. */
 const jobs = [
@@ -34,6 +37,26 @@ const jobs = [
   },
 ];
 
+/** Who it's for: each card opens the template made for that kind of business. */
+const audiences = [
+  { icon: UtensilsCrossed, title: "Εστιατόρια και καφέ", text: "Μενού, ωράριο, κρατήσεις τραπεζιών", template: "restaurant" },
+  { icon: Scissors, title: "Κομμωτήρια και ομορφιά", text: "Τιμοκατάλογος και ραντεβού online", template: "salon" },
+  { icon: Stethoscope, title: "Ιατρεία και υγεία", text: "Υπηρεσίες, ιατρός, ραντεβού", template: "medical" },
+  { icon: ShoppingBag, title: "Καταστήματα", text: "E-shop με μεγέθη, κουπόνια, κάρτα", template: "shop" },
+  { icon: Briefcase, title: "Επαγγελματίες και γραφεία", text: "Υπηρεσίες, ομάδα, φόρμα επικοινωνίας", template: "business" },
+  { icon: Hotel, title: "Φιλοξενία", text: "Δωμάτια, παροχές, αιτήματα κράτησης", template: "hotel" },
+  { icon: Dumbbell, title: "Γυμναστήρια και μαθήματα", text: "Πρόγραμμα, συνδρομές, δοκιμαστικό", template: "gym" },
+  { icon: Camera, title: "Φωτογράφοι και δημιουργοί", text: "Portfolio για τη δουλειά σας", template: "portfolio" },
+];
+
+/** Plain promises that matter to a small business, each one true for every plan. */
+const promises = [
+  { icon: BadgeEuro, title: "Χωρίς κόστος κατασκευής", text: "Μόνο μια μικρή μηνιαία συνδρομή. Η σελίδα φτιάχνεται δωρεάν." },
+  { icon: HandCoins, title: "Τα χρήματα πάνε σε εσάς", text: "Πληρωμές με κάρτα απευθείας στον λογαριασμό σας, χωρίς προμήθεια από εμάς." },
+  { icon: ShieldCheck, title: "Χωρίς δέσμευση", text: "Ακυρώνετε όποτε θέλετε και κατεβάζετε όλα τα δεδομένα σας." },
+  { icon: ServerCog, title: "Φιλοξενία στην Ευρώπη", text: "Γρήγοροι servers και ασφαλής σύνδεση (https), χωρίς να ασχοληθείτε με τίποτα." },
+];
+
 const steps = [
   { icon: LayoutTemplate, title: "Διαλέξτε template", text: "Έτοιμα σχέδια με πολλές σελίδες, κείμενα και φωτογραφίες για τον κλάδο σας." },
   { icon: MousePointerClick, title: "Κάντε το δικό σας", text: "Πατήστε σε ό,τι θέλετε να αλλάξετε. Προσθέστε ενότητες, σύρετέ τες, σβήστε τες." },
@@ -42,6 +65,8 @@ const steps = [
 
 const faqs = [
   { q: "Χρειάζομαι γνώσεις προγραμματισμού;", a: "Όχι. Ό,τι βλέπετε το αλλάζετε με κλικ, όπως σε ένα έγγραφο." },
+  { q: "Μπορώ να αλλάζω κείμενα και φωτογραφίες μόνος μου, και μετά τη δημοσίευση;", a: "Ναι, όσες φορές θέλετε και χωρίς χρέωση. Ανοίγετε τον editor, κάνετε κλικ σε ό,τι θέλετε να αλλάξετε, ανεβάζετε φωτογραφίες από τον υπολογιστή ή το κινητό και πατάτε Δημοσίευση. Υπάρχουν βήμα-βήμα οδηγοί για όλα." },
+  { q: "Είναι μόνο για επιχειρήσεις;", a: "Όχι. Ελεύθεροι επαγγελματίες, καλλιτέχνες, σύλλογοι ή όποιος θέλει τη δική του σελίδα μπορεί να ξεκινήσει από ένα template και να το κάνει δικό του." },
   { q: "Πώς μαθαίνω ότι κάποιος έκλεισε κράτηση ή έκανε παραγγελία;", a: "Λαμβάνετε email αμέσως και το βλέπετε στον πίνακα ελέγχου σας, με μετρητή για ό,τι είναι νέο. Από εκεί επιβεβαιώνετε, ακυρώνετε ή απαντάτε στον πελάτη." },
   { q: "Πώς πληρώνομαι από το e-shop;", a: "Συνδέετε τον δικό σας λογαριασμό Stripe και οι πληρωμές με κάρτα πάνε κατευθείαν σε εσάς. Μπορείτε επίσης να δέχεστε αντικαταβολή." },
   { q: "Μπορώ να ακυρώσω όποτε θέλω;", a: "Ναι, χωρίς δέσμευση. Η σελίδα παραμένει online μέχρι το τέλος της περιόδου που έχετε πληρώσει." },
@@ -108,6 +133,34 @@ export default async function Home() {
     <div className="mn-bg relative min-h-screen overflow-x-clip">
       <IntroSplash />
       <MarketingHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "Monderna",
+              url: env.appUrl,
+              logo: `${env.appUrl}/brand/monderna-icon.svg`,
+              description: t("Ιστοσελίδες με κρατήσεις και e-shop για μικρές επιχειρήσεις, επαγγελματίες και όποιον θέλει τη δική του σελίδα."),
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: "Monderna",
+              applicationCategory: "BusinessApplication",
+              operatingSystem: "Web",
+              offers: PLAN_IDS.map((id) => ({ "@type": "Offer", name: PLANS[id].name, price: PLANS[id].price.replace(/[^\d.]/g, ""), priceCurrency: "EUR" })),
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: faqs.map((f) => ({ "@type": "Question", name: t(f.q), acceptedAnswer: { "@type": "Answer", text: t(f.a) } })),
+            },
+          ]).replace(/</g, "\\u003c"),
+        }}
+      />
 
       <main id="content" tabIndex={-1} className="outline-none">
         {/* Hero */}
@@ -117,13 +170,14 @@ export default async function Home() {
             <div>
               <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-sm font-medium text-white/85">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
-                {t("Για επιχειρήσεις στην Κύπρο")}
+                {t("Για μικρές επιχειρήσεις και επαγγελματίες")}
               </p>
-              <h1 id="hero-title" className="font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.3rem]">
-                {t("Η ιστοσελίδα της επιχείρησής σας, με κρατήσεις και e‑shop, έτοιμη σήμερα.")}
+              <h1 id="hero-title" className="font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3rem]">
+                {t("Η επαγγελματική σας ιστοσελίδα, έτοιμη σήμερα.")}{" "}
+                <span className="mn-gradient-text">{t("Χωρίς προγραμματιστή.")}</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
-                {t("Διαλέξτε ένα από τα {n} templates, αλλάξτε κείμενα και φωτογραφίες με το ποντίκι και βγείτε online. Κρατήσεις, παραγγελίες και μηνύματα έρχονται σε ένα σημείο.", { n: TEMPLATES.length })}
+                {t("Διαλέξτε ένα από τα {n} έτοιμα σχέδια, βάλτε τα δικά σας κείμενα και φωτογραφίες και βγείτε online. Κρατήσεις, παραγγελίες και μηνύματα έρχονται σε ένα σημείο, και τα αλλάζετε όλα μόνοι σας, όποτε θέλετε.", { n: TEMPLATES.length })}
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-4">
                 <ButtonLink href="/signup" className="group px-7 py-3.5 text-base">
@@ -134,29 +188,64 @@ export default async function Home() {
                   {t("Δείτε τα templates")}
                 </ButtonLink>
               </div>
-              <p className="mt-5 text-sm text-white/65">{t("Χωρίς κάρτα. Πληρώνετε μόνο όταν η σελίδα βγει online.")}</p>
+              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
+                {["Χωρίς κάρτα για να ξεκινήσετε", "Από €15 τον μήνα", "Ακύρωση όποτε θέλετε"].map((x) => (
+                  <li key={x} className="flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden /> {t(x)}
+                  </li>
+                ))}
+              </ul>
             </div>
             {heroTemplate ? <ProductShot templateId={heroTemplate.id} t={t} /> : null}
           </div>
         </section>
 
-        {/* What the website does */}
-        <section aria-labelledby="jobs-title" className="relative border-y border-white/10 bg-white/[0.03] py-24">
+        {/* Who it's for */}
+        <section aria-labelledby="for-title" className="relative pb-24">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 id="for-title" className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("Φτιαγμένο για τη δική σας δουλειά")}</h2>
+            <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Κάθε σχέδιο έρχεται με τις σελίδες, τα κείμενα και τις λειτουργίες που χρειάζεται ο κλάδος σας.")}</p>
+            <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {audiences
+                .filter((a) => TEMPLATES.some((x) => x.id === a.template))
+                .map((a) => (
+                  <li key={a.title}>
+                    <Link
+                      href={`/templates/${a.template}`}
+                      className="group flex h-full items-start gap-3 rounded-2xl border border-white/12 bg-white/[0.05] p-4 transition hover:border-white/30 hover:bg-white/[0.09]"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-purple-100 transition group-hover:bg-gradient-to-br group-hover:from-blue-500 group-hover:via-purple-500 group-hover:to-pink-500 group-hover:text-white">
+                        <a.icon className="h-5 w-5" aria-hidden />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{t(a.title)}</span>
+                        <span className="mt-0.5 block text-sm text-white/65">{t(a.text)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* What the website does: light band for a calmer, more readable middle of the page */}
+        <section aria-labelledby="jobs-title" className="relative bg-[#f7f5fc] py-24 text-zinc-900">
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="jobs-title" className="max-w-2xl font-display text-4xl font-extrabold tracking-tight md:text-5xl">
               {t("Δεν είναι απλώς μια σελίδα. Δουλεύει για την επιχείρησή σας.")}
             </h2>
+            <p className="mt-4 max-w-2xl text-lg text-zinc-600">{t("Οι πελάτες σας σας βρίσκουν, κλείνουν, αγοράζουν και σας γράφουν. Εσείς τα βλέπετε όλα σε ένα σημείο.")}</p>
             <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {jobs.map((j) => (
                 <div key={j.title}>
-                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 shadow-lg shadow-purple-950/50">
+                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25">
                     <j.icon className="h-6 w-6" aria-hidden />
                   </span>
                   <h3 className="mt-5 font-display text-xl font-bold">{t(j.title)}</h3>
                   <ul className="mt-3 space-y-2.5">
                     {j.points.map((p) => (
-                      <li key={p} className="flex gap-2.5 text-[15px] leading-snug text-white/80">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden /> {t(p)}
+                      <li key={p} className="flex gap-2.5 text-[15px] leading-snug text-zinc-700">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden /> {t(p)}
                       </li>
                     ))}
                   </ul>
@@ -167,22 +256,38 @@ export default async function Home() {
         </section>
 
         {/* How it works: a real sequence, so it is numbered */}
-        <section aria-labelledby="steps-title" className="relative py-24">
+        <section aria-labelledby="steps-title" className="relative border-t border-zinc-200 bg-[#f7f5fc] py-24 text-zinc-900">
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="steps-title" className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
               {t("Από την ιδέα σε online σελίδα, σε ένα απόγευμα")}
             </h2>
             <ol className="mt-14 grid gap-10 md:grid-cols-3">
               {steps.map((s, i) => (
-                <li key={s.title} className="relative border-l-2 border-purple-400/40 pl-6">
-                  <span className="font-display text-sm font-bold text-purple-200">{t("Βήμα {n}", { n: i + 1 })}</span>
+                <li key={s.title} className="relative border-l-2 border-purple-300 pl-6">
+                  <span className="font-display text-sm font-bold text-purple-700">{t("Βήμα {n}", { n: i + 1 })}</span>
                   <h3 className="mt-2 flex items-center gap-2.5 font-display text-xl font-bold">
-                    <s.icon className="h-5 w-5 text-purple-200" aria-hidden /> {t(s.title)}
+                    <s.icon className="h-5 w-5 text-purple-600" aria-hidden /> {t(s.title)}
                   </h3>
-                  <p className="mt-2 leading-relaxed text-white/75">{t(s.text)}</p>
+                  <p className="mt-2 leading-relaxed text-zinc-600">{t(s.text)}</p>
                 </li>
               ))}
             </ol>
+            <p className="mt-10 text-zinc-700">
+              {t("Και μετά τη δημοσίευση αλλάζετε ό,τι θέλετε, όσες φορές θέλετε.")}{" "}
+              <Link href="/help" className="font-semibold text-purple-700 underline-offset-4 hover:underline">
+                {t("Δείτε τους οδηγούς βήμα-βήμα")}
+              </Link>
+            </p>
+
+            <ul className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 sm:grid-cols-2 lg:grid-cols-4">
+              {promises.map((p) => (
+                <li key={p.title} className="bg-white p-6">
+                  <p.icon className="h-6 w-6 text-purple-600" aria-hidden />
+                  <h3 className="mt-3 font-semibold">{t(p.title)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-zinc-600">{t(p.text)}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

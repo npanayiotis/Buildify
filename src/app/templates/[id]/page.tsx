@@ -9,8 +9,15 @@ import { getT } from "@/lib/i18n/server";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const t = getTemplate((await params).id);
-  return { title: t ? (await getT())(t.name) : "Template" };
+  const id = (await params).id;
+  const t = getTemplate(id);
+  if (!t) return { title: "Template" };
+  const tr = await getT();
+  return {
+    title: tr("{name}: έτοιμη ιστοσελίδα για {category}", { name: tr(t.name), category: tr(t.category).toLowerCase() }),
+    description: tr(t.description),
+    alternates: { canonical: `/templates/${id}` },
+  };
 }
 
 export default async function TemplateDetail({ params }: { params: Promise<{ id: string }> }) {

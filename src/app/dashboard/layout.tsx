@@ -8,11 +8,21 @@ import { getT } from "@/lib/i18n/server";
 import { LanguageSwitcher } from "@/components/i18n";
 import { isAdminEmail } from "@/lib/platform";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/dashboard");
   const t = await getT();
+  const item = "rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5";
+  const links = [
+    { href: "/dashboard", label: t("Οι σελίδες μου"), className: item },
+    { href: "/templates", label: "Templates", className: item },
+    { href: "/help", label: t("Οδηγοί"), className: item },
+    { href: "/dashboard/support", label: t("Υποστήριξη"), className: item },
+    ...(isAdminEmail(user.email) ? [{ href: "/admin", label: "Admin", className: "rounded-lg px-3 py-2 text-sm font-semibold text-amber-200 hover:bg-white/5" }] : []),
+  ];
   return (
-    <div className="mn-bg relative isolate min-h-screen">
+    <div className="mn-bg relative isolate min-h-screen overflow-x-clip">
       <a href="#content" className="sr-only z-50 rounded-lg bg-white px-4 py-2 font-semibold text-neutral-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t("Μετάβαση στο περιεχόμενο")}
       </a>
@@ -22,20 +32,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="flex items-center gap-8">
             <Logo />
             <nav aria-label={t("Κύριο μενού")} className="hidden gap-1 sm:flex">
-              <Link href="/dashboard" className="rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5">
-                {t("Οι σελίδες μου")}
-              </Link>
-              <Link href="/templates" className="rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5">
-                Templates
-              </Link>
-              <Link href="/dashboard/support" className="rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5">
-                {t("Υποστήριξη")}
-              </Link>
-              {isAdminEmail(user.email) ? (
-                <Link href="/admin" className="rounded-lg px-3 py-2 text-sm font-semibold text-amber-200 hover:bg-white/5">
-                  Admin
+              {links.map((l) => (
+                <Link key={l.href} href={l.href} className={l.className}>
+                  {l.label}
                 </Link>
-              ) : null}
+              ))}
             </nav>
           </div>
           <div className="flex items-center gap-3">
@@ -48,6 +49,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </form>
           </div>
         </div>
+        {/* On phones the menu sits on its own row so nothing is hidden. */}
+        <nav aria-label={t("Κύριο μενού")} className="flex gap-1 overflow-x-auto border-t border-white/10 px-4 py-2 sm:hidden">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className={`${l.className} shrink-0 whitespace-nowrap`}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       </header>
       <main id="content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-10 outline-none">{children}</main>
     </div>

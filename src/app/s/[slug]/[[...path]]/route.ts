@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { db, sites } from "@/lib/db";
 import { env } from "@/lib/env";
 import { suspendedHtml } from "@/lib/render";
-import { loadSiteContext, renderSitePath, sitePaths, themeOf } from "@/lib/site-render";
+import { loadSiteContext, renderSitePath, siteLlmsTxt, sitePaths, themeOf } from "@/lib/site-render";
+import { robotsTxt } from "@/lib/seo";
 import { sitemapXml } from "@/lib/sites";
 
 const html = (body: string, status = 200) =>
@@ -23,10 +24,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const base = `${env.appUrl}/s/${site.slug}`;
   const ctx = await loadSiteContext(site, "published");
   if (current === "/sitemap.xml") {
-    return new Response(sitemapXml(base, sitePaths(ctx)), { headers: { "Content-Type": "application/xml" } });
+    return new Response(sitemapXml(base, sitePaths(ctx), site.lastPublishedAt), { headers: { "Content-Type": "application/xml" } });
   }
   if (current === "/robots.txt") {
-    return new Response(`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`, { headers: { "Content-Type": "text/plain" } });
+    return new Response(robotsTxt(base), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+  if (current === "/llms.txt") {
+    return new Response(siteLlmsTxt(ctx, base), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   const out = await renderSitePath(ctx, current, { basePath: `/s/${site.slug}`, absoluteBase: env.appUrl });
   return out ? html(out) : html(suspendedHtml(theme.siteName, theme.language, "notFound"), 404);

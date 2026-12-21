@@ -1,0 +1,376 @@
+/**
+ * Step-by-step guides for site owners, shown at /help. Each guide describes what the platform really does.
+ * Bold text uses **double asterisks**; nothing else is parsed.
+ */
+export type L = { el: string; en: string };
+export type Guide = {
+  slug: string;
+  group: "start" | "edit" | "sell" | "manage";
+  title: L;
+  summary: L;
+  steps: { el: string[]; en: string[] };
+  tips?: { el: string[]; en: string[] };
+  /** Where in the app this happens, for the "Open" button. `{site}` = the owner's first site. */
+  open?: { href: string; label: L };
+};
+
+export const GROUPS: Record<Guide["group"], L> = {
+  start: { el: "Ξεκινώντας", en: "Getting started" },
+  edit: { el: "Αλλαγές στη σελίδα", en: "Editing your site" },
+  sell: { el: "Κρατήσεις και e-shop", en: "Bookings and shop" },
+  manage: { el: "Διαχείριση", en: "Running your site" },
+};
+
+export const GUIDES: Guide[] = [
+  {
+    slug: "first-site",
+    group: "start",
+    title: { el: "Η πρώτη σας σελίδα σε 15 λεπτά", en: "Your first site in 15 minutes" },
+    summary: { el: "Από τον λογαριασμό μέχρι μια σελίδα online.", en: "From sign-up to a site that is online." },
+    steps: {
+      el: [
+        "Φτιάξτε λογαριασμό με το email σας. Δεν χρειάζεται κάρτα.",
+        "Πατήστε **Νέα σελίδα** και διαλέξτε το template που ταιριάζει στην επιχείρησή σας. Όλα έρχονται με έτοιμες σελίδες, κείμενα και φωτογραφίες.",
+        "Δώστε όνομα και πατήστε **Δημιουργία & επεξεργασία**. Ανοίγει ο editor.",
+        "Αλλάξτε το όνομα της επιχείρησης, τα κείμενα, το τηλέφωνο και τη διεύθυνση (δείτε τον οδηγό «Αλλαγή κειμένων»).",
+        "Βάλτε τις δικές σας φωτογραφίες (οδηγός «Φωτογραφίες»).",
+        "Πατήστε **Προεπισκόπηση** για να τη δείτε όπως οι επισκέπτες, και **Δημοσίευση** όταν είστε έτοιμοι. Η πληρωμή ζητείται τη στιγμή της δημοσίευσης.",
+      ],
+      en: [
+        "Create an account with your email. No card needed.",
+        "Press **New site** and pick the template that fits your business. Every template comes with pages, text and photos ready.",
+        "Give it a name and press **Create & edit**. The editor opens.",
+        "Change the business name, text, phone and address (see the guide \"Changing text\").",
+        "Add your own photos (guide \"Photos\").",
+        "Press **Preview** to see it as visitors will, and **Publish** when you're ready. Payment is asked for when you publish.",
+      ],
+    },
+    tips: {
+      el: ["Όλες οι αλλαγές αποθηκεύονται αυτόματα λίγα δευτερόλεπτα αφού σταματήσετε να γράφετε."],
+      en: ["Every change saves automatically a couple of seconds after you stop typing."],
+    },
+    open: { href: "/dashboard/new", label: { el: "Νέα σελίδα", en: "New site" } },
+  },
+  {
+    slug: "edit-text",
+    group: "edit",
+    title: { el: "Αλλαγή κειμένων", en: "Changing text" },
+    summary: { el: "Τίτλοι, περιγραφές, τιμές, ωράριο, τηλέφωνα.", en: "Headings, descriptions, prices, opening hours, phone numbers." },
+    steps: {
+      el: [
+        "Από **Οι σελίδες μου** πατήστε **Επεξεργασία** στη σελίδα σας.",
+        "Στα αριστερά διαλέξτε ποια σελίδα θέλετε (π.χ. Αρχική, Μενού, Επικοινωνία).",
+        "Κάντε κλικ πάνω στην ενότητα που θέλετε να αλλάξετε. Στη δεξιά στήλη εμφανίζονται όλα τα κείμενά της.",
+        "Γράψτε τα δικά σας. Η σελίδα στη μέση αλλάζει αμέσως.",
+        "Για λίστες (π.χ. πιάτα, υπηρεσίες, κριτικές) ανοίξτε το στοιχείο από τη δεξιά στήλη, αλλάξτε το, ή πατήστε **+** για νέο και τον κάδο για διαγραφή.",
+        "Για το όνομα της επιχείρησης, τα χρώματα και το μενού: κάντε κλικ σε κενό σημείο, ώστε να μην είναι επιλεγμένη καμία ενότητα. Η δεξιά στήλη δείχνει τότε τις ρυθμίσεις όλης της σελίδας.",
+        "Όταν τελειώσετε, πατήστε **Δημοσίευση** για να φανούν οι αλλαγές στο κοινό.",
+      ],
+      en: [
+        "From **My sites** press **Edit** on your site.",
+        "On the left, pick the page you want (e.g. Home, Menu, Contact).",
+        "Click the section you want to change. The right column shows all its text.",
+        "Type your own. The page in the middle updates at once.",
+        "For lists (dishes, services, reviews) open the item in the right column and change it, press **+** to add one, or the bin to remove it.",
+        "For the business name, colours and menu: click an empty spot so that no section is selected. The right column then shows the settings for the whole site.",
+        "When you're done, press **Publish** so visitors see the changes.",
+      ],
+    },
+    tips: {
+      el: [
+        "Μέχρι να πατήσετε Δημοσίευση, οι επισκέπτες βλέπουν την προηγούμενη έκδοση. Έτσι μπορείτε να δουλεύετε με την ησυχία σας.",
+        "Η σελίδα αποθηκεύεται αυτόματα: δεν χάνετε τίποτα αν κλείσετε τον browser.",
+      ],
+      en: [
+        "Until you press Publish, visitors see the previous version, so you can work at your own pace.",
+        "Your work saves automatically: nothing is lost if you close the browser.",
+      ],
+    },
+  },
+  {
+    slug: "photos",
+    group: "edit",
+    title: { el: "Φωτογραφίες", en: "Photos" },
+    summary: { el: "Ανέβασμα, αλλαγή και καλές πρακτικές.", en: "Uploading, replacing and good practice." },
+    steps: {
+      el: [
+        "Στον editor κάντε κλικ στην ενότητα με τη φωτογραφία (π.χ. η μεγάλη εικόνα στην κορυφή, γκαλερί, προϊόν).",
+        "Στη δεξιά στήλη, στο πεδίο **Εικόνα**, πατήστε **Ανέβασμα εικόνας** και διαλέξτε φωτογραφία από τον υπολογιστή ή το κινητό σας.",
+        "Η φωτογραφία ανεβαίνει και μπαίνει αμέσως στη σελίδα. Για να την αφαιρέσετε, πατήστε **Αφαίρεση**.",
+        "Στη γκαλερί πατήστε **+** για κάθε νέα φωτογραφία και σύρετέ τες για να αλλάξετε τη σειρά.",
+        "Για φωτογραφίες προϊόντων πηγαίνετε στο **E-shop**, ανοίξτε το προϊόν και προσθέστε έως 8 φωτογραφίες.",
+      ],
+      en: [
+        "In the editor click the section with the photo (e.g. the big image at the top, a gallery, a product).",
+        "In the right column, in the **Image** field, press **Upload image** and pick a photo from your computer or phone.",
+        "The photo uploads and appears on the page at once. Press **Remove** to take it out.",
+        "In a gallery press **+** for each new photo and drag them to reorder.",
+        "For product photos go to **E-shop**, open the product and add up to 8 photos.",
+      ],
+    },
+    tips: {
+      el: [
+        "Οριζόντιες φωτογραφίες για τις μεγάλες εικόνες, τετράγωνες για προϊόντα.",
+        "Φωτογραφίες από κινητό είναι μια χαρά: τις μικραίνουμε αυτόματα για γρήγορη φόρτωση.",
+        "Συμπληρώστε την **Περιγραφή εικόνας** όπου υπάρχει: βοηθά το Google και όσους δεν βλέπουν καλά.",
+      ],
+      en: [
+        "Landscape photos for big images, square ones for products.",
+        "Phone photos are fine: they are resized automatically so pages load fast.",
+        "Fill in the **Image description** where there is one: it helps Google and people with low vision.",
+      ],
+    },
+  },
+  {
+    slug: "sections",
+    group: "edit",
+    title: { el: "Ενότητες: προσθήκη, μετακίνηση, διαγραφή", en: "Sections: add, move, delete" },
+    summary: { el: "Χτίστε τη σελίδα όπως τη θέλετε.", en: "Build the page the way you want it." },
+    steps: {
+      el: [
+        "Στα αριστερά του editor υπάρχει η λίστα με όλες τις ενότητες (κείμενο, φωτογραφίες, υπηρεσίες, τιμές, κριτικές, χάρτης, φόρμα, κρατήσεις, προϊόντα κ.ά.).",
+        "Σύρετε μια ενότητα μέσα στη σελίδα, ή πατήστε το **+** δίπλα της για να μπει στο τέλος.",
+        "Για να αλλάξετε σειρά, πιάστε την ενότητα στη σελίδα και σύρετέ την πάνω ή κάτω.",
+        "Για διαγραφή, επιλέξτε την ενότητα και πατήστε τον κάδο στην μπάρα της.",
+        "Για αντίγραφο, πατήστε το κουμπί αντιγραφής στην ίδια μπάρα.",
+      ],
+      en: [
+        "The editor's left column lists every section (text, photos, services, prices, reviews, map, form, bookings, products and more).",
+        "Drag a section into the page, or press the **+** next to it to add it at the end.",
+        "To reorder, grab the section on the page and drag it up or down.",
+        "To delete, select the section and press the bin on its toolbar.",
+        "To copy it, press the duplicate button on the same toolbar.",
+      ],
+    },
+  },
+  {
+    slug: "pages-menu",
+    group: "edit",
+    title: { el: "Σελίδες και μενού", en: "Pages and menu" },
+    summary: { el: "Νέες σελίδες, ονόματα στο μενού, σειρά, εξωτερικοί σύνδεσμοι.", en: "New pages, menu names, order, external links." },
+    steps: {
+      el: [
+        "Στον editor, στη λίστα **Σελίδες**, πατήστε **Νέα σελίδα**. Μπορείτε να ξεκινήσετε από κενή ή από έτοιμη (Σχετικά, Υπηρεσίες, Γκαλερί, Επικοινωνία, Blog, Κρατήσεις, E-shop).",
+        "Για να αλλάξετε το όνομα που φαίνεται στο μενού, πατήστε το μολυβάκι δίπλα στη σελίδα.",
+        "Με τα βελάκια **Πάνω** / **Κάτω** αλλάζετε τη σειρά στο μενού.",
+        "Αν δεν θέλετε μια σελίδα στο μενού, βγάλτε το **Εμφάνιση στο μενού**. Η σελίδα υπάρχει, απλώς δεν φαίνεται εκεί.",
+        "Για σύνδεσμο προς άλλο site (π.χ. Instagram, Wolt), κάντε κλικ σε κενό σημείο και στις ρυθμίσεις, στο **Μενού πλοήγησης**, προσθέστε **Επιπλέον σύνδεσμο**.",
+      ],
+      en: [
+        "In the editor, in the **Pages** list, press **New page**. Start blank or from a ready one (About, Services, Gallery, Contact, Blog, Bookings, Shop).",
+        "To change the name shown in the menu, press the pencil next to the page.",
+        "Use the **Up** / **Down** arrows to change the order in the menu.",
+        "If you don't want a page in the menu, untick **Show in menu**. The page still exists, it just isn't listed there.",
+        "For a link to another site (e.g. Instagram, Wolt), click an empty spot and, under **Navigation menu** in the settings, add an **Extra link**.",
+      ],
+    },
+  },
+  {
+    slug: "publish",
+    group: "start",
+    title: { el: "Δημοσίευση και αλλαγές μετά", en: "Publishing, and changes later" },
+    summary: { el: "Πώς βγαίνει online και πώς ενημερώνεται.", en: "How it goes online and how it stays up to date." },
+    steps: {
+      el: [
+        "Πατήστε **Δημοσίευση** πάνω δεξιά στον editor. Την πρώτη φορά διαλέγετε πακέτο και πληρώνετε.",
+        "Σε λίγα δευτερόλεπτα η σελίδα είναι online σε μια δωρεάν διεύθυνση με https. Τη βλέπετε στη σελίδα διαχείρισης.",
+        "Μπορείτε να αλλάζετε ό,τι θέλετε όσες φορές θέλετε, χωρίς χρέωση. Μετά από κάθε αλλαγή στον editor πατήστε ξανά **Δημοσίευση**.",
+        "Προϊόντα, άρθρα blog και ρυθμίσεις κρατήσεων ενημερώνουν τη σελίδα αυτόματα, χωρίς να πατήσετε τίποτα.",
+      ],
+      en: [
+        "Press **Publish** at the top right of the editor. The first time you choose a plan and pay.",
+        "Within seconds the site is online at a free https address, shown on its management page.",
+        "Change anything as often as you like, at no extra cost. After each change in the editor press **Publish** again.",
+        "Products, blog posts and booking settings update the live site automatically.",
+      ],
+    },
+  },
+  {
+    slug: "domain",
+    group: "manage",
+    title: { el: "Δικό σας domain", en: "Your own domain" },
+    summary: { el: "π.χ. www.epixeirisi.com, στα πακέτα Pro και Business.", en: "e.g. www.yourbusiness.com, on Pro and Business." },
+    steps: {
+      el: [
+        "Αγοράστε το domain από έναν πάροχο (π.χ. Papaki, GoDaddy, ή για .com.cy έναν πάροχο στην Κύπρο). Η Monderna δεν πουλάει domains.",
+        "Δημοσιεύστε πρώτα τη σελίδα σας.",
+        "Στη σελίδα διαχείρισης, στο **Δικό σας domain**, γράψτε το domain και πατήστε **Σύνδεση domain**. Ελέγχουμε ότι υπάρχει και ότι δεν το χρησιμοποιεί άλλη σελίδα.",
+        "Στον πάροχό σας, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που σας δείχνουμε (συνήθως `A @ → 76.76.21.21` και `CNAME www → cname.vercel-dns.com`).",
+        "Μέσα σε λίγη ώρα (έως 24 ώρες) εμφανίζεται **Συνδεδεμένο**. Το https ενεργοποιείται μόνο του, και το www και το σκέτο domain δουλεύουν και τα δύο.",
+      ],
+      en: [
+        "Buy the domain from a provider (e.g. Namecheap, GoDaddy). Monderna doesn't sell domains.",
+        "Publish your site first.",
+        "On the management page, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.",
+        "At your provider, in the DNS settings, add the records we show you (usually `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com`).",
+        "Within a while (up to 24 hours) it shows **Connected**. https is set up automatically, and both www and the bare domain work.",
+      ],
+    },
+  },
+  {
+    slug: "bookings",
+    group: "sell",
+    title: { el: "Κρατήσεις και ραντεβού", en: "Bookings and appointments" },
+    summary: { el: "Υπηρεσίες, ωράριο, κλειστές μέρες, επιβεβαιώσεις.", en: "Services, hours, closed days, confirmations." },
+    steps: {
+      el: [
+        "Ανοίξτε την καρτέλα **Κρατήσεις** της σελίδας σας.",
+        "Ορίστε τις υπηρεσίες (όνομα, διάρκεια, τιμή), το ωράριο κάθε μέρας και πόσοι χωράνε ταυτόχρονα.",
+        "Διαλέξτε αν οι κρατήσεις επιβεβαιώνονται αυτόματα ή τις εγκρίνετε εσείς.",
+        "Προσθέστε κλειστές μέρες (αργίες, άδειες). Εκείνες τις μέρες δεν φαίνονται διαθέσιμες ώρες.",
+        "Στον editor, βάλτε την ενότητα **Online κρατήσεις** σε όποια σελίδα θέλετε.",
+        "Κάθε νέα κράτηση έρχεται με email και φαίνεται στην καρτέλα. Ο πελάτης παίρνει επιβεβαίωση και υπενθύμιση την προηγούμενη μέρα.",
+        "Κρατήσεις από το τηλέφωνο τις περνάτε με **Νέα κράτηση**, ώστε να μην κλειστεί η ίδια ώρα δύο φορές.",
+      ],
+      en: [
+        "Open your site's **Bookings** tab.",
+        "Set your services (name, duration, price), each day's hours and how many people fit at once.",
+        "Choose whether bookings are confirmed automatically or approved by you.",
+        "Add closed days (holidays, time off). No times are offered on those days.",
+        "In the editor, put the **Online bookings** section on any page.",
+        "Each new booking arrives by email and shows in the tab. The customer gets a confirmation and a reminder the day before.",
+        "Enter phone bookings with **New booking** so the same time can't be taken twice.",
+      ],
+    },
+    tips: {
+      el: ["Στο Basic η ίδια ενότητα γίνεται αίτημα κράτησης: σας έρχεται ως μήνυμα και απαντάτε εσείς στον πελάτη."],
+      en: ["On Basic the same section becomes a booking request: it reaches you as a message and you reply to the customer."],
+    },
+  },
+  {
+    slug: "shop",
+    group: "sell",
+    title: { el: "E-shop: προϊόντα, μεγέθη, μεταφορικά", en: "Shop: products, sizes, shipping" },
+    summary: { el: "Πώς στήνετε το κατάστημά σας.", en: "How to set up your shop." },
+    steps: {
+      el: [
+        "Ανοίξτε την καρτέλα **E-shop** και πατήστε **Νέο προϊόν**: όνομα, περιγραφή, τιμή, απόθεμα, κατηγορία, φωτογραφίες.",
+        "Για μεγέθη ή χρώματα, στις **Παραλλαγές** πατήστε **Προσθήκη επιλογής** (π.χ. Μέγεθος: S, M, L). Κάθε συνδυασμός έχει δικό του απόθεμα και, αν θέλετε, δική του τιμή.",
+        "Στις ρυθμίσεις, στους **Τρόπους αποστολής**, ορίστε εσείς πόσο χρεώνετε (π.χ. Courier Κύπρος €5) και από ποιο ποσό η αποστολή είναι δωρεάν.",
+        "Διαλέξτε αν δέχεστε αντικαταβολή, πληρωμή με κάρτα ή και τα δύο. Για κάρτα πατήστε **Σύνδεση με Stripe**: τα χρήματα πάνε κατευθείαν στον δικό σας λογαριασμό.",
+        "Στον editor βάλτε την ενότητα **Προϊόντα (e-shop)** σε μια σελίδα. Κάθε προϊόν αποκτά και δική του σελίδα.",
+      ],
+      en: [
+        "Open the **E-shop** tab and press **New product**: name, description, price, stock, category, photos.",
+        "For sizes or colours, under **Variants** press **Add option** (e.g. Size: S, M, L). Each combination has its own stock and, if you like, its own price.",
+        "In the settings, under **Shipping methods**, set what you charge (e.g. Courier €5) and from what amount shipping is free.",
+        "Choose cash on delivery, card payments or both. For cards press **Connect with Stripe**: the money goes straight to your own account.",
+        "In the editor put the **Products (e-shop)** section on a page. Every product also gets its own page.",
+      ],
+    },
+  },
+  {
+    slug: "orders",
+    group: "sell",
+    title: { el: "Παραγγελίες, κουπόνια, επιστροφές", en: "Orders, coupons, refunds" },
+    summary: { el: "Από τη νέα παραγγελία μέχρι την απόδειξη.", en: "From a new order to the receipt." },
+    steps: {
+      el: [
+        "Κάθε νέα παραγγελία έρχεται με email και φαίνεται στο **E-shop** με μετρητή.",
+        "Ανοίξτε την και αλλάξτε την κατάσταση (Στάλθηκε, Ολοκληρώθηκε, Ακυρώθηκε). Ο πελάτης ενημερώνεται με email.",
+        "Για κουπόνι, στα **Κουπόνια έκπτωσης** πατήστε **Νέο κουπόνι** και ορίστε κωδικό, έκπτωση και όρια.",
+        "Για αποδείξεις με ΦΠΑ, συμπληρώστε τα **Στοιχεία επιχείρησης και ΦΠΑ**. Ο πελάτης βλέπει την απόδειξη από το email του.",
+        "Για επιστροφή χρημάτων, ανοίξτε την παραγγελία και πατήστε **Επιστροφή χρημάτων…**. Για κάρτα γίνεται μέσω του Stripe σας. Για μετρητά απλώς καταγράφεται.",
+      ],
+      en: [
+        "Each new order arrives by email and shows in **E-shop** with a counter.",
+        "Open it and change its status (Shipped, Completed, Cancelled). The customer is emailed.",
+        "For a coupon, under **Discount coupons** press **New coupon** and set the code, discount and limits.",
+        "For VAT receipts fill in **Business details and VAT**. The customer opens the receipt from their email.",
+        "To refund, open the order and press **Refund…**. Card payments are refunded through your Stripe; cash refunds are recorded.",
+      ],
+    },
+  },
+  {
+    slug: "messages",
+    group: "manage",
+    title: { el: "Μηνύματα και ειδοποιήσεις", en: "Messages and notifications" },
+    summary: { el: "Πού έρχονται και πώς απαντάτε.", en: "Where they arrive and how to reply." },
+    steps: {
+      el: [
+        "Κάθε φόρμα της σελίδας σας στέλνει τα μηνύματα στη σελίδα διαχείρισης, στα **Μηνύματα**, και σας έρχεται email.",
+        "Στις **Ενσωματώσεις** γράψτε το **Email της επιχείρησης** αν θέλετε οι ειδοποιήσεις να πηγαίνουν σε άλλο email από αυτό του λογαριασμού.",
+        "Απαντάτε με ένα κλικ: email, κλήση ή WhatsApp.",
+        "Οι πελάτες σας λαμβάνουν email με το όνομα της επιχείρησής σας, και οι απαντήσεις τους έρχονται σε εσάς.",
+      ],
+      en: [
+        "Every form on your site sends messages to the management page, under **Messages**, and you get an email.",
+        "Under **Integrations** set the **Business email** if notifications should go somewhere other than your account email.",
+        "Reply with one click: email, call or WhatsApp.",
+        "Your customers get emails with your business name, and their replies come to you.",
+      ],
+    },
+  },
+  {
+    slug: "team",
+    group: "manage",
+    title: { el: "Ομάδα και συνεργάτες", en: "Team members" },
+    summary: { el: "Δώστε πρόσβαση χωρίς να δώσετε τον κωδικό σας.", en: "Give access without sharing your password." },
+    steps: {
+      el: [
+        "Στη σελίδα διαχείρισης, στην **Ομάδα**, γράψτε το email του συνεργάτη και διαλέξτε ρόλο.",
+        "**Διαχειριστής**: αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. **Προσωπικό**: βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα.",
+        "Ο συνεργάτης λαμβάνει email, φτιάχνει δικό του λογαριασμό και βλέπει τη σελίδα στο dashboard του.",
+        "Μπορείτε να αλλάξετε ρόλο ή να τον αφαιρέσετε όποτε θέλετε.",
+      ],
+      en: [
+        "On the management page, under **Team**, enter their email and pick a role.",
+        "**Manager**: changes everything except subscription, domain and deletion. **Staff**: only sees orders, bookings and messages.",
+        "They get an email, create their own account and see the site in their dashboard.",
+        "Change their role or remove them any time.",
+      ],
+    },
+  },
+  {
+    slug: "google",
+    group: "manage",
+    title: { el: "Να σας βρίσκουν στο Google", en: "Getting found on Google" },
+    summary: { el: "Τι κάνουμε αυτόματα και τι κάνετε εσείς.", en: "What we do automatically and what you can do." },
+    steps: {
+      el: [
+        "Κάθε σελίδα βγαίνει έτοιμη για Google: sitemap, γρήγορη φόρτωση, σωστή εμφάνιση σε κινητά και δομημένα στοιχεία για την επιχείρηση, τα προϊόντα και τα άρθρα σας.",
+        "Στον editor, σε κάθε σελίδα, συμπληρώστε **Τίτλος σελίδας (Google)** και **Περιγραφή σελίδας (Google)** με λέξεις που ψάχνουν οι πελάτες σας (π.χ. «Κομμωτήριο στη Λεμεσό»).",
+        "Βάλτε διεύθυνση, τηλέφωνο και ωράριο: το Google τα δείχνει στα αποτελέσματα.",
+        "Στο **Google Search Console** προσθέστε τη σελίδα σας, αντιγράψτε τον κωδικό επιβεβαίωσης στις **Ενσωματώσεις** και στείλτε το sitemap (`/sitemap.xml`).",
+        "Φτιάξτε δωρεάν **Google Business Profile** με τον ίδιο σύνδεσμο: είναι αυτό που εμφανίζεται στον χάρτη.",
+        "Γράφετε άρθρα στο blog για ό,τι ρωτούν οι πελάτες σας. Βοηθά και το Google και τις απαντήσεις των AI.",
+      ],
+      en: [
+        "Every site is built ready for Google: sitemap, fast loading, correct display on phones, and structured data for your business, products and posts.",
+        "In the editor, on each page, fill in **Page title (Google)** and **Page description (Google)** with words your customers search for (e.g. \"Hair salon in Limassol\").",
+        "Add your address, phone and hours: Google shows them in results.",
+        "In **Google Search Console** add your site, paste the verification code under **Integrations** and submit the sitemap (`/sitemap.xml`).",
+        "Create a free **Google Business Profile** with the same link: that's what appears on the map.",
+        "Write blog posts about what your customers ask. It helps Google and AI answers alike.",
+      ],
+    },
+    tips: {
+      el: ["Κανείς δεν μπορεί να εγγυηθεί την πρώτη θέση στο Google. Η σελίδα σας όμως ξεκινά με όλα όσα χρειάζεται τεχνικά, και τα υπόλοιπα (καλά κείμενα, κριτικές, Google Business Profile) τα ελέγχετε εσείς."],
+      en: ["Nobody can guarantee the top spot on Google. Your site starts with everything it needs technically; the rest (good text, reviews, a Google Business Profile) is in your hands."],
+    },
+  },
+  {
+    slug: "subscription",
+    group: "manage",
+    title: { el: "Συνδρομή, πακέτα και δεδομένα", en: "Subscription, plans and your data" },
+    summary: { el: "Αλλαγή πακέτου, ακύρωση, εξαγωγή.", en: "Changing plan, cancelling, exporting." },
+    steps: {
+      el: [
+        "Στη σελίδα διαχείρισης, στο **Πακέτο**, αλλάζετε πακέτο όποτε θέλετε. Η διαφορά χρεώνεται αναλογικά.",
+        "Με **Διαχείριση συνδρομής & τιμολόγια** ενημερώνετε κάρτα, κατεβάζετε τιμολόγια ή ακυρώνετε.",
+        "Αν αποτύχει μια πληρωμή ή ακυρώσετε, σας ειδοποιούμε με email και μήνυμα στο dashboard πριν σταματήσει οτιδήποτε.",
+        "Στα **Τα δεδομένα σας** κατεβάζετε πελάτες, παραγγελίες, κρατήσεις και μηνύματα σε Excel, όποτε θέλετε.",
+        "Αν η συνδρομή σταματήσει, η σελίδα βγαίνει εκτός λειτουργίας αλλά τίποτα δεν σβήνεται. Ενεργοποιήστε ξανά και επιστρέφει όπως ήταν.",
+      ],
+      en: [
+        "On the management page, under **Plan**, switch plans whenever you like. The difference is prorated.",
+        "With **Manage subscription & invoices** update your card, download invoices or cancel.",
+        "If a payment fails or you cancel, we warn you by email and on your dashboard before anything stops.",
+        "Under **Your data** download customers, orders, bookings and messages as Excel files at any time.",
+        "If the subscription stops, the site goes offline but nothing is deleted. Reactivate and it comes back as it was.",
+      ],
+    },
+  },
+];
+
+export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

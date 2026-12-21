@@ -7,7 +7,7 @@ import { loadSiteContext } from "@/lib/site-render";
 import { Editor } from "./editor";
 
 export async function generateMetadata() {
-  return { title: (await getT())("Επεξεργασία") };
+  return { title: (await getT())("Επεξεργασία"), robots: { index: false, follow: false } };
 }
 
 export default async function EditorPage({

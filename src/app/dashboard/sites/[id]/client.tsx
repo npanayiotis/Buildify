@@ -109,6 +109,7 @@ export function IntegrationsForm(props: {
   gaId: string;
   metaPixelId: string;
   notifyEmail: string;
+  googleVerification: string;
   accountEmail: string;
   analytics: boolean;
   emailNotifications: boolean;
@@ -138,6 +139,16 @@ export function IntegrationsForm(props: {
           <p className="mt-1 text-xs text-white/45">{t("Για διαφημίσεις σε Facebook και Instagram.")}</p>
         </div>
         <div className="md:col-span-2">
+          <Label htmlFor="googleVerification">Google Search Console</Label>
+          <Input id="googleVerification" name="googleVerification" defaultValue={props.googleVerification} placeholder={t("Κωδικός επιβεβαίωσης (ετικέτα HTML)")} />
+          <p className="mt-1 text-xs text-white/45">
+            {t("Για να εμφανίζεται η σελίδα σας στο Google πιο γρήγορα και να βλέπετε τι ψάχνουν οι πελάτες σας.")}{" "}
+            <a href="/help/google" target="_blank" className="font-semibold text-purple-300 hover:underline">
+              {t("Οδηγός")}
+            </a>
+          </p>
+        </div>
+        <div className="md:col-span-2">
           <Label htmlFor="notifyEmail">
             {t("Email της επιχείρησης")}
             {!props.emailNotifications ? locked("Business") : null}
@@ -156,7 +167,7 @@ export function IntegrationsForm(props: {
         </div>
       </div>
       <div className="flex items-center gap-4">
-        <Button type="submit" variant="secondary" disabled={pending || (!props.analytics && !props.emailNotifications)}>
+        <Button type="submit" variant="secondary" disabled={pending}>
           {t("Αποθήκευση")}
         </Button>
         <Result state={state} />

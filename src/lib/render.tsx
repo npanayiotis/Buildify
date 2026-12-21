@@ -1,3 +1,4 @@
+import { seoHead, type SeoInput } from "@/lib/seo";
 import "server-only";
 import type { Data } from "@puckeditor/core";
 import { startsWithImageHero, withTheme, type RootProps } from "@/lib/puck/config";
@@ -32,6 +33,8 @@ export type RenderInput = {
   extra?: Partial<SiteMetadata>;
   /** Replaces the page content, e.g. a blog post. */
   body?: React.ReactNode;
+  /** Canonical address, link preview and structured data for search engines. */
+  seo?: SeoInput;
 };
 
 const escapeHtml = (s: string) =>
@@ -158,6 +161,7 @@ export async function renderPageHtml(input: RenderInput) {
 <meta property="og:type" content="website">
 ${input.theme.logoUrl ? `<link rel="icon" href="${escapeHtml(input.theme.logoUrl)}">` : ""}
 ${css}
+${seoHead(input.seo, title, description)}
 ${analyticsTags(input.analytics)}
 ${hreflang}
 <style>html{scroll-behavior:smooth}body{margin:0}</style>

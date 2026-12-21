@@ -1,9 +1,10 @@
+import { robotsTxt } from "@/lib/seo";
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db, pages, sites, type Site } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
 import { suspendedHtml } from "@/lib/render";
-import { loadSiteContext, renderSitePath, sitePaths } from "@/lib/site-render";
+import { loadSiteContext, renderSitePath, siteLlmsTxt, sitePaths } from "@/lib/site-render";
 import { listPages, siteTheme, sitemapXml } from "@/lib/sites";
 import { SITE_CSS } from "@/site/site-css";
 import { deployFiles, ensureProject, projectNameFor, type DeployFile } from "@/lib/vercel";
@@ -49,14 +50,15 @@ export async function publishSite(siteId: string) {
     const files: DeployFile[] = [];
     const paths = sitePaths(ctx);
     for (const path of paths) {
-      const html = await renderSitePath(ctx, path, { basePath: "", cssHref: "/assets/site.css", absoluteBase: baseUrl });
+      const html = await renderSitePath(ctx, path, { basePath: "", cssHref: "/assets/site.css", absoluteBase: baseUrl, origin: baseUrl });
       if (html) files.push({ file: path === "/" ? "index.html" : `${path.slice(1)}.html`, data: html });
     }
     files.push({ file: "assets/site.css", data: SITE_CSS });
     files.push({ file: "404.html", data: suspendedHtml(ctx.theme.siteName, ctx.theme.language, "notFound") });
     files.push({ file: "vercel.json", data: JSON.stringify({ cleanUrls: true, trailingSlash: false }) });
-    files.push({ file: "sitemap.xml", data: sitemapXml(baseUrl, paths) });
-    files.push({ file: "robots.txt", data: `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n` });
+    files.push({ file: "sitemap.xml", data: sitemapXml(baseUrl, paths, new Date()) });
+    files.push({ file: "robots.txt", data: robotsTxt(baseUrl) });
+    files.push({ file: "llms.txt", data: siteLlmsTxt(ctx, baseUrl) });
 
     const deployment = await deployFiles(project, files);
     const liveUrl = site.customDomain ? `https://${site.customDomain}` : deployment.productionUrl;

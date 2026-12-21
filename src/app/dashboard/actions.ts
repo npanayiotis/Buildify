@@ -103,6 +103,13 @@ const settingsSchema = z.object({
   gaId: z.string().trim().regex(/^(G-[A-Z0-9]{4,20})?$/i).optional(),
   metaPixelId: z.string().trim().regex(/^(\d{6,20})?$/).optional(),
   notifyEmail: z.union([z.literal(""), z.string().trim().email()]).optional(),
+  // Accepts the code alone or the whole <meta name="google-site-verification" content="..."> tag.
+  googleVerification: z
+    .string()
+    .trim()
+    .transform((v) => v.match(/content=["']([^"']+)["']/)?.[1] ?? v)
+    .pipe(z.string().regex(/^[\w-]{0,100}$/))
+    .optional(),
 });
 
 export async function saveIntegrations(siteId: string, _: ActionState, form: FormData): Promise<ActionState> {
@@ -114,6 +121,7 @@ export async function saveIntegrations(siteId: string, _: ActionState, form: For
     gaId: form.get("gaId") ?? undefined,
     metaPixelId: form.get("metaPixelId") ?? undefined,
     notifyEmail: form.get("notifyEmail") ?? undefined,
+    googleVerification: form.get("googleVerification") ?? undefined,
   });
   if (!parsed.success) {
     const field = String(parsed.error.issues[0]?.path[0]);
@@ -123,7 +131,9 @@ export async function saveIntegrations(siteId: string, _: ActionState, form: For
           ? t("Το Google Analytics ID πρέπει να είναι της μορφής G-XXXXXXX.")
           : field === "metaPixelId"
             ? t("Το Meta Pixel ID αποτελείται μόνο από αριθμούς.")
-            : t("Μη έγκυρο email."),
+            : field === "googleVerification"
+              ? t("Επικολλήστε τον κωδικό επιβεβαίωσης του Google Search Console (μέθοδος «Ετικέτα HTML»).")
+              : t("Μη έγκυρο email."),
     };
   }
   const settings = { ...site.settings };
@@ -132,9 +142,11 @@ export async function saveIntegrations(siteId: string, _: ActionState, form: For
     settings.metaPixelId = parsed.data.metaPixelId || undefined;
   }
   if (plan.emailNotifications) settings.notifyEmail = parsed.data.notifyEmail || undefined;
+  if (parsed.data.googleVerification !== undefined) settings.googleVerification = parsed.data.googleVerification || undefined;
   await db.update(sites).set({ settings }).where(eq(sites.id, site.id));
+  after(() => republishIfLive(site.id));
   revalidatePath(`/dashboard/sites/${siteId}`);
-  return { ok: t("Αποθηκεύτηκε. Πατήστε «Δημοσίευση αλλαγών» για να ενεργοποιηθούν στη σελίδα.") };
+  return { ok: t("Αποθηκεύτηκε.") };
 }
 
 export async function openBillingPortal(siteId: string) {

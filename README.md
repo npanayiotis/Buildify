@@ -179,3 +179,11 @@ src/
 - **Υπενθυμίσεις κρατήσεων**: Vercel Cron (βλ. `vercel.json`) καλεί καθημερινά στις 15:00 UTC το `/api/cron/booking-reminders` με `Authorization: Bearer $CRON_SECRET`.
 - **Κρατήσεις στο Basic**: το block «Κρατήσεις» γίνεται αυτόματα αίτημα κράτησης που έρχεται στα μηνύματα.
 - **Brand**: λογότυπο, χρώματα και οδηγίες στο `/brand`. Τα αρχεία του λογότυπου είναι στο `public/brand/`.
+
+## Οδηγοί, SEO και responsive
+
+- **Οδηγοί βοήθειας** στο `/help` (περιεχόμενο στο `src/lib/help/guides.ts`, ΕΛ/EN, με HowTo structured data). Σύνδεσμοι από header, footer, dashboard και editor.
+- **SEO στα sites πελατών** (`src/lib/seo.ts`): canonical, Open Graph/Twitter, JSON-LD (επιχείρηση ανά κλάδο με ωράριο, WebSite, Product, BlogPosting, BreadcrumbList), Google Search Console verification από τις Ενσωματώσεις, `sitemap.xml` με lastmod, `robots.txt` με ρητή άδεια σε search/AI crawlers, `llms.txt`. Οι προεπισκοπήσεις και τα demos των templates είναι `noindex`.
+- **SEO της πλατφόρμας**: `src/app/sitemap.ts`, `src/app/robots.ts`, `/llms.txt`, Organization/SoftwareApplication/FAQ JSON-LD στην αρχική, `GOOGLE_SITE_VERIFICATION` (προαιρετικό env).
+- **Φωτογραφίες**: μεγάλες φωτογραφίες μικραίνουν στον browser (έως 2000px, WebP) πριν ανέβουν.
+- **Οθόνες**: ελεγμένο σε 360, 768, 1024/1280, 1440/1920 και 2560px. Σε οθόνες ≥1920px όλο το UI μεγαλώνει αναλογικά.

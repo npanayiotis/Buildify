@@ -125,7 +125,8 @@ export type ProductVariant = { id: string; values: Record<string, string>; price
 export type SiteSettings = {
   gaId?: string; // Google Analytics 4 measurement id (Pro+)
   metaPixelId?: string; // Meta (Facebook) Pixel id (Pro+)
-  notifyEmail?: string; // where form notifications go (Business)
+  notifyEmail?: string; // business email: notifications and customers' replies go here
+  googleVerification?: string; // Google Search Console "HTML tag" code
 };
 
 export const sites = pgTable(

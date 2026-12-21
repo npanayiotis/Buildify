@@ -8,11 +8,14 @@ import { getLocale, getT } from "@/lib/i18n/server";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: { default: t("Monderna · Η ιστοσελίδα της επιχείρησής σας σε λίγα λεπτά"), template: "%s · Monderna" },
-    description: t("Επιλέξτε template, αλλάξτε ό,τι θέλετε με drag & drop και βγείτε online με δικό σας domain."),
+    title: { default: t("Monderna · Ιστοσελίδα για την επιχείρησή σας, με κρατήσεις και e-shop"), template: "%s · Monderna" },
+    description: t("Φτιάξτε επαγγελματική ιστοσελίδα χωρίς προγραμματιστή: έτοιμα templates, online κρατήσεις, e-shop με πληρωμή με κάρτα και δικό σας domain. Από €15 τον μήνα, χωρίς δέσμευση."),
     metadataBase: new URL(env.appUrl),
     applicationName: "Monderna",
-    openGraph: { siteName: "Monderna", type: "website" },
+    openGraph: { siteName: "Monderna", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },
+    twitter: { card: "summary_large_image" },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+    verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   };
 }
 

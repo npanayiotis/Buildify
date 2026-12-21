@@ -5,7 +5,11 @@ import { PLANS } from "@/lib/plans";
 import { sellableTemplates } from "@/lib/platform";
 import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Templates" };
+export const metadata = {
+  title: "Templates",
+  description: "Έτοιμα σχέδια ιστοσελίδας για εστιατόρια, κομμωτήρια, ιατρεία, καταστήματα, ξενοδοχεία και επαγγελματίες, με κρατήσεις και e-shop.",
+  alternates: { canonical: "/templates" },
+};
 export const dynamic = "force-dynamic";
 
 export default async function TemplatesPage() {

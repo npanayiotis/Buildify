@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkImage } from "@/lib/shrink-image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Lock, X } from "lucide-react";
@@ -35,7 +36,7 @@ export function ImageField({ name, defaultValue, className }: { name: string; de
     setBusy(true);
     setError("");
     const body = new FormData();
-    body.append("file", file);
+    body.append("file", await shrinkImage(file));
     const res = await fetch("/api/upload", { method: "POST", body }).catch(() => null);
     const json = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
@@ -88,7 +89,7 @@ export function ImagesField({ name, defaultValue }: { name: string; defaultValue
     setBusy(true);
     for (const file of Array.from(files).slice(0, 8)) {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", await shrinkImage(file));
       const res = await fetch("/api/upload", { method: "POST", body }).catch(() => null);
       const json = res ? await res.json().catch(() => ({})) : {};
       if (res?.ok && json.url) setUrls((u) => [...u, json.url].slice(0, 8));

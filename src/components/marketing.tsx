@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Menu } from "lucide-react";
 import { getUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { LanguageSwitcher } from "./i18n";
@@ -6,27 +7,33 @@ import { ButtonLink, Logo } from "./ui";
 
 export async function MarketingHeader() {
   const [user, t] = await Promise.all([getUser(), getT()]);
+  const links = [
+    { href: "/templates", label: "Templates" },
+    { href: "/#pricing", label: t("Τιμές") },
+    { href: "/help", label: t("Οδηγοί") },
+  ];
   return (
     <>
       <a href="#content" className="sr-only z-50 rounded-lg bg-white px-4 py-2 font-semibold text-neutral-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t("Μετάβαση στο περιεχόμενο")}
       </a>
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#120d28]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-6">
           <Logo />
           <nav aria-label={t("Κύριο μενού")} className="flex items-center gap-1 sm:gap-2">
-            <Link href="/templates" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:text-white sm:block">
-              Templates
-            </Link>
-            <Link href="/#pricing" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:text-white sm:block">
-              {t("Τιμές")}
-            </Link>
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="hidden rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:text-white md:block">
+                {l.label}
+              </Link>
+            ))}
             <LanguageSwitcher className="mx-1" />
             {user ? (
-              <ButtonLink href="/dashboard">{t("Οι σελίδες μου")}</ButtonLink>
+              <span className="hidden sm:block">
+                <ButtonLink href="/dashboard">{t("Οι σελίδες μου")}</ButtonLink>
+              </span>
             ) : (
               <>
-                <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:text-white">
+                <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:text-white sm:block">
                   {t("Σύνδεση")}
                 </Link>
                 <span className="hidden sm:block">
@@ -34,6 +41,35 @@ export async function MarketingHeader() {
                 </span>
               </>
             )}
+            {/* Phones and tablets: everything behind one menu button (works without JavaScript). */}
+            <details className="group relative md:hidden">
+              <summary className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg text-white/85 ring-1 ring-white/15 hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+                <Menu className="h-5 w-5" aria-hidden />
+                <span className="sr-only">{t("Μενού")}</span>
+              </summary>
+              <div className="absolute right-0 top-12 w-64 rounded-2xl border border-white/15 bg-[#1a1236] p-2 shadow-2xl">
+                {links.map((l) => (
+                  <Link key={l.href} href={l.href} className="block rounded-xl px-4 py-3 font-medium text-white/85 hover:bg-white/10">
+                    {l.label}
+                  </Link>
+                ))}
+                <div className="my-2 border-t border-white/10" />
+                {user ? (
+                  <Link href="/dashboard" className="block rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-3 text-center font-semibold">
+                    {t("Οι σελίδες μου")}
+                  </Link>
+                ) : (
+                  <>
+                    <Link href="/login" className="block rounded-xl px-4 py-3 font-medium text-white/85 hover:bg-white/10">
+                      {t("Σύνδεση")}
+                    </Link>
+                    <Link href="/signup" className="mt-1 block rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-3 text-center font-semibold">
+                      {t("Ξεκινήστε δωρεάν")}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </details>
           </nav>
         </div>
       </header>
@@ -55,22 +91,28 @@ export async function MarketingFooter() {
     {
       title: t("Βοήθεια"),
       links: [
+        { href: "/help", label: t("Οδηγοί βοήθειας") },
+        { href: "/help/first-site", label: t("Η πρώτη σας σελίδα") },
+        { href: "/help/google", label: t("Να σας βρίσκουν στο Google") },
         { href: "/dashboard/support", label: t("Υποστήριξη") },
-        { href: "/login", label: t("Σύνδεση") },
-        { href: "/forgot-password", label: t("Ξεχάσατε τον κωδικό;") },
       ],
     },
     {
       title: "Monderna",
-      links: [{ href: "/brand", label: t("Το brand μας") }],
+      links: [
+        { href: "/login", label: t("Σύνδεση") },
+        { href: "/brand", label: t("Το brand μας") },
+      ],
     },
   ];
   return (
     <footer className="relative border-t border-white/10 bg-black/10">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{t("Ιστοσελίδες, κρατήσεις και e-shop για επιχειρήσεις στην Κύπρο.")}</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
+            {t("Ιστοσελίδες με κρατήσεις και e-shop για μικρές επιχειρήσεις, επαγγελματίες και όποιον θέλει τη δική του σελίδα.")}
+          </p>
         </div>
         {cols.map((c) => (
           <nav key={c.title} aria-label={c.title}>

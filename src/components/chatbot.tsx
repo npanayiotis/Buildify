@@ -197,7 +197,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
   if (pathname.startsWith("/receipt") || pathname.startsWith("/booking/cancel")) return null;
 
   return (
-    <div className={cn("fixed z-[90] print:hidden", inEditor ? "bottom-4 right-4" : "bottom-5 right-5")}>
+    <div className={cn("fixed z-[90] print:hidden", inEditor ? "bottom-20 right-3 md:bottom-4 md:right-4" : "bottom-5 right-5")}>
       <AnimatePresence>
         {open ? (
           <motion.div

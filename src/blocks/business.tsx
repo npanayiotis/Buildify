@@ -395,7 +395,7 @@ export const Pricing: ComponentConfig<PricingProps> = {
   },
   render: ({ eyebrow, title, subtitle, plans, background, anchor, puck }) => {
     const m = meta(puck);
-    const cols = { 1: "", 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-2 lg:grid-cols-4" }[plans?.length ?? 1] ?? "md:grid-cols-3";
+    const cols = { 1: "", 2: "md:grid-cols-2", 3: "md:grid-cols-2 lg:grid-cols-3", 4: "md:grid-cols-2 lg:grid-cols-4" }[plans?.length ?? 1] ?? "md:grid-cols-2 lg:grid-cols-3";
     return (
       <Section id={anchor} background={background}>
         <Container>
@@ -407,8 +407,8 @@ export const Pricing: ComponentConfig<PricingProps> = {
                 <div key={i} className={cn("flex flex-col rounded-site p-8", hl ? "bf-plan-highlight" : "bf-card")}>
                   <h3 className="font-heading text-lg font-semibold">{p.name}</h3>
                   {p.description ? <p className="mt-1 text-sm opacity-75">{p.description}</p> : null}
-                  <div className="mt-5 flex items-baseline gap-1">
-                    <span className="font-heading text-4xl font-bold tracking-tight">{p.price}</span>
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-1">
+                    <span className="break-words font-heading text-4xl font-bold tracking-tight">{p.price}</span>
                     <span className="text-sm opacity-70">{p.period}</span>
                   </div>
                   <ul className="mt-6 flex-1 space-y-3 text-[15px]">

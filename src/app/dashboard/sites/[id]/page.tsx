@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings, Users } from "lucide-react";
+import { CheckCircle2, Circle, CreditCard, Download, Search, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings, Users } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -9,6 +9,7 @@ import { billingEnabled, vercelEnabled } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { PLAN_FEATURES, PLAN_IDS, PLANS, planFor } from "@/lib/plans";
 import { canPublish, hasActiveSubscription } from "@/lib/publish";
+import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, markSubmissionRead, openBillingPortal, startCheckout } from "../../actions";
@@ -102,6 +103,17 @@ export default async function SitePage({
     JSON.stringify(site.theme) !== JSON.stringify(site.publishedTheme) ||
     pageList.some((p) => JSON.stringify(p.draft) !== JSON.stringify(p.published));
   const unread = submissions.filter((s) => !s.read).length;
+  // Google checklist: the things owners can do themselves to be found.
+  const theme = normalizeTheme(site.theme);
+  const pageDesc = (p: (typeof pageList)[number]) => String((p.draft.root?.props as { description?: string } | undefined)?.description ?? "").trim();
+  const missingDesc = pageList.filter((p) => pageDesc(p).length < 25);
+  const seoChecks = [
+    { ok: missingDesc.length === 0, label: missingDesc.length ? t("Γράψτε «Περιγραφή σελίδας (Google)» σε: {pages}", { pages: missingDesc.map((p) => p.title).join(", ") }) : t("Όλες οι σελίδες έχουν περιγραφή για το Google") },
+    { ok: Boolean(theme.footer.phone && theme.footer.address), label: theme.footer.phone && theme.footer.address ? t("Τηλέφωνο και διεύθυνση συμπληρωμένα") : t("Συμπληρώστε τηλέφωνο και διεύθυνση (τα δείχνει το Google)") },
+    { ok: Boolean(site.settings?.googleVerification), label: site.settings?.googleVerification ? t("Συνδεδεμένο με Google Search Console") : t("Συνδέστε το Google Search Console (στις Ενσωματώσεις)") },
+    { ok: Boolean(site.customDomain), label: site.customDomain ? t("Δικό σας domain") : t("Ένα δικό σας domain βοηθά τους πελάτες να σας θυμούνται") },
+    { ok: site.status === "live", label: site.status === "live" ? t("Η σελίδα είναι online") : t("Δημοσιεύστε τη σελίδα για να τη βρει το Google") },
+  ];
   const needsCheckout = !canPublish(site);
 
   return (
@@ -329,6 +341,7 @@ export default async function SitePage({
           gaId={site.settings?.gaId ?? ""}
           metaPixelId={site.settings?.metaPixelId ?? ""}
           notifyEmail={site.settings?.notifyEmail ?? ""}
+          googleVerification={site.settings?.googleVerification ?? ""}
           accountEmail={user.email}
           analytics={plan.analytics}
           emailNotifications={plan.emailNotifications}
@@ -336,6 +349,33 @@ export default async function SitePage({
       </Section>
 
       </>
+      ) : null}
+
+      {/* Google */}
+      {canManage ? (
+        <Section icon={Search} title={t("Google και αναζήτηση")}>
+          <p className="mb-4 text-sm text-white/60">
+            {t("Η σελίδα σας έχει ήδη sitemap, γρήγορη φόρτωση και δομημένα στοιχεία για Google και AI. Αυτά μπορείτε να τα κάνετε εσείς:")}
+          </p>
+          <ul className="space-y-2 text-sm">
+            {seoChecks.map((c) => (
+              <li key={c.label} className="flex items-start gap-2.5">
+                {c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden />}
+                <span className={c.ok ? "text-white/70" : "text-white"}>{c.label}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-3 text-sm">
+            {site.status === "live" && site.liveUrl ? (
+              <a href={`${site.liveUrl.replace(/\/$/, "")}/sitemap.xml`} target="_blank" rel="noreferrer" className="font-semibold text-purple-300 hover:underline">
+                sitemap.xml
+              </a>
+            ) : null}
+            <a href="/help/google" className="font-semibold text-purple-300 hover:underline">
+              {t("Οδηγός: να σας βρίσκουν στο Google")}
+            </a>
+          </div>
+        </Section>
       ) : null}
 
       {/* Exports */}

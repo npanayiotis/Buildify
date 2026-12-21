@@ -17,8 +17,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ siteId:
   const ctx = await loadSiteContext(site, "preview");
   const html = await renderSitePath(ctx, current, {
     basePath: `/preview/${site.id}`,
+    noindex: true,
     banner: t("Προεπισκόπηση · οι αλλαγές δεν έχουν δημοσιευτεί"),
   });
   if (!html) return new Response(t("Η σελίδα δεν βρέθηκε."), { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
 }

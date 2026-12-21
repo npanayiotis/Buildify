@@ -59,8 +59,10 @@ export function siteExtras(site: Site, published: boolean) {
   };
 }
 
-export function sitemapXml(baseUrl: string, paths: string[]) {
-  const urls = paths.map((p) => `<url><loc>${baseUrl}${p === "/" ? "/" : p}</loc></url>`).join("");
+export function sitemapXml(baseUrl: string, paths: string[], lastmod?: Date | null) {
+  const mod = lastmod ? `<lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : "";
+  const enc = (p: string) => p.split("/").map(encodeURIComponent).join("/");
+  const urls = paths.map((p) => `<url><loc>${baseUrl}${p === "/" ? "/" : enc(p)}</loc>${mod}</url>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
 }
 

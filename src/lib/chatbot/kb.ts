@@ -578,6 +578,28 @@ export const KB: Entry[] = [
     related: ["export"],
   },
   {
+    id: "guides",
+    topic: "editor",
+    q: { el: "Υπάρχουν οδηγοί για το πώς αλλάζω τη σελίδα μου;", en: "Are there guides on how to change my site?" },
+    a: {
+      el: "Ναι. Στους **Οδηγούς** (/help) θα βρείτε βήμα-βήμα οδηγίες για αλλαγή κειμένων, φωτογραφίες, ενότητες, σελίδες και μενού, δημοσίευση, domain, κρατήσεις, e-shop, ομάδα και Google. Από τον editor ανοίγουν με το κουμπί **?** πάνω δεξιά.",
+      en: "Yes. In **Guides** (/help) you'll find step-by-step instructions for text, photos, sections, pages and menu, publishing, domains, bookings, the shop, your team and Google. In the editor, open them with the **?** button at the top right.",
+    },
+    k: ["οδηγος", "οδηγοι", "οδηγιες", "βοηθεια", "πως αλλαζω", "tutorial", "guide", "guides", "how to", "help center", "odigos"],
+    related: ["support"],
+  },
+  {
+    id: "google_rank",
+    topic: "publish",
+    q: { el: "Θα βγαίνω πρώτος στο Google;", en: "Will I rank first on Google?" },
+    a: {
+      el: "Κανείς δεν μπορεί να το εγγυηθεί. Η σελίδα σας όμως είναι τεχνικά έτοιμη: sitemap, γρήγορη φόρτωση, κινητά, δομημένα στοιχεία για την επιχείρηση, προϊόντα και άρθρα, και αρχείο llms.txt για τις απαντήσεις των AI. Εσείς βοηθάτε γράφοντας καλές περιγραφές, συμπληρώνοντας διεύθυνση και τηλέφωνο, συνδέοντας το Google Search Console και φτιάχνοντας Google Business Profile. Δείτε τη λίστα **Google και αναζήτηση** στη σελίδα διαχείρισης.",
+      en: "Nobody can guarantee that. Your site is technically ready, though: sitemap, fast loading, mobile-friendly, structured data for your business, products and posts, and an llms.txt file for AI answers. You help by writing good descriptions, adding your address and phone, connecting Google Search Console and creating a Google Business Profile. See the **Google and search** checklist on your management page.",
+    },
+    k: ["google", "πρωτος", "πρωτη θεση", "seo", "αναζητηση", "ranking", "search console", "ai", "chatgpt", "gkougl", "rank", "first page"],
+    related: ["guides"],
+  },
+  {
     id: "support",
     topic: "account",
     q: { el: "Πώς επικοινωνώ με την υποστήριξη;", en: "How do I contact support?" },

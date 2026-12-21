@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkImage } from "@/lib/shrink-image";
 import { useRef, useState } from "react";
 import { FieldLabel } from "@puckeditor/core";
 import { useT } from "@/components/i18n";
@@ -27,7 +28,7 @@ export function ImageInput({ value, onChange, readOnly, field }: Props) {
     setError(null);
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", await shrinkImage(file));
       const res = await fetch("/api/upload", { method: "POST", body });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? t("Αποτυχία ανεβάσματος"));

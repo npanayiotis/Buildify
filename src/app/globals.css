@@ -110,3 +110,7 @@
 .bf-editor ol { list-style: decimal; padding-left: 1.4em; }
 .bf-editor blockquote { border-left: 3px solid rgb(168 85 247 / 0.6); padding-left: 1em; color: rgb(255 255 255 / 0.7); }
 .bf-editor a { color: rgb(216 180 254); text-decoration: underline; }
+
+/* Large and very large screens: scale the whole interface (Tailwind sizes are in rem) so pages don't look tiny. */
+@media (min-width: 1920px) { html { font-size: 17px; } }
+@media (min-width: 2400px) { html { font-size: 19px; } }

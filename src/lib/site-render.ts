@@ -1,3 +1,4 @@
+import { llmsTxt, absolute, articleJsonLd, breadcrumbJsonLd, businessJsonLd, firstImage, productJsonLd, websiteJsonLd } from "@/lib/seo";
 import "server-only";
 import type { Data } from "@puckeditor/core";
 import { and, asc, desc, eq } from "drizzle-orm";
@@ -151,7 +152,21 @@ type RenderOptions = {
   cssHref?: string;
   banner?: string;
   absoluteBase?: string; // for hreflang links
+  /** Previews must never show up in Google. */
+  noindex?: boolean;
+  /** Public address of the site; defaults to publicOrigin(site). */
+  origin?: string;
 };
+
+/**
+ * The address search engines should treat as the real one: the custom domain or the site's own
+ * deployment when there is one, otherwise the built-in /s/<slug> address.
+ */
+export function publicOrigin(site: Site) {
+  if (site.customDomain) return `https://${site.customDomain}`;
+  if (site.liveUrl && !site.liveUrl.includes("/s/")) return site.liveUrl.replace(/\/$/, "");
+  return `${env.appUrl}/s/${site.slug}`;
+}
 
 /** Renders one address of a site. Returns null when it doesn't exist. */
 export async function renderSitePath(ctx: SiteContext, path: string, opts: RenderOptions): Promise<string | null> {
@@ -176,6 +191,23 @@ export async function renderSitePath(ctx: SiteContext, path: string, opts: Rende
     bookingEnabled: ctx.bookingEnabled,
     blogPath: blogPath(ctx, alt),
   };
+  const origin = opts.origin ?? publicOrigin(ctx.site);
+  const pagePath = path === "/" || path === "" ? "/" : path.replace(/\/$/, "");
+  const canonical = `${origin}${pagePath === "/" ? "/" : pagePath}`;
+  const homeUrl = `${origin}${alt ? `/${ctx.secondary}` : ""}/`;
+  const settings = ctx.site.settings ?? {};
+  const seoBase = (image: string | undefined, jsonLd: object[]) => ({
+    canonical,
+    noindex: opts.noindex || !published,
+    image: image ? absolute(image, origin) : ctx.theme.logoUrl ? absolute(ctx.theme.logoUrl, origin) : undefined,
+    locale: lang,
+    siteName: ctx.theme.siteName,
+    verification: { google: published ? settings.googleVerification : undefined },
+    jsonLd: [businessJsonLd(ctx.site, ctx.theme, origin, image ? absolute(image, origin) : undefined), ...jsonLd],
+  });
+  const crumbs = (name: string, extraCrumb?: { name: string; url: string }) =>
+    breadcrumbJsonLd([{ name: ctx.theme.siteName, url: homeUrl }, ...(extraCrumb ? [extraCrumb] : []), { name, url: canonical }]);
+
   const common = {
     theme: ctx.theme,
     pages: nav(ctx, alt),
@@ -199,6 +231,7 @@ export async function renderSitePath(ctx: SiteContext, path: string, opts: Rende
       ...common,
       data,
       pageTitle: post.title,
+      seo: seoBase(post.coverImage ?? undefined, [articleJsonLd(post, canonical, origin, ctx.theme), crumbs(post.title)]),
       body: createElement(PostArticle, { post, lang, backHref: `${langBase}${extra.blogPath === "/" ? "" : extra.blogPath}` || "/" }),
     });
   }
@@ -214,16 +247,32 @@ export async function renderSitePath(ctx: SiteContext, path: string, opts: Rende
       ...common,
       data,
       pageTitle: product.name,
+      seo: seoBase(product.image ?? undefined, [productJsonLd(product, ctx.shop.currency, canonical, origin), crumbs(product.name)]),
       body: createElement(ProductDetail, { product, shop: ctx.shop, lang, backHref: back }),
     });
   }
 
   const page = ctx.pages.find((p) => p.path === inner);
   if (!page) return null;
-  return renderPageHtml({ ...common, data: pageData(ctx, page, alt), pageTitle: titleOf(page, alt) });
+  const pd = pageData(ctx, page, alt);
+  const ld = inner === "/" ? [websiteJsonLd(ctx.theme, origin, lang)] : [crumbs(titleOf(page, alt))];
+  return renderPageHtml({ ...common, data: pd, pageTitle: titleOf(page, alt), seo: seoBase(firstImage(pd.content), ld) });
 }
 
 /** Keeps the site's normalized theme in one place for callers. */
 export function themeOf(site: Site, mode: RenderMode) {
   return normalizeTheme(mode === "published" ? (site.publishedTheme ?? site.theme) : site.theme);
+}
+
+/** llms.txt for a site: what the business is and which pages exist, for AI assistants. */
+export function siteLlmsTxt(ctx: SiteContext, origin: string) {
+  const pages = ctx.pages.map((p) => ({ title: p.title, path: p.path, description: ((p.published ?? p.draft)?.root?.props as { description?: string } | undefined)?.description }));
+  const extra: string[] = [];
+  if (ctx.products.length) {
+    extra.push("## Products", ...ctx.products.slice(0, 50).map((p) => `- [${p.name}](${origin}/p/${p.id}): ${(p.price / 100).toFixed(2)} ${ctx.shop?.currency ?? "EUR"}${p.soldOut ? " (sold out)" : ""}`));
+  }
+  const posts = ctx.posts.filter((p) => p.lang === ctx.primary).slice(0, 30);
+  if (posts.length) extra.push("", "## Articles", ...posts.map((p) => `- [${p.title}](${origin}/blog/${p.slug})${p.excerpt ? `: ${p.excerpt}` : ""}`));
+  if (ctx.bookingEnabled) extra.push("", "Online booking is available on the website.");
+  return llmsTxt(ctx.theme, origin, pages, extra);
 }
