@@ -287,9 +287,8 @@ export function Logo3D({ size = 120, className }: { size?: number; className?: s
 
 /* ---------- First-visit intro: the page assembles itself, then opens ---------- */
 
-const INTRO_KEY = "syr-intro";
 /** Runs before the first paint: hides the intro for returning visitors (no flash) and remembers the first visit. */
-const INTRO_SCRIPT = `(function(){try{var d=document.documentElement,q=location.search.indexOf("intro=1")>-1,s=localStorage.getItem("${INTRO_KEY}")==="1"||sessionStorage.getItem("mn-intro")==="1";if(matchMedia("(prefers-reduced-motion: reduce)").matches||(s&&!q)){d.classList.add("syr-no-intro")}else{localStorage.setItem("${INTRO_KEY}","1")}}catch(e){}})();`;
+const INTRO_SCRIPT = `(function(){try{var d=document.documentElement,q=location.search.indexOf("intro=1")>-1,s=sessionStorage.getItem("mn-intro")==="1";if(matchMedia("(prefers-reduced-motion: reduce)").matches||(s&&!q)){d.classList.add("syr-no-intro")}}catch(e){}})();`;
 
 const PIECES = [
   // [className placing the piece in the mock page, start transform]
@@ -306,16 +305,17 @@ const PIECES = [
 ] as const;
 
 /**
- * Shown the first time someone opens the site (add ?intro=1 to see it again): pieces of a web page fly in and
- * click together, the Syrvane mark appears, and the screen opens like two doors onto the real page.
- * About 2.4 s, never blocks clicks (a click or key skips it), skipped for people who turn motion off.
+ * Shown every time the home page is opened or reloaded (not when moving back to it inside the site): pieces of a
+ * web page fly in and click together, the Syrvane mark appears and holds, and the screen opens like two doors
+ * onto the real page. About 4 s; a click or key skips it; skipped for people who turn motion off.
  */
 export function SiteIntro({ tagline }: { tagline: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (document.documentElement.classList.contains("syr-no-intro")) {
+    const w = window as unknown as { __syrIntro?: boolean };
+    if (document.documentElement.classList.contains("syr-no-intro") || w.__syrIntro) {
       el.remove();
       return;
     }
@@ -323,7 +323,8 @@ export function SiteIntro({ tagline }: { tagline: string }) {
       el.dataset.state = "skip";
       setTimeout(() => el.remove(), 500);
     };
-    const done = setTimeout(() => el.remove(), 3000);
+    w.__syrIntro = true;
+    const done = setTimeout(() => el.remove(), 4600);
     window.addEventListener("pointerdown", finish, { once: true });
     window.addEventListener("keydown", finish, { once: true });
     return () => {
@@ -348,6 +349,7 @@ export function SiteIntro({ tagline }: { tagline: string }) {
             <BrandGlyph />
             <span>syrvane</span>
             <small>{tagline}</small>
+            <i className="mn-intro-bar" />
           </div>
         </div>
       </div>
