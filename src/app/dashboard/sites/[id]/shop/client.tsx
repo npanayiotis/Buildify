@@ -26,6 +26,7 @@ type OrderView = {
   vat: string | null;
   refunded: string | null;
   refundable: string; // amount still refundable, "12.50"
+  platformFee: string | null; // Monderna's 1% on a card payment
   receiptUrl: string;
 };
 
@@ -97,6 +98,12 @@ export function OrderRow({ siteId, order, canRefund }: { siteId: string; order: 
               <div className="flex justify-between gap-3 text-red-300">
                 <span>{t("Επιστράφηκαν")}</span>
                 <span>−{order.refunded}</span>
+              </div>
+            ) : null}
+            {order.platformFee ? (
+              <div className="flex justify-between gap-3 text-xs text-white/45">
+                <span>{t("Προμήθεια Monderna")}</span>
+                <span>−{order.platformFee}</span>
               </div>
             ) : null}
             <a href={order.receiptUrl} target="_blank" rel="noopener" className="inline-block pt-2 text-xs font-semibold text-purple-200 hover:underline">

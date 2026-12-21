@@ -1,11 +1,21 @@
 /** The three subscription plans. Each one unlocks real, enforced features. */
 export type PlanId = "basic" | "pro" | "business";
 
+export type Interval = "month" | "year";
+
 export type Plan = {
   id: PlanId;
+  /** Greek name; show it through t(). */
   name: string;
-  price: string; // display label, e.g. "€15"
-  stripePriceId?: string;
+  /** What the plan is for, one short line (Greek, through t()). */
+  tagline: string;
+  /** Price per month in cents, VAT included. */
+  monthly: number;
+  /** Price per year in cents, VAT included (two months free). */
+  yearly: number;
+  price: string; // display label, e.g. "€19"
+  /** Old fixed Stripe price ids (still recognised for existing subscriptions). */
+  legacyPriceIds: string[];
   maxPages: number;
   customDomain: boolean;
   removeBadge: boolean;
@@ -19,14 +29,28 @@ export type Plan = {
   shop: boolean; // e-shop with cart and payments
 };
 
+const cents = (env: string | undefined, fallback: number) => {
+  const n = Number(env);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : fallback;
+};
+const euro = (c: number) => `€${c % 100 ? (c / 100).toFixed(2).replace(".", ",") : c / 100}`;
+const legacy = (...ids: (string | undefined)[]) => ids.filter((x): x is string => Boolean(x));
+
+const basicMonthly = cents(process.env.NEXT_PUBLIC_PRICE_BASIC_EUR, 1900);
+const proMonthly = cents(process.env.NEXT_PUBLIC_PRICE_PRO_EUR, 2900);
+const businessMonthly = cents(process.env.NEXT_PUBLIC_PRICE_BUSINESS_EUR, 3900);
+
 export const PLANS: Record<PlanId, Plan> = {
   basic: {
     id: "basic",
-    name: "Basic",
-    price: process.env.NEXT_PUBLIC_PRICE_BASIC ?? "€15",
-    stripePriceId: process.env.STRIPE_PRICE_BASIC ?? process.env.STRIPE_PRICE_ID,
+    name: "Παρουσία",
+    tagline: "Για να σας βρίσκουν",
+    monthly: basicMonthly,
+    yearly: basicMonthly * 10,
+    price: euro(basicMonthly),
+    legacyPriceIds: legacy(process.env.STRIPE_PRICE_BASIC, process.env.STRIPE_PRICE_ID),
     maxPages: 5,
-    customDomain: false,
+    customDomain: true,
     removeBadge: false,
     analytics: false,
     whatsapp: false,
@@ -39,9 +63,12 @@ export const PLANS: Record<PlanId, Plan> = {
   },
   pro: {
     id: "pro",
-    name: "Pro",
-    price: process.env.NEXT_PUBLIC_PRICE_PRO ?? "€20",
-    stripePriceId: process.env.STRIPE_PRICE_PRO,
+    name: "Επιχείρηση",
+    tagline: "Για να κλείνουν ραντεβού",
+    monthly: proMonthly,
+    yearly: proMonthly * 10,
+    price: euro(proMonthly),
+    legacyPriceIds: legacy(process.env.STRIPE_PRICE_PRO),
     maxPages: 20,
     customDomain: true,
     removeBadge: true,
@@ -56,9 +83,12 @@ export const PLANS: Record<PlanId, Plan> = {
   },
   business: {
     id: "business",
-    name: "Business",
-    price: process.env.NEXT_PUBLIC_PRICE_BUSINESS ?? "€25",
-    stripePriceId: process.env.STRIPE_PRICE_BUSINESS,
+    name: "E-shop",
+    tagline: "Για να πουλάτε online",
+    monthly: businessMonthly,
+    yearly: businessMonthly * 10,
+    price: euro(businessMonthly),
+    legacyPriceIds: legacy(process.env.STRIPE_PRICE_BUSINESS),
     maxPages: 100,
     customDomain: true,
     removeBadge: true,
@@ -75,45 +105,60 @@ export const PLANS: Record<PlanId, Plan> = {
 
 export const PLAN_IDS: PlanId[] = ["basic", "pro", "business"];
 
+export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && (PLAN_IDS as string[]).includes(v);
+
 export function planFor(id: string | null | undefined): Plan {
   return PLANS[(id as PlanId) ?? "basic"] ?? PLANS.basic;
 }
 
-export function planByPriceId(priceId: string | undefined): PlanId | null {
-  if (!priceId) return null;
-  return PLAN_IDS.find((p) => PLANS[p].stripePriceId === priceId) ?? null;
+/** Monthly equivalent of the yearly price, for "€16 / month, billed yearly". */
+export const monthlyEquivalent = (p: Plan) => Math.round(p.yearly / 12);
+export const formatEuro = (c: number) => euro(c);
+
+/** Stripe price "lookup key" for a plan, interval and amount: a new amount means a new price, old subscribers keep theirs. */
+export const lookupKey = (id: PlanId, interval: Interval) => {
+  const p = PLANS[id];
+  return `monderna_${id}_${interval}_${interval === "year" ? p.yearly : p.monthly}`;
+};
+
+/** Which plan a Stripe price belongs to: from our lookup key, or an old fixed price id. */
+export function planByPrice(price: { id?: string; lookup_key?: string | null; metadata?: Record<string, string> } | undefined): PlanId | null {
+  if (!price) return null;
+  const fromMeta = price.metadata?.plan;
+  if (isPlanId(fromMeta)) return fromMeta;
+  const m = price.lookup_key?.match(/^monderna_(basic|pro|business)_/);
+  if (m) return m[1] as PlanId;
+  return PLAN_IDS.find((p) => price.id && PLANS[p].legacyPriceIds.includes(price.id)) ?? null;
 }
+
+/** Monderna's share of card payments in e-shops, in percent (shown to owners, taken by Stripe at payment). */
+export const PLATFORM_FEE_PERCENT = Math.min(10, Math.max(0, Number(process.env.PLATFORM_FEE_PERCENT ?? 1) || 0));
 
 /** Feature lines shown on pricing cards (Greek source text, translated by t()). */
 export const PLAN_FEATURES: Record<PlanId, string[]> = {
   basic: [
-    "Όλα τα templates και οι ενότητες",
-    "Έως 5 σελίδες",
-    "Δωρεάν διεύθυνση Monderna με SSL",
-    "Φόρμες επικοινωνίας και αιτημάτων κράτησης",
-    "Email για κάθε νέο μήνυμα, στο email της επιχείρησής σας",
-    "Εξαγωγή όλων των δεδομένων σας σε Excel (CSV)",
-    "Συνεργάτες με δική τους πρόσβαση",
-    "Blog με άρθρα και κατηγορίες",
-    "Ανέβασμα φωτογραφιών",
+    "1 ιστοσελίδα, όλα τα templates",
+    "Έως 5 σελίδες (π.χ. Αρχική, Υπηρεσίες, Επικοινωνία)",
+    "Δικό σας domain (www.epixeirisi.com)",
+    "Φόρμες επικοινωνίας και αιτήματα κράτησης",
+    "Blog και email για κάθε μήνυμα",
+    "Εξαγωγή δεδομένων και συνεργάτες",
     "Μικρό σήμα «Φτιαγμένο με Monderna»",
   ],
   pro: [
-    "Όλα όσα έχει το Basic",
-    "Έως 20 σελίδες",
-    "Δικό σας domain (www.epixeirisi.com)",
-    "Χωρίς το σήμα Monderna",
+    "Όλα όσα έχει η Παρουσία",
     "Online κρατήσεις με ημερολόγιο και υπενθυμίσεις",
     "Site σε δύο γλώσσες (Ελληνικά + English)",
-    "Google Analytics και Meta Pixel",
-    "Κουμπί WhatsApp στη σελίδα",
+    "Έως 20 σελίδες",
+    "Χωρίς το σήμα Monderna",
+    "Google Analytics, Meta Pixel, κουμπί WhatsApp",
   ],
   business: [
-    "Όλα όσα έχει το Pro",
-    "Απεριόριστες σελίδες",
+    "Όλα όσα έχει η Επιχείρηση",
     "E-shop με καλάθι και πληρωμή με κάρτα",
-    "Παραλλαγές προϊόντων (μέγεθος, χρώμα)",
-    "Κουπόνια, δικά σας μεταφορικά και αποδείξεις με ΦΠΑ",
-    "Επιστροφές χρημάτων από τον πίνακα",
+    "Παραλλαγές, κουπόνια, δικά σας μεταφορικά",
+    "Αποδείξεις με ΦΠΑ και επιστροφές χρημάτων",
+    "Απεριόριστες σελίδες",
+    `Προμήθεια Monderna ${PLATFORM_FEE_PERCENT}% μόνο στις πληρωμές με κάρτα`,
   ],
 };

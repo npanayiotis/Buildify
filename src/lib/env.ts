@@ -23,6 +23,5 @@ export const env = {
     .filter(Boolean),
 };
 
-export const billingEnabled = () =>
-  Boolean(env.stripeSecretKey && (process.env.STRIPE_PRICE_BASIC || process.env.STRIPE_PRICE_ID || process.env.STRIPE_PRICE_PRO));
+export const billingEnabled = () => Boolean(env.stripeSecretKey);
 export const vercelEnabled = () => Boolean(env.vercelToken);

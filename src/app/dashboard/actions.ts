@@ -11,12 +11,12 @@ import { billingEnabled, env, vercelEnabled } from "@/lib/env";
 import { canPublish, publishSite, republishIfLive } from "@/lib/publish";
 import { domainRegistered, pairOf, registrable } from "@/lib/domains";
 import { createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
-import { customerFor, stripe } from "@/lib/stripe";
+import { customerFor, priceFor, stripe } from "@/lib/stripe";
 import * as vercel from "@/lib/vercel";
 import { isTemplateSellable } from "@/lib/platform";
 import { getTemplate } from "@/templates";
-import { PLANS, planFor, type PlanId } from "@/lib/plans";
-import { getT } from "@/lib/i18n/server";
+import { isPlanId, PLANS, planFor, type Interval, type PlanId } from "@/lib/plans";
+import { getLocale, getT } from "@/lib/i18n/server";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -27,7 +27,9 @@ export async function createSite(_: ActionState, form: FormData): Promise<Action
   const templateId = String(form.get("templateId") ?? "");
   if (name.length < 2) return { error: t("Γράψτε ένα όνομα για τη σελίδα (π.χ. το όνομα της επιχείρησης).") };
   if (!getTemplate(templateId) || !(await isTemplateSellable(templateId))) return { error: t("Επιλέξτε ένα template.") };
-  const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80));
+  const plan = String(form.get("plan") ?? "");
+  const interval = form.get("interval") === "year" ? "year" : "month";
+  const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80), { plan: isPlanId(plan) ? plan : null, interval });
   redirect(`/editor/${site.id}`);
 }
 
@@ -47,19 +49,31 @@ export async function publish(siteId: string): Promise<ActionState> {
 }
 
 /** Sends the customer to Stripe Checkout for the chosen plan; the webhook publishes the site once paid. */
-export async function startCheckout(siteId: string, planId: PlanId) {
-  const t = await getT();
+/**
+ * Sends the owner to Stripe's secure payment page for a plan. After paying, Stripe charges the card
+ * automatically every month (or year) and tells us through the webhook; the site can then be published.
+ */
+export async function startCheckout(siteId: string, planId: PlanId, interval: Interval = "month") {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId, "owner");
   const plan = PLANS[planId];
-  if (!billingEnabled() || !plan?.stripePriceId) redirect(`/dashboard/sites/${siteId}`);
+  if (!billingEnabled() || !plan) redirect(`/dashboard/sites/${siteId}`);
   const customer = await customerFor(user);
+  const price = await priceFor(plan.id, interval === "year" ? "year" : "month");
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
     customer,
-    line_items: [{ price: plan.stripePriceId, quantity: 1 }],
-    subscription_data: { metadata: { siteId: site.id, userId: user.id } },
+    line_items: [{ price, quantity: 1 }],
+    subscription_data: {
+      metadata: { siteId: site.id, userId: user.id, plan: plan.id },
+      // Optional: a Stripe tax rate (e.g. Cyprus VAT 19%, inclusive) so invoices show the VAT line.
+      ...(process.env.STRIPE_TAX_RATE_ID ? { default_tax_rates: [process.env.STRIPE_TAX_RATE_ID] } : {}),
+    },
     metadata: { siteId: site.id, plan: plan.id },
+    billing_address_collection: "auto",
+    customer_update: { address: "auto", name: "auto" },
+    tax_id_collection: { enabled: true },
+    locale: (await getLocale()) === "el" ? "el" : "en",
     allow_promotion_codes: true,
     success_url: `${env.appUrl}/dashboard/sites/${site.id}?checkout=success`,
     cancel_url: `${env.appUrl}/dashboard/sites/${site.id}?checkout=cancelled`,
@@ -68,35 +82,36 @@ export async function startCheckout(siteId: string, planId: PlanId) {
 }
 
 /** Switches plan. With an active subscription the price is swapped (prorated); without billing it just sets the plan. */
-export async function changePlan(siteId: string, planId: PlanId): Promise<ActionState> {
+export async function changePlan(siteId: string, planId: PlanId, interval?: Interval): Promise<ActionState> {
   const t = await getT();
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId, "owner");
   const plan = PLANS[planId];
   if (!plan) return { error: t("Άγνωστο πακέτο.") };
-  if (plan.id === site.plan) return { ok: t("Είστε ήδη σε αυτό το πακέτο.") };
+  const wantInterval: Interval = interval ?? (site.billingInterval === "year" ? "year" : "month");
+  if (plan.id === site.plan && wantInterval === site.billingInterval) return { ok: t("Είστε ήδη σε αυτό το πακέτο.") };
 
   const pageCount = (await db.select({ id: pages.id }).from(pages).where(eq(pages.siteId, site.id))).length;
   if (pageCount > plan.maxPages) {
-    return { error: t("Το πακέτο {plan} επιτρέπει έως {max} σελίδες. Διαγράψτε πρώτα {n} σελίδες.", { plan: plan.name, max: plan.maxPages, n: pageCount - plan.maxPages }) };
+    return { error: t("Το πακέτο {plan} επιτρέπει έως {max} σελίδες. Διαγράψτε πρώτα {n} σελίδες.", { plan: t(plan.name), max: plan.maxPages, n: pageCount - plan.maxPages }) };
   }
 
   if (billingEnabled() && site.stripeSubscriptionId) {
-    if (!plan.stripePriceId) return { error: t("Το πακέτο δεν είναι διαθέσιμο αυτή τη στιγμή.") };
     const sub = await stripe().subscriptions.retrieve(site.stripeSubscriptionId);
     await stripe().subscriptions.update(sub.id, {
-      items: [{ id: sub.items.data[0].id, price: plan.stripePriceId }],
+      items: [{ id: sub.items.data[0].id, price: await priceFor(plan.id, wantInterval) }],
       proration_behavior: "create_prorations",
+      metadata: { ...sub.metadata, plan: plan.id },
     });
   } else if (billingEnabled()) {
     // No subscription yet: the plan is chosen at checkout.
     return { error: t("Ενεργοποιήστε πρώτα τη συνδρομή.") };
   }
-  await db.update(sites).set({ plan: plan.id }).where(eq(sites.id, site.id));
+  await db.update(sites).set({ plan: plan.id, billingInterval: wantInterval }).where(eq(sites.id, site.id));
   // Apply the new plan's features (badge, WhatsApp, analytics) to the live site right away.
   if (site.status === "live") await publishSite(site.id).catch(() => undefined);
   revalidatePath(`/dashboard/sites/${siteId}`);
-  return { ok: t("Το πακέτο άλλαξε σε {plan}.", { plan: plan.name }) };
+  return { ok: t("Το πακέτο άλλαξε σε {plan}.", { plan: t(plan.name) }) };
 }
 
 const settingsSchema = z.object({
@@ -174,7 +189,7 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
   const site = await getOwnedSite(user.id, siteId, "owner");
   const parsed = domainSchema.safeParse(form.get("domain"));
   if (!parsed.success) return { error: t(parsed.error.issues[0]?.message ?? "Μη έγκυρο domain") };
-  if (!planFor(site.plan).customDomain) return { error: t("Το δικό σας domain είναι διαθέσιμο στα πακέτα Pro και Business.") };
+  if (!planFor(site.plan).customDomain) return { error: t("Το δικό σας domain είναι διαθέσιμο σε όλα τα πακέτα.") };
   if (!vercelEnabled()) return { error: t("Τα δικά σας domains χρειάζονται ρύθμιση Vercel στον server.") };
   if (!site.vercelProjectId) return { error: t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε domain.") };
   const domain = parsed.data;

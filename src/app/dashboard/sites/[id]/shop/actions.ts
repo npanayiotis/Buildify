@@ -21,7 +21,7 @@ import type { Coupon, ShippingRate } from "@/lib/db/schema";
 async function shopSite(siteId: string, need: "owner" | "manage" | "operate" = "manage") {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId, need);
-  if (!planFor(site.plan).shop) throw new Error((await getT())("Το e-shop υπάρχει στο πακέτο Business."));
+  if (!planFor(site.plan).shop) throw new Error((await getT())("Το e-shop υπάρχει στο πακέτο E-shop."));
   return { user, site };
 }
 
@@ -258,7 +258,8 @@ export async function refundOrder(siteId: string, orderId: string, amountText: s
     if (!order.stripePaymentIntent || !shop.stripeAccountId || !env.stripeSecretKey)
       return { error: t("Δεν βρέθηκε η πληρωμή στο Stripe. Κάντε την επιστροφή από τον λογαριασμό σας στο Stripe.") };
     try {
-      await stripe().refunds.create({ payment_intent: order.stripePaymentIntent, amount }, { stripeAccount: shop.stripeAccountId, idempotencyKey: `refund-${order.id}-${order.refunded}-${amount}` });
+      // refund_application_fee: Monderna gives back its 1% on the refunded part too.
+      await stripe().refunds.create({ payment_intent: order.stripePaymentIntent, amount, refund_application_fee: true }, { stripeAccount: shop.stripeAccountId, idempotencyKey: `refund-${order.id}-${order.refunded}-${amount}` });
     } catch (e) {
       return { error: e instanceof Error ? e.message : t("Το Stripe δεν δέχτηκε την επιστροφή.") };
     }

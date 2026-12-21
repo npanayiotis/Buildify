@@ -247,14 +247,14 @@ export const GUIDES: Guide[] = [
         "Ανοίξτε την καρτέλα **E-shop** και πατήστε **Νέο προϊόν**: όνομα, περιγραφή, τιμή, απόθεμα, κατηγορία, φωτογραφίες.",
         "Για μεγέθη ή χρώματα, στις **Παραλλαγές** πατήστε **Προσθήκη επιλογής** (π.χ. Μέγεθος: S, M, L). Κάθε συνδυασμός έχει δικό του απόθεμα και, αν θέλετε, δική του τιμή.",
         "Στις ρυθμίσεις, στους **Τρόπους αποστολής**, ορίστε εσείς πόσο χρεώνετε (π.χ. Courier Κύπρος €5) και από ποιο ποσό η αποστολή είναι δωρεάν.",
-        "Διαλέξτε αν δέχεστε αντικαταβολή, πληρωμή με κάρτα ή και τα δύο. Για κάρτα πατήστε **Σύνδεση με Stripe**: τα χρήματα πάνε κατευθείαν στον δικό σας λογαριασμό.",
+        "Διαλέξτε αν δέχεστε αντικαταβολή, πληρωμή με κάρτα ή και τα δύο. Για κάρτα πατήστε **Σύνδεση με Stripe**: τα χρήματα πάνε κατευθείαν στον δικό σας λογαριασμό. Η Monderna κρατά 1% μόνο στις πληρωμές με κάρτα.",
         "Στον editor βάλτε την ενότητα **Προϊόντα (e-shop)** σε μια σελίδα. Κάθε προϊόν αποκτά και δική του σελίδα.",
       ],
       en: [
         "Open the **E-shop** tab and press **New product**: name, description, price, stock, category, photos.",
         "For sizes or colours, under **Variants** press **Add option** (e.g. Size: S, M, L). Each combination has its own stock and, if you like, its own price.",
         "In the settings, under **Shipping methods**, set what you charge (e.g. Courier €5) and from what amount shipping is free.",
-        "Choose cash on delivery, card payments or both. For cards press **Connect with Stripe**: the money goes straight to your own account.",
+        "Choose cash on delivery, card payments or both. For cards press **Connect with Stripe**: the money goes straight to your own account. Monderna keeps 1% of card payments only.",
         "In the editor put the **Products (e-shop)** section on a page. Every product also gets its own page.",
       ],
     },
@@ -356,14 +356,14 @@ export const GUIDES: Guide[] = [
     summary: { el: "Αλλαγή πακέτου, ακύρωση, εξαγωγή.", en: "Changing plan, cancelling, exporting." },
     steps: {
       el: [
-        "Στη σελίδα διαχείρισης, στο **Πακέτο**, αλλάζετε πακέτο όποτε θέλετε. Η διαφορά χρεώνεται αναλογικά.",
+        "Στη σελίδα διαχείρισης, στο **Πακέτο**, αλλάζετε πακέτο ή περνάτε σε **ετήσια** χρέωση (2 μήνες δώρο) όποτε θέλετε. Η διαφορά χρεώνεται αναλογικά.",
         "Με **Διαχείριση συνδρομής & τιμολόγια** ενημερώνετε κάρτα, κατεβάζετε τιμολόγια ή ακυρώνετε.",
         "Αν αποτύχει μια πληρωμή ή ακυρώσετε, σας ειδοποιούμε με email και μήνυμα στο dashboard πριν σταματήσει οτιδήποτε.",
         "Στα **Τα δεδομένα σας** κατεβάζετε πελάτες, παραγγελίες, κρατήσεις και μηνύματα σε Excel, όποτε θέλετε.",
         "Αν η συνδρομή σταματήσει, η σελίδα βγαίνει εκτός λειτουργίας αλλά τίποτα δεν σβήνεται. Ενεργοποιήστε ξανά και επιστρέφει όπως ήταν.",
       ],
       en: [
-        "On the management page, under **Plan**, switch plans whenever you like. The difference is prorated.",
+        "On the management page, under **Plan**, switch plans or move to **yearly** billing (2 months free) whenever you like. The difference is prorated.",
         "With **Manage subscription & invoices** update your card, download invoices or cancel.",
         "If a payment fails or you cancel, we warn you by email and on your dashboard before anything stops.",
         "Under **Your data** download customers, orders, bookings and messages as Excel files at any time.",

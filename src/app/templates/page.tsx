@@ -29,7 +29,7 @@ export default async function TemplatesPage() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-purple-200">{tr(t.category)}</span>
                   {t.plan && t.plan !== "basic" ? (
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/70">{tr("Πακέτο {plan}", { plan: PLANS[t.plan].name })}</span>
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/70">{tr("Πακέτο {plan}", { plan: tr(PLANS[t.plan].name) })}</span>
                   ) : null}
                 </div>
                 <div className="mt-1 font-display text-lg font-bold">{tr(t.name)}</div>

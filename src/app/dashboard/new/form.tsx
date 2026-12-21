@@ -9,7 +9,7 @@ import { useT } from "@/components/i18n";
 
 type T = { id: string; name: string; category: string; description: string; plan: string | null };
 
-export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; initialTemplate: string }) {
+export function NewSiteForm({ templates, initialTemplate, plan, interval }: { templates: T[]; initialTemplate: string; plan?: string; interval?: string }) {
   const tr = useT();
   const [selected, setSelected] = useState(initialTemplate);
   const [state, action, pending] = useActionState<ActionState, FormData>(createSite, undefined);
@@ -17,6 +17,8 @@ export function NewSiteForm({ templates, initialTemplate }: { templates: T[]; in
   return (
     <form action={action} className="mt-8">
       <input type="hidden" name="templateId" value={selected} />
+      {plan ? <input type="hidden" name="plan" value={plan} /> : null}
+      {interval ? <input type="hidden" name="interval" value={interval} /> : null}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {templates.map((t) => (
           <button

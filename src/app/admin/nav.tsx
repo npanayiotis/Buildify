@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Globe, LayoutTemplate, LifeBuoy, Users } from "lucide-react";
+import { BarChart3, Globe, Handshake, LayoutTemplate, LifeBuoy, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -10,6 +10,7 @@ const TABS = [
   { href: "/admin/users", label: "Χρήστες", icon: Users },
   { href: "/admin/sites", label: "Sites", icon: Globe },
   { href: "/admin/templates", label: "Templates", icon: LayoutTemplate },
+  { href: "/admin/leads", label: "Αιτήματα πελατών", icon: Handshake },
   { href: "/admin/support", label: "Υποστήριξη", icon: LifeBuoy },
 ];
 

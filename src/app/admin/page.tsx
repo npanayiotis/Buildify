@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { desc, eq, gte, sql } from "drizzle-orm";
 import { Card } from "@/components/ui";
-import { db, orders, sites, supportTickets, users } from "@/lib/db";
-import { PLANS, type PlanId } from "@/lib/plans";
+import { and, inArray } from "drizzle-orm";
+import { db, leads, orders, sites, supportTickets, users } from "@/lib/db";
+import { PLANS, planFor, type PlanId } from "@/lib/plans";
 
 const eur = (cents: number) => new Intl.NumberFormat("el-GR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
-const PRICE: Record<PlanId, number> = { basic: 1500, pro: 2000, business: 2500 };
+/** Monthly value of one site's subscription (yearly plans count as a twelfth). */
+const monthlyValue = (s: { plan: string; interval: string }) => (s.interval === "year" ? Math.round(planFor(s.plan).yearly / 12) : planFor(s.plan).monthly);
 
 export default async function AdminHome() {
   // Server component: rendered once per request, so reading the clock here is fine.
@@ -14,15 +16,26 @@ export default async function AdminHome() {
   const [[u], [u30], siteRows, [open], [orderStats], recent] = await Promise.all([
     db.select({ n: sql<number>`count(*)::int` }).from(users),
     db.select({ n: sql<number>`count(*)::int` }).from(users).where(gte(users.createdAt, monthAgo)),
-    db.select({ status: sites.status, plan: sites.plan, sub: sites.subscriptionStatus }).from(sites),
+    db.select({ status: sites.status, plan: sites.plan, sub: sites.subscriptionStatus, interval: sites.billingInterval }).from(sites),
     db.select({ n: sql<number>`count(*)::int` }).from(supportTickets).where(eq(supportTickets.status, "open")),
-    db.select({ n: sql<number>`count(*)::int`, total: sql<number>`coalesce(sum(${orders.total}),0)::int` }).from(orders).where(gte(orders.createdAt, monthAgo)),
+    db
+      .select({
+        n: sql<number>`count(*)::int`,
+        total: sql<number>`coalesce(sum(${orders.total}),0)::int`,
+        fees: sql<number>`coalesce(sum(${orders.platformFee} * (${orders.total} - ${orders.refunded}) / nullif(${orders.total},0)),0)::int`,
+      })
+      .from(orders)
+      .where(and(gte(orders.createdAt, monthAgo), inArray(orders.status, ["paid", "shipped", "completed", "refunded"]))),
     db.select({ id: users.id, email: users.email, name: users.name, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt)).limit(8),
   ]);
+  const [newLeads] = await db.select({ n: sql<number>`count(*)::int` }).from(leads).where(eq(leads.status, "new"));
   const paying = siteRows.filter((s) => s.sub === "active" || s.sub === "trialing");
-  const mrr = paying.reduce((a, s) => a + PRICE[s.plan as PlanId], 0);
+  const mrr = paying.reduce((a, s) => a + monthlyValue(s), 0);
   const live = siteRows.filter((s) => s.status === "live").length;
-  const byPlan = (Object.keys(PLANS) as PlanId[]).map((p) => ({ p, all: siteRows.filter((s) => s.plan === p).length, paying: paying.filter((s) => s.plan === p).length }));
+  const byPlan = (Object.keys(PLANS) as PlanId[]).map((p) => {
+    const mine = paying.filter((s) => s.plan === p);
+    return { p, all: siteRows.filter((s) => s.plan === p).length, paying: mine.length, yearly: mine.filter((s) => s.interval === "year").length, revenue: mine.reduce((a, s) => a + monthlyValue(s), 0) };
+  });
   const fmt = new Intl.DateTimeFormat("el-GR", { dateStyle: "medium" });
 
   const stats = [
@@ -30,13 +43,14 @@ export default async function AdminHome() {
     { label: "Χρήστες", value: String(u.n), hint: `+${u30.n} τις τελευταίες 30 μέρες` },
     { label: "Sites", value: String(siteRows.length), hint: `${live} online` },
     { label: "Ανοιχτά αιτήματα", value: String(open.n), hint: "υποστήριξης", href: "/admin/support" },
-    { label: "Παραγγελίες e-shop (30 μέρες)", value: String(orderStats.n), hint: `${eur(orderStats.total)} τζίρος πελατών` },
+    { label: "Προμήθεια e-shop (30 μέρες)", value: eur(orderStats.fees), hint: `${orderStats.n} πληρωμένες παραγγελίες, ${eur(orderStats.total)} τζίρος` },
+    { label: "Αιτήματα για εκπρόσωπο", value: String(newLeads.n), hint: "νέα, περιμένουν επικοινωνία", href: "/admin/leads" },
   ];
 
   return (
     <div className="space-y-8">
       <h1 className="font-display text-3xl font-extrabold tracking-tight">Επισκόπηση</h1>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {stats.map((s) => {
           const inner = (
             <Card className="h-full p-5">
@@ -70,10 +84,13 @@ export default async function AdminHome() {
             <tbody className="divide-y divide-white/10">
               {byPlan.map((r) => (
                 <tr key={r.p}>
-                  <td className="py-2.5 font-semibold">{PLANS[r.p].name} · {eur(PRICE[r.p])}</td>
+                  <td className="py-2.5 font-semibold">{PLANS[r.p].name} · {eur(PLANS[r.p].monthly)}</td>
                   <td className="py-2.5 text-right">{r.all}</td>
-                  <td className="py-2.5 text-right">{r.paying}</td>
-                  <td className="py-2.5 text-right">{eur(r.paying * PRICE[r.p])}</td>
+                  <td className="py-2.5 text-right">
+                    {r.paying}
+                    {r.yearly ? <span className="text-white/45"> ({r.yearly} ετήσια)</span> : null}
+                  </td>
+                  <td className="py-2.5 text-right">{eur(r.revenue)}</td>
                 </tr>
               ))}
             </tbody>

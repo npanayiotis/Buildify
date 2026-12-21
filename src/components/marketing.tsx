@@ -11,6 +11,7 @@ export async function MarketingHeader() {
     { href: "/templates", label: "Templates" },
     { href: "/#pricing", label: t("Τιμές") },
     { href: "/help", label: t("Οδηγοί") },
+    { href: "/contact", label: t("Επικοινωνία") },
   ];
   return (
     <>
@@ -94,7 +95,8 @@ export async function MarketingFooter() {
         { href: "/help", label: t("Οδηγοί βοήθειας") },
         { href: "/help/first-site", label: t("Η πρώτη σας σελίδα") },
         { href: "/help/google", label: t("Να σας βρίσκουν στο Google") },
-        { href: "/dashboard/support", label: t("Υποστήριξη") },
+        { href: "/contact", label: t("Επικοινωνία") },
+        { href: "/contact?topic=setup", label: t("Φτιάξτε τη σελίδα για μένα") },
       ],
     },
     {

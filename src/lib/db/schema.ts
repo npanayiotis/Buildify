@@ -155,6 +155,7 @@ export const sites = pgTable(
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
     // The owner cancelled: the site stays online until currentPeriodEnd, then it is switched off.
     cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    billingInterval: text("billing_interval").$type<"month" | "year">().notNull().default("month"),
 
     // One Vercel project per site
     vercelProjectId: text("vercel_project_id"),
@@ -317,7 +318,9 @@ export const orders = pgTable(
     couponCode: text("coupon_code"),
     vat: integer("vat").notNull().default(0), // VAT included in the total, cents
     total: integer("total").notNull(),
-    refunded: integer("refunded").notNull().default(0), // cents
+    refunded: integer("refunded").notNull().default(0),
+    // Monderna's share of a card payment (PLATFORM_FEE_PERCENT), taken by Stripe at payment time.
+    platformFee: integer("platform_fee").notNull().default(0), // cents
     stripePaymentIntent: text("stripe_payment_intent"),
     receiptToken: text("receipt_token"),
     currency: text("currency").notNull().default("EUR"),
@@ -423,3 +426,28 @@ export const siteMembers = pgTable(
 
 export type SiteMember = typeof siteMembers.$inferSelect;
 
+
+export const leadStatus = pgEnum("lead_status", ["new", "contacted", "won", "lost"]);
+
+/** Requests for a site built by a Monderna representative ("Με εκπρόσωπο"), and other sales enquiries. */
+export const leads = pgTable(
+  "leads",
+  {
+    id: id(),
+    kind: text("kind").notNull().default("setup"), // setup | contact | multisite
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    business: text("business"),
+    templateId: text("template_id"),
+    plan: text("plan"),
+    message: text("message"),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    status: leadStatus("status").notNull().default("new"),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("leads_status_idx").on(t.status, t.createdAt)],
+);
+
+export type Lead = typeof leads.$inferSelect;

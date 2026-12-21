@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db, orders, products, type OrderItem } from "@/lib/db";
 import { env } from "@/lib/env";
 import { decrementStock, nextOrderNumber, sendOrderEmails } from "@/lib/orders";
-import { planFor } from "@/lib/plans";
+import { PLATFORM_FEE_PERCENT, planFor } from "@/lib/plans";
 import { hasVariants, variantLabel, variantPrice } from "@/lib/product";
 import { clientIp, cors, preflight, publicSite, rateLimited } from "@/lib/public-api";
 import { applyCoupon, normalizeShop, shippingFor, vatIncluded } from "@/lib/shop";
@@ -115,6 +115,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
         fulfilment: d.fulfilment,
         payment: d.payment,
         status: d.payment === "card" ? "pending_payment" : "new",
+        // Monderna's 1% is only taken on card payments, which go through Stripe.
+        platformFee: d.payment === "card" ? Math.round((total * PLATFORM_FEE_PERCENT) / 100) : 0,
         receiptToken: randomBytes(18).toString("base64url"),
       })
       .returning();
@@ -146,7 +148,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       ],
       discounts,
       metadata: { orderId: order.id, siteId: site.id },
-      payment_intent_data: { metadata: { orderId: order.id, siteId: site.id } },
+      payment_intent_data: {
+        metadata: { orderId: order.id, siteId: site.id },
+        // Stripe passes this share to Monderna's platform account; the rest is the shop owner's.
+        ...(order.platformFee > 0 ? { application_fee_amount: order.platformFee } : {}),
+      },
       success_url: `${env.appUrl}/api/shop/${site.id}/return?session_id={CHECKOUT_SESSION_ID}&to=${encodeURIComponent(d.returnUrl)}`,
       cancel_url: d.returnUrl,
     },

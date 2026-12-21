@@ -25,7 +25,7 @@ export async function saveBookingSettings(siteId: string, input: BookingSettings
   const t = await getT();
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId);
-  if (!planFor(site.plan).booking) return { error: t("Οι κρατήσεις υπάρχουν στα πακέτα Pro και Business.") };
+  if (!planFor(site.plan).booking) return { error: t("Οι κρατήσεις υπάρχουν στα πακέτα Επιχείρηση και E-shop.") };
 
   const services = (input.services ?? [])
     .slice(0, 20)
@@ -125,7 +125,7 @@ export async function addManualBooking(siteId: string, input: ManualBookingInput
   const t = await getT();
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId, "operate");
-  if (!planFor(site.plan).booking) return { error: t("Οι κρατήσεις υπάρχουν στα πακέτα Pro και Business.") };
+  if (!planFor(site.plan).booking) return { error: t("Οι κρατήσεις υπάρχουν στα πακέτα Επιχείρηση και E-shop.") };
   const settings = normalizeBooking(site.booking);
   const service = settings.services.find((s) => s.id === input.serviceId);
   const name = String(input.name ?? "").trim().slice(0, 100);

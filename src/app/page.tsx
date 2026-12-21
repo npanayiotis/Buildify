@@ -1,17 +1,21 @@
 import Link from "next/link";
 import {
-  ArrowRight, BadgeEuro, Bell, Briefcase, Camera, CalendarCheck, CheckCircle2, Crown, Dumbbell, GripVertical, HandCoins, Hotel, Image as ImageIcon,
+  ArrowRight, BadgeEuro, BookOpen, CreditCard, Headset, Repeat, SlidersHorizontal, Sparkles, UserPlus, Bell, Briefcase, Camera, CalendarCheck, CheckCircle2, Crown, Dumbbell, GripVertical, HandCoins, Hotel, Image as ImageIcon,
   LayoutTemplate, MessageSquare, MousePointerClick, Plus, Rocket, Scissors, Search, ServerCog, ShieldCheck, ShoppingBag, Stethoscope, UtensilsCrossed,
 } from "lucide-react";
 import { GlowOrbs, IntroSplash, Particles } from "@/components/effects";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { ButtonLink, PagePreview } from "@/components/ui";
+import { PricingCards } from "@/components/pricing";
 import { env } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
-import { PLAN_FEATURES, PLAN_IDS, PLANS } from "@/lib/plans";
+import { formatEuro, monthlyEquivalent, PLAN_FEATURES, PLAN_IDS, PLANS } from "@/lib/plans";
 import { sellableTemplates } from "@/lib/platform";
 
 export const metadata = { alternates: { canonical: "/" } };
+
+/** Starting price of a site built by a Monderna representative (one-off). */
+const SETUP_FROM = process.env.NEXT_PUBLIC_SETUP_FROM ?? "€149";
 
 /** What the customer's website does for them, grouped by the owner's everyday jobs. */
 const jobs = [
@@ -52,9 +56,24 @@ const audiences = [
 /** Plain promises that matter to a small business, each one true for every plan. */
 const promises = [
   { icon: BadgeEuro, title: "Χωρίς κόστος κατασκευής", text: "Μόνο μια μικρή μηνιαία συνδρομή. Η σελίδα φτιάχνεται δωρεάν." },
-  { icon: HandCoins, title: "Τα χρήματα πάνε σε εσάς", text: "Πληρωμές με κάρτα απευθείας στον λογαριασμό σας, χωρίς προμήθεια από εμάς." },
+  { icon: HandCoins, title: "Τα χρήματα πάνε σε εσάς", text: "Οι πληρωμές με κάρτα μπαίνουν απευθείας στον λογαριασμό σας. Στο e-shop κρατάμε μόνο 1%." },
   { icon: ShieldCheck, title: "Χωρίς δέσμευση", text: "Ακυρώνετε όποτε θέλετε και κατεβάζετε όλα τα δεδομένα σας." },
   { icon: ServerCog, title: "Φιλοξενία στην Ευρώπη", text: "Γρήγοροι servers και ασφαλής σύνδεση (https), χωρίς να ασχοληθείτε με τίποτα." },
+];
+
+/** The paid part of the journey, step by step. */
+const billingSteps = [
+  { icon: UserPlus, title: "Δωρεάν λογαριασμός", text: "Φτιάχνετε λογαριασμό και τη σελίδα σας χωρίς κάρτα, όσο χρόνο θέλετε." },
+  { icon: CreditCard, title: "Πληρωμή στη δημοσίευση", text: "Όταν είστε έτοιμοι, διαλέγετε πακέτο, μηνιαία ή ετήσια χρέωση, και πληρώνετε με κάρτα στη σελίδα του Stripe." },
+  { icon: Repeat, title: "Αυτόματη ανανέωση", text: "Η κάρτα χρεώνεται αυτόματα κάθε μήνα ή χρόνο και το τιμολόγιο έρχεται στο email σας." },
+  { icon: SlidersHorizontal, title: "Αλλαγές όποτε θέλετε", text: "Αλλάζετε πακέτο ή κάρτα με ένα κλικ, ή ακυρώνετε. Σας ειδοποιούμε πριν σταματήσει οτιδήποτε." },
+];
+
+const supportPoints = [
+  { icon: MessageSquare, title: "Απάντηση σε μία εργάσιμη", text: "Γράψτε μας από τον πίνακά σας ή τη σελίδα επικοινωνίας. Απαντά άνθρωπος, όχι ρομπότ." },
+  { icon: Headset, title: "Τη στήνουμε μαζί σας", text: "Αν δεν έχετε χρόνο, ένας εκπρόσωπός μας φτιάχνει τη σελίδα με τα δικά σας υλικά." },
+  { icon: BookOpen, title: "Οδηγοί βήμα-βήμα", text: "Για κείμενα, φωτογραφίες, κρατήσεις, e-shop και Google, στα ελληνικά και στα αγγλικά." },
+  { icon: Sparkles, title: "Βοηθός όλο το 24ωρο", text: "Άμεσες απαντήσεις στις συχνές ερωτήσεις, μέσα στην πλατφόρμα." },
 ];
 
 const steps = [
@@ -64,13 +83,16 @@ const steps = [
 ];
 
 const faqs = [
+  { q: "Πώς πληρώνω και πότε χρεώνομαι;", a: "Με κάρτα, μέσω Stripe, τη στιγμή που δημοσιεύετε τη σελίδα. Μετά η κάρτα χρεώνεται αυτόματα κάθε μήνα (ή κάθε χρόνο, αν διαλέξετε ετήσια χρέωση με 2 μήνες δώρο) και το τιμολόγιο έρχεται στο email σας. Αλλάζετε πακέτο ή ακυρώνετε όποτε θέλετε." },
+  { q: "Παίρνει η Monderna προμήθεια από τις πωλήσεις μου;", a: "Μόνο στο e-shop και μόνο στις πληρωμές με κάρτα: 1% της παραγγελίας. Τα υπόλοιπα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Στην αντικαταβολή και στις κρατήσεις δεν κρατάμε τίποτα. Το Stripe έχει τις δικές του χρεώσεις για τις κάρτες." },
+  { q: "Μπορεί να μου φτιάξει κάποιος τη σελίδα;", a: "Ναι. Με την επιλογή «Με εκπρόσωπο» σας καλούμε, μαθαίνουμε την επιχείρησή σας και στήνουμε τη σελίδα με τα δικά σας κείμενα και φωτογραφίες, από €149 εφάπαξ μαζί με ένα από τα πακέτα." },
   { q: "Χρειάζομαι γνώσεις προγραμματισμού;", a: "Όχι. Ό,τι βλέπετε το αλλάζετε με κλικ, όπως σε ένα έγγραφο." },
   { q: "Μπορώ να αλλάζω κείμενα και φωτογραφίες μόνος μου, και μετά τη δημοσίευση;", a: "Ναι, όσες φορές θέλετε και χωρίς χρέωση. Ανοίγετε τον editor, κάνετε κλικ σε ό,τι θέλετε να αλλάξετε, ανεβάζετε φωτογραφίες από τον υπολογιστή ή το κινητό και πατάτε Δημοσίευση. Υπάρχουν βήμα-βήμα οδηγοί για όλα." },
   { q: "Είναι μόνο για επιχειρήσεις;", a: "Όχι. Ελεύθεροι επαγγελματίες, καλλιτέχνες, σύλλογοι ή όποιος θέλει τη δική του σελίδα μπορεί να ξεκινήσει από ένα template και να το κάνει δικό του." },
   { q: "Πώς μαθαίνω ότι κάποιος έκλεισε κράτηση ή έκανε παραγγελία;", a: "Λαμβάνετε email αμέσως και το βλέπετε στον πίνακα ελέγχου σας, με μετρητή για ό,τι είναι νέο. Από εκεί επιβεβαιώνετε, ακυρώνετε ή απαντάτε στον πελάτη." },
   { q: "Πώς πληρώνομαι από το e-shop;", a: "Συνδέετε τον δικό σας λογαριασμό Stripe και οι πληρωμές με κάρτα πάνε κατευθείαν σε εσάς. Μπορείτε επίσης να δέχεστε αντικαταβολή." },
   { q: "Μπορώ να ακυρώσω όποτε θέλω;", a: "Ναι, χωρίς δέσμευση. Η σελίδα παραμένει online μέχρι το τέλος της περιόδου που έχετε πληρώσει." },
-  { q: "Μπορώ να χρησιμοποιήσω δικό μου domain;", a: "Ναι, στα πακέτα Pro και Business. Το συνδέετε από τις ρυθμίσεις της σελίδας και σας δείχνουμε ακριβώς τι να αλλάξετε στον πάροχό σας." },
+  { q: "Μπορώ να χρησιμοποιήσω δικό μου domain;", a: "Ναι, σε όλα τα πακέτα. Το συνδέετε από τις ρυθμίσεις της σελίδας και σας δείχνουμε ακριβώς τι να αλλάξετε στον πάροχό σας." },
   { q: "Μπορώ να δοκιμάσω πριν πληρώσω;", a: "Βεβαίως. Φτιάχνετε και επεξεργάζεστε τη σελίδα σας δωρεάν. Πληρώνετε μόνο όταν θέλετε να βγει online." },
 ];
 
@@ -151,7 +173,7 @@ export default async function Home() {
               name: "Monderna",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web",
-              offers: PLAN_IDS.map((id) => ({ "@type": "Offer", name: PLANS[id].name, price: PLANS[id].price.replace(/[^\d.]/g, ""), priceCurrency: "EUR" })),
+              offers: PLAN_IDS.map((id) => ({ "@type": "Offer", name: t(PLANS[id].name), price: (PLANS[id].monthly / 100).toFixed(2), priceCurrency: "EUR" })),
             },
             {
               "@context": "https://schema.org",
@@ -312,7 +334,7 @@ export default async function Home() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-purple-200">{t(tp.category)}</span>
                           {tp.plan && tp.plan !== "basic" ? (
-                            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white/75">{t("Πακέτο {plan}", { plan: PLANS[tp.plan].name })}</span>
+                            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white/75">{t("Πακέτο {plan}", { plan: t(PLANS[tp.plan].name) })}</span>
                           ) : null}
                         </div>
                         <h3 className="mt-1 font-display text-lg font-bold">{t(tp.name)}</h3>
@@ -330,42 +352,71 @@ export default async function Home() {
           <div className="mx-auto max-w-6xl px-6">
             <div className="max-w-2xl">
               <h2 id="pricing-title" className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">{t("Πακέτα για κάθε επιχείρηση")}</h2>
-              <p className="mt-3 text-lg text-white/75">{t("Φτιάξτε τη σελίδα σας δωρεάν. Πληρώνετε μόνο όταν βγει online. Χωρίς δέσμευση.")}</p>
+              <p className="mt-3 text-lg text-white/75">{t("Διαλέξτε ανάλογα με το τι θέλετε να κάνει η σελίδα σας. Ή αφήστε έναν εκπρόσωπό μας να τη φτιάξει για εσάς.")}</p>
             </div>
-            <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-3">
-              {PLAN_IDS.map((id) => {
-                const plan = PLANS[id];
-                const featured = id === "pro";
-                const card = (
-                  <div className={featured ? "flex h-full flex-col rounded-[calc(1.5rem-1px)] bg-[#150f2c] p-8" : "flex h-full flex-col rounded-3xl border border-white/15 bg-white/[0.05] p-8"}>
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-display text-xl font-bold">{plan.name}</h3>
-                      {featured ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 px-3 py-1 text-xs font-bold">
-                          <Crown className="h-3.5 w-3.5" aria-hidden /> {t("Δημοφιλές")}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-5 flex items-baseline gap-1">
-                      <span className="font-display text-5xl font-extrabold tracking-tight">{plan.price}</span>
-                      <span className="text-white/70">{t("/ μήνα")}</span>
-                    </p>
-                    <ul className="mt-8 flex-1 space-y-3">
-                      {PLAN_FEATURES[id].map((x) => (
-                        <li key={x} className="flex gap-3 text-[15px]">
-                          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden /> {t(x)}
-                        </li>
-                      ))}
-                    </ul>
-                    <ButtonLink href="/signup" variant={featured ? "primary" : "secondary"} className="mt-8 w-full py-3.5">
-                      {t("Ξεκινήστε με το {plan}", { plan: plan.name })}
-                    </ButtonLink>
-                  </div>
-                );
-                return <div key={id} className="h-full">{featured ? <div className="mn-border mn-glow h-full">{card}</div> : card}</div>;
-              })}
+            <PricingCards
+              setupFrom={SETUP_FROM}
+              plans={PLAN_IDS.map((id) => ({
+                id,
+                name: t(PLANS[id].name),
+                tagline: t(PLANS[id].tagline),
+                monthly: formatEuro(PLANS[id].monthly),
+                yearlyPerMonth: formatEuro(monthlyEquivalent(PLANS[id])),
+                yearly: formatEuro(PLANS[id].yearly),
+                features: PLAN_FEATURES[id].map((f) => t(f)),
+              }))}
+            />
+          </div>
+        </section>
+
+        {/* How the subscription works */}
+        <section aria-labelledby="billing-title" className="relative border-y border-white/10 bg-white/[0.03] py-20">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 id="billing-title" className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("Πώς λειτουργεί η συνδρομή")}</h2>
+            <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Απλά και διαφανή, χωρίς κρυφές χρεώσεις.")}</p>
+            <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {billingSteps.map((b, i) => (
+                <li key={b.title} className="relative rounded-2xl border border-white/12 bg-white/[0.04] p-6">
+                  <span className="font-display text-sm font-bold text-purple-200">{t("Βήμα {n}", { n: i + 1 })}</span>
+                  <h3 className="mt-2 flex items-center gap-2 font-display text-lg font-bold">
+                    <b.icon className="h-5 w-5 text-purple-200" aria-hidden /> {t(b.title)}
+                  </h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-white/75">{t(b.text)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Support: people behind the product */}
+        <section aria-labelledby="support-title" className="relative py-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2">
+            <div>
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
+                <Headset className="h-4 w-4" aria-hidden /> {t("Υποστήριξη")}
+              </p>
+              <h2 id="support-title" className="mt-3 font-display text-3xl font-extrabold tracking-tight md:text-5xl">
+                {t("Δεν είστε μόνοι σας. Είμαστε εδώ για να σας βοηθάμε.")}
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-white/75">
+                {t("Πίσω από τη Monderna υπάρχουν άνθρωποι που μιλούν τη γλώσσα σας και ξέρουν τις μικρές επιχειρήσεις. Από την πρώτη μέρα μέχρι την πρώτη σας κράτηση ή παραγγελία, είμαστε δίπλα σας.")}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href="/contact">{t("Μιλήστε μαζί μας")}</ButtonLink>
+                <ButtonLink href="/help" variant="secondary">
+                  {t("Οδηγοί βοήθειας")}
+                </ButtonLink>
+              </div>
             </div>
-            <p className="mt-8 text-sm text-white/65">{t("Οι τιμές είναι ανά ιστοσελίδα. Αλλάζετε πακέτο όποτε θέλετε.")}</p>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {supportPoints.map((p) => (
+                <li key={p.title} className="rounded-2xl border border-white/12 bg-white/[0.05] p-5">
+                  <p.icon className="h-6 w-6 text-purple-200" aria-hidden />
+                  <h3 className="mt-3 font-semibold">{t(p.title)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-white/70">{t(p.text)}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

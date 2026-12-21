@@ -1,3 +1,4 @@
+import { PLAN_IDS, type PlanId } from "@/lib/plans";
 import "server-only";
 import type { Data } from "@puckeditor/core";
 import { and, asc, eq, isNotNull } from "drizzle-orm";
@@ -81,7 +82,7 @@ async function uniqueSlug(name: string) {
 }
 
 /** Copies a template into a new site owned by the user. */
-export async function createSiteFromTemplate(userId: string, templateId: string, name: string) {
+export async function createSiteFromTemplate(userId: string, templateId: string, name: string, choice?: { plan?: PlanId | null; interval?: "month" | "year" }) {
   const template = getTemplate(templateId);
   if (!template) throw new Error("Unknown template");
   const slug = await uniqueSlug(name);
@@ -99,7 +100,9 @@ export async function createSiteFromTemplate(userId: string, templateId: string,
         theme,
         // Start on the plan the template needs, so its shop or booking pages work in the editor and preview.
         // With billing on, the plan is set again from the subscription the customer picks.
-        plan: template.plan ?? "basic",
+        // A plan chosen on the pricing page wins if it includes what the template needs.
+        plan: higherPlan(template.plan ?? "basic", choice?.plan),
+        billingInterval: choice?.interval === "year" ? "year" : "month",
         booking: seed?.booking ? normalizeBooking(seed.booking) : null,
       })
       .returning();
@@ -146,4 +149,10 @@ export async function createSiteFromTemplate(userId: string, templateId: string,
     );
     return site;
   });
+}
+
+/** The bigger of two plans (basic < pro < business). */
+function higherPlan(a: PlanId, b?: PlanId | null): PlanId {
+  if (!b) return a;
+  return PLAN_IDS.indexOf(b) > PLAN_IDS.indexOf(a) ? b : a;
 }

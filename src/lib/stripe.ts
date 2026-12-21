@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, sites, users } from "@/lib/db";
 import { env } from "@/lib/env";
-import { planByPriceId } from "@/lib/plans";
+import { lookupKey, PLANS, planByPrice, type Interval, type PlanId } from "@/lib/plans";
 
 let client: Stripe | null = null;
 
@@ -43,11 +43,13 @@ export async function syncSubscription(sub: Stripe.Subscription) {
   const status = STATUS_MAP[sub.status] ?? "none";
   const item = sub.items.data[0];
   const periodEnd = item?.current_period_end;
-  const plan = planByPriceId(item?.price?.id);
+  const plan = planByPrice(item?.price);
+  const interval = item?.price?.recurring?.interval === "year" ? "year" : "month";
   await db
     .update(sites)
     .set({
       ...(plan ? { plan } : {}),
+      billingInterval: interval,
       subscriptionStatus: status,
       stripeSubscriptionId: sub.id,
       currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,
@@ -55,4 +57,29 @@ export async function syncSubscription(sub: Stripe.Subscription) {
     })
     .where(eq(sites.id, siteId));
   return { siteId, status };
+}
+
+/**
+ * The Stripe price for a plan and billing interval. Prices are created on first use (with a lookup key),
+ * so there's nothing to set up by hand in Stripe: change the amount in plans.ts and a new price appears.
+ */
+export async function priceFor(planId: PlanId, interval: Interval) {
+  const key = lookupKey(planId, interval);
+  const found = await stripe().prices.list({ lookup_keys: [key], active: true, limit: 1 });
+  if (found.data[0]) return found.data[0].id;
+  const plan = PLANS[planId];
+  const product =
+    (await stripe().products.search({ query: `metadata['monderna_plan']:'${planId}'`, limit: 1 }).catch(() => null))?.data[0] ??
+    (await stripe().products.create({ name: `Monderna ${plan.name}`, metadata: { monderna_plan: planId } }));
+  const price = await stripe().prices.create({
+    product: product.id,
+    currency: "eur",
+    unit_amount: interval === "year" ? plan.yearly : plan.monthly,
+    recurring: { interval },
+    tax_behavior: "inclusive",
+    lookup_key: key,
+    metadata: { plan: planId },
+    nickname: `${plan.name} ${interval === "year" ? "ετήσια" : "μηνιαία"}`,
+  });
+  return price.id;
 }

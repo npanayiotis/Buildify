@@ -16,7 +16,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const t = await getT();
   const user = await requireUser();
   const site = await getOwnedSite(user.id, id);
-  if (!planFor(site.plan).shop) return <PlanLock siteId={site.id} title="E-shop" text={t("Το e-shop υπάρχει στο πακέτο Business.")} />;
+  if (!planFor(site.plan).shop) return <PlanLock siteId={site.id} title="E-shop" text={t("Το e-shop υπάρχει στο πακέτο E-shop.")} />;
   const product = productId === "new" ? null : await db.query.products.findFirst({ where: and(eq(products.id, productId), eq(products.siteId, site.id)) });
   if (productId !== "new" && !product) notFound();
   const money = (c: number | null) => (c === null ? "" : (c / 100).toFixed(2));

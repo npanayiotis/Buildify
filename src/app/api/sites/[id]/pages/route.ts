@@ -35,7 +35,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const existing = await db.select({ id: pages.id }).from(pages).where(eq(pages.siteId, res.site.id));
   if (existing.length >= plan.maxPages) {
     return json(
-      { error: t("Το πακέτο {plan} επιτρέπει έως {max} σελίδες. Αναβαθμίστε το πακέτο για περισσότερες.", { plan: plan.name, max: plan.maxPages }) },
+      { error: t("Το πακέτο {plan} επιτρέπει έως {max} σελίδες. Αναβαθμίστε το πακέτο για περισσότερες.", { plan: t(plan.name), max: plan.maxPages }) },
       403,
     );
   }

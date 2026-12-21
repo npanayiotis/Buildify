@@ -43,6 +43,13 @@
       "when": 1797837003980,
       "tag": "0005_subscription_warnings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797848069047,
+      "tag": "0006_billing_interval_leads_fee",
+      "breakpoints": true
     }
   ]
 }

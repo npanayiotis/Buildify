@@ -8,7 +8,7 @@ import { db, orders, products } from "@/lib/db";
 import { receiptUrl } from "@/lib/orders";
 import { env } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
-import { planFor } from "@/lib/plans";
+import { planFor, PLATFORM_FEE_PERCENT } from "@/lib/plans";
 import { formatMoney, normalizeShop } from "@/lib/shop";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { openStripeDashboard, refreshStripeStatus } from "./actions";
@@ -32,7 +32,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
       <PlanLock
         siteId={site.id}
         title={t("E-shop")}
-        text={t("Πουλήστε online με καλάθι, απόθεμα, πληρωμή με κάρτα (απευθείας στον λογαριασμό σας) ή αντικαταβολή. Υπάρχει στο πακέτο Business.")}
+        text={t("Πουλήστε online με καλάθι, απόθεμα, πληρωμή με κάρτα (απευθείας στον λογαριασμό σας) ή αντικαταβολή. Υπάρχει στο πακέτο E-shop.")}
       />
     );
   }
@@ -112,6 +112,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
                   refunded: o.refunded ? money(o.refunded) : null,
                   refundable: ((o.total - o.refunded) / 100).toFixed(2),
                   receiptUrl: receiptUrl(o),
+                  platformFee: o.platformFee ? money(Math.round((o.platformFee * (o.total - o.refunded)) / (o.total || 1))) : null,
                 }}
               />
             ))}
@@ -160,7 +161,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
         <h2 className="mb-1 flex items-center gap-2 font-display text-lg font-bold">
           <CreditCard className="h-5 w-5 text-white/45" /> {t("Πληρωμές με κάρτα")}
         </h2>
-        <p className="mb-4 text-sm text-white/60">{t("Τα χρήματα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Η Monderna δεν κρατά προμήθεια.")}</p>
+        <p className="mb-4 text-sm text-white/60">{t("Τα χρήματα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Η Monderna κρατά {fee}% σε κάθε πληρωμή με κάρτα (στην αντικαταβολή τίποτα). Το Stripe έχει τις δικές του χρεώσεις.", { fee: PLATFORM_FEE_PERCENT })}</p>
         {!env.stripeSecretKey ? (
           <p className="text-sm text-amber-300">{t("Οι πληρωμές με κάρτα δεν είναι ρυθμισμένες στην πλατφόρμα ακόμα (Stripe). Μέχρι τότε δέχεστε αντικαταβολή / πληρωμή στο κατάστημα.")}</p>
         ) : shop.stripeReady ? (

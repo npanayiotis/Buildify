@@ -7,13 +7,13 @@ import { requireUser } from "@/lib/auth";
 import { db, formSubmissions, siteMembers } from "@/lib/db";
 import { billingEnabled, vercelEnabled } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
-import { PLAN_FEATURES, PLAN_IDS, PLANS, planFor } from "@/lib/plans";
+import { formatEuro, monthlyEquivalent, PLAN_FEATURES, PLAN_IDS, PLANS, planFor } from "@/lib/plans";
 import { canPublish, hasActiveSubscription } from "@/lib/publish";
 import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, markSubmissionRead, openBillingPortal, startCheckout } from "../../actions";
-import { ChangePlanButton, DomainForm, IntegrationsForm, PublishButton, RenameForm } from "./client";
+import { DomainForm, IntegrationsForm, PlanChooser, PublishButton, RenameForm } from "./client";
 import { TeamManager } from "./team";
 
 export async function generateMetadata() {
@@ -195,47 +195,25 @@ export default async function SitePage({
       <>
       {/* Plans */}
       <Section icon={Layers} title={t("Πακέτο")} id="plan">
-        <div className="grid gap-4 lg:grid-cols-3">
-          {PLAN_IDS.map((pid) => {
+        <PlanChooser
+          siteId={site.id}
+          needsCheckout={needsCheckout}
+          current={subscribed || !billing ? planFor(site.plan).id : null}
+          currentInterval={site.billingInterval === "year" ? "year" : "month"}
+          suggested={planFor(site.plan).id}
+          plans={PLAN_IDS.map((pid) => {
             const p = PLANS[pid];
-            const current = pid === site.plan && (subscribed || !billing);
-            return (
-              <div
-                key={pid}
-                className={
-                  current
-                    ? "rounded-2xl bg-gradient-to-br from-blue-600/30 via-purple-600/30 to-pink-600/20 p-5 ring-2 ring-purple-400/70"
-                    : "rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10"
-                }
-              >
-                <div className="flex items-center justify-between">
-                  <div className="font-display text-lg font-bold">{p.name}</div>
-                  {current ? <Badge color="green">{t("Τρέχον")}</Badge> : null}
-                </div>
-                <div className="mt-1">
-                  <span className="font-display text-3xl font-extrabold">{p.price}</span>
-                  <span className="text-sm text-white/55"> {t("/ μήνα")}</span>
-                </div>
-                <ul className="mt-4 space-y-1.5 text-sm text-white/75">
-                  {PLAN_FEATURES[pid].map((f) => (
-                    <li key={f}>✓ {t(f)}</li>
-                  ))}
-                </ul>
-                <div className="mt-5">
-                  {current ? null : needsCheckout ? (
-                    <form action={startCheckout.bind(null, site.id, pid)}>
-                      <Button className="w-full">
-                        <CreditCard className="h-4 w-4" /> {t("Επιλογή & πληρωμή")}
-                      </Button>
-                    </form>
-                  ) : (
-                    <ChangePlanButton siteId={site.id} plan={pid} label={t("Αλλαγή σε {plan}", { plan: p.name })} />
-                  )}
-                </div>
-              </div>
-            );
+            return {
+              id: pid,
+              name: t(p.name),
+              tagline: t(p.tagline),
+              monthly: formatEuro(p.monthly),
+              yearlyPerMonth: formatEuro(monthlyEquivalent(p)),
+              yearly: formatEuro(p.yearly),
+              features: PLAN_FEATURES[pid].map((f) => t(f)),
+            };
           })}
-        </div>
+        />
         {billing && site.stripeSubscriptionId ? (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-sm">
             <div className="text-white/70">
@@ -267,7 +245,7 @@ export default async function SitePage({
       <Section icon={Globe} title={t("Δικό σας domain")}>
         {!plan.customDomain ? (
           <p className="text-sm text-white/70">
-            {t("Το δικό σας domain (π.χ. www.epixeirisi.com) είναι διαθέσιμο στα πακέτα Pro και Business.")}{" "}
+            {t("Το δικό σας domain (π.χ. www.epixeirisi.com) είναι διαθέσιμο σε όλα τα πακέτα.")}{" "}
             <a href="#plan" className="font-semibold text-purple-300 hover:underline">
               {t("Δείτε τα πακέτα")}
             </a>
