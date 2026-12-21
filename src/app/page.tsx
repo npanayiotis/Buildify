@@ -4,7 +4,8 @@ import {
   LayoutTemplate, MessageSquare, MousePointerClick, Plus, Rocket, Scissors, Search, ServerCog, ShieldCheck, ShoppingBag, Stethoscope, UtensilsCrossed,
 } from "lucide-react";
 import { GlowOrbs, Particles } from "@/components/effects";
-import { PuzzleCube, Shapes3D, SiteIntro } from "@/components/scene3d";
+import { SiteIntro } from "@/components/scene3d";
+import { HeroScene } from "@/components/hero-scene";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { ButtonLink, PagePreview } from "@/components/ui";
 import { PricingCards } from "@/components/pricing";
@@ -192,34 +193,33 @@ export default async function Home() {
         <section aria-labelledby="hero-title" className="relative isolate -mt-[68px]">
           <div aria-hidden className="mn-grid pointer-events-none absolute inset-0 -z-10" />
           <GlowOrbs />
-          <Shapes3D set="hero" />
-          <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-[124px] md:pt-[148px]">
-            <div className="mx-auto max-w-4xl text-center">
-              <div aria-hidden className="mn3d-in mx-auto mb-14 grid place-items-center sm:mb-20">
-                <PuzzleCube size={168} />
+          <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-[112px] md:pt-[136px]">
+            <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-4">
+              <HeroScene className="order-first mx-auto aspect-square w-full max-w-[340px] sm:max-w-[420px] lg:order-last lg:-mr-10 lg:max-w-[560px]" />
+              <div className="text-center lg:text-left">
+                <h1 id="hero-title" className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.2rem]">
+                  {t("Η επαγγελματική σας ιστοσελίδα, έτοιμη σήμερα.")} {t("Χωρίς προγραμματιστή.")}
+                </h1>
+                <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-white/75 md:text-xl lg:mx-0">
+                  {t("Διαλέξτε ένα από τα {n} έτοιμα σχέδια, βάλτε τα δικά σας κείμενα και φωτογραφίες και βγείτε online. Κρατήσεις, παραγγελίες και μηνύματα έρχονται σε ένα σημείο, και τα αλλάζετε όλα μόνοι σας, όποτε θέλετε.", { n: TEMPLATES.length })}
+                </p>
+                <div className="mt-10 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                  <ButtonLink href="/signup" className="group px-7 py-3.5 text-base">
+                    {t("Ξεκινήστε δωρεάν")}
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden />
+                  </ButtonLink>
+                  <ButtonLink href="/templates" variant="secondary" className="px-7 py-3.5 text-base">
+                    {t("Δείτε τα templates")}
+                  </ButtonLink>
+                </div>
+                <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70 lg:justify-start">
+                  {["Χωρίς κάρτα για να ξεκινήσετε", "Από €15 τον μήνα", "Ακύρωση όποτε θέλετε"].map((x) => (
+                    <li key={x} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden /> {t(x)}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <h1 id="hero-title" className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.6rem]">
-                {t("Η επαγγελματική σας ιστοσελίδα, έτοιμη σήμερα.")} {t("Χωρίς προγραμματιστή.")}
-              </h1>
-              <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/75 md:text-xl">
-                {t("Διαλέξτε ένα από τα {n} έτοιμα σχέδια, βάλτε τα δικά σας κείμενα και φωτογραφίες και βγείτε online. Κρατήσεις, παραγγελίες και μηνύματα έρχονται σε ένα σημείο, και τα αλλάζετε όλα μόνοι σας, όποτε θέλετε.", { n: TEMPLATES.length })}
-              </p>
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                <ButtonLink href="/signup" className="group px-7 py-3.5 text-base">
-                  {t("Ξεκινήστε δωρεάν")}
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden />
-                </ButtonLink>
-                <ButtonLink href="/templates" variant="secondary" className="px-7 py-3.5 text-base">
-                  {t("Δείτε τα templates")}
-                </ButtonLink>
-              </div>
-              <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70">
-                {["Χωρίς κάρτα για να ξεκινήσετε", "Από €15 τον μήνα", "Ακύρωση όποτε θέλετε"].map((x) => (
-                  <li key={x} className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden /> {t(x)}
-                  </li>
-                ))}
-              </ul>
             </div>
             {heroTemplate ? (
               <div className="relative mx-auto mt-20 max-w-5xl">
@@ -232,7 +232,6 @@ export default async function Home() {
 
         {/* Who it's for */}
         <section aria-labelledby="for-title" className="isolate relative pb-24">
-          <Shapes3D set="a" />
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="for-title" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">{t("Φτιαγμένο για τη δική σας δουλειά")}</h2>
             <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Κάθε σχέδιο έρχεται με τις σελίδες, τα κείμενα και τις λειτουργίες που χρειάζεται ο κλάδος σας.")}</p>
@@ -261,7 +260,6 @@ export default async function Home() {
 
         {/* What the website does: light band for a calmer, more readable middle of the page */}
         <section aria-labelledby="jobs-title" className="isolate relative bg-[#f7f5fc] py-24 text-zinc-900">
-          <Shapes3D set="light" light />
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="jobs-title" className="max-w-2xl font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">
               {t("Δεν είναι απλώς μια σελίδα. Δουλεύει για την επιχείρησή σας.")}
@@ -289,7 +287,6 @@ export default async function Home() {
 
         {/* How it works: a real sequence, so it is numbered */}
         <section aria-labelledby="steps-title" className="isolate relative border-t border-zinc-200 bg-[#f7f5fc] py-24 text-zinc-900">
-          <Shapes3D set="light" light />
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="steps-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">
               {t("Από την ιδέα σε online σελίδα, σε ένα απόγευμα")}
@@ -326,7 +323,6 @@ export default async function Home() {
 
         {/* Templates */}
         <section aria-labelledby="templates-title" className="isolate relative py-24">
-          <Shapes3D set="b" />
           <div className="mx-auto max-w-6xl px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -361,7 +357,6 @@ export default async function Home() {
 
         {/* Pricing */}
         <section id="pricing" aria-labelledby="pricing-title" className="isolate relative scroll-mt-20 py-24">
-          <Shapes3D set="c" />
           <div className="mx-auto max-w-6xl px-6">
             <div className="max-w-2xl">
               <h2 id="pricing-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Πακέτα για κάθε επιχείρηση")}</h2>
@@ -403,7 +398,6 @@ export default async function Home() {
 
         {/* Support: people behind the product */}
         <section aria-labelledby="support-title" className="isolate relative py-24">
-          <Shapes3D set="b" />
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2">
             <div>
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
@@ -454,8 +448,7 @@ export default async function Home() {
 
         {/* Final CTA */}
         <section aria-labelledby="cta-title" className="relative isolate overflow-hidden py-28">
-          <Shapes3D set="cta" />
-          <Particles count={16} />
+          <HeroScene variant="cta" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[min(760px,140vw)] -translate-x-1/2 -translate-y-1/2 opacity-45 [mask-image:radial-gradient(closest-side,#000_25%,transparent_56%)]" />
           <div className="relative mx-auto max-w-3xl px-6 text-center">
             <h2 id="cta-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-6xl">{t("Η επόμενη κράτησή σας μπορεί να έρθει απόψε.")}</h2>
             <p className="mx-auto mt-5 max-w-xl text-lg text-white/75">{t("Φτιάξτε τη σελίδα σας τώρα και βγείτε online όταν είστε έτοιμοι.")}</p>
