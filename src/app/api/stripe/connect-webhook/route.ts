@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { eq } from "drizzle-orm";
-import { db, sites } from "@/lib/db";
+import { db, orders, sites } from "@/lib/db";
 import { env } from "@/lib/env";
 import { markOrderPaid } from "@/lib/orders";
 import { normalizeShop } from "@/lib/shop";
@@ -23,8 +23,16 @@ export async function POST(req: Request) {
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const session = event.data.object;
     if (session.payment_status === "paid" && session.metadata?.orderId) {
+      // Only mark the order paid when the money went to that shop's own Stripe account, in full.
+      const order = await db.query.orders.findFirst({ where: eq(orders.id, session.metadata.orderId) });
+      const site = order ? await db.query.sites.findFirst({ where: eq(sites.id, order.siteId) }) : null;
+      const shopAccount = site ? normalizeShop(site.shop).stripeAccountId : null;
+      if (!order || !shopAccount || event.account !== shopAccount || session.amount_total !== order.total) {
+        console.error("connect webhook: payment does not match order", { orderId: session.metadata.orderId, account: event.account, amount: session.amount_total });
+        return new Response("ok");
+      }
       const pi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
-      await markOrderPaid(session.metadata.orderId, pi);
+      await markOrderPaid(order.id, pi);
     }
   }
 

@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  serial,
   text,
   timestamp,
   uniqueIndex,
@@ -29,6 +30,17 @@ export const users = pgTable("users", {
 });
 
 /** One-time password reset links (only the sha256 of the token is stored). */
+/** Failed sign-ins, so passwords can't be guessed by trying again and again. Rows older than a day are cleaned up. */
+export const authAttempts = pgTable(
+  "auth_attempts",
+  {
+    id: serial("id").primaryKey(),
+    key: text("key").notNull(), // "email:<address>" or "ip:<address>"
+    createdAt: createdAt(),
+  },
+  (t) => [index("auth_attempts_key_idx").on(t.key, t.createdAt)],
+);
+
 export const passwordResets = pgTable("password_resets", {
   id: text("id").primaryKey(),
   userId: text("user_id")

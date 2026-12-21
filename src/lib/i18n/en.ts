@@ -1057,5 +1057,6 @@ export const EN: Record<string, string> = {
   "Για να πουλάτε online": "So you sell online",
   "1 ιστοσελίδα": "1 website",
   "Όνομα site": "Site name",
+  "Πολλές λάθος προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά ή ορίστε νέο κωδικό.": "Too many wrong attempts. Try again in 15 minutes or set a new password.",
   "Περιγραφή εικόνας (για όσους δεν βλέπουν και για το Google)": "Image description (for people who can't see it, and for Google)",
 };

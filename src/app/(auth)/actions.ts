@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
 import { db, users } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
+import { loginBlocked, recordFailedLogin } from "@/lib/login-guard";
 
 export type AuthState = { error?: string } | undefined;
 
@@ -38,8 +39,12 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   const t = await getT();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
+  if (await loginBlocked(email)) {
+    return { error: t("Πολλές λάθος προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά ή ορίστε νέο κωδικό.") };
+  }
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    await recordFailedLogin(email);
     return { error: t("Λάθος email ή κωδικός.") };
   }
   await createSession(user.id);

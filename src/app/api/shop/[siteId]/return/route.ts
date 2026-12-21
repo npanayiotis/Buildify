@@ -31,7 +31,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ siteId: 
     const session = await stripe()
       .checkout.sessions.retrieve(sessionId, {}, { stripeAccount: shop.stripeAccountId })
       .catch(() => null);
-    if (session?.payment_status === "paid") await markOrderPaid(order.id, typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id);
+    if (session?.payment_status === "paid" && session.amount_total === order.total) await markOrderPaid(order.id, typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id);
     else return back();
   }
   return back(String(order.number));
