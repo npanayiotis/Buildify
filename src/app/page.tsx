@@ -3,8 +3,8 @@ import {
   ArrowRight, BadgeEuro, BookOpen, CreditCard, Headset, Repeat, SlidersHorizontal, Sparkles, UserPlus, Bell, Briefcase, Camera, CalendarCheck, CheckCircle2, Crown, Dumbbell, GripVertical, HandCoins, Hotel, Image as ImageIcon,
   LayoutTemplate, MessageSquare, MousePointerClick, Plus, Rocket, Scissors, Search, ServerCog, ShieldCheck, ShoppingBag, Stethoscope, UtensilsCrossed,
 } from "lucide-react";
-import { GlowOrbs, IntroSplash, Particles } from "@/components/effects";
-import { Logo3D, Shapes3D } from "@/components/scene3d";
+import { GlowOrbs, Particles } from "@/components/effects";
+import { PuzzleCube, Shapes3D, SiteIntro } from "@/components/scene3d";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { ButtonLink, PagePreview } from "@/components/ui";
 import { PricingCards } from "@/components/pricing";
@@ -156,7 +156,7 @@ export default async function Home() {
   const heroTemplate = TEMPLATES.find((x) => x.id === "restaurant") ?? TEMPLATES[0];
   return (
     <div className="mn-bg relative min-h-screen overflow-x-clip">
-      <IntroSplash />
+      <SiteIntro tagline={t("Η ιστοσελίδα σας, ζωντανή σε λίγα λεπτά")} />
       <MarketingHeader />
       <script
         type="application/ld+json"
@@ -195,7 +195,9 @@ export default async function Home() {
           <Shapes3D set="hero" />
           <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-[124px] md:pt-[148px]">
             <div className="mx-auto max-w-4xl text-center">
-              <Logo3D size={96} className="mx-auto mb-10" />
+              <div aria-hidden className="mn3d-in mx-auto mb-14 grid place-items-center sm:mb-20">
+                <PuzzleCube size={168} />
+              </div>
               <h1 id="hero-title" className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.6rem]">
                 {t("Η επαγγελματική σας ιστοσελίδα, έτοιμη σήμερα.")} {t("Χωρίς προγραμματιστή.")}
               </h1>
@@ -359,7 +361,7 @@ export default async function Home() {
 
         {/* Pricing */}
         <section id="pricing" aria-labelledby="pricing-title" className="isolate relative scroll-mt-20 py-24">
-          <Shapes3D set="a" />
+          <Shapes3D set="c" />
           <div className="mx-auto max-w-6xl px-6">
             <div className="max-w-2xl">
               <h2 id="pricing-title" className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Πακέτα για κάθε επιχείρηση")}</h2>
