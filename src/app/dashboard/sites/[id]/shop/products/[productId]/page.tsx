@@ -41,6 +41,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 stock: product.stock === null ? "" : String(product.stock),
                 images: product.images,
                 active: product.active,
+                options: product.options,
+                variants: product.variants,
               }
             : null
         }

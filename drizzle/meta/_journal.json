@@ -29,6 +29,20 @@
       "when": 1797830215062,
       "tag": "0003_bookings_admin_support",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797836319499,
+      "tag": "0004_variants_coupons_refunds_members",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797837003980,
+      "tag": "0005_subscription_warnings",
+      "breakpoints": true
     }
   ]
 }

@@ -29,7 +29,7 @@ const STATUS_MAP: Record<Stripe.Subscription.Status, "active" | "trialing" | "pa
   active: "active",
   trialing: "trialing",
   past_due: "past_due",
-  unpaid: "past_due",
+  unpaid: "canceled", // retries are over: the site is switched off until the owner pays
   canceled: "canceled",
   incomplete: "none",
   incomplete_expired: "canceled",
@@ -51,6 +51,7 @@ export async function syncSubscription(sub: Stripe.Subscription) {
       subscriptionStatus: status,
       stripeSubscriptionId: sub.id,
       currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,
+      cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end || sub.cancel_at),
     })
     .where(eq(sites.id, siteId));
   return { siteId, status };

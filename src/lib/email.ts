@@ -6,13 +6,20 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export const emailEnabled = () => Boolean(env.resendApiKey);
 
 /** Sends one email through Resend's HTTP API. Returns false when email isn't configured. */
-export async function sendEmail(input: { to: string; subject: string; html: string; replyTo?: string; from?: string }) {
+/** "Café Lena <hello@mail.monderna.app>": the business name in front of the platform's verified sending address. */
+export function fromWithName(name: string) {
+  const addr = env.emailFrom.match(/<([^>]+)>/)?.[1] ?? env.emailFrom;
+  const clean = name.replace(/["<>\r\n]/g, "").trim().slice(0, 60);
+  return clean ? `"${clean}" <${addr}>` : env.emailFrom;
+}
+
+export async function sendEmail(input: { to: string; subject: string; html: string; replyTo?: string | null; from?: string; fromName?: string }) {
   if (!env.resendApiKey) return false;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.resendApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: input.from ?? env.emailFrom,
+      from: input.from ?? (input.fromName ? fromWithName(input.fromName) : env.emailFrom),
       to: [input.to],
       reply_to: input.replyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.replyTo) ? input.replyTo : undefined,
       subject: input.subject,

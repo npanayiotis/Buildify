@@ -131,7 +131,9 @@ export const Products: ComponentConfig<ProductsProps> = {
               {products.map((p) => (
                 <article key={p.id} className="bf-card flex flex-col overflow-hidden rounded-site">
                   <div className="relative">
-                    <Img src={p.image ?? undefined} alt={p.name} className="aspect-square w-full" />
+                    <a href={siteHref(m, `/p/${p.id}`)} tabIndex={-1} aria-hidden="true">
+                      <Img src={p.image ?? undefined} alt="" className="aspect-square w-full" />
+                    </a>
                     {p.soldOut ? (
                       <span className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs font-semibold text-white">{siteText(lang, "soldOut")}</span>
                     ) : p.comparePrice && p.comparePrice > p.price ? (
@@ -142,23 +144,34 @@ export const Products: ComponentConfig<ProductsProps> = {
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     {p.category ? <div className="bf-eyebrow text-xs font-semibold uppercase tracking-wider">{p.category}</div> : null}
-                    <h3 className="mt-1 font-heading text-lg font-semibold">{p.name}</h3>
+                    <h3 className="mt-1 font-heading text-lg font-semibold">
+                      <a href={siteHref(m, `/p/${p.id}`)} className="hover:underline">
+                        {p.name}
+                      </a>
+                    </h3>
                     {p.description ? <p className="bf-muted mt-1 line-clamp-2 flex-1 text-[15px]">{p.description}</p> : <div className="flex-1" />}
                     <div className="mt-4 flex items-center justify-between gap-3">
                       <div>
+                        {p.variants?.length ? <span className="bf-muted mr-1 text-sm">{siteText(lang, "fromPrice")}</span> : null}
                         <span className="text-lg font-bold">{formatMoney(p.price, currency, lang)}</span>
                         {p.comparePrice && p.comparePrice > p.price ? (
                           <span className="bf-muted ml-2 text-sm line-through">{formatMoney(p.comparePrice, currency, lang)}</span>
                         ) : null}
                       </div>
-                      <button
-                        type="button"
-                        disabled={p.soldOut}
-                        data-bf-add={JSON.stringify({ id: p.id, name: p.name, price: p.price, image: p.image })}
-                        className="bf-btn-primary rounded-site px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        {siteText(lang, "addToCart")}
-                      </button>
+                      {p.variants?.length && !p.soldOut ? (
+                        <a href={siteHref(m, `/p/${p.id}`)} className="bf-btn-primary rounded-site px-4 py-2 text-sm font-semibold transition">
+                          {siteText(lang, "chooseOptions")}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={p.soldOut}
+                          data-bf-add={JSON.stringify({ id: p.id, name: p.name, price: p.price, image: p.image })}
+                          className="bf-btn-primary rounded-site px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          {siteText(lang, "addToCart")}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>

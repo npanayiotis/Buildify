@@ -61,8 +61,8 @@ export const KB: Entry[] = [
     topic: "billing",
     q: { el: "Ποια η διαφορά Basic, Pro και Business;", en: "What's the difference between Basic, Pro and Business?" },
     a: {
-      el: "- **Basic**: όλα τα templates και οι ενότητες, έως 5 σελίδες, φόρμες, ανέβασμα φωτογραφιών, δωρεάν διεύθυνση. Εμφανίζεται ένα μικρό σήμα «Φτιαγμένο με Monderna».\n- **Pro**: ό,τι έχει το Basic, έως 20 σελίδες, **δικό σας domain**, χωρίς σήμα, **Google Analytics / Meta Pixel**, **κουμπί WhatsApp**.\n- **Business**: ό,τι έχει το Pro, απεριόριστες σελίδες, **email σε κάθε νέο μήνυμα ή κράτηση** και **εξαγωγή μηνυμάτων σε CSV/Excel**.",
-      en: "- **Basic**: all templates and sections, up to 5 pages, forms, photo uploads, free address. A small \"Made with Monderna\" badge is shown.\n- **Pro**: everything in Basic, up to 20 pages, **your own domain**, no badge, **Google Analytics / Meta Pixel**, **WhatsApp button**.\n- **Business**: everything in Pro, unlimited pages, **email for every new message or booking** and **export messages to CSV/Excel**.",
+      el: "- **Basic**: όλα τα templates και οι ενότητες, έως 5 σελίδες, φόρμες και αιτήματα κράτησης, blog, email σε κάθε μήνυμα (στο email της επιχείρησής σας), εξαγωγή δεδομένων σε Excel, συνεργάτες. Μικρό σήμα «Φτιαγμένο με Monderna».\n- **Pro**: ό,τι έχει το Basic, έως 20 σελίδες, **δικό σας domain**, χωρίς σήμα, **online κρατήσεις με ημερολόγιο**, **δύο γλώσσες**, **Google Analytics / Meta Pixel**, **κουμπί WhatsApp**.\n- **Business**: ό,τι έχει το Pro, απεριόριστες σελίδες και **e-shop**: καλάθι, κάρτα στον δικό σας Stripe, παραλλαγές προϊόντων, κουπόνια, δικά σας μεταφορικά, αποδείξεις με ΦΠΑ και επιστροφές χρημάτων.",
+      en: "- **Basic**: all templates and sections, up to 5 pages, forms and booking requests, blog, an email for every message (to your business email), data export to Excel, team members. A small \"Made with Monderna\" badge.\n- **Pro**: everything in Basic, up to 20 pages, **your own domain**, no badge, **online bookings with a calendar**, **two languages**, **Google Analytics / Meta Pixel**, **WhatsApp button**.\n- **Business**: everything in Pro, unlimited pages and an **e-shop**: cart, card payments to your own Stripe, product variants, coupons, your own shipping rates, VAT receipts and refunds.",
     },
     k: ["διαφορα", "basic", "pro", "business", "μπεισικ", "μπιζνες", "difference", "compare", "συγκριση", "ποιο πακετο", "which plan"],
     related: ["pricing", "change_plan"],
@@ -473,6 +473,109 @@ export const KB: Entry[] = [
     },
     k: ["κωδικα html", "html", "css", "javascript", "κωδικας", "code", "custom code", "script", "embed"],
     related: ["analytics"],
+  },
+  {
+    id: "variants",
+    topic: "other",
+    q: { el: "Πώς βάζω μεγέθη ή χρώματα σε ένα προϊόν;", en: "How do I add sizes or colours to a product?" },
+    a: {
+      el: "Στο **E-shop** ανοίξτε το προϊόν και στην ενότητα **Παραλλαγές** πατήστε **Προσθήκη επιλογής** (π.χ. Μέγεθος: S, M, L και Χρώμα: Μαύρο, Λευκό). Φτιάχνονται αυτόματα όλοι οι συνδυασμοί, ο καθένας με δικό του απόθεμα και, αν θέλετε, δική του τιμή. Στη σελίδα σας ο πελάτης διαλέγει από λίστα στη σελίδα του προϊόντος.",
+      en: "In **E-shop** open the product and under **Variants** press **Add option** (e.g. Size: S, M, L and Colour: Black, White). Every combination is created for you, each with its own stock and, if you like, its own price. On your site the customer picks from a list on the product's page.",
+    },
+    k: ["παραλλαγες", "μεγεθος", "μεγεθη", "χρωμα", "νουμερο", "variants", "size", "colour", "color", "options", "megethos", "xroma"],
+    related: ["coupons", "shipping_rates"],
+  },
+  {
+    id: "coupons",
+    topic: "other",
+    q: { el: "Πώς φτιάχνω κουπόνι έκπτωσης;", en: "How do I create a discount coupon?" },
+    a: {
+      el: "Στο **E-shop**, κάτω από τις ρυθμίσεις, στην ενότητα **Κουπόνια έκπτωσης** πατήστε **Νέο κουπόνι**. Ορίστε κωδικό (π.χ. SUMMER10), ποσοστό ή ποσό, προαιρετικά ελάχιστη παραγγελία, ημερομηνία λήξης και μέγιστες χρήσεις. Ο πελάτης γράφει τον κωδικό στο καλάθι.",
+      en: "In **E-shop**, below the settings, under **Discount coupons** press **New coupon**. Set a code (e.g. SUMMER10), a percentage or amount, and optionally a minimum order, an expiry date and a maximum number of uses. The customer types the code in the cart.",
+    },
+    k: ["κουπονι", "κουπονια", "εκπτωση", "κωδικος εκπτωσης", "coupon", "discount", "promo code", "kouponi", "ekptosi"],
+  },
+  {
+    id: "shipping_rates",
+    topic: "other",
+    q: { el: "Πώς ορίζω τα μεταφορικά;", en: "How do I set shipping costs?" },
+    a: {
+      el: "Τα μεταφορικά τα ορίζετε εσείς. Στο **E-shop**, στην ενότητα **Τρόποι αποστολής και κόστος**, προσθέστε όσους θέλετε (π.χ. «Courier Κύπρος» €4, «Ελλάδα» €12), με προαιρετικό όριο για δωρεάν αποστολή. Ο πελάτης διαλέγει στο ταμείο. Μπορείτε επίσης να επιτρέψετε παραλαβή από το κατάστημα.",
+      en: "You set the shipping costs. In **E-shop**, under **Shipping methods and costs**, add as many as you like (e.g. \"Courier Cyprus\" €4, \"Greece\" €12), with an optional free-shipping threshold. The customer picks one at checkout. You can also allow pickup from the store.",
+    },
+    k: ["μεταφορικα", "αποστολη", "courier", "κοστος αποστολης", "shipping", "delivery cost", "metaforika"],
+  },
+  {
+    id: "refunds",
+    topic: "other",
+    q: { el: "Πώς κάνω επιστροφή χρημάτων;", en: "How do I refund an order?" },
+    a: {
+      el: "Στο **E-shop** ανοίξτε την παραγγελία και πατήστε **Επιστροφή χρημάτων…**. Μπορείτε να επιστρέψετε όλο ή μέρος του ποσού και να ξαναβάλετε τα είδη στο απόθεμα. Για πληρωμές με κάρτα τα χρήματα επιστρέφονται από τον δικό σας λογαριασμό Stripe. Ο πελάτης ενημερώνεται με email. Με το **Άνοιγμα του Stripe μου** βλέπετε πληρωμές και εκταμιεύσεις.",
+      en: "In **E-shop** open the order and press **Refund…**. You can refund all or part of the amount and put the items back in stock. Card payments are refunded from your own Stripe account. The customer is emailed. **Open my Stripe** shows your payments and payouts.",
+    },
+    k: ["επιστροφη χρηματων", "επιστροφη", "refund", "money back", "stripe dashboard", "εκταμιευση", "payout", "epistrofi"],
+  },
+  {
+    id: "vat_receipts",
+    topic: "other",
+    q: { el: "Βγαίνουν αποδείξεις με ΦΠΑ;", en: "Are there receipts with VAT?" },
+    a: {
+      el: "Ναι. Στο **E-shop**, στα **Στοιχεία επιχείρησης και ΦΠΑ**, γράψτε επωνυμία, ΑΦΜ, διεύθυνση και συντελεστή ΦΠΑ (π.χ. 19). Κάθε παραγγελία έχει απόδειξη που ο πελάτης ανοίγει από το email του και μπορεί να εκτυπώσει, με το ΦΠΑ που περιλαμβάνεται. Για επίσημα φορολογικά παραστατικά συμβουλευτείτε τον λογιστή σας.",
+      en: "Yes. In **E-shop**, under **Business details and VAT**, enter your legal name, VAT number, address and VAT rate (e.g. 19). Every order has a receipt the customer opens from their email and can print, showing the VAT included. For official tax documents, check with your accountant.",
+    },
+    k: ["αποδειξη", "αποδειξεις", "φπα", "τιμολογιο", "αφμ", "receipt", "vat", "invoice", "tax", "fpa"],
+  },
+  {
+    id: "export",
+    topic: "other",
+    q: { el: "Μπορώ να κατεβάσω τους πελάτες και τις παραγγελίες μου;", en: "Can I download my customers and orders?" },
+    a: {
+      el: "Ναι, σε όλα τα πακέτα. Στη σελίδα σας στο dashboard, στην ενότητα **Τα δεδομένα σας**, κατεβάστε **Πελάτες**, **Παραγγελίες**, **Κρατήσεις** και **Μηνύματα** σε αρχεία CSV που ανοίγουν στο Excel. Τα δεδομένα ανήκουν σε εσάς.",
+      en: "Yes, on every plan. On your site's dashboard page, under **Your data**, download **Customers**, **Orders**, **Bookings** and **Messages** as CSV files that open in Excel. The data belongs to you.",
+    },
+    k: ["εξαγωγη", "κατεβασω", "excel", "csv", "λιστα πελατων", "export", "download", "customers list", "backup", "eksagogi"],
+  },
+  {
+    id: "team",
+    topic: "account",
+    q: { el: "Μπορούν συνεργάτες να διαχειρίζονται τη σελίδα μου;", en: "Can my staff manage my site?" },
+    a: {
+      el: "Ναι. Στη σελίδα σας στο dashboard, στην ενότητα **Ομάδα**, γράψτε το email τους και διαλέξτε ρόλο. Ο **Διαχειριστής** αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. Το **Προσωπικό** βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα. Λαμβάνουν πρόσκληση με email και μπαίνουν με δικό τους λογαριασμό.",
+      en: "Yes. On your site's dashboard page, under **Team**, enter their email and choose a role. A **Manager** can change everything except the subscription, domain and deletion. **Staff** only see orders, bookings and messages. They get an email invitation and sign in with their own account.",
+    },
+    k: ["συνεργατης", "συνεργατες", "υπαλληλος", "προσωπικο", "ομαδα", "προσβαση", "team", "staff", "employee", "invite", "access", "roles"],
+  },
+  {
+    id: "business_email",
+    topic: "forms",
+    q: { el: "Από ποιο email λαμβάνουν οι πελάτες μου τα μηνύματα;", en: "Which email do my customers get messages from?" },
+    a: {
+      el: "Τα email προς τους πελάτες σας (επιβεβαιώσεις, παραγγελίες, υπενθυμίσεις) έχουν ως αποστολέα το **όνομα της επιχείρησής σας**. Όταν απαντούν, η απάντηση πάει στο **Email της επιχείρησης** που ορίζετε στις **Ενσωματώσεις** (ή στο email του λογαριασμού σας). Εκεί έρχονται και οι ειδοποιήσεις σας.",
+      en: "Emails to your customers (confirmations, orders, reminders) show **your business name** as the sender. When they reply, the reply goes to the **Business email** you set under **Integrations** (or your account email). Your notifications go there too.",
+    },
+    k: ["email επιχειρησης", "αποστολεας", "απο ποιο email", "reply", "business email", "sender", "notify email", "ειδοποιησεις"],
+  },
+  {
+    id: "subscription_stop",
+    topic: "billing",
+    q: { el: "Τι γίνεται αν σταματήσει η συνδρομή μου;", en: "What happens if my subscription stops?" },
+    a: {
+      el: "Σας ειδοποιούμε πρώτα: αν αποτύχει μια πληρωμή ή ακυρώσετε, λαμβάνετε email και βλέπετε μήνυμα στο dashboard. Όσο ξαναδοκιμάζουμε τη χρέωση ή μέχρι το τέλος της περιόδου, η σελίδα μένει online. Όταν η συνδρομή σταματήσει, η σελίδα τίθεται εκτός λειτουργίας, αλλά **το περιεχόμενο και τα δεδομένα σας δεν σβήνονται**: ενεργοποιήστε ξανά και επιστρέφει όπως ήταν.",
+      en: "We warn you first: if a payment fails or you cancel, you get an email and a notice on your dashboard. While we retry the charge, or until the end of the period, the site stays online. When the subscription stops the site goes offline, but **your content and data are not deleted**: reactivate and it comes back as it was.",
+    },
+    k: ["ληξη", "σταματησει", "ακυρωση συνδρομης", "αποτυχια πληρωμης", "κλειδωμα", "expire", "cancel", "payment failed", "suspended", "offline", "stop paying"],
+    related: ["pricing"],
+  },
+  {
+    id: "data_storage",
+    topic: "other",
+    q: { el: "Πού αποθηκεύονται οι φωτογραφίες και τα δεδομένα μου;", en: "Where are my photos and data stored?" },
+    a: {
+      el: "Σε ασφαλείς servers στην Ευρώπη (Φρανκφούρτη). Οι φωτογραφίες σας μπαίνουν σε δικό σας φάκελο αποθήκευσης και τα δεδομένα (προϊόντα, παραγγελίες, κρατήσεις, μηνύματα) στη βάση της πλατφόρμας, χωρισμένα ανά σελίδα: κανείς άλλος πελάτης δεν τα βλέπει. Μπορείτε να τα κατεβάσετε όποτε θέλετε.",
+      en: "On secure servers in Europe (Frankfurt). Your photos go into your own storage folder and your data (products, orders, bookings, messages) into the platform database, separated per site: no other customer can see them. You can download them whenever you like.",
+    },
+    k: ["αποθηκευση", "που αποθηκευονται", "βαση δεδομενων", "φωτογραφιες", "ασφαλεια δεδομενων", "gdpr", "storage", "database", "where is my data", "photos"],
+    related: ["export"],
   },
   {
     id: "support",

@@ -22,7 +22,10 @@ export async function POST(req: Request) {
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const session = event.data.object;
-    if (session.payment_status === "paid" && session.metadata?.orderId) await markOrderPaid(session.metadata.orderId);
+    if (session.payment_status === "paid" && session.metadata?.orderId) {
+      const pi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+      await markOrderPaid(session.metadata.orderId, pi);
+    }
   }
 
   if (event.type === "account.updated") {

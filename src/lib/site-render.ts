@@ -7,11 +7,13 @@ import { normalizeBooking } from "@/lib/booking";
 import { env } from "@/lib/env";
 import { planFor } from "@/lib/plans";
 import { renderPageHtml } from "@/lib/render";
-import { normalizeShop } from "@/lib/shop";
+import { normalizeShop, shippingRates } from "@/lib/shop";
 import { listPages, navFrom, siteExtras } from "@/lib/sites";
 import { normalizeTheme } from "@/lib/theme";
 import type { NavPage, PostSummary, ProductSummary, PublicShop, SiteTheme } from "@/lib/types";
 import { PostArticle } from "@/site/post";
+import { ProductDetail } from "@/site/product";
+import { hasVariants, isSoldOut, variantLabel, variantPrice } from "@/lib/product";
 
 type Lang = "el" | "en";
 export type RenderMode = "published" | "preview";
@@ -68,6 +70,9 @@ export async function loadSiteContext(site: Site, mode: RenderMode): Promise<Sit
           pickup: shopSettings.pickup || !shopSettings.delivery,
           cod: shopSettings.cod,
           card: Boolean(shopSettings.card && shopSettings.stripeReady),
+          rates: shippingRates(shopSettings),
+          vatRate: shopSettings.business?.vatRate ?? 0,
+          coupons: (shopSettings.coupons ?? []).some((c) => c.active),
         }
       : null;
 
@@ -83,11 +88,16 @@ export async function loadSiteContext(site: Site, mode: RenderMode): Promise<Sit
       id: p.id,
       name: p.name,
       description: p.description,
-      price: p.price,
+      price: hasVariants(p) ? Math.min(...p.variants.map((v) => variantPrice(p, v))) : p.price,
       comparePrice: p.comparePrice,
       image: p.images[0] ?? null,
+      images: p.images,
       category: p.category,
-      soldOut: p.stock !== null && p.stock <= 0,
+      soldOut: isSoldOut(p),
+      options: hasVariants(p) ? p.options : undefined,
+      variants: hasVariants(p)
+        ? p.variants.map((v) => ({ id: v.id, label: variantLabel(p, v), values: v.values, price: variantPrice(p, v), soldOut: v.stock !== null && v.stock <= 0 }))
+        : undefined,
     })),
     shop,
     bookingEnabled: planFor(site.plan).booking && Boolean(site.booking && normalizeBooking(site.booking).enabled),
@@ -131,6 +141,7 @@ export function sitePaths(ctx: SiteContext) {
   for (const [lang, prefix] of [[ctx.primary, ""], ...(ctx.secondary ? [[ctx.secondary, `/${ctx.secondary}`]] : [])] as [Lang, string][]) {
     for (const p of ctx.pages) out.push(p.path === "/" ? prefix || "/" : `${prefix}${p.path}`);
     for (const post of ctx.posts.filter((x) => x.lang === lang)) out.push(`${prefix}/blog/${post.slug}`);
+    if (ctx.shop) for (const p of ctx.products) out.push(`${prefix}/p/${p.id}`);
   }
   return out;
 }
@@ -189,6 +200,21 @@ export async function renderSitePath(ctx: SiteContext, path: string, opts: Rende
       data,
       pageTitle: post.title,
       body: createElement(PostArticle, { post, lang, backHref: `${langBase}${extra.blogPath === "/" ? "" : extra.blogPath}` || "/" }),
+    });
+  }
+
+  // Product page
+  if (segments[0] === "p" && segments[1] && segments.length === 2 && ctx.shop) {
+    const product = ctx.products.find((x) => x.id === segments[1]);
+    if (!product) return null;
+    const shopPage = ctx.pages.find((p) => (pageData(ctx, p, alt).content ?? []).some((b) => b.type === "Products"));
+    const back = `${langBase}${shopPage && shopPage.path !== "/" ? shopPage.path : ""}` || "/";
+    const data = { root: { props: { title: product.name, description: product.description.slice(0, 160) } }, content: [] } as Data;
+    return renderPageHtml({
+      ...common,
+      data,
+      pageTitle: product.name,
+      body: createElement(ProductDetail, { product, shop: ctx.shop, lang, backHref: back }),
     });
   }
 

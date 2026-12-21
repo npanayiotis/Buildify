@@ -139,7 +139,7 @@ export function IntegrationsForm(props: {
         </div>
         <div className="md:col-span-2">
           <Label htmlFor="notifyEmail">
-            {t("Email για ειδοποιήσεις νέων μηνυμάτων")}
+            {t("Email της επιχείρησης")}
             {!props.emailNotifications ? locked("Business") : null}
           </Label>
           <Input
@@ -150,7 +150,9 @@ export function IntegrationsForm(props: {
             placeholder={props.accountEmail}
             disabled={!props.emailNotifications}
           />
-          <p className="mt-1 text-xs text-white/45">{t("Κενό = στο email του λογαριασμού σας.")}</p>
+          <p className="mt-1 text-xs text-white/45">
+            {t("Εδώ έρχονται οι ειδοποιήσεις για μηνύματα, κρατήσεις και παραγγελίες. Όταν οι πελάτες σας απαντούν στα email τους, η απάντηση έρχεται σε αυτό το email. Κενό = το email του λογαριασμού σας.")}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-4">

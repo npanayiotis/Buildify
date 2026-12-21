@@ -4,6 +4,7 @@ import { db, sites } from "@/lib/db";
 import { env } from "@/lib/env";
 import { publishSite, suspendSite } from "@/lib/publish";
 import { stripe, syncSubscription } from "@/lib/stripe";
+import { sendSubscriptionEmail } from "@/lib/subscription-notices";
 
 export const maxDuration = 60;
 
@@ -45,8 +46,14 @@ export async function POST(req: Request) {
       if (before && before.plan !== site.plan && site.status === "live") {
         await publishSite(site.id).catch((e) => console.error("re-publish after plan change failed", e));
       }
+      // Warn the owner once per change: failed payment, cancellation scheduled, site switched off.
+      const warn = (kind: "past_due" | "ending" | "suspended") => sendSubscriptionEmail(site, kind).catch((e) => console.error("subscription email failed", e));
+      if (before && before.subscriptionStatus !== "past_due" && synced.status === "past_due") await warn("past_due");
+      if (before && !before.cancelAtPeriodEnd && site.cancelAtPeriodEnd && synced.status !== "canceled") await warn("ending");
       if (synced.status === "canceled") {
+        const wasOnline = site.status !== "suspended";
         await suspendSite(site.id).catch((e) => console.error("suspend failed", e));
+        if (wasOnline && site.status !== "draft") await warn("suspended");
       } else if ((synced.status === "active" || synced.status === "trialing") && site.status === "suspended") {
         await publishSite(site.id).catch((e) => console.error("re-publish failed", e));
       }

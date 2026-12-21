@@ -98,7 +98,28 @@ export type ShopSettings = {
   card: boolean; // Stripe on the customer's own account
   stripeAccountId?: string;
   stripeReady?: boolean;
+  /** Delivery options set by the owner, e.g. "Λευκωσία" €3, "Υπόλοιπη Κύπρος" €5. Empty = the single fee above. */
+  shippingRates?: ShippingRate[];
+  coupons?: Coupon[];
+  /** Shown on receipts. Prices include VAT at vatRate (%) when vatRate > 0. */
+  business?: { legalName?: string; vatNumber?: string; address?: string; vatRate?: number };
 };
+
+export type ShippingRate = { id: string; name: string; price: number; freeOver: number };
+export type Coupon = {
+  code: string; // upper case
+  type: "percent" | "fixed";
+  value: number; // percent (1-100) or cents
+  minSubtotal: number; // cents, 0 = none
+  expires: string; // YYYY-MM-DD or ""
+  maxUses: number; // 0 = unlimited
+  active: boolean;
+};
+
+/** A product option, e.g. { name: "Μέγεθος", values: ["S", "M", "L"] }. */
+export type ProductOption = { name: string; values: string[] };
+/** One combination of option values with its own stock (null = unlimited) and optional price. */
+export type ProductVariant = { id: string; values: Record<string, string>; price: number | null; stock: number | null; sku: string };
 
 /** Per-site settings edited from the dashboard (not the editor). */
 export type SiteSettings = {
@@ -131,6 +152,8 @@ export const sites = pgTable(
     subscriptionStatus: subscriptionStatus("subscription_status").notNull().default("none"),
     stripeSubscriptionId: text("stripe_subscription_id").unique(),
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+    // The owner cancelled: the site stays online until currentPeriodEnd, then it is switched off.
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
 
     // One Vercel project per site
     vercelProjectId: text("vercel_project_id"),
@@ -262,7 +285,9 @@ export const products = pgTable(
     comparePrice: integer("compare_price"), // cents, shows as crossed-out
     images: jsonb("images").$type<string[]>().notNull().default([]),
     category: text("category").notNull().default(""),
-    stock: integer("stock"), // null = unlimited
+    stock: integer("stock"), // null = unlimited (products without variants)
+    options: jsonb("options").$type<ProductOption[]>().notNull().default([]),
+    variants: jsonb("variants").$type<ProductVariant[]>().notNull().default([]),
     active: boolean("active").notNull().default(true),
     position: integer("position").notNull().default(0),
     createdAt: createdAt(),
@@ -270,10 +295,10 @@ export const products = pgTable(
   (t) => [index("products_site_idx").on(t.siteId)],
 );
 
-export type OrderItem = { productId: string; name: string; price: number; qty: number; image?: string };
+export type OrderItem = { productId: string; name: string; price: number; qty: number; image?: string; variantId?: string; variant?: string };
 export type OrderCustomer = { name: string; email: string; phone?: string; address?: string; city?: string; postcode?: string; notes?: string };
 
-export const orderStatus = pgEnum("order_status", ["pending_payment", "new", "paid", "shipped", "completed", "cancelled"]);
+export const orderStatus = pgEnum("order_status", ["pending_payment", "new", "paid", "shipped", "completed", "cancelled", "refunded"]);
 
 export const orders = pgTable(
   "orders",
@@ -286,7 +311,14 @@ export const orders = pgTable(
     items: jsonb("items").$type<OrderItem[]>().notNull(),
     subtotal: integer("subtotal").notNull(),
     shipping: integer("shipping").notNull().default(0),
+    shippingMethod: text("shipping_method"),
+    discount: integer("discount").notNull().default(0),
+    couponCode: text("coupon_code"),
+    vat: integer("vat").notNull().default(0), // VAT included in the total, cents
     total: integer("total").notNull(),
+    refunded: integer("refunded").notNull().default(0), // cents
+    stripePaymentIntent: text("stripe_payment_intent"),
+    receiptToken: text("receipt_token"),
     currency: text("currency").notNull().default("EUR"),
     customer: jsonb("customer").$type<OrderCustomer>().notNull(),
     fulfilment: text("fulfilment").notNull().default("delivery"), // delivery | pickup
@@ -367,4 +399,26 @@ export const supportTickets = pgTable(
 );
 
 export type SupportTicket = typeof supportTickets.$inferSelect;
+
+export const memberRole = pgEnum("member_role", ["manager", "staff"]);
+
+/** People the owner invited to help run a site. Managers edit everything but billing; staff handle orders, bookings and messages. */
+export const siteMembers = pgTable(
+  "site_members",
+  {
+    id: id(),
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    role: memberRole("role").notNull().default("staff"),
+    inviteToken: text("invite_token"),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("site_members_site_email_idx").on(t.siteId, t.email), index("site_members_user_idx").on(t.userId)],
+);
+
+export type SiteMember = typeof siteMembers.$inferSelect;
 

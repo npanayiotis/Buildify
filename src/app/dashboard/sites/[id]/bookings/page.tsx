@@ -6,7 +6,7 @@ import { normalizeBooking, nowIn, toHHMM, addDays } from "@/lib/booking";
 import { bookings, db } from "@/lib/db";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
-import { getOwnedSite, listPages } from "@/lib/sites";
+import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { BookingActions, BookingSettingsForm, ManualBooking } from "./client";
 
 export async function generateMetadata() {
@@ -17,7 +17,8 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, id);
+  const site = await getOwnedSite(user.id, id, "operate");
+  const canManage = can((await getSiteRole(user.id, id))!.role, "manage");
   const plan = planFor(site.plan);
   if (!plan.booking) {
     return (
@@ -94,7 +95,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
         )}
       </Card>
 
-      <BookingSettingsForm siteId={site.id} initial={settings} />
+      {canManage ? <BookingSettingsForm siteId={site.id} initial={settings} /> : null}
     </div>
   );
 }

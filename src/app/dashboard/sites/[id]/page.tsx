@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings } from "lucide-react";
+import { CreditCard, Download, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings, Users } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { db, formSubmissions } from "@/lib/db";
+import { db, formSubmissions, siteMembers } from "@/lib/db";
 import { billingEnabled, vercelEnabled } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { PLAN_FEATURES, PLAN_IDS, PLANS, planFor } from "@/lib/plans";
 import { canPublish, hasActiveSubscription } from "@/lib/publish";
-import { getOwnedSite, listPages } from "@/lib/sites";
+import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, markSubmissionRead, openBillingPortal, startCheckout } from "../../actions";
 import { ChangePlanButton, DomainForm, IntegrationsForm, PublishButton, RenameForm } from "./client";
+import { TeamManager } from "./team";
 
 export async function generateMetadata() {
   return { title: (await getT())("Διαχείριση σελίδας") };
@@ -68,7 +69,11 @@ export default async function SitePage({
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const dateFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const user = await requireUser(`/dashboard/sites/${id}`);
-  const site = await getOwnedSite(user.id, id);
+  const site = await getOwnedSite(user.id, id, "operate");
+  const role = (await getSiteRole(user.id, id))!.role;
+  const isOwner = role === "owner";
+  const canManage = can(role, "manage");
+  const members = isOwner ? await db.select().from(siteMembers).where(eq(siteMembers.siteId, site.id)).orderBy(siteMembers.createdAt) : [];
   const [pageList, submissions] = await Promise.all([
     listPages(site.id),
     db.select().from(formSubmissions).where(eq(formSubmissions.siteId, site.id)).orderBy(desc(formSubmissions.createdAt)).limit(100),
@@ -105,12 +110,18 @@ export default async function SitePage({
           ) : null}
         </div>
         <div className="flex gap-2">
+          {canManage ? (
+          <>
           <ButtonLink href={`/preview/${site.id}`} target="_blank" variant="secondary">
             <Eye className="h-4 w-4" /> {t("Προεπισκόπηση")}
           </ButtonLink>
           <ButtonLink href={`/editor/${site.id}`}>
             <Pencil className="h-4 w-4" /> {t("Επεξεργασία")}
           </ButtonLink>
+          </>
+          ) : (
+            <Badge color="gray">{role === "staff" ? t("Προσωπικό") : t("Διαχειριστής")}</Badge>
+          )}
         </div>
       </div>
 
@@ -126,6 +137,8 @@ export default async function SitePage({
         </div>
       ) : null}
 
+      {canManage ? (
+      <>
       {/* Publish */}
       <Section icon={Globe} title={t("Δημοσίευση")}>
         {needsCheckout ? (
@@ -153,6 +166,11 @@ export default async function SitePage({
         )}
       </Section>
 
+      </>
+      ) : null}
+
+      {isOwner ? (
+      <>
       {/* Plans */}
       <Section icon={Layers} title={t("Πακέτο")} id="plan">
         <div className="grid gap-4 lg:grid-cols-3">
@@ -204,7 +222,13 @@ export default async function SitePage({
                   <Badge color={site.subscriptionStatus === "past_due" ? "yellow" : "green"}>
                     {site.subscriptionStatus === "past_due" ? t("Εκκρεμεί πληρωμή") : t("Ενεργή συνδρομή")}
                   </Badge>
-                  {site.currentPeriodEnd ? <span className="ml-3">{t("Επόμενη χρέωση: {date}", { date: dateFmt.format(site.currentPeriodEnd) })}</span> : null}
+                  {site.currentPeriodEnd ? (
+                    <span className="ml-3">
+                      {site.cancelAtPeriodEnd
+                        ? t("Λήγει στις {date}", { date: dateFmt.format(site.currentPeriodEnd) })
+                        : t("Επόμενη χρέωση: {date}", { date: dateFmt.format(site.currentPeriodEnd) })}
+                    </span>
+                  ) : null}
                 </>
               ) : (
                 <Badge>{site.subscriptionStatus === "canceled" ? t("Ακυρωμένη") : t("Χωρίς συνδρομή")}</Badge>
@@ -281,6 +305,11 @@ export default async function SitePage({
         )}
       </Section>
 
+      </>
+      ) : null}
+
+      {canManage ? (
+      <>
       {/* Integrations */}
       <Section icon={Plug} title={t("Ενσωματώσεις")}>
         <IntegrationsForm
@@ -294,20 +323,40 @@ export default async function SitePage({
         />
       </Section>
 
+      </>
+      ) : null}
+
+      {/* Exports */}
+      <Section icon={Download} title={t("Τα δεδομένα σας")}>
+        <p className="mb-4 text-sm text-white/60">{t("Κατεβάστε ό,τι έχει μαζέψει η σελίδα σας σε αρχεία που ανοίγουν στο Excel. Τα δεδομένα ανήκουν σε εσάς.")}</p>
+        <div className="flex flex-wrap gap-2">
+          {[
+            ["customers", t("Πελάτες")],
+            ...(plan.shop ? [["orders", t("Παραγγελίες")]] : []),
+            ...(plan.booking ? [["bookings", t("Κρατήσεις")]] : []),
+            ["messages", t("Μηνύματα")],
+          ].map(([kind, label]) => (
+            <a
+              key={kind}
+              href={`/api/sites/${site.id}/export/${kind}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/15"
+            >
+              <Download className="h-4 w-4" /> {label} (CSV)
+            </a>
+          ))}
+        </div>
+      </Section>
+
       {/* Messages */}
       <Section id="messages" icon={Inbox} title={unread ? t("Μηνύματα από τη φόρμα ({n} νέα)", { n: unread }) : t("Μηνύματα από τη φόρμα")}>
         {submissions.length ? (
           <div className="mb-3 flex justify-end">
-            {plan.exportMessages ? (
-              <a
-                href={`/api/sites/${site.id}/messages`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15"
-              >
-                <Download className="h-3.5 w-3.5" /> {t("Εξαγωγή σε Excel (CSV)")}
-              </a>
-            ) : (
-              <span className="text-xs text-white/45">{t("Εξαγωγή σε Excel: πακέτο Business")}</span>
-            )}
+            <a
+              href={`/api/sites/${site.id}/export/messages`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15"
+            >
+              <Download className="h-3.5 w-3.5" /> {t("Εξαγωγή σε Excel (CSV)")}
+            </a>
           </div>
         ) : null}
         {submissions.length === 0 ? (
@@ -363,6 +412,8 @@ export default async function SitePage({
         )}
       </Section>
 
+      {canManage ? (
+      <>
       {/* Settings */}
       <Section icon={Settings} title={t("Ρυθμίσεις")}>
         <div className="space-y-6">
@@ -370,6 +421,7 @@ export default async function SitePage({
             <div className="mb-1.5 text-sm font-medium text-white/80">{t("Όνομα σελίδας")}</div>
             <RenameForm siteId={site.id} name={site.name} />
           </div>
+          {isOwner ? (
           <div className="rounded-xl border border-red-400/30 p-4">
             <div className="font-semibold text-red-300">{t("Διαγραφή σελίδας")}</div>
             <p className="mt-1 text-sm text-white/70">
@@ -383,8 +435,23 @@ export default async function SitePage({
               </Button>
             </form>
           </div>
+          ) : null}
         </div>
       </Section>
+      </>
+      ) : null}
+
+      {isOwner ? (
+        <Section id="team" icon={Users} title={t("Ομάδα")}>
+          <p className="mb-4 text-sm text-white/65">
+            {t("Προσκαλέστε συνεργάτες. Ο Διαχειριστής αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. Το Προσωπικό βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα.")}
+          </p>
+          <TeamManager
+            siteId={site.id}
+            members={members.map((m) => ({ id: m.id, email: m.email, role: m.role, accepted: Boolean(m.acceptedAt) }))}
+          />
+        </Section>
+      ) : null}
     </div>
   );
 }

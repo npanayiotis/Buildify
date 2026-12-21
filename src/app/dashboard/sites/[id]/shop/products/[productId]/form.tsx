@@ -5,7 +5,9 @@ import { Loader2, Trash2 } from "lucide-react";
 import { ImagesField, fieldClass } from "@/components/dashboard-bits";
 import { useT } from "@/components/i18n";
 import { Button, Card, Label } from "@/components/ui";
+import type { ProductOption, ProductVariant } from "@/lib/db/schema";
 import { deleteProduct, saveProduct } from "../../actions";
+import { VariantsEditor } from "./variants";
 
 type ProductView = {
   id: string;
@@ -17,6 +19,8 @@ type ProductView = {
   stock: string;
   images: string[];
   active: boolean;
+  options: ProductOption[];
+  variants: ProductVariant[];
 };
 
 export function ProductForm({ siteId, product, currency }: { siteId: string; product: ProductView | null; currency: string }) {
@@ -38,7 +42,10 @@ export function ProductForm({ siteId, product, currency }: { siteId: string; pro
           <ImagesField name="images" defaultValue={product?.images} />
         </div>
       </Card>
-      <div className="space-y-4">
+      <Card className="p-6 lg:col-start-1">
+        <VariantsEditor initialOptions={product?.options ?? []} initialVariants={product?.variants ?? []} />
+      </Card>
+      <div className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <Card className="space-y-4 p-6">
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -53,6 +60,7 @@ export function ProductForm({ siteId, product, currency }: { siteId: string; pro
           <div>
             <Label htmlFor="stock">{t("Απόθεμα")}</Label>
             <input id="stock" name="stock" type="number" min={0} defaultValue={product?.stock} placeholder={t("κενό = χωρίς όριο")} className={fieldClass} />
+            <p className="mt-1 text-xs text-white/45">{t("Αν έχει παραλλαγές, το απόθεμα μετράει ανά παραλλαγή.")}</p>
           </div>
           <div>
             <Label htmlFor="category">{t("Κατηγορία")}</Label>

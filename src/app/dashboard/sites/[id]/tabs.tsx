@@ -13,17 +13,19 @@ export function SiteTabs({
   siteId,
   locks,
   counts,
+  canManage = true,
 }: {
   siteId: string;
   locks: { booking: boolean; shop: boolean };
   counts: { messages: number; bookings: number; orders: number };
+  canManage?: boolean;
 }) {
   const t = useT();
   const path = usePathname();
   const base = `/dashboard/sites/${siteId}`;
   const tabs: Tab[] = [
     { href: base, label: t("Επισκόπηση"), icon: LayoutDashboard, count: counts.messages },
-    { href: `${base}/blog`, label: t("Blog"), icon: Newspaper },
+    ...(canManage ? [{ href: `${base}/blog`, label: t("Blog"), icon: Newspaper }] : []),
     { href: `${base}/bookings`, label: t("Κρατήσεις"), icon: CalendarDays, locked: locks.booking, count: counts.bookings },
     { href: `${base}/shop`, label: t("E-shop"), icon: ShoppingBag, locked: locks.shop, count: counts.orders },
   ];

@@ -1,8 +1,8 @@
 import "server-only";
 import type { Data } from "@puckeditor/core";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { blogPosts, db, pages, products, sites, type Page, type Site } from "@/lib/db";
+import { blogPosts, db, pages, products, siteMembers, sites, type Page, type Site } from "@/lib/db";
 import { normalizeBooking } from "@/lib/booking";
 import { normalizeTheme } from "@/lib/theme";
 import type { NavPage, SiteTheme } from "@/lib/types";
@@ -11,10 +11,34 @@ import { getTemplate } from "@/templates";
 import { env } from "@/lib/env";
 import { planFor } from "@/lib/plans";
 
-export async function getOwnedSite(userId: string, siteId: string): Promise<Site> {
-  const site = await db.query.sites.findFirst({ where: and(eq(sites.id, siteId), eq(sites.userId, userId)) });
-  if (!site) notFound();
-  return site;
+export type SiteRole = "owner" | "manager" | "staff";
+/** What an action needs: "owner" (billing, domain, delete, team), "manage" (content, settings), "operate" (orders, bookings, messages). */
+export type SiteAccess = "owner" | "manage" | "operate";
+
+const ALLOWED: Record<SiteAccess, SiteRole[]> = {
+  owner: ["owner"],
+  manage: ["owner", "manager"],
+  operate: ["owner", "manager", "staff"],
+};
+
+/** The site and the user's role on it (owner or accepted team member), or null. */
+export async function getSiteRole(userId: string, siteId: string): Promise<{ site: Site; role: SiteRole } | null> {
+  const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId) });
+  if (!site) return null;
+  if (site.userId === userId) return { site, role: "owner" };
+  const member = await db.query.siteMembers.findFirst({
+    where: and(eq(siteMembers.siteId, siteId), eq(siteMembers.userId, userId), isNotNull(siteMembers.acceptedAt)),
+  });
+  return member ? { site, role: member.role } : null;
+}
+
+export const can = (role: SiteRole, need: SiteAccess) => ALLOWED[need].includes(role);
+
+/** A site the user may work on with the given access, or a 404 (other people's sites stay invisible). */
+export async function getOwnedSite(userId: string, siteId: string, need: SiteAccess = "manage"): Promise<Site> {
+  const res = await getSiteRole(userId, siteId);
+  if (!res || !can(res.role, need)) notFound();
+  return res.site;
 }
 
 export async function listPages(siteId: string): Promise<Page[]> {

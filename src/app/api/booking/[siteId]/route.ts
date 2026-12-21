@@ -108,6 +108,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const confirmed = created.status === "confirmed";
     await sendEmail({
       to: d.email,
+      fromName: theme.siteName,
       replyTo: owner ?? undefined,
       subject: en ? `${confirmed ? "Booking confirmed" : "Booking received"} · ${theme.siteName}` : `${confirmed ? "Η κράτησή σας επιβεβαιώθηκε" : "Λάβαμε την κράτησή σας"} · ${theme.siteName}`,
       html: emailLayout(

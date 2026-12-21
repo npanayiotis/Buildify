@@ -48,7 +48,7 @@ export async function publish(siteId: string): Promise<ActionState> {
 export async function startCheckout(siteId: string, planId: PlanId) {
   const t = await getT();
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, siteId);
+  const site = await getOwnedSite(user.id, siteId, "owner");
   const plan = PLANS[planId];
   if (!billingEnabled() || !plan?.stripePriceId) redirect(`/dashboard/sites/${siteId}`);
   const customer = await customerFor(user);
@@ -69,7 +69,7 @@ export async function startCheckout(siteId: string, planId: PlanId) {
 export async function changePlan(siteId: string, planId: PlanId): Promise<ActionState> {
   const t = await getT();
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, siteId);
+  const site = await getOwnedSite(user.id, siteId, "owner");
   const plan = PLANS[planId];
   if (!plan) return { error: t("Άγνωστο πακέτο.") };
   if (plan.id === site.plan) return { ok: t("Είστε ήδη σε αυτό το πακέτο.") };
@@ -138,7 +138,7 @@ export async function saveIntegrations(siteId: string, _: ActionState, form: For
 export async function openBillingPortal(siteId: string) {
   const t = await getT();
   const user = await requireUser();
-  await getOwnedSite(user.id, siteId);
+  await getOwnedSite(user.id, siteId, "owner");
   const customer = await customerFor(user);
   const session = await stripe().billingPortal.sessions.create({
     customer,
@@ -157,7 +157,7 @@ const domainSchema = z
 export async function connectDomain(siteId: string, _: ActionState, form: FormData): Promise<ActionState> {
   const t = await getT();
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, siteId);
+  const site = await getOwnedSite(user.id, siteId, "owner");
   const parsed = domainSchema.safeParse(form.get("domain"));
   if (!parsed.success) return { error: t(parsed.error.issues[0]?.message ?? "Μη έγκυρο domain") };
   if (!planFor(site.plan).customDomain) return { error: t("Το δικό σας domain είναι διαθέσιμο στα πακέτα Pro και Business.") };
@@ -180,7 +180,7 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
 export async function disconnectDomain(siteId: string) {
   const t = await getT();
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, siteId);
+  const site = await getOwnedSite(user.id, siteId, "owner");
   if (site.customDomain && site.vercelProjectId) await vercel.removeDomain(site.vercelProjectId, site.customDomain);
   await db
     .update(sites)
@@ -203,7 +203,7 @@ export async function renameSite(siteId: string, _: ActionState, form: FormData)
 export async function deleteSite(siteId: string, form: FormData) {
   const t = await getT();
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, siteId);
+  const site = await getOwnedSite(user.id, siteId, "owner");
   if (String(form.get("confirm") ?? "").trim() !== site.name) return;
   if (site.stripeSubscriptionId && billingEnabled()) {
     await stripe().subscriptions.cancel(site.stripeSubscriptionId).catch(() => undefined);
@@ -216,7 +216,7 @@ export async function deleteSite(siteId: string, form: FormData) {
 export async function markSubmissionRead(siteId: string, submissionId: string) {
   const t = await getT();
   const user = await requireUser();
-  await getOwnedSite(user.id, siteId);
+  await getOwnedSite(user.id, siteId, "operate");
   await db
     .update(formSubmissions)
     .set({ read: true })

@@ -46,6 +46,7 @@ export async function GET(req: Request) {
     for (const b of due) {
       const res = await sendEmail({
         to: b.email!,
+        fromName: theme.siteName,
         replyTo: owner ?? undefined,
         subject: en ? `Reminder: your booking tomorrow at ${toHHMM(b.start)} · ${theme.siteName}` : `Υπενθύμιση: η κράτησή σας αύριο στις ${toHHMM(b.start)} · ${theme.siteName}`,
         html: emailLayout(

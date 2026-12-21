@@ -14,28 +14,44 @@ export async function nextOrderNumber(tx: Pick<typeof db, "execute" | "select">,
   return Math.max(1000, Number(row?.max ?? 1000)) + 1;
 }
 
-/** Takes the ordered quantities out of stock (products with unlimited stock are skipped). */
-export async function decrementStock(order: Order) {
-  const ids = order.items.map((i) => i.productId);
+/** Takes the ordered quantities out of stock (or puts them back with sign = 1). Unlimited stock is skipped. */
+export async function decrementStock(order: Order, sign: -1 | 1 = -1) {
+  const ids = [...new Set(order.items.map((i) => i.productId))];
   if (!ids.length) return;
-  const rows = await db.select({ id: products.id, stock: products.stock }).from(products).where(and(eq(products.siteId, order.siteId), inArray(products.id, ids)));
-  for (const item of order.items) {
-    const p = rows.find((r) => r.id === item.productId);
-    if (p && p.stock !== null) {
-      await db.update(products).set({ stock: sql`greatest(0, ${products.stock} - ${item.qty})` }).where(eq(products.id, p.id));
+  await db.transaction(async (tx) => {
+    const rows = await tx.select().from(products).where(and(eq(products.siteId, order.siteId), inArray(products.id, ids))).for("update");
+    for (const p of rows) {
+      const mine = order.items.filter((i) => i.productId === p.id);
+      if (p.variants.length && mine.some((i) => i.variantId)) {
+        const variants = p.variants.map((v) => {
+          const qty = mine.filter((i) => i.variantId === v.id).reduce((a, i) => a + i.qty, 0);
+          return qty && v.stock !== null ? { ...v, stock: Math.max(0, v.stock + sign * qty) } : v;
+        });
+        await tx.update(products).set({ variants }).where(eq(products.id, p.id));
+      } else if (p.stock !== null) {
+        const qty = mine.reduce((a, i) => a + i.qty, 0);
+        await tx.update(products).set({ stock: Math.max(0, p.stock + sign * qty) }).where(eq(products.id, p.id));
+      }
     }
-  }
+  });
 }
+
+export const receiptUrl = (order: Pick<Order, "id" | "receiptToken">) => `${env.appUrl}/receipt/${order.receiptToken ?? order.id}`;
 
 function itemsTable(order: Order, lang: "el" | "en") {
   const money = (c: number) => formatMoney(c, order.currency, lang);
   const rows = order.items
     .map((i) => `<tr><td style="padding:6px 0">${i.qty} × ${escapeHtml(i.name)}</td><td style="text-align:right">${money(i.qty * i.price)}</td></tr>`)
     .join("");
-  const ship = order.fulfilment === "pickup" ? (lang === "en" ? "Pickup" : "Παραλαβή από το κατάστημα") : lang === "en" ? "Delivery" : "Αποστολή";
-  return `<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}
-    <tr><td style="padding:6px 0;color:#71717a">${ship}</td><td style="text-align:right;color:#71717a">${money(order.shipping)}</td></tr>
-    <tr><td style="padding:8px 0;border-top:1px solid #e4e4e7"><strong>${lang === "en" ? "Total" : "Σύνολο"}</strong></td><td style="text-align:right;border-top:1px solid #e4e4e7"><strong>${money(order.total)}</strong></td></tr></table>`;
+  const ship =
+    order.fulfilment === "pickup" ? (lang === "en" ? "Pickup" : "Παραλαβή από το κατάστημα") : order.shippingMethod || (lang === "en" ? "Delivery" : "Αποστολή");
+  const discount = order.discount
+    ? `<tr><td style="padding:6px 0;color:#16a34a">${lang === "en" ? "Discount" : "Έκπτωση"}${order.couponCode ? ` (${escapeHtml(order.couponCode)})` : ""}</td><td style="text-align:right;color:#16a34a">−${money(order.discount)}</td></tr>`
+    : "";
+  const vat = order.vat ? `<tr><td colspan="2" style="padding-top:4px;color:#71717a;font-size:13px">${lang === "en" ? "Includes VAT" : "Περιλαμβάνεται ΦΠΑ"} ${money(order.vat)}</td></tr>` : "";
+  return `<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}${discount}
+    <tr><td style="padding:6px 0;color:#71717a">${escapeHtml(ship)}</td><td style="text-align:right;color:#71717a">${money(order.shipping)}</td></tr>
+    <tr><td style="padding:8px 0;border-top:1px solid #e4e4e7"><strong>${lang === "en" ? "Total" : "Σύνολο"}</strong></td><td style="text-align:right;border-top:1px solid #e4e4e7"><strong>${money(order.total)}</strong></td></tr>${vat}</table>`;
 }
 
 /** Emails the customer and the shop owner about a new (or newly paid) order. */
@@ -48,11 +64,12 @@ export async function sendOrderEmails(site: Site, order: Order) {
   const payment = order.payment === "card" ? (en ? "Paid by card" : "Πληρώθηκε με κάρτα") : en ? "Pay on delivery / pickup" : "Πληρωμή κατά την παράδοση / παραλαβή";
   await sendEmail({
     to: c.email,
+    fromName: theme.siteName,
     replyTo: owner ?? undefined,
     subject: en ? `Order #${order.number} · ${theme.siteName}` : `Παραγγελία #${order.number} · ${theme.siteName}`,
     html: emailLayout(
       en ? `Thank you for your order!` : `Ευχαριστούμε για την παραγγελία!`,
-      `<p>${en ? "Order number" : "Αριθμός παραγγελίας"}: <strong>#${order.number}</strong><br>${payment}</p>${itemsTable(order, lang)}`,
+      `<p>${en ? "Order number" : "Αριθμός παραγγελίας"}: <strong>#${order.number}</strong><br>${payment}</p>${itemsTable(order, lang)}${emailButton(receiptUrl(order), en ? "View receipt" : "Απόδειξη")}`,
       theme.siteName,
     ),
   });
@@ -74,10 +91,10 @@ export async function sendOrderEmails(site: Site, order: Order) {
 }
 
 /** Marks a card order as paid once (idempotent), then updates stock and sends emails. */
-export async function markOrderPaid(orderId: string) {
+export async function markOrderPaid(orderId: string, paymentIntent?: string | null) {
   const [order] = await db
     .update(orders)
-    .set({ status: "paid" })
+    .set({ status: "paid", ...(paymentIntent ? { stripePaymentIntent: paymentIntent } : {}) })
     .where(and(eq(orders.id, orderId), eq(orders.status, "pending_payment")))
     .returning();
   if (!order) return null;
@@ -107,8 +124,29 @@ export async function sendOrderStatusEmail(site: Site, order: Order, status: Ord
   const [title, body] = text[status];
   await sendEmail({
     to: order.customer.email,
+    fromName: theme.siteName,
     replyTo: (await ownerEmail(site)) ?? undefined,
     subject: `${title} · ${theme.siteName}`,
     html: emailLayout(title, `<p>${escapeHtml(body)}</p>${itemsTable(order, theme.language)}`, theme.siteName),
+  });
+}
+
+/** Tells the buyer that money was returned. */
+export async function sendRefundEmail(site: Site, order: Order, amount: number) {
+  const lang = normalizeTheme(site.publishedTheme ?? site.theme).language;
+  const en = lang === "en";
+  const name = normalizeTheme(site.publishedTheme ?? site.theme).siteName || site.name;
+  const money = formatMoney(amount, order.currency, lang);
+  const how = order.payment === "card" ? (en ? "It will appear on your card within 5-10 working days." : "Θα εμφανιστούν στην κάρτα σας σε 5-10 εργάσιμες.") : "";
+  return sendEmail({
+    to: order.customer.email,
+    subject: en ? `Refund for order #${order.number}` : `Επιστροφή χρημάτων για την παραγγελία #${order.number}`,
+    fromName: name,
+    replyTo: await ownerEmail(site),
+    html: emailLayout(
+      en ? "Refund issued" : "Έγινε επιστροφή χρημάτων",
+      `<p>${en ? "We refunded" : "Σας επιστρέψαμε"} <strong>${escapeHtml(money)}</strong> ${en ? "for order" : "για την παραγγελία"} <strong>#${order.number}</strong>. ${how}</p>${emailButton(receiptUrl(order), en ? "View receipt" : "Απόδειξη")}`,
+      name,
+    ),
   });
 }

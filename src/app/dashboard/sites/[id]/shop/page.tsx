@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
-import { CreditCard, Package, Plus } from "lucide-react";
+import { CreditCard, Download, ExternalLink, Package, Plus } from "lucide-react";
 import { PlanLock } from "@/components/dashboard-bits";
 import { Badge, ButtonLink, Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, orders, products } from "@/lib/db";
+import { receiptUrl } from "@/lib/orders";
 import { env } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
 import { formatMoney, normalizeShop } from "@/lib/shop";
-import { getOwnedSite, listPages } from "@/lib/sites";
-import { refreshStripeStatus } from "./actions";
-import { ConnectStripeButton, OrderRow, ShopSettingsForm } from "./client";
+import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
+import { openStripeDashboard, refreshStripeStatus } from "./actions";
+import { ConnectStripeButton, OrderRow, ShopExtrasForm, ShopSettingsForm } from "./client";
 
 export async function generateMetadata() {
   return { title: "E-shop" };
@@ -22,7 +23,10 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   const { stripe: stripeReturn, saved } = await searchParams;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, id);
+  const site = await getOwnedSite(user.id, id, "operate");
+  const role = (await getSiteRole(user.id, id))!.role;
+  const canManage = can(role, "manage");
+  const isOwner = role === "owner";
   if (!planFor(site.plan).shop) {
     return (
       <PlanLock
@@ -32,8 +36,8 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
       />
     );
   }
-  if (stripeReturn === "return") await refreshStripeStatus(site.id).catch(() => null);
-  const fresh = stripeReturn === "return" ? await getOwnedSite(user.id, id) : site;
+  if (stripeReturn === "return" && canManage) await refreshStripeStatus(site.id).catch(() => null);
+  const fresh = stripeReturn === "return" ? await getOwnedSite(user.id, id, "operate") : site;
   const shop = normalizeShop(fresh.shop);
   const lang = locale === "el" ? "el" : "en";
   const money = (c: number) => formatMoney(c, shop.currency, lang);
@@ -44,6 +48,8 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   ]);
   const hasBlock = pageList.some((p) => (p.draft.content ?? []).some((b) => b.type === "Products"));
   const dateFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const couponUses = new Map<string, number>();
+  for (const o of orderList) if (o.couponCode) couponUses.set(o.couponCode, (couponUses.get(o.couponCode) ?? 0) + 1);
   const open = orderList.filter((o) => ["new", "paid"].includes(o.status)).length;
 
   return (
@@ -53,13 +59,23 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
           <h1 className="font-display text-3xl font-extrabold tracking-tight">E-shop</h1>
           <p className="mt-1 text-white/60">{t("Προϊόντα, παραγγελίες και πληρωμές της σελίδας σας.")}</p>
         </div>
-        <ButtonLink href={`/dashboard/sites/${site.id}/shop/products/new`}>
-          <Plus className="h-4 w-4" /> {t("Νέο προϊόν")}
-        </ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={`/api/sites/${site.id}/export/orders`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/15"
+          >
+            <Download className="h-4 w-4" /> {t("Παραγγελίες (CSV)")}
+          </a>
+          {canManage ? (
+            <ButtonLink href={`/dashboard/sites/${site.id}/shop/products/new`}>
+              <Plus className="h-4 w-4" /> {t("Νέο προϊόν")}
+            </ButtonLink>
+          ) : null}
+        </div>
       </div>
 
       {saved ? <div className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-200 ring-1 ring-emerald-400/30">{t("Το προϊόν αποθηκεύτηκε.")}</div> : null}
-      {!hasBlock ? (
+      {!hasBlock && canManage ? (
         <div className="rounded-xl bg-blue-500/10 p-4 text-sm text-blue-100 ring-1 ring-blue-400/30">
           {t("Για να εμφανίζονται τα προϊόντα, προσθέστε το block «Προϊόντα (e-shop)» σε μια σελίδα από τον επεξεργαστή (ή φτιάξτε νέα σελίδα «E-shop»).")}
         </div>
@@ -77,6 +93,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
               <OrderRow
                 key={o.id}
                 siteId={site.id}
+                canRefund={canManage}
                 order={{
                   id: o.id,
                   number: o.number,
@@ -88,6 +105,13 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
                   fulfilment: o.fulfilment,
                   customer: o.customer,
                   items: o.items.map((i) => ({ name: i.name, qty: i.qty, total: money(i.qty * i.price) })),
+                  discount: o.discount ? money(o.discount) : null,
+                  couponCode: o.couponCode,
+                  shippingMethod: o.shippingMethod,
+                  vat: o.vat ? money(o.vat) : null,
+                  refunded: o.refunded ? money(o.refunded) : null,
+                  refundable: ((o.total - o.refunded) / 100).toFixed(2),
+                  receiptUrl: receiptUrl(o),
                 }}
               />
             ))}
@@ -95,6 +119,8 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
         )}
       </Card>
 
+      {canManage ? (
+      <>
       <Card className="p-6">
         <h2 className="mb-4 font-display text-lg font-bold">{t("Προϊόντα")} <span className="text-sm font-normal text-white/45">({productList.length})</span></h2>
         {productList.length === 0 ? (
@@ -115,7 +141,11 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-sm text-white/50">
                     {p.category ? `${p.category} · ` : ""}
-                    {p.stock === null ? t("Χωρίς όριο αποθέματος") : t("Απόθεμα: {n}", { n: p.stock })}
+                    {p.variants.length
+                      ? t("{n} παραλλαγές", { n: p.variants.length })
+                      : p.stock === null
+                        ? t("Χωρίς όριο αποθέματος")
+                        : t("Απόθεμα: {n}", { n: p.stock })}
                   </p>
                 </div>
                 <span className="font-semibold">{money(p.price)}</span>
@@ -134,7 +164,16 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
         {!env.stripeSecretKey ? (
           <p className="text-sm text-amber-300">{t("Οι πληρωμές με κάρτα δεν είναι ρυθμισμένες στην πλατφόρμα ακόμα (Stripe). Μέχρι τότε δέχεστε αντικαταβολή / πληρωμή στο κατάστημα.")}</p>
         ) : shop.stripeReady ? (
-          <p className="text-sm font-medium text-emerald-300">✓ {t("Ο λογαριασμός Stripe είναι συνδεδεμένος και δέχεται πληρωμές.")}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm font-medium text-emerald-300">✓ {t("Ο λογαριασμός Stripe είναι συνδεδεμένος και δέχεται πληρωμές.")}</p>
+            {isOwner ? (
+              <form action={openStripeDashboard.bind(null, site.id)}>
+                <button className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15">
+                  <ExternalLink className="h-3.5 w-3.5" /> {t("Άνοιγμα του Stripe μου")}
+                </button>
+              </form>
+            ) : null}
+          </div>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <ConnectStripeButton siteId={site.id} resume={Boolean(shop.stripeAccountId)} />
@@ -156,6 +195,30 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
           cardAvailable: Boolean(shop.stripeReady),
         }}
       />
+
+      <ShopExtrasForm
+        siteId={site.id}
+        currency={shop.currency}
+        initial={{
+          rates: (shop.shippingRates ?? []).map((r) => ({ id: r.id, name: r.name, price: (r.price / 100).toFixed(2), freeOver: (r.freeOver / 100).toFixed(2) })),
+          coupons: (shop.coupons ?? []).map((c) => ({
+            code: c.code,
+            type: c.type,
+            value: c.type === "fixed" ? (c.value / 100).toFixed(2) : String(c.value),
+            minSubtotal: c.minSubtotal ? (c.minSubtotal / 100).toFixed(2) : "",
+            expires: c.expires,
+            maxUses: c.maxUses ? String(c.maxUses) : "",
+            active: c.active,
+            used: couponUses.get(c.code) ?? 0,
+          })),
+          legalName: shop.business?.legalName ?? "",
+          vatNumber: shop.business?.vatNumber ?? "",
+          address: shop.business?.address ?? "",
+          vatRate: shop.business?.vatRate ? String(shop.business.vatRate) : "",
+        }}
+      />
+      </>
+      ) : null}
     </div>
   );
 }

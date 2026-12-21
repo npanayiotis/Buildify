@@ -76,7 +76,7 @@ export async function saveBookingSettings(siteId: string, input: BookingSettings
 
 export async function setBookingStatus(siteId: string, bookingId: string, status: "confirmed" | "cancelled") {
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, siteId);
+  const site = await getOwnedSite(user.id, siteId, "operate");
   const [row] = await db
     .update(bookings)
     .set({ status })
@@ -91,6 +91,7 @@ export async function setBookingStatus(siteId: string, bookingId: string, status
     after(() =>
       sendEmail({
         to: email,
+        fromName: theme.siteName,
         replyTo,
         subject:
           status === "confirmed"
@@ -123,7 +124,7 @@ export type ManualBookingInput = {
 export async function addManualBooking(siteId: string, input: ManualBookingInput): Promise<{ error?: string; taken?: boolean; ok?: boolean }> {
   const t = await getT();
   const user = await requireUser();
-  const site = await getOwnedSite(user.id, siteId);
+  const site = await getOwnedSite(user.id, siteId, "operate");
   if (!planFor(site.plan).booking) return { error: t("Οι κρατήσεις υπάρχουν στα πακέτα Pro και Business.") };
   const settings = normalizeBooking(site.booking);
   const service = settings.services.find((s) => s.id === input.serviceId);

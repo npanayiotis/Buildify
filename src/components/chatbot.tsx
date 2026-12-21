@@ -193,6 +193,8 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
   }
 
   const showStarter = !messages.length;
+  // Pages that belong to a customer's business (their buyers see them), not to Monderna.
+  if (pathname.startsWith("/receipt") || pathname.startsWith("/booking/cancel")) return null;
 
   return (
     <div className={cn("fixed z-[90] print:hidden", inEditor ? "bottom-4 right-4" : "bottom-5 right-5")}>

@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
-import { CalendarDays, ExternalLink, Inbox, Pencil, Plus, Settings, ShoppingBag } from "lucide-react";
+import { and, desc, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { CalendarDays, ExternalLink, Inbox, Pencil, Plus, Settings, ShoppingBag, AlertTriangle } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { ButtonLink, Card, PagePreview } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { db, sites } from "@/lib/db";
+import { db, siteMembers, sites } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
+import { subscriptionNotice } from "@/lib/subscription-notices";
 import { siteActivity } from "@/lib/activity";
 
 export async function generateMetadata() {
@@ -16,7 +17,17 @@ export async function generateMetadata() {
 export default async function Dashboard() {
   const user = await requireUser("/dashboard");
   const t = await getT();
-  const list = await db.select().from(sites).where(eq(sites.userId, user.id)).orderBy(desc(sites.updatedAt));
+  // Own sites plus sites the user was invited to as manager or staff.
+  const memberships = await db
+    .select({ siteId: siteMembers.siteId, role: siteMembers.role })
+    .from(siteMembers)
+    .where(and(eq(siteMembers.userId, user.id), isNotNull(siteMembers.acceptedAt)));
+  const roleOf = Object.fromEntries(memberships.map((m) => [m.siteId, m.role]));
+  const list = await db
+    .select()
+    .from(sites)
+    .where(memberships.length ? or(eq(sites.userId, user.id), inArray(sites.id, memberships.map((m) => m.siteId))) : eq(sites.userId, user.id))
+    .orderBy(desc(sites.updatedAt));
   const activity = await siteActivity(list.map((s) => s.id));
 
   return (
@@ -46,14 +57,17 @@ export default async function Dashboard() {
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((site) => (
             <Card key={site.id} className="overflow-hidden">
-              <Link href={`/editor/${site.id}`}>
+              <Link href={roleOf[site.id] === "staff" ? `/dashboard/sites/${site.id}` : `/editor/${site.id}`} tabIndex={-1}>
                 <PagePreview src={`/preview/${site.id}`} />
               </Link>
               <div className="border-t border-white/10 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="truncate font-display text-lg font-bold">{site.name}</div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-purple-300">{planFor(site.plan).name}</div>
+                    <div className="text-xs font-semibold text-purple-200">
+                      {planFor(site.plan).name}
+                      {roleOf[site.id] ? ` · ${roleOf[site.id] === "manager" ? t("Διαχειριστής") : t("Προσωπικό")}` : ""}
+                    </div>
                     {site.liveUrl && site.status === "live" ? (
                       <a href={site.liveUrl} target="_blank" rel="noreferrer" className="mt-0.5 flex items-center gap-1 truncate text-sm text-purple-300 hover:underline">
                         {site.liveUrl.replace(/^https?:\/\//, "")} <ExternalLink className="h-3 w-3 shrink-0" />
@@ -64,11 +78,27 @@ export default async function Dashboard() {
                   </div>
                   <SiteStatusBadge status={site.status} />
                 </div>
+                {(() => {
+                  const n = subscriptionNotice(site);
+                  if (!n) return null;
+                  const msg = n.kind === "past_due" ? t("Η πληρωμή απέτυχε: ενημερώστε την κάρτα") : n.kind === "ending" ? t("Η συνδρομή λήγει σύντομα") : t("Εκτός λειτουργίας: η συνδρομή σταμάτησε");
+                  return (
+                    <a href={`/dashboard/sites/${site.id}#plan`} className={`mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ring-1 ${n.kind === "ending" ? "bg-amber-500/10 text-amber-200 ring-amber-400/30" : "bg-red-500/10 text-red-200 ring-red-400/30"}`}>
+                      <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden /> {msg}
+                    </a>
+                  );
+                })()}
                 <ActivityRow siteId={site.id} a={activity[site.id]} t={t} />
                 <div className="mt-5 flex gap-2">
-                  <ButtonLink href={`/editor/${site.id}`} className="flex-1">
-                    <Pencil className="h-4 w-4" /> {t("Επεξεργασία")}
-                  </ButtonLink>
+                  {roleOf[site.id] === "staff" ? (
+                    <ButtonLink href={`/dashboard/sites/${site.id}`} className="flex-1">
+                      <Settings className="h-4 w-4" /> {t("Διαχείριση")}
+                    </ButtonLink>
+                  ) : (
+                    <ButtonLink href={`/editor/${site.id}`} className="flex-1">
+                      <Pencil className="h-4 w-4" /> {t("Επεξεργασία")}
+                    </ButtonLink>
+                  )}
                   <ButtonLink href={`/dashboard/sites/${site.id}`} variant="secondary" aria-label={t("Ρυθμίσεις")}>
                     <Settings className="h-4 w-4" />
                   </ButtonLink>

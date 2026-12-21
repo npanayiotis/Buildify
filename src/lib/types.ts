@@ -60,8 +60,12 @@ export type ProductSummary = {
   price: number; // cents
   comparePrice: number | null;
   image: string | null;
+  images?: string[];
   category: string;
   soldOut: boolean;
+  /** Options (e.g. size, colour) and their buyable combinations. */
+  options?: { name: string; values: string[] }[];
+  variants?: { id: string; label: string; values: Record<string, string>; price: number; soldOut: boolean }[];
 };
 
 /** Public shop options the cart needs on the visitor's browser. */
@@ -73,6 +77,9 @@ export type PublicShop = {
   pickup: boolean;
   cod: boolean;
   card: boolean;
+  rates?: { id: string; name: string; price: number; freeOver: number }[];
+  vatRate?: number;
+  coupons?: boolean;
 };
 
 /** Passed to every block through Puck metadata. */
