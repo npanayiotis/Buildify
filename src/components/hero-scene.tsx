@@ -4,46 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * Hero 3D scene (three.js): a soft, iridescent glass form that slowly changes shape, lit in the brand colours,
- * with a few pearls on tilted orbits. It turns gently toward the pointer.
+ * Hero 3D scene (three.js): a clear glass cube with a small jewel inside, slowly turning, lit in the brand
+ * colours, with thin lines of light orbiting around it. It leans gently toward the pointer.
  *
  * Loaded after the page is visible (three.js is imported on demand), drawn at a capped resolution, paused when
  * off screen or when the tab is hidden, lighter on phones, and still for people who turn motion off.
  * If WebGL is not available, the soft gradient glow behind it is all that shows.
  */
 
-const NOISE = /* glsl */ `
-vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
-vec4 permute(vec4 x){return mod289(((x*34.0)+10.0)*x);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-float snoise(vec3 v){
-  const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);
-  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
-  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
-  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
-  i=mod289(i);
-  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
-  float n_=0.142857142857;vec3 ns=n_*D.wyz-D.xzx;
-  vec4 j=p-49.0*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);
-  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.0-abs(x)-abs(y);
-  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
-  vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(h,vec4(0.0));
-  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
-  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
-  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
-  vec4 m=max(0.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;
-  return 105.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
-}
-uniform float uTime;
-float shape(vec3 p){
-  float n=snoise(p*0.68+vec3(0.0,uTime*0.15,0.0))*0.15;
-  n+=snoise(p*1.6+vec3(uTime*0.1))*0.035;
-  return n;
-}
-vec3 displaced(vec3 p,vec3 n){return p+n*shape(p);}
-`;
 
 export function HeroScene({ className, variant = "hero" }: { className?: string; variant?: "hero" | "cta" }) {
   const host = useRef<HTMLDivElement>(null);
@@ -58,7 +26,7 @@ export function HeroScene({ className, variant = "hero" }: { className?: string;
     const start = async () => {
       const probe = document.createElement("canvas");
       if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;
-      const THREE = await import("three");
+      const [THREE, { RoundedBoxGeometry }] = await Promise.all([import("three"), import("three/examples/jsm/geometries/RoundedBoxGeometry.js")]);
       if (disposed) return;
 
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -126,64 +94,97 @@ export function HeroScene({ className, variant = "hero" }: { className?: string;
       const group = new THREE.Group();
       scene.add(group);
 
-      // The glass form.
-      const uniforms = { uTime: { value: 0 } };
-      const geometry = new THREE.IcosahedronGeometry(1.2, small ? 48 : 96);
-      const material = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        metalness: 0.92,
-        roughness: 0.14,
-        clearcoat: 1,
-        clearcoatRoughness: 0.06,
-        iridescence: 0.7,
-        iridescenceIOR: 1.4,
-        envMapIntensity: 1.15,
-      });
-      material.onBeforeCompile = (shader) => {
-        shader.uniforms.uTime = uniforms.uTime;
-        shader.vertexShader = shader.vertexShader
-          .replace("#include <common>", `#include <common>\n${NOISE}`)
-          .replace(
-            "#include <beginnormal_vertex>",
-            `#include <beginnormal_vertex>
-            {
-              vec3 tangent = normalize(cross(normal, abs(normal.y) < 0.99 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0)));
-              vec3 bitangent = normalize(cross(normal, tangent));
-              float e = 0.01;
-              vec3 p0 = displaced(position, normal);
-              vec3 p1 = displaced(position + tangent * e, normal);
-              vec3 p2 = displaced(position + bitangent * e, normal);
-              objectNormal = normalize(cross(p1 - p0, p2 - p0));
-            }`,
-          )
-          .replace("#include <begin_vertex>", "vec3 transformed = displaced(position, normal);");
-      };
-      const blob = new THREE.Mesh(geometry, material);
-      group.add(blob);
+      // The glass cube: clear, rounded, with a soft rainbow at the edges where light splits.
+      const disposables: { dispose: () => void }[] = [];
+      const keep = <T extends { dispose: () => void }>(x: T) => (disposables.push(x), x);
+      const cube = new THREE.Group();
+      group.add(cube);
+      const boxGeo = keep(new RoundedBoxGeometry(1.55, 1.55, 1.55, small ? 4 : 8, 0.16));
+      // Back faces first, then front faces: thin clear glass that mostly shows reflections of the studio.
+      for (const side of [THREE.BackSide, THREE.FrontSide]) {
+        cube.add(new THREE.Mesh(boxGeo, keep(new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          metalness: 0.1,
+          roughness: 0.03,
+          transparent: true,
+          opacity: side === THREE.BackSide ? 0.1 : 0.16,
+          depthWrite: false,
+          side,
+          clearcoat: 1,
+          clearcoatRoughness: 0.02,
+          iridescence: 0.9,
+          iridescenceIOR: 1.35,
+          envMapIntensity: 2.2,
+        }))));
+      }
+      // A glow at the glass edges (Fresnel): brighter where the surface turns away from the eye, blue to pink.
+      cube.add(new THREE.Mesh(boxGeo, keep(new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP;
+          void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP;
+          void main(){
+            float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4);
+            vec3 c = mix(vec3(0.38,0.6,1.0), vec3(0.96,0.45,0.75), smoothstep(-0.8, 0.8, vP.x + vP.y * 0.4));
+            gl_FragColor = vec4(c * f * 0.9, f);
+          }`,
+      }))));
+      // Fine light along the cube's edges.
+      const edges = new THREE.LineSegments(
+        keep(new THREE.EdgesGeometry(keep(new THREE.BoxGeometry(1.5, 1.5, 1.5)))),
+        keep(new THREE.LineBasicMaterial({ color: 0xe9e3ff, transparent: true, opacity: 0.22 })),
+      );
+      cube.add(edges);
+      // Inside: a small iridescent jewel and a thin inner cube that turn the other way.
+      const core = new THREE.Group();
+      cube.add(core);
+      const jewel = new THREE.Mesh(
+        keep(new THREE.OctahedronGeometry(0.34, 0)),
+        keep(new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.95, roughness: 0.12, iridescence: 1, iridescenceIOR: 1.6, clearcoat: 1, envMapIntensity: 1.5, flatShading: true })),
+      );
+      core.add(jewel);
+      const inner = new THREE.LineSegments(
+        keep(new THREE.EdgesGeometry(keep(new THREE.BoxGeometry(0.72, 0.72, 0.72)))),
+        keep(new THREE.LineBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.55 })),
+      );
+      core.add(inner);
 
-      // Pearls on tilted orbits.
-      const pearlMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.6, clearcoat: 1, iridescence: 0.8, envMapIntensity: 1.2 });
-      const pearls = [
-        { r: 1.85, size: 0.095, speed: 0.32, tilt: 0.55, phase: 0 },
-        { r: 2.05, size: 0.065, speed: -0.24, tilt: -0.85, phase: 2.1 },
-        { r: 1.7, size: 0.05, speed: 0.42, tilt: 1.25, phase: 4.2 },
-        { r: 2.15, size: 0.075, speed: 0.18, tilt: -0.25, phase: 1.1 },
+      // Lines of light that orbit the cube: a faint full ring, and a bright arc with a fading tail running along it.
+      const arcMat = (hex: number) =>
+        keep(new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: { uColor: { value: new THREE.Color(hex) } },
+          vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+          fragmentShader: "uniform vec3 uColor; varying vec2 vUv; void main(){ float a = pow(vUv.x, 2.2); gl_FragColor = vec4(uColor * (0.35 + a * 1.4), a); }",
+        }));
+      const orbits = [
+        { r: 1.62, color: 0x60a5fa, tilt: [1.15, 0.2, 0.35], speed: 0.55, arc: 2.2, spin: [0, 0, 1] },
+        { r: 1.82, color: 0xa78bfa, tilt: [0.35, 0.9, -0.4], speed: -0.42, arc: 2.6, spin: [0, 0, 1] },
+        { r: 2.02, color: 0xf472b6, tilt: [-0.7, -0.5, 0.9], speed: 0.33, arc: 1.9, spin: [0, 0, 1] },
       ].map((o) => {
         const pivot = new THREE.Group();
-        pivot.rotation.set(o.tilt, 0, o.tilt * 0.4);
-        const m = new THREE.Mesh(new THREE.SphereGeometry(o.size, 32, 32), pearlMat);
-        pivot.add(m);
+        pivot.rotation.set(o.tilt[0], o.tilt[1], o.tilt[2]);
         group.add(pivot);
-        return { ...o, pivot, m };
+        const ring = new THREE.Mesh(
+          keep(new THREE.TorusGeometry(o.r, 0.003, 6, 260)),
+          keep(new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })),
+        );
+        pivot.add(ring);
+        const runner = new THREE.Group();
+        pivot.add(runner);
+        runner.add(new THREE.Mesh(keep(new THREE.TorusGeometry(o.r, 0.009, 8, 160, o.arc)), arcMat(o.color)));
+        const head = new THREE.Mesh(
+          keep(new THREE.SphereGeometry(0.035, 16, 16)),
+          keep(new THREE.MeshBasicMaterial({ color: 0xffffff })),
+        );
+        head.position.set(Math.cos(o.arc) * o.r, Math.sin(o.arc) * o.r, 0);
+        runner.add(head);
+        return { ...o, runner };
       });
-
-      // A hair-thin orbit line for the first pearl, for a sense of structure.
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.85, 0.0035, 8, 220),
-        new THREE.MeshBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.35 }),
-      );
-      ring.rotation.set(Math.PI / 2 + 0.55, 0, 0.22);
-      group.add(ring);
 
       if (variant === "cta") group.scale.setScalar(0.8);
 
@@ -217,16 +218,15 @@ export function HeroScene({ className, variant = "hero" }: { className?: string;
       let t = 0;
       let raf = 0;
       const draw = () => {
-        uniforms.uTime.value = t;
-        blob.rotation.y = t * 0.12;
-        blob.rotation.x = Math.sin(t * 0.2) * 0.15;
+        cube.rotation.y = t * 0.16;
+        cube.rotation.x = 0.42 + Math.sin(t * 0.22) * 0.12;
+        cube.rotation.z = Math.sin(t * 0.13) * 0.06;
+        core.rotation.y = -t * 0.5;
+        core.rotation.x = t * 0.3;
         group.rotation.y += (tx - group.rotation.y) * 0.04;
         group.rotation.x += (ty - group.rotation.x) * 0.04;
         group.position.y = Math.sin(t * 0.6) * 0.06;
-        for (const p of pearls) {
-          const a = p.phase + t * p.speed;
-          p.m.position.set(Math.cos(a) * p.r, 0, Math.sin(a) * p.r);
-        }
+        for (const o of orbits) o.runner.rotation.z = t * o.speed;
         renderer.render(scene, camera);
       };
       const tick = () => {
@@ -256,9 +256,7 @@ export function HeroScene({ className, variant = "hero" }: { className?: string;
         ro.disconnect();
         window.removeEventListener("pointermove", onMove);
         document.removeEventListener("visibilitychange", onVisibility);
-        geometry.dispose();
-        material.dispose();
-        pearlMat.dispose();
+        for (const d of disposables) d.dispose();
         env.dispose();
         dome.geometry.dispose();
         (dome.material as InstanceType<typeof THREE.ShaderMaterial>).dispose();
