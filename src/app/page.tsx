@@ -5,7 +5,6 @@ import {
   LayoutTemplate, MessageSquare, MousePointerClick, Plus, Rocket, Scissors, Search, ServerCog, ShieldCheck, ShoppingBag, Stethoscope, UtensilsCrossed,
 } from "lucide-react";
 import { GlowOrbs, Particles } from "@/components/effects";
-import { SiteIntro } from "@/components/scene3d";
 import { HeroScene } from "@/components/hero-scene";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { ButtonLink, PagePreview } from "@/components/ui";
@@ -183,7 +182,6 @@ export default async function Home() {
   const heroTemplate = TEMPLATES.find((x) => x.id === "restaurant") ?? TEMPLATES[0];
   return (
     <div className="mn-bg relative min-h-screen overflow-x-clip">
-      <SiteIntro tagline={t("Η ιστοσελίδα σας, ζωντανή σε λίγα λεπτά")} />
       <MarketingHeader />
       <script
         type="application/ld+json"
