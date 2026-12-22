@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui";
 import { useT } from "@/components/i18n";
-import { joinPartnerProgram, savePayoutDetails, type PartnerState } from "./actions";
+import { joinPartnerProgram, saveDisplayName, savePayoutDetails, type PartnerState } from "./actions";
 
 function Result({ state }: { state: PartnerState }) {
   if (state?.ok) return <p className="text-sm text-emerald-300">{state.ok}</p>;
@@ -77,5 +77,63 @@ export function PayoutForm({ name, iban }: { name: string; iban: string }) {
       </Button>
       <Result state={state} />
     </form>
+  );
+}
+
+export function DisplayNameForm({ value, fallback }: { value: string; fallback: string }) {
+  const t = useT();
+  const [state, action, pending] = useActionState<PartnerState, FormData>(saveDisplayName, undefined);
+  return (
+    <form action={action} className="space-y-2">
+      <Label htmlFor="displayName">{t("Το όνομα που βλέπουν οι πελάτες σας")}</Label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input id="displayName" name="displayName" defaultValue={value} maxLength={60} placeholder={fallback} />
+        <Button type="submit" variant="secondary" disabled={pending} className="shrink-0">
+          {t("Αποθήκευση")}
+        </Button>
+      </div>
+      <Result state={state} />
+    </form>
+  );
+}
+
+/** A ready text with the partner's link already in it: copy, or send straight from WhatsApp or email. */
+export function ShareText({ title, text, subject, channel }: { title: string; text: string; subject?: string; channel: "email" | "post" | "whatsapp" }) {
+  const t = useT();
+  const [done, setDone] = useState(false);
+  const send =
+    channel === "whatsapp"
+      ? { href: `https://wa.me/?text=${encodeURIComponent(text)}`, label: t("Άνοιγμα στο WhatsApp") }
+      : channel === "email"
+        ? { href: `mailto:?subject=${encodeURIComponent(subject ?? "")}&body=${encodeURIComponent(text)}`, label: t("Άνοιγμα στο email") }
+        : null;
+  return (
+    <div className="rounded-xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+      <h3 className="font-semibold">{title}</h3>
+      {subject ? (
+        <p className="mt-2 text-sm text-white/60">
+          {t("Θέμα")}: <span className="text-white/85">{subject}</span>
+        </p>
+      ) : null}
+      <p className="mt-2 whitespace-pre-line text-sm text-white/85">{text}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={async () => {
+            await navigator.clipboard?.writeText(subject ? `${subject}\n\n${text}` : text).catch(() => {});
+            setDone(true);
+            setTimeout(() => setDone(false), 1500);
+          }}
+        >
+          {done ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} {done ? t("Αντιγράφηκε") : t("Αντιγραφή")}
+        </Button>
+        {send ? (
+          <a href={send.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-purple-200 ring-1 ring-white/15 hover:bg-white/5">
+            {send.label}
+          </a>
+        ) : null}
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { AttributionCapture } from "@/components/attribution";
+import { ReferralNote } from "@/components/referral-note";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Chatbot } from "@/components/chatbot";
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <Chatbot supportEmail={env.supportEmail} />
           <AttributionCapture />
+          <ReferralNote />
         </I18nProvider>
       </body>
     </html>

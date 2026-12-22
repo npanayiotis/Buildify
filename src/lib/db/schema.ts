@@ -580,6 +580,8 @@ export const partners = pgTable("partners", {
   status: text("status").$type<"active" | "paused">().notNull().default("active"),
   payoutName: text("payout_name"),
   payoutIban: text("payout_iban"),
+  /** How customers see the partner on pages opened from their link ("Recommended by …"), e.g. "Λογιστικό Γραφείο Κ.". */
+  displayName: text("display_name"),
   /** The partner's own Stripe account (Connect), for automatic payouts. Their bank details live at Stripe, not here. */
   stripeAccountId: text("stripe_account_id").unique(),
   /** Stripe has verified the account and it can receive transfers. */

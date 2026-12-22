@@ -199,3 +199,26 @@ export const waitingCommissions = (partnerId: string, now = new Date()) =>
     .select()
     .from(partnerCommissions)
     .where(and(eq(partnerCommissions.partnerId, partnerId), eq(partnerCommissions.status, "pending"), gt(partnerCommissions.availableAt, now)));
+
+/** The name visitors see on pages opened from a partner's link: the partner's own choice, or "First L." from their account. */
+export function publicPartnerName(partner: Pick<Partner, "displayName">, userName: string | null | undefined) {
+  const own = partner.displayName?.trim();
+  if (own) return own.slice(0, 60);
+  const parts = (userName ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return null;
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
+}
+
+/** Looks up an active partner by the code in their link, for the "Recommended by" note. */
+export async function partnerByCode(code: string) {
+  const clean = code.trim().toLowerCase().slice(0, 60);
+  if (!/^[a-z0-9-]+$/.test(clean)) return null;
+  const [row] = await db
+    .select({ p: partners, userName: users.name, archivedAt: users.archivedAt })
+    .from(partners)
+    .innerJoin(users, eq(users.id, partners.userId))
+    .where(eq(partners.code, clean))
+    .limit(1);
+  if (!row || row.p.status !== "active" || row.archivedAt) return null;
+  return { partner: row.p, name: publicPartnerName(row.p, row.userName) };
+}

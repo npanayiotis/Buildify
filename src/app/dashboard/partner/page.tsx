@@ -3,8 +3,9 @@ import { Badge, Button, Card, Label } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
-import { HOLD_DAYS, MIN_PAYOUT, paidOn, partnerOf, partnerSummary, recentCommissions } from "@/lib/partners";
-import { CopyLink, JoinForm, PayoutForm } from "./client";
+import { HOLD_DAYS, MIN_PAYOUT, paidOn, partnerOf, partnerSummary, publicPartnerName, recentCommissions } from "@/lib/partners";
+import { CopyLink, DisplayNameForm, JoinForm, PayoutForm, ShareText } from "./client";
+import { PLANS } from "@/lib/plans";
 import { connectPartnerStripe, openPartnerStripe } from "./actions";
 import { PARTNER_COUNTRIES, syncPartnerStripe } from "@/lib/partner-payouts";
 
@@ -49,6 +50,8 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
   const stripeOn = Boolean(env.stripeSecretKey);
   const stripeReady = stripeOn && partner.stripeAccountId && back ? await syncPartnerStripe(partner).catch(() => partner.stripeReady) : partner.stripeReady;
   const s = await partnerSummary(partner);
+  const shownName = publicPartnerName(partner, user.name);
+  const price = PLANS.basic.price;
   const rows = await recentCommissions(partner.id, 30);
   const home = `${env.appUrl}/?ref=${partner.code}`;
   const now = new Date();
@@ -70,6 +73,35 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
         <p className="text-sm text-white/60">
           {t("Μπορείτε να βάλετε τον κωδικό σας σε οποιαδήποτε σελίδα μας, π.χ. {example}. Μετράει για 90 μέρες από την πρώτη επίσκεψη.", { example: `${env.appUrl}/for/kommotiria?ref=${partner.code}` })}
         </p>
+        <div className="border-t border-white/10 pt-4">
+          <p className="mb-3 text-sm text-white/70">
+            {t("Όποιος ανοίξει τον σύνδεσμό σας βλέπει ένα μικρό μήνυμα «Σας το συστήνει: {name}». Ο κόσμος εμπιστεύεται περισσότερο κάτι που του πρότεινε δικός του άνθρωπος.", { name: shownName ?? "…" })}
+          </p>
+          <DisplayNameForm value={partner.displayName ?? ""} fallback={publicPartnerName({ displayName: null }, user.name) ?? t("π.χ. Λογιστικό Γραφείο Κ.")} />
+        </div>
+      </Card>
+
+      <Card className="space-y-5 p-6">
+        <div>
+          <h2 className="font-display text-lg font-bold">{t("Υλικό για να το μοιραστείτε")}</h2>
+          <p className="mt-1 text-sm text-white/60">{t("Έτοιμα κείμενα με τον σύνδεσμό σας ήδη μέσα, και QR code για να το τυπώσετε.")}</p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="space-y-3">
+            <ShareText channel="email" title={t("Email στους πελάτες σας")} subject={t("Ιστοσελίδα για την επιχείρησή σας, από {price} τον μήνα", { price })} text={t("Καλησπέρα,\n\nΓια όσους δεν έχετε ακόμα ιστοσελίδα, σας προτείνω τη Syrvane. Διαλέγετε έτοιμο σχέδιο για τον κλάδο σας, γράφετε τα στοιχεία σας και η σελίδα είναι έτοιμη σε λίγα λεπτά, χωρίς προγραμματιστή. Τα πακέτα ξεκινούν από {price} τον μήνα, με κρατήσεις και e-shop αν τα χρειάζεστε, και τη δοκιμάζετε δωρεάν για 7 μέρες.\n\nΞεκινήστε εδώ: {link}\n\nΜε εκτίμηση,\n{name}", { price, link: home, name: shownName ?? "" })} />
+            <ShareText channel="post" title={t("Post για Facebook, Instagram ή LinkedIn")} text={t("Η επιχείρησή σας δεν έχει ακόμα ιστοσελίδα; Με τη Syrvane φτιάχνετε μόνοι σας επαγγελματική σελίδα σε λίγα λεπτά, από {price} τον μήνα. Δοκιμάστε τη δωρεάν για 7 μέρες: {link}", { price, link: home })} />
+            <ShareText channel="whatsapp" title={t("Μήνυμα για WhatsApp ή Viber")} text={t("Γεια! Αν θέλεις ιστοσελίδα για την επιχείρηση, δες αυτό: τη φτιάχνεις μόνος σου σε λίγα λεπτά, από {price} τον μήνα, και τη δοκιμάζεις δωρεάν 7 μέρες. {link}", { price, link: home })} />
+          </div>
+          <div className="rounded-xl bg-white p-4 text-center text-neutral-900">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/api/partner/qr?format=svg" alt={t("QR code με τον σύνδεσμό σας")} width={208} height={208} className="mx-auto h-52 w-52" />
+            <p className="mt-2 text-xs text-neutral-600">{t("Για κάρτες, πάγκο, βιτρίνα ή αποδείξεις.")}</p>
+            <div className="mt-3 flex justify-center gap-2 text-sm font-semibold">
+              <a href="/api/partner/qr?format=png&download=1" className="rounded-lg bg-neutral-900 px-3 py-1.5 text-white hover:bg-neutral-700">PNG</a>
+              <a href="/api/partner/qr?format=svg&download=1" className="rounded-lg px-3 py-1.5 ring-1 ring-neutral-300 hover:bg-neutral-100">SVG</a>
+            </div>
+          </div>
+        </div>
       </Card>
 
       <section aria-label={t("Σύνοψη")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

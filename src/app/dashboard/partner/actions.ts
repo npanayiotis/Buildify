@@ -58,3 +58,15 @@ export async function openPartnerStripe() {
   const url = await partnerStripeLoginLink(partner);
   redirect(url ?? "/dashboard/partner");
 }
+
+/** The name customers see on pages opened from the partner's link ("Recommended by …"). Empty = first name and initial. */
+export async function saveDisplayName(_prev: PartnerState, form: FormData): Promise<PartnerState> {
+  const t = await getT();
+  const user = await requireUser();
+  const partner = await partnerOf(user.id);
+  if (!partner) return { error: t("Γίνετε πρώτα συνεργάτης.") };
+  const name = String(form.get("displayName") ?? "").replace(/[<>]/g, "").trim().slice(0, 60);
+  await db.update(partners).set({ displayName: name || null }).where(eq(partners.id, partner.id));
+  revalidatePath("/dashboard/partner");
+  return { ok: t("Αποθηκεύτηκε.") };
+}
