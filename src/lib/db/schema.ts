@@ -40,6 +40,8 @@ export const users = pgTable("users", {
   landingPath: text("landing_path"),
   /** The owner turned off tips and monthly reports (account emails such as receipts still go out). */
   emailOptOut: boolean("email_opt_out").notNull().default(false),
+  /** When this account used its one free 7-day trial (a site online before paying). */
+  trialUsedAt: timestamp("trial_used_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -193,8 +195,10 @@ export const sites = pgTable(
 
     /** Secret part of a share link to the unpublished site, so the owner can show it before paying. */
     previewToken: text("preview_token").unique(),
+    /** Free trial: the site is online without a subscription until then; afterwards it goes offline, and is deleted later if nobody pays. */
+    trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
     /** Which automatic emails this site already got: reminders after creating it, last monthly report. */
-    emailLog: jsonb("email_log").$type<{ nudge1?: string; nudge3?: string; report?: string }>().notNull().default({}),
+    emailLog: jsonb("email_log").$type<{ nudge1?: string; nudge3?: string; report?: string; trialReminder?: string; trialEnded?: string; trialDeleteWarn?: string }>().notNull().default({}),
 
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

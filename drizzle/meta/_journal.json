@@ -99,6 +99,13 @@
       "when": 1797929115760,
       "tag": "0013_partners",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797930952479,
+      "tag": "0014_trial",
+      "breakpoints": true
     }
   ]
 }

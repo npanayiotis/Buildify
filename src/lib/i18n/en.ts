@@ -1336,4 +1336,13 @@ export const EN: Record<string, string> = {
   "Όροι του προγράμματος": "Programme terms",
   "Ημερομηνία πληρωμής": "Payment date",
   "Ποσό πελάτη (χωρίς ΦΠΑ)": "Customer amount (excl. VAT)",
+  "Έχετε ήδη χρησιμοποιήσει τη δωρεάν εβδομάδα. Διαλέξτε πακέτο για να βγει online.": "You've already used your free week. Choose a plan to go online.",
+  "Online δωρεάν για 7 μέρες": "Online free for 7 days",
+  "Δωρεάν εβδομάδα.": "Free week.",
+  "Η σελίδα σας είναι online μέχρι τις {date}. Διαλέξτε πακέτο για να μείνει online: για τους επισκέπτες δεν αλλάζει τίποτα.": "Your site is online until {date}. Choose a plan to keep it online: nothing changes for your visitors.",
+  "Διαλέξτε πακέτο": "Choose a plan",
+  "Η δωρεάν εβδομάδα τελείωσε.": "Your free week has ended.",
+  "Η σελίδα είναι offline, αλλά ό,τι φτιάξατε κρατιέται. Διαλέξτε πακέτο και ξαναβγαίνει online αμέσως. Αλλιώς διαγράφεται στις {date}.": "The site is offline, but everything you made is kept. Choose a plan and it's back online at once. Otherwise it will be deleted on {date}.",
+  "Δεν είστε σίγουροι ακόμα; Βγείτε online δωρεάν για 7 μέρες.": "Not sure yet? Go online free for 7 days.",
+  "Χωρίς κάρτα. Αν δεν διαλέξετε πακέτο, η σελίδα βγαίνει offline μετά από 7 μέρες και διαγράφεται 30 μέρες αργότερα. Μία φορά ανά λογαριασμό.": "No card needed. If you don't choose a plan, the site goes offline after 7 days and is deleted 30 days later. Once per account.",
 };

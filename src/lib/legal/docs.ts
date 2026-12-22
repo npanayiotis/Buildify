@@ -6,7 +6,7 @@
  * When the wording changes in a way users must accept again, bump LEGAL_VERSION.
  */
 
-export const LEGAL_VERSION = "2026-12-21";
+export const LEGAL_VERSION = "2026-12-22";
 
 type L = { el: string; en: string };
 export type LegalSection = { h: L; el: string[]; en: string[] };
@@ -53,6 +53,7 @@ const terms: LegalDoc = {
         "- Μπορείτε να αλλάξετε πακέτο ή να ακυρώσετε οποιαδήποτε στιγμή από το dashboard. Η ακύρωση ισχύει στο τέλος της περιόδου που έχετε πληρώσει.",
         "- Αν αλλάξουμε τις τιμές, θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν. Η νέα τιμή ισχύει από την επόμενη ανανέωση και μπορείτε να ακυρώσετε πριν από αυτήν.",
         "- Για πληρωμές με κάρτα στο e-shop σας κρατάμε προμήθεια {fee}% ανά πληρωμή, που αφαιρείται αυτόματα από το Stripe. Σε επιστροφή χρημάτων επιστρέφεται και η προμήθεια.",
+        "- **Δωρεάν εβδομάδα:** μία φορά ανά λογαριασμό, μπορείτε να βγάλετε μία σελίδα online για 7 ημέρες χωρίς πληρωμή. Αν δεν διαλέξετε πακέτο μέχρι τότε, η σελίδα βγαίνει offline. Το περιεχόμενό της κρατιέται για άλλες 30 ημέρες, ώστε να μπορείτε ακόμα να διαλέξετε πακέτο και να την επαναφέρετε. Μετά διαγράφεται οριστικά. Σας ενημερώνουμε με email πριν λήξει η εβδομάδα, όταν η σελίδα βγει offline, και 3 ημέρες πριν από τη διαγραφή.",
       ],
       en: [
         "- Plan prices are shown on the pricing page and include VAT.",
@@ -61,6 +62,7 @@ const terms: LegalDoc = {
         "- You can change plan or cancel at any time from your dashboard. Cancellation takes effect at the end of the period you have paid for.",
         "- If we change prices, we will email you at least 30 days in advance. The new price applies from your next renewal, and you can cancel before it.",
         "- For card payments in your online shop we keep a {fee}% fee per payment, deducted automatically by Stripe. If you refund a payment, the fee is refunded too.",
+        "- **Free week:** once per account, you can put one website online for 7 days without paying. If you don't choose a plan by then, the website goes offline. Its content is kept for 30 more days so you can still choose a plan and bring it back; after that it is deleted for good. We email you before the week ends, when it goes offline, and 3 days before deletion.",
       ],
     },
     {

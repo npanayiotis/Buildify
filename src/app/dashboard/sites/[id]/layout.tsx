@@ -2,10 +2,13 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink, Eye, Pencil } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, ButtonLink } from "@/components/ui";
-import { canPublish } from "@/lib/publish";
-import { PublishButton } from "./client";
+import { canPublish, hasActiveSubscription, inTrial, TRIAL_KEEP_DAYS } from "@/lib/publish";
+import { billingEnabled } from "@/lib/env";
+import { db, users } from "@/lib/db";
+import { eq } from "drizzle-orm";
+import { PublishButton, TrialButton } from "./client";
 import { requireUser } from "@/lib/auth";
-import { getT } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { siteActivity } from "@/lib/activity";
@@ -27,12 +30,34 @@ export default async function SiteLayout({ children, params }: { children: React
     site.lastPublishedAt != null &&
     (JSON.stringify(site.theme) !== JSON.stringify(site.publishedTheme) || pageList.some((p) => JSON.stringify(p.draft) !== JSON.stringify(p.published)));
   const live = site.status === "live" && site.liveUrl;
+  // Free week: offered once per account to the owner of a site that has never been paid for.
+  const account = role === "owner" ? await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true } }) : null;
+  const trialAvailable = billingEnabled() && role === "owner" && !account?.trialUsedAt && !hasActiveSubscription(site) && !site.trialEndsAt;
+  const trialOn = inTrial(site);
+  const trialOver = Boolean(site.trialEndsAt) && !trialOn && !hasActiveSubscription(site) && !site.stripeSubscriptionId;
+  const day = new Intl.DateTimeFormat((await getLocale()) === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long" });
+  const deleteOn = site.trialEndsAt ? new Date(site.trialEndsAt.getTime() + TRIAL_KEEP_DAYS * 86_400_000) : null;
   return (
     <div className="space-y-6">
       <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> {t("Οι σελίδες μου")}
       </Link>
       <SubscriptionBanner notice={subscriptionNotice(site)} siteId={site.id} isOwner={role === "owner"} />
+      {trialOn && canManage ? (
+        <div className="flex flex-col gap-3 rounded-2xl bg-blue-500/10 p-4 text-sm text-blue-100 ring-1 ring-blue-400/30 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <strong>{t("Δωρεάν εβδομάδα.")}</strong> {t("Η σελίδα σας είναι online μέχρι τις {date}. Διαλέξτε πακέτο για να μείνει online: για τους επισκέπτες δεν αλλάζει τίποτα.", { date: day.format(site.trialEndsAt!) })}
+          </p>
+          <ButtonLink href={`/dashboard/sites/${site.id}/settings#plan`}>{t("Διαλέξτε πακέτο")}</ButtonLink>
+        </div>
+      ) : trialOver && canManage ? (
+        <div className="flex flex-col gap-3 rounded-2xl bg-amber-400/10 p-4 text-sm text-amber-100 ring-1 ring-amber-400/30 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <strong>{t("Η δωρεάν εβδομάδα τελείωσε.")}</strong> {t("Η σελίδα είναι offline, αλλά ό,τι φτιάξατε κρατιέται. Διαλέξτε πακέτο και ξαναβγαίνει online αμέσως. Αλλιώς διαγράφεται στις {date}.", { date: day.format(deleteOn!) })}
+          </p>
+          <ButtonLink href={`/dashboard/sites/${site.id}/settings#plan`}>{t("Διαλέξτε πακέτο")}</ButtonLink>
+        </div>
+      ) : null}
 
       {/* The site's control bar: same on every section. */}
       <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 md:flex-row md:items-center md:justify-between">
@@ -63,7 +88,11 @@ export default async function SiteLayout({ children, params }: { children: React
             {canPublish(site) && (unpublished || !site.lastPublishedAt || site.status === "failed") ? (
               <PublishButton siteId={site.id} label={site.lastPublishedAt ? t("Δημοσίευση αλλαγών") : t("Δημοσίευση")} />
             ) : !canPublish(site) ? (
-              <ButtonLink href={`/dashboard/sites/${site.id}/settings#plan`}>{t("Βγείτε online")}</ButtonLink>
+              trialAvailable ? (
+                <TrialButton siteId={site.id} />
+              ) : (
+                <ButtonLink href={`/dashboard/sites/${site.id}/settings#plan`}>{t("Βγείτε online")}</ButtonLink>
+              )
             ) : null}
           </div>
         ) : (

@@ -6,13 +6,40 @@ import { Check, Copy, CreditCard, LifeBuoy, Link2, Lock, RefreshCw, Rocket, Shar
 import { useT } from "@/components/i18n";
 import { Button, Input, Label } from "@/components/ui";
 import type { PlanId } from "@/lib/plans";
-import { changePlan, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, startCheckout, type ActionState } from "../../actions";
+import { changePlan, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, startCheckout, startTrial, type ActionState } from "../../actions";
 import { createTicket, type TicketState } from "@/lib/support";
 
 function Result({ state }: { state: ActionState }) {
   if (state?.ok && !state.ok.startsWith("http")) return <p className="text-sm text-emerald-300">{state.ok}</p>;
   if (state?.error) return <p className="text-sm text-red-300">{state.error}</p>;
   return null;
+}
+
+/** Puts the site online for a free week, once per account. */
+export function TrialButton({ siteId, label, variant = "primary" }: { siteId: string; label?: string; variant?: "primary" | "secondary" }) {
+  const t = useT();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [result, setResult] = useState<ActionState>();
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <Button
+        type="button"
+        variant={variant}
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const res = await startTrial(siteId);
+            setResult(res);
+            router.refresh();
+          })
+        }
+      >
+        <Rocket className="h-4 w-4" aria-hidden /> {pending ? t("Δημοσίευση...") : (label ?? t("Online δωρεάν για 7 μέρες"))}
+      </Button>
+      {result?.error ? <p className="text-sm text-red-300">{result.error}</p> : null}
+    </div>
+  );
 }
 
 export function PublishButton({ siteId, label }: { siteId: string; label: string }) {

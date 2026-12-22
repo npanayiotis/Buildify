@@ -1,15 +1,15 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
-import { db, formSubmissions, pages, sites } from "@/lib/db";
+import { db, formSubmissions, pages, sites, users } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
-import { canPublish, publishSite, republishIfLive } from "@/lib/publish";
+import { canPublish, hasActiveSubscription, publishSite, republishIfLive, TRIAL_DAYS } from "@/lib/publish";
 import { domainRegistered, pairOf, registrable } from "@/lib/domains";
 import { createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, priceFor, stripe } from "@/lib/stripe";
@@ -262,6 +262,37 @@ export async function disconnectDomain(siteId: string) {
     .set({ customDomain: null, liveUrl: site.vercelProjectId ? `https://${vercel.projectNameFor(site.slug)}.vercel.app` : site.liveUrl })
     .where(eq(sites.id, site.id));
   revalidatePath(`/dashboard/sites/${siteId}`);
+}
+
+/**
+ * One free week online before paying (once per account). When the week ends without a subscription
+ * the site goes offline; the owner can still pay and it comes straight back.
+ */
+export async function startTrial(siteId: string): Promise<ActionState> {
+  const t = await getT();
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId, "owner");
+  if (!billingEnabled() || hasActiveSubscription(site)) return publish(siteId);
+  const account = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true } });
+  if (account?.trialUsedAt) return { error: t("Έχετε ήδη χρησιμοποιήσει τη δωρεάν εβδομάδα. Διαλέξτε πακέτο για να βγει online.") };
+  const ends = new Date();
+  ends.setDate(ends.getDate() + TRIAL_DAYS);
+  // Claim the trial first, so two clicks can't start two trials.
+  const [claimed] = await db
+    .update(users)
+    .set({ trialUsedAt: new Date() })
+    .where(and(eq(users.id, user.id), isNull(users.trialUsedAt)))
+    .returning({ id: users.id });
+  if (!claimed) return { error: t("Έχετε ήδη χρησιμοποιήσει τη δωρεάν εβδομάδα. Διαλέξτε πακέτο για να βγει online.") };
+  await db.update(sites).set({ trialEndsAt: ends, emailLog: { ...(site.emailLog ?? {}), trialReminder: undefined, trialEnded: undefined, trialDeleteWarn: undefined } }).where(eq(sites.id, site.id));
+  try {
+    const { url } = await publishSite(site.id);
+    revalidatePath(`/dashboard/sites/${siteId}`);
+    return { ok: url };
+  } catch (e) {
+    revalidatePath(`/dashboard/sites/${siteId}`);
+    return { error: `${t("Η δημοσίευση απέτυχε:")} ${e instanceof Error ? e.message : t("άγνωστο σφάλμα")}` };
+  }
 }
 
 /** Turns on a share link to the unpublished site (or returns the one that exists). */

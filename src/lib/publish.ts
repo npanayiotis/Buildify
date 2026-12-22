@@ -13,9 +13,18 @@ export function hasActiveSubscription(site: Site) {
   return site.subscriptionStatus === "active" || site.subscriptionStatus === "trialing" || site.subscriptionStatus === "past_due";
 }
 
+/** Free trial: online for a week before paying. */
+export const TRIAL_DAYS = 7;
+/** After the trial ends without payment the site is offline; its content is kept this long, then deleted. */
+export const TRIAL_KEEP_DAYS = 30;
+
+export function inTrial(site: Pick<Site, "trialEndsAt" | "subscriptionStatus">, now = new Date()) {
+  return Boolean(site.trialEndsAt && site.trialEndsAt > now) && !hasActiveSubscription(site as Site);
+}
+
 /** Without Stripe configured (local development) every site may publish. */
 export function canPublish(site: Site) {
-  return !billingEnabled() || hasActiveSubscription(site);
+  return !billingEnabled() || hasActiveSubscription(site) || inTrial(site);
 }
 
 export function builtinUrl(site: Pick<Site, "slug">) {

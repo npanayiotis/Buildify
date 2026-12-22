@@ -4,7 +4,7 @@ import { CheckCircle2, Circle, CreditCard, Download, Search, ExternalLink, Eye, 
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { db, siteMembers } from "@/lib/db";
+import { db, siteMembers, users } from "@/lib/db";
 import { billingEnabled, vercelEnabled } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { formatEuro, monthlyEquivalent, PLAN_FEATURES, PLAN_IDS, PLANS, planFor } from "@/lib/plans";
@@ -13,7 +13,7 @@ import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, openBillingPortal } from "../../../actions";
-import { CopyValue, DomainForm, DomainHelp, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm } from "../client";
+import { CopyValue, DomainForm, DomainHelp, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm, TrialButton } from "../client";
 import { TeamManager } from "../team";
 
 export async function generateMetadata() {
@@ -80,7 +80,10 @@ export default async function SiteSettingsPage({
     { ok: Boolean(site.customDomain), label: site.customDomain ? t("Δικό σας domain") : t("Ένα δικό σας domain βοηθά τους πελάτες να σας θυμούνται") },
     { ok: site.status === "live", label: site.status === "live" ? t("Η σελίδα είναι online") : t("Δημοσιεύστε τη σελίδα για να τη βρει το Google") },
   ];
-  const needsCheckout = !canPublish(site);
+  // During the free week there is no subscription yet, so choosing a plan still goes through checkout.
+  const needsCheckout = billing ? !subscribed : !canPublish(site);
+  const account = isOwner ? await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true } }) : null;
+  const trialAvailable = billing && isOwner && !subscribed && !account?.trialUsedAt && !site.trialEndsAt;
 
   return (
     <div className="space-y-6">
@@ -95,6 +98,15 @@ export default async function SiteSettingsPage({
       <>
       {/* Plans */}
       <Section icon={Layers} title={t("Πακέτο")} id="plan">
+        {trialAvailable ? (
+          <div className="mb-6 flex flex-col gap-4 rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/15 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">{t("Δεν είστε σίγουροι ακόμα; Βγείτε online δωρεάν για 7 μέρες.")}</p>
+              <p className="mt-1 text-sm text-white/65">{t("Χωρίς κάρτα. Αν δεν διαλέξετε πακέτο, η σελίδα βγαίνει offline μετά από 7 μέρες και διαγράφεται 30 μέρες αργότερα. Μία φορά ανά λογαριασμό.")}</p>
+            </div>
+            <TrialButton siteId={site.id} variant="secondary" />
+          </div>
+        ) : null}
         <PlanChooser
           siteId={site.id}
           needsCheckout={needsCheckout}
