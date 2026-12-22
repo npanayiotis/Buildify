@@ -23,6 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/help", label: t("Οδηγοί"), className: item },
     { href: "/dashboard/support", label: t("Υποστήριξη"), className: item },
     { href: "/dashboard/partner", label: t("Συνεργάτες"), className: item },
+    { href: "/dashboard/account", label: t("Λογαριασμός"), className: item },
   ];
   return (
     <div className="mn-bg relative isolate min-h-screen overflow-x-clip">

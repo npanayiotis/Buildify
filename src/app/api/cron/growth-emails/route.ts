@@ -1,6 +1,7 @@
 import { emailEnabled } from "@/lib/email";
 import { runGrowthEmails } from "@/lib/growth-emails";
 import { runTrials } from "@/lib/trials";
+import { purgeArchivedAccounts } from "@/lib/account";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -11,6 +12,8 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Unauthorized", { status: 401 });
   // Trials run even without email: sites still go offline when the free week ends (deletion waits for a warning email).
   const trials = await runTrials();
-  if (!emailEnabled()) return Response.json({ trials, sent: 0, reason: "email not configured" });
-  return Response.json({ trials, ...(await runGrowthEmails()) });
+  // Closed accounts whose archive period is over are erased (the closing email already gave the date).
+  const purged = await purgeArchivedAccounts();
+  if (!emailEnabled()) return Response.json({ trials, purged, sent: 0, reason: "email not configured" });
+  return Response.json({ trials, purged, ...(await runGrowthEmails()) });
 }

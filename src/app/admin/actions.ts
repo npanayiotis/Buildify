@@ -91,3 +91,11 @@ export async function setPartnerStatus(id: string, status: "active" | "paused") 
   revalidatePath("/admin/partners");
 }
 
+
+/** Brings a closed account back from the archive. Its sites stay offline until the owner publishes and pays again. */
+export async function restoreArchivedAccount(userId: string) {
+  await requireAdmin();
+  const { restoreAccount } = await import("@/lib/account");
+  await restoreAccount(userId);
+  revalidatePath("/admin/users");
+}

@@ -164,11 +164,11 @@ const terms: LegalDoc = {
       h: { el: "11. Αλλαγές στους όρους και λήξη", en: "11. Changes and termination" },
       el: [
         "Αν αλλάξουμε ουσιαστικά τους όρους, θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν ισχύσουν. Αν δεν συμφωνείτε, μπορείτε να ακυρώσετε πριν από αυτή την ημερομηνία.",
-        "Μπορείτε να κλείσετε τον λογαριασμό σας οποιαδήποτε στιγμή: διαγράφετε τις σελίδες σας από τις Ρυθμίσεις και μας γράφετε από την Υποστήριξη ή στο {email}. Πριν το κλείσιμο μπορείτε να κατεβάσετε τα μηνύματα, τις παραγγελίες, τις κρατήσεις και τους πελάτες σας σε αρχεία CSV, που ανοίγουν και στο Excel.",
+        "Μπορείτε να κλείσετε τον λογαριασμό σας οποιαδήποτε στιγμή, από τη σελίδα «Λογαριασμός» με το κουμπί «Κλείσιμο λογαριασμού». Με το κλείσιμο ακυρώνονται αμέσως οι συνδρομές (δεν υπάρχει άλλη χρέωση), οι σελίδες βγαίνουν offline, τα μέλη της ομάδας σας χάνουν την πρόσβαση και ο λογαριασμός μπαίνει σε αρχείο για 90 ημέρες. Ως τότε μπορείτε να τον επαναφέρετε γράφοντας στην Υποστήριξη ή στο {email}. Μετά, οι σελίδες και τα προσωπικά σας δεδομένα διαγράφονται οριστικά. Πριν το κλείσιμο μπορείτε να κατεβάσετε τα μηνύματα, τις παραγγελίες, τις κρατήσεις και τους πελάτες σας σε αρχεία CSV, που ανοίγουν και στο Excel.",
       ],
       en: [
         "If we change these terms substantially, we will email you at least 30 days before they take effect. If you do not agree, you can cancel before that date.",
-        "You can close your account at any time: delete your websites from Settings and write to us from Support or at {email}. Before closing it you can download your messages, orders, bookings and customers as CSV files, which also open in Excel.",
+        "You can close your account at any time, from the Account page with the Close account button. Closing cancels your subscriptions at once (no further charges), takes your websites offline, removes your team members' access and moves the account to an archive for 90 days. Until then you can restore it by writing to Support or to {email}. After that, your websites and personal data are deleted for good. Before closing it you can download your messages, orders, bookings and customers as CSV files, which also open in Excel.",
       ],
     },
     {
@@ -272,13 +272,13 @@ const privacy: LegalDoc = {
     {
       h: { el: "5. Πόσο καιρό τα κρατάμε", en: "5. How long we keep it" },
       el: [
-        "- Τα δεδομένα του λογαριασμού και των sites, για όσο είναι ενεργός ο λογαριασμός. Μετά το κλείσιμο διαγράφονται μέσα σε 90 ημέρες. Οι σελίδες της δωρεάν εβδομάδας χωρίς πακέτο διαγράφονται 30 ημέρες μετά τη λήξη της.",
+        "- Τα δεδομένα του λογαριασμού και των sites, για όσο είναι ενεργός ο λογαριασμός. Μετά το κλείσιμο μένουν σε αρχείο για 90 ημέρες, ώστε να μπορείτε να επαναφέρετε τον λογαριασμό, και μετά διαγράφονται. Οι εγγραφές πληρωμών μένουν χωρίς τα προσωπικά σας στοιχεία, για τα λογιστικά. Οι σελίδες της δωρεάν εβδομάδας χωρίς πακέτο διαγράφονται 30 ημέρες μετά τη λήξη της.",
         "- Η πηγή από την οποία ήρθατε (cookie syr_src) κρατιέται στον browser σας έως 90 ημέρες. Τα στοιχεία των προμηθειών συνεργατών, για όσο απαιτεί η φορολογική νομοθεσία.",
         "- Τα στοιχεία χρέωσης και τιμολόγησης, για όσο απαιτεί η φορολογική νομοθεσία.",
         "- Τα αρχεία καταγραφής ασφαλείας, έως 12 μήνες. Οι αποτυχημένες συνδέσεις, έως 24 ώρες.",
       ],
       en: [
-        "- Account and website data, for as long as the account is active. After closing, it is deleted within 90 days. Free-week websites without a plan are deleted 30 days after the week ends.",
+        "- Account and website data, for as long as the account is active. After closing, it stays in an archive for 90 days so you can restore the account, and is then deleted. Payment records stay, without your personal details, for the accounts. Free-week websites without a plan are deleted 30 days after the week ends.",
         "- Where you came from (cookie syr_src) stays in your browser for up to 90 days. Partner commission records, for as long as tax law requires.",
         "- Billing and invoicing records, for as long as tax law requires.",
         "- Security logs, up to 12 months. Failed sign-in attempts, up to 24 hours.",

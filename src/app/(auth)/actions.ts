@@ -10,6 +10,7 @@ import { db, users } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { loginBlocked, recordFailedLogin } from "@/lib/login-guard";
 import { LEGAL_VERSION } from "@/lib/legal/docs";
+import { CLOSED_MESSAGE } from "@/lib/account";
 
 export type AuthState = { error?: string } | undefined;
 
@@ -31,7 +32,8 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const { name, email, password } = parsed.data;
   if (form.get("terms") !== "on") return { error: t("Για να συνεχίσετε, αποδεχτείτε τους Όρους χρήσης και την Πολιτική απορρήτου.") };
 
-  const existing = await db.query.users.findFirst({ where: eq(users.email, email), columns: { id: true } });
+  const existing = await db.query.users.findFirst({ where: eq(users.email, email), columns: { id: true, archivedAt: true } });
+  if (existing?.archivedAt) return { error: t(CLOSED_MESSAGE) };
   if (existing) return { error: t("Υπάρχει ήδη λογαριασμός με αυτό το email.") };
 
   const src = parseAttribution((await cookies()).get(ATTRIBUTION_COOKIE)?.value);
@@ -68,6 +70,7 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
     await recordFailedLogin(email);
     return { error: t("Λάθος email ή κωδικός.") };
   }
+  if (user.archivedAt) return { error: t(CLOSED_MESSAGE) };
   await createSession(user.id);
   redirect(safeNext(form.get("next")));
 }

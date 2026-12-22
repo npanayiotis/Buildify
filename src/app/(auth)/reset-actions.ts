@@ -20,7 +20,7 @@ export async function requestReset(_: ResetState, form: FormData): Promise<Reset
   const generic = t("Αν υπάρχει λογαριασμός με αυτό το email, σας στείλαμε σύνδεσμο για νέο κωδικό. Ελέγξτε και τα ανεπιθύμητα.");
 
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!user) return { ok: generic };
+  if (!user || user.archivedAt) return { ok: generic };
 
   // At most 3 links per hour per account.
   const recent = await db

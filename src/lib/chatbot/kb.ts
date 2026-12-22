@@ -516,6 +516,16 @@ export const KB: Entry[] = [
     k: ["συνεργατης", "συνεργατες", "προμηθεια", "συσταση", "παραπομπη", "affiliate", "partner", "referral", "commission", "20%"],
   },
   {
+    id: "close_account",
+    topic: "billing",
+    q: { el: "Πώς κλείνω τον λογαριασμό μου;", en: "How do I close my account?" },
+    a: {
+      el: "Από το μενού **Λογαριασμός** πατήστε **Κλείσιμο λογαριασμού**, γράψτε τη λέξη επιβεβαίωσης και τον κωδικό σας. Όλα σταματούν αμέσως: οι συνδρομές ακυρώνονται χωρίς άλλη χρέωση, οι σελίδες βγαίνουν offline και η ομάδα σας χάνει την πρόσβαση. Ο λογαριασμός μένει στο αρχείο 90 μέρες και μπορείτε να τον επαναφέρετε γράφοντας στην υποστήριξη. Μετά διαγράφεται οριστικά. Κατεβάστε πρώτα ό,τι θέλετε να κρατήσετε από **Τα δεδομένα σας**.",
+      en: "From the **Account** menu press **Close account**, type the confirmation word and your password. Everything stops at once: subscriptions are cancelled with no further charges, your sites go offline and your team loses access. The account stays in an archive for 90 days and you can restore it by writing to Support. After that it is deleted for good. Download anything you want to keep from **Your data** first.",
+    },
+    k: ["κλεισιμο λογαριασμου", "διαγραφη λογαριασμου", "κλεισω λογαριασμο", "διαγραψω λογαριασμο", "close account", "delete account", "delete my account", "diagrafi logariasmou"],
+  },
+  {
     id: "refunds",
     topic: "other",
     q: { el: "Πώς κάνω επιστροφή χρημάτων;", en: "How do I refund an order?" },

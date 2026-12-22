@@ -42,6 +42,10 @@ export const users = pgTable("users", {
   emailOptOut: boolean("email_opt_out").notNull().default(false),
   /** When this account used its one free 7-day trial (a site online before paying). */
   trialUsedAt: timestamp("trial_used_at", { withTimezone: true }),
+  /** The owner closed the account: everything stopped and the account is in the archive (restorable for ACCOUNT_KEEP_DAYS). */
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  /** The archive period ended: sites deleted and personal data removed (see src/lib/account.ts). */
+  purgedAt: timestamp("purged_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
