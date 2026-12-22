@@ -580,6 +580,10 @@ export const partners = pgTable("partners", {
   status: text("status").$type<"active" | "paused">().notNull().default("active"),
   payoutName: text("payout_name"),
   payoutIban: text("payout_iban"),
+  /** The partner's own Stripe account (Connect), for automatic payouts. Their bank details live at Stripe, not here. */
+  stripeAccountId: text("stripe_account_id").unique(),
+  /** Stripe has verified the account and it can receive transfers. */
+  stripeReady: boolean("stripe_ready").notNull().default(false),
   acceptedTermsAt: timestamp("accepted_terms_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: createdAt(),
 });
@@ -615,5 +619,7 @@ export const partnerPayouts = pgTable("partner_payouts", {
     .references(() => partners.id, { onDelete: "cascade" }),
   amount: integer("amount").notNull(),
   reference: text("reference"),
+  /** Set when the payout went out automatically through Stripe instead of a bank transfer by hand. */
+  stripeTransferId: text("stripe_transfer_id").unique(),
   createdAt: createdAt(),
 });

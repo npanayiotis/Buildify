@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, setSetting, templateAvailability } from "@/lib/platform";
 import { getTemplate } from "@/templates";
-import { and, eq, inArray } from "drizzle-orm";
-import { db, partnerCommissions, partnerPayouts, partners } from "@/lib/db";
-import { partnerMail, payableCommissions } from "@/lib/partners";
+import { and, eq } from "drizzle-orm";
+import { db, partnerCommissions, partners } from "@/lib/db";
+import { payableCommissions } from "@/lib/partners";
 
 export async function setTemplateEnabled(id: string, enabled: boolean) {
   await requireAdmin();
@@ -65,24 +65,36 @@ export async function recordPartnerPayout(partnerId: string, _prev: unknown, for
   const due = await payableCommissions(partnerId);
   const total = due.reduce((a, c) => a + c.amount, 0);
   if (total <= 0) return { error: total < 0 ? "Το υπόλοιπο είναι αρνητικό λόγω επιστροφής χρημάτων. Θα συμψηφιστεί με τα επόμενα κέρδη." : "Δεν υπάρχει ποσό προς πληρωμή." };
-  const reference = String(form.get("reference") ?? "").trim().slice(0, 120) || null;
-  await db.transaction(async (tx) => {
-    const [payout] = await tx.insert(partnerPayouts).values({ partnerId, amount: total, reference }).returning();
-    await tx
-      .update(partnerCommissions)
-      .set({ status: "paid", payoutId: payout.id })
-      .where(and(eq(partnerCommissions.partnerId, partnerId), inArray(partnerCommissions.id, due.map((c) => c.id)), eq(partnerCommissions.status, "pending")));
-  });
   const partner = await db.query.partners.findFirst({ where: eq(partners.id, partnerId) });
-  if (partner) {
-    const iban = partner.payoutIban?.replace(/\s+/g, "").slice(-4);
-    await partnerMail(partner, "Σας στείλαμε την πληρωμή σας", [
-      `Στείλαμε <strong>€${(total / 100).toFixed(2).replace(".", ",")}</strong> με τραπεζική μεταφορά${iban ? ` στον λογαριασμό που λήγει σε ${iban}` : ""}. Συνήθως φτάνει σε 1–2 εργάσιμες.`,
-      ...(reference ? [`Αιτιολογία μεταφοράς: ${reference.replace(/[<>&]/g, "")}`] : []),
-    ]);
-  }
+  if (!partner) return { error: "Δεν βρέθηκε ο συνεργάτης." };
+  const reference = String(form.get("reference") ?? "").trim().slice(0, 120) || null;
+  const { settlePayout } = await import("@/lib/partner-payouts");
+  await settlePayout(partner, due, { reference });
   revalidatePath("/admin/partners");
   return { ok: `Καταγράφηκε πληρωμή €${(total / 100).toFixed(2)}.` };
+}
+
+/** Pays one partner through Stripe (their connected account). */
+export async function payPartnerStripe(partnerId: string, _prev?: unknown): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const { payPartnerByStripe } = await import("@/lib/partner-payouts");
+  const r = await payPartnerByStripe(partnerId);
+  revalidatePath("/admin/partners");
+  return { ok: r.ok, error: r.error };
+}
+
+/** The "Pay everyone through Stripe" button. */
+export async function payAllPartnersStripe(_prev?: unknown): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const { payAllPartnersByStripe } = await import("@/lib/partner-payouts");
+  const results = await payAllPartnersByStripe();
+  revalidatePath("/admin/partners");
+  if (!results.length) return { error: "Κανένας συνεργάτης με λογαριασμό Stripe δεν έχει ποσό προς πληρωμή." };
+  const paid = results.filter((r) => r.ok);
+  const total = paid.reduce((a, r) => a + (r.amount ?? 0), 0);
+  const failed = results.filter((r) => r.error);
+  const msg = `Πληρώθηκαν ${paid.length} συνεργάτες, σύνολο €${(total / 100).toFixed(2).replace(".", ",")}.`;
+  return failed.length ? { ok: paid.length ? msg : undefined, error: `${failed.length} δεν πληρώθηκαν: ${failed[0].error}` } : { ok: msg };
 }
 
 /** Cancels one commission by hand (abuse, or a refund made outside Stripe). Refunds in Stripe adjust commissions on their own. */

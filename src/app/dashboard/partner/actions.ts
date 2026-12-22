@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { env } from "@/lib/env";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { db, partners } from "@/lib/db";
@@ -33,4 +35,26 @@ export async function savePayoutDetails(_prev: PartnerState, form: FormData): Pr
   await db.update(partners).set({ payoutName: name, payoutIban: iban }).where(eq(partners.id, partner.id));
   revalidatePath("/dashboard/partner");
   return { ok: t("Αποθηκεύτηκε.") };
+}
+
+/** Starts (or resumes) the partner's Stripe sign-up, so payouts can go to them automatically. */
+export async function connectPartnerStripe(form: FormData) {
+  const user = await requireUser("/dashboard/partner");
+  const partner = await partnerOf(user.id);
+  if (!partner || !env.stripeSecretKey) redirect("/dashboard/partner");
+  const { PARTNER_COUNTRIES, createPartnerStripeAccount, partnerOnboardingLink } = await import("@/lib/partner-payouts");
+  const wanted = String(form.get("country") ?? "CY");
+  const country = (wanted in PARTNER_COUNTRIES ? wanted : "CY") as keyof typeof PARTNER_COUNTRIES;
+  const accountId = partner.stripeAccountId ?? (await createPartnerStripeAccount(partner, user.email, country));
+  redirect(await partnerOnboardingLink(accountId));
+}
+
+/** Opens the partner's own Stripe dashboard (their payouts and bank account). */
+export async function openPartnerStripe() {
+  const user = await requireUser("/dashboard/partner");
+  const partner = await partnerOf(user.id);
+  if (!partner?.stripeAccountId) redirect("/dashboard/partner");
+  const { partnerStripeLoginLink } = await import("@/lib/partner-payouts");
+  const url = await partnerStripeLoginLink(partner);
+  redirect(url ?? "/dashboard/partner");
 }

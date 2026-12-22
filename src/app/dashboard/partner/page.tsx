@@ -1,18 +1,21 @@
 import { Handshake } from "lucide-react";
-import { Badge, Card } from "@/components/ui";
+import { Badge, Button, Card, Label } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { HOLD_DAYS, MIN_PAYOUT, paidOn, partnerOf, partnerSummary, recentCommissions } from "@/lib/partners";
 import { CopyLink, JoinForm, PayoutForm } from "./client";
+import { connectPartnerStripe, openPartnerStripe } from "./actions";
+import { PARTNER_COUNTRIES, syncPartnerStripe } from "@/lib/partner-payouts";
 
 export async function generateMetadata() {
   return { title: (await getT())("Πρόγραμμα συνεργατών") };
 }
 
 /** The partner's own page: their link, who signed up through it, what they earned and where it is paid. */
-export default async function PartnerPage() {
+export default async function PartnerPage({ searchParams }: { searchParams: Promise<{ stripe?: string }> }) {
   const user = await requireUser("/dashboard/partner");
+  const back = (await searchParams).stripe;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const partner = await partnerOf(user.id);
   const money = new Intl.NumberFormat(locale === "el" ? "el-GR" : "en-GB", { style: "currency", currency: "EUR" });
@@ -42,6 +45,9 @@ export default async function PartnerPage() {
     );
   }
 
+  // Back from Stripe's sign-up: read the account's state right away rather than waiting for the webhook.
+  const stripeOn = Boolean(env.stripeSecretKey);
+  const stripeReady = stripeOn && partner.stripeAccountId && back ? await syncPartnerStripe(partner).catch(() => partner.stripeReady) : partner.stripeReady;
   const s = await partnerSummary(partner);
   const rows = await recentCommissions(partner.id, 30);
   const home = `${env.appUrl}/?ref=${partner.code}`;
@@ -128,7 +134,43 @@ export default async function PartnerPage() {
 
       <Card className="p-6">
         <h2 className="font-display text-lg font-bold">{t("Πού θα σας πληρώνουμε")}</h2>
-        <p className="mb-4 mt-1 text-sm text-white/60">{t("Τραπεζική μεταφορά μία φορά τον μήνα, όταν το ποσό προς πληρωμή φτάσει τα {min}. Το IBAN το βλέπει μόνο η ομάδα της Syrvane.", { min: money.format(MIN_PAYOUT / 100) })}</p>
+        {stripeOn ? (
+          <div className="mb-6 mt-3 rounded-xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+            {stripeReady ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-emerald-200">{t("Συνδεδεμένο με Stripe: οι πληρωμές σας φτάνουν αυτόματα στον λογαριασμό σας.")}</p>
+                <form action={openPartnerStripe}>
+                  <Button type="submit" variant="secondary">{t("Άνοιγμα Stripe")}</Button>
+                </form>
+              </div>
+            ) : partner.stripeAccountId ? (
+              <form action={connectPartnerStripe} className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-amber-200">{t("Η εγγραφή σας στο Stripe δεν έχει ολοκληρωθεί. Συνεχίστε για να πληρώνεστε αυτόματα.")}</p>
+                <Button type="submit">{t("Συνέχεια στο Stripe")}</Button>
+              </form>
+            ) : (
+              <form action={connectPartnerStripe} className="space-y-3">
+                <p className="text-sm text-white/80">{t("Ο πιο γρήγορος τρόπος: συνδέστε δωρεάν λογαριασμό Stripe και οι πληρωμές σας φτάνουν αυτόματα. Τα στοιχεία και το IBAN σας τα δίνετε στο Stripe, όχι σε εμάς.")}</p>
+                <div className="flex flex-wrap items-end gap-3">
+                  <div>
+                    <Label htmlFor="country">{t("Χώρα")}</Label>
+                    <select id="country" name="country" defaultValue="CY" className="mt-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm">
+                      {Object.entries(PARTNER_COUNTRIES).map(([code, label]) => (
+                        <option key={code} value={code}>{t(label)}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <Button type="submit">{t("Σύνδεση με Stripe")}</Button>
+                </div>
+              </form>
+            )}
+          </div>
+        ) : null}
+        <p className="mb-4 mt-1 text-sm text-white/60">
+          {stripeReady
+            ? t("Εναλλακτικά, με τραπεζική μεταφορά στο IBAN σας:")
+            : t("Τραπεζική μεταφορά μία φορά τον μήνα, όταν το ποσό προς πληρωμή φτάσει τα {min}. Το IBAN το βλέπει μόνο η ομάδα της Syrvane.", { min: money.format(MIN_PAYOUT / 100) })}
+        </p>
         <PayoutForm name={partner.payoutName ?? ""} iban={partner.payoutIban ?? ""} />
         <p className="mt-4 text-xs text-white/55">{t("Τα κέρδη από το πρόγραμμα είναι δικό σας εισόδημα και τα δηλώνετε εσείς στην εφορία.")}</p>
       </Card>

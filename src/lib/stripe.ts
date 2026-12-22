@@ -9,7 +9,11 @@ let client: Stripe | null = null;
 
 export function stripe() {
   if (!env.stripeSecretKey) throw new Error("STRIPE_SECRET_KEY is not set");
-  client ??= new Stripe(env.stripeSecretKey);
+  // Local tests only: with a test key, STRIPE_MOCK_URL points the client at a fake Stripe. Never applies to live keys.
+  const mock = env.stripeSecretKey?.startsWith("sk_test_") ? process.env.STRIPE_MOCK_URL : undefined;
+  client ??= mock
+    ? new Stripe(env.stripeSecretKey, { host: new URL(mock).hostname, port: Number(new URL(mock).port), protocol: new URL(mock).protocol.replace(":", "") as "http" })
+    : new Stripe(env.stripeSecretKey);
   return client;
 }
 

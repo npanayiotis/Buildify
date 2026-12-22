@@ -510,8 +510,8 @@ export const KB: Entry[] = [
     topic: "billing",
     q: { el: "Πώς δουλεύει το πρόγραμμα συνεργατών;", en: "How does the partner programme work?" },
     a: {
-      el: "Αν προτείνετε τη Syrvane σε πελάτες σας (π.χ. λογιστές, τυπογραφεία, σχεδιαστές), κερδίζετε **20%** από κάθε πληρωμή συνδρομής τους, χωρίς ΦΠΑ, για όσο μένουν συνδρομητές. Γίνεστε συνεργάτης δωρεάν από το μενού **Συνεργάτες** και παίρνετε τον δικό σας σύνδεσμο. Κάθε ποσό μένει σε αναμονή 30 μέρες και πληρώνεται με μεταφορά μία φορά τον μήνα, από €50. Δείτε τους [όρους](/partners#terms).",
-      en: "If you recommend Syrvane to your clients (e.g. accountants, print shops, designers), you earn **20%** of every subscription payment they make, excluding VAT, for as long as they stay subscribed. Join for free from the **Partners** menu and get your own link. Each amount is held for 30 days and paid by bank transfer once a month, from €50. See the [terms](/partners#terms).",
+      el: "Αν προτείνετε τη Syrvane σε πελάτες σας (π.χ. λογιστές, τυπογραφεία, σχεδιαστές), κερδίζετε **20%** από κάθε πληρωμή συνδρομής τους, χωρίς ΦΠΑ, για όσο μένουν συνδρομητές. Γίνεστε συνεργάτης δωρεάν από το μενού **Συνεργάτες** και παίρνετε τον δικό σας σύνδεσμο. Κάθε ποσό μένει σε αναμονή 30 μέρες και πληρώνεται μία φορά τον μήνα, από €50: αυτόματα αν συνδέσετε δωρεάν λογαριασμό Stripe, αλλιώς με τραπεζική μεταφορά. Δείτε τους [όρους](/partners#terms).",
+      en: "If you recommend Syrvane to your clients (e.g. accountants, print shops, designers), you earn **20%** of every subscription payment they make, excluding VAT, for as long as they stay subscribed. Join for free from the **Partners** menu and get your own link. Each amount is held for 30 days and paid once a month, from €50: automatically if you connect a free Stripe account, otherwise by bank transfer. See the [terms](/partners#terms).",
     },
     k: ["συνεργατης", "συνεργατες", "προμηθεια", "συσταση", "παραπομπη", "affiliate", "partner", "referral", "commission", "20%"],
   },

@@ -3,7 +3,8 @@ import { Badge, Card } from "@/components/ui";
 import { db, partnerCommissions, partners, users } from "@/lib/db";
 import { MIN_PAYOUT, paidOn, partnerSummary } from "@/lib/partners";
 import { setPartnerStatus, voidCommission } from "../actions";
-import { PayoutButton } from "./client";
+import { PayAllButton, PayoutButton, StripePayButton } from "./client";
+import { env } from "@/lib/env";
 
 export const metadata = { title: "Συνεργάτες · Admin" };
 
@@ -21,19 +22,27 @@ export default async function AdminPartners() {
     : new Map<string, string>();
   const now = new Date();
   const due = rows.filter((r) => r.s.payable >= MIN_PAYOUT);
+  const stripeOn = Boolean(env.stripeSecretKey);
+  const viaStripe = due.filter((r) => r.p.stripeAccountId && r.p.stripeReady);
 
   return (
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Συνεργάτες</h1>
         <p className="mt-1 text-white/60">
-          20% από κάθε πληρωμή συνδρομής (χωρίς ΦΠΑ) των πελατών που έφεραν. Τα ποσά γίνονται «προς πληρωμή» 30 μέρες μετά την πληρωμή. Πληρώνεις με μεταφορά όταν φτάσουν τα {eur.format(MIN_PAYOUT / 100)} και πατάς «Πλήρωσα».
+          20% από κάθε πληρωμή συνδρομής (χωρίς ΦΠΑ) των πελατών που έφεραν. Τα ποσά γίνονται «προς πληρωμή» 30 μέρες μετά την πληρωμή. Όταν φτάσουν τα {eur.format(MIN_PAYOUT / 100)}: όσοι έχουν συνδέσει Stripe πληρώνονται με ένα κουμπί, οι υπόλοιποι με μεταφορά στο IBAN τους και «Πλήρωσα».
         </p>
       </div>
 
       {due.length ? (
         <Card className="p-5 ring-1 ring-emerald-400/30">
           <p className="font-semibold">Για πληρωμή αυτόν τον μήνα: {eur.format(due.reduce((a, r) => a + r.s.payable, 0) / 100)} σε {due.length} συνεργάτες</p>
+          {stripeOn ? (
+            <div className="mt-3">
+              <PayAllButton count={viaStripe.length} amount={eur.format(viaStripe.reduce((a, r) => a + r.s.payable, 0) / 100)} />
+              {due.length > viaStripe.length ? <p className="mt-2 text-xs text-white/60">{due.length - viaStripe.length} χωρίς Stripe: πλήρωσέ τους με μεταφορά στο IBAN και «Πλήρωσα».</p> : null}
+            </div>
+          ) : null}
         </Card>
       ) : null}
 
@@ -48,7 +57,7 @@ export default async function AdminPartners() {
               <th className="px-4 py-3 font-medium">Αναμονή</th>
               <th className="px-4 py-3 font-medium">Προς πληρωμή</th>
               <th className="px-4 py-3 font-medium">Πληρώθηκαν</th>
-              <th className="px-4 py-3 font-medium">IBAN</th>
+              <th className="px-4 py-3 font-medium">Πληρωμή</th>
               <th className="px-4 py-3 font-medium"></th>
             </tr>
           </thead>
@@ -68,16 +77,20 @@ export default async function AdminPartners() {
                   <td className="px-4 py-3 font-semibold">{eur.format(s.payable / 100)}</td>
                   <td className="px-4 py-3">{eur.format(s.paid / 100)}</td>
                   <td className="px-4 py-3 text-xs">
+                    {p.stripeAccountId ? (
+                      <div className="mb-1">{p.stripeReady ? <Badge color="green">Stripe έτοιμο</Badge> : <Badge color="yellow">Stripe σε εξέλιξη</Badge>}</div>
+                    ) : null}
                     {p.payoutIban ? (
                       <>
                         <div className="font-mono">{p.payoutIban}</div>
                         <div className="text-white/55">{p.payoutName}</div>
                       </>
-                    ) : (
+                    ) : p.stripeAccountId ? null : (
                       <span className="text-amber-300">Δεν έχει δώσει</span>
                     )}
                   </td>
                   <td className="space-y-2 px-4 py-3">
+                    {stripeOn && s.payable >= MIN_PAYOUT && p.stripeAccountId && p.stripeReady ? <StripePayButton partnerId={p.id} amount={eur.format(s.payable / 100)} /> : null}
                     {s.payable >= MIN_PAYOUT && p.payoutIban ? <PayoutButton partnerId={p.id} amount={eur.format(s.payable / 100)} /> : null}
                     <form action={setPartnerStatus.bind(null, p.id, p.status === "active" ? "paused" : "active")}>
                       <button className="text-xs text-white/60 hover:text-white">{p.status === "active" ? "Παύση" : "Επανενεργοποίηση"}</button>

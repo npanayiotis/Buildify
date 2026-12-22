@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
-import { eq } from "drizzle-orm";
-import { db, orders, sites } from "@/lib/db";
+import { and, eq } from "drizzle-orm";
+import { db, orders, partners, sites } from "@/lib/db";
+import { accountCanReceive } from "@/lib/partner-payouts";
 import { env } from "@/lib/env";
 import { markOrderPaid } from "@/lib/orders";
 import { normalizeShop } from "@/lib/shop";
@@ -38,6 +39,12 @@ export async function POST(req: Request) {
 
   if (event.type === "account.updated") {
     const account = event.data.object;
+    // A partner's account (automatic payouts): keep "ready to receive" in sync.
+    const partnerId = account.metadata?.partnerId;
+    if (partnerId) {
+      const ready = accountCanReceive(account);
+      await db.update(partners).set({ stripeReady: ready }).where(and(eq(partners.id, partnerId), eq(partners.stripeAccountId, account.id)));
+    }
     const siteId = account.metadata?.siteId;
     if (siteId) {
       const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId) });

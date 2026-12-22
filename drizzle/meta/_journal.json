@@ -113,6 +113,13 @@
       "when": 1797937473397,
       "tag": "0015_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797942287208,
+      "tag": "0016_partner_stripe",
+      "breakpoints": true
     }
   ]
 }
