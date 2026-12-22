@@ -142,7 +142,7 @@ export function DomainHelp({ siteId, domain }: { siteId: string; domain: string 
   if (state?.ok)
     return (
       <p className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-200 ring-1 ring-emerald-500/30">
-        {t("Λάβαμε το αίτημά σας. Θα σας απαντήσουμε σύντομα, συνήθως την ίδια μέρα. Θα το βρείτε και στην Υποστήριξη.")}
+        {t("Λάβαμε το αίτημά σας. Θα σας απαντήσουμε μέσα σε μία εργάσιμη. Θα το βρείτε και στην Υποστήριξη.")}
       </p>
     );
   if (!open)

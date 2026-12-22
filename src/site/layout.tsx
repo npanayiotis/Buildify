@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Menu as MenuIcon } from "@/blocks/icons";
 import { siteHref } from "@/blocks/ui";
-import { googleFontsUrl, themeVars } from "@/lib/theme";
+import { googleFontsUrl, themeVars, FONT_HOST } from "@/lib/theme";
 import type { SiteMetadata, SiteTheme } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { siteText } from "./strings";
@@ -62,8 +62,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
 
   return (
     <div className="bf-site flex min-h-screen flex-col bg-bg font-body text-ink antialiased" style={themeVars(theme)} lang={lang}>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link rel="preconnect" href={FONT_HOST} crossOrigin="anonymous" />
       <link rel="stylesheet" href={googleFontsUrl(theme)} />
       {!meta.editing ? (
         <a href="#main" className="sr-only z-[100] rounded-site bg-bg px-4 py-3 font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">

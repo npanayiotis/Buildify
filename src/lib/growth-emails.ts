@@ -49,10 +49,10 @@ async function nudge(site: Site, which: "nudge1" | "nudge3", userId: string) {
       : emailLayout(
           en ? "Need a hand with your site?" : "Χρειάζεστε βοήθεια με τη σελίδα σας;",
           (en
-            ? p(`<strong>${name}</strong> isn't online yet. If something is holding you back, tell us: we answer the same day, in your language.`) +
+            ? p(`<strong>${name}</strong> isn't online yet. If something is holding you back, tell us: we answer within one working day, in your language.`) +
               p("Want a second opinion first? Send a private preview link to a partner or friend from your site's home page.") +
               p("When you go online, you have 14 days to change your mind and get all your money back.")
-            : p(`Η σελίδα <strong>${name}</strong> δεν είναι ακόμα online. Αν κάτι σας δυσκολεύει, πείτε μας: απαντάμε την ίδια μέρα.`) +
+            : p(`Η σελίδα <strong>${name}</strong> δεν είναι ακόμα online. Αν κάτι σας δυσκολεύει, πείτε μας: απαντάμε μέσα σε μία εργάσιμη.`) +
               p("Θέλετε πρώτα μια δεύτερη γνώμη; Από την αρχική της σελίδας σας στείλτε έναν ιδιωτικό σύνδεσμο προεπισκόπησης σε συνεταίρο ή φίλο.") +
               p("Όταν τη βγάλετε online, έχετε 14 μέρες να το ξανασκεφτείτε και να πάρετε πίσω όλα τα χρήματα.")) +
             emailButton(home, en ? "Open my site" : "Άνοιγμα της σελίδας μου") +

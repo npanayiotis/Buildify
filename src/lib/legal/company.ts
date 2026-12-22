@@ -9,7 +9,17 @@ import { LEGAL_VERSION } from "./docs";
 export function companyInfo(lang: "el" | "en") {
   const el = lang === "el";
   const v = (key: string, fallbackEl: string, fallbackEn: string) => process.env[key]?.trim() || (el ? fallbackEl : fallbackEn);
+  const reg = process.env.LEGAL_COMPANY_REG?.trim();
+  const vat = process.env.LEGAL_COMPANY_VAT?.trim();
+  // A company shows its registration and VAT numbers; a person trading in their own name may have neither.
+  // Until the provider's name is set at all, the placeholders show what is missing.
+  const named = Boolean(process.env.LEGAL_COMPANY_NAME?.trim());
+  const ids = [
+    reg ? `${el ? "αρ. εγγραφής" : "registration no."} ${reg}` : named ? "" : el ? "αρ. εγγραφής [Αρ. εγγραφής ΗΕ]" : "registration no. [Registration no.]",
+    vat ? `${el ? "ΑΦΜ/ΦΠΑ" : "VAT no."} ${vat}` : named ? "" : el ? "ΑΦΜ/ΦΠΑ [ΑΦΜ/ΦΠΑ]" : "VAT no. [VAT no.]",
+  ].filter(Boolean);
   return {
+    ids: ids.length ? `, ${ids.join(", ")}` : "",
     brand: process.env.NEXT_PUBLIC_BRAND_NAME?.trim() || "Syrvane",
     company: v("LEGAL_COMPANY_NAME", "[Επωνυμία εταιρείας]", "[Company name]"),
     address: v("LEGAL_COMPANY_ADDRESS", "[Διεύθυνση έδρας]", "[Registered address]"),

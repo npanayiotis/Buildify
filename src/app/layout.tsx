@@ -5,6 +5,7 @@ import { Chatbot } from "@/components/chatbot";
 import { I18nProvider } from "@/components/i18n";
 import { env } from "@/lib/env";
 import { PRICE_VARS } from "@/lib/plans";
+import { FONT_HOST, fontsUrl } from "@/lib/theme";
 import { getLocale, getT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,12 +29,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href={FONT_HOST} crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+          href={fontsUrl(["Commissioner:wght@500;600;700;800", "Inter:wght@400;500;600;700"])}
         />
       </head>
       <body className="bg-mn-night font-sans text-white antialiased">

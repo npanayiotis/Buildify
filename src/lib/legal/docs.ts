@@ -23,11 +23,11 @@ const terms: LegalDoc = {
     {
       h: { el: "1. Ποιοι είμαστε", en: "1. Who we are" },
       el: [
-        "Η {brand} είναι υπηρεσία της εταιρείας **{company}**, {address}, αρ. εγγραφής {reg}, ΑΦΜ/ΦΠΑ {vat} («εμείς»). Επικοινωνία: {email}.",
+        "Την υπηρεσία {brand} παρέχει: **{company}**, {address}{ids} («εμείς»). Επικοινωνία: {email}.",
         "Οι όροι αυτοί ισχύουν για κάθε χρήση της πλατφόρμας {app} και των sites που φτιάχνονται με αυτήν. Με τη δημιουργία λογαριασμού τους αποδέχεστε.",
       ],
       en: [
-        "{brand} is a service of **{company}**, {address}, registration no. {reg}, VAT no. {vat} (\"we\"). Contact: {email}.",
+        "{brand} is provided by **{company}**, {address}{ids} (\"we\"). Contact: {email}.",
         "These terms apply to any use of the {app} platform and the websites made with it. By creating an account you accept them.",
       ],
     },
@@ -53,6 +53,8 @@ const terms: LegalDoc = {
         "- Μπορείτε να αλλάξετε πακέτο ή να ακυρώσετε οποιαδήποτε στιγμή από το dashboard. Η ακύρωση ισχύει στο τέλος της περιόδου που έχετε πληρώσει.",
         "- Αν αλλάξουμε τις τιμές, θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν. Η νέα τιμή ισχύει από την επόμενη ανανέωση και μπορείτε να ακυρώσετε πριν από αυτήν.",
         "- Για πληρωμές με κάρτα στο e-shop σας κρατάμε προμήθεια {fee}% ανά πληρωμή, που αφαιρείται αυτόματα από το Stripe. Σε επιστροφή χρημάτων επιστρέφεται και η προμήθεια.",
+        "- Η υπηρεσία **«Με εκπρόσωπο»** (στήνουμε εμείς τη σελίδα σας) χρεώνεται εφάπαξ, με βάση την προσφορά που αποδέχεστε πριν ξεκινήσουμε, και δεν αντικαθιστά τη συνδρομή.",
+        "- Για το **πρόγραμμα συνεργατών** (προμήθεια για πελάτες που φέρνετε) ισχύουν επιπλέον οι όροι στη σελίδα [Πρόγραμμα συνεργατών](/partners#terms).",
         "- **Δωρεάν εβδομάδα:** μία φορά ανά λογαριασμό, μπορείτε να βγάλετε μία σελίδα online για 7 ημέρες χωρίς πληρωμή. Αν δεν διαλέξετε πακέτο μέχρι τότε, η σελίδα βγαίνει offline. Το περιεχόμενό της κρατιέται για άλλες 30 ημέρες, ώστε να μπορείτε ακόμα να διαλέξετε πακέτο και να την επαναφέρετε. Μετά διαγράφεται οριστικά. Σας ενημερώνουμε με email πριν λήξει η εβδομάδα, όταν η σελίδα βγει offline, και 3 ημέρες πριν από τη διαγραφή.",
       ],
       en: [
@@ -62,6 +64,8 @@ const terms: LegalDoc = {
         "- You can change plan or cancel at any time from your dashboard. Cancellation takes effect at the end of the period you have paid for.",
         "- If we change prices, we will email you at least 30 days in advance. The new price applies from your next renewal, and you can cancel before it.",
         "- For card payments in your online shop we keep a {fee}% fee per payment, deducted automatically by Stripe. If you refund a payment, the fee is refunded too.",
+        "- The **\"With a representative\"** service (we set up your website for you) is charged once, based on the quote you accept before we start, and does not replace the subscription.",
+        "- The **partner programme** (a share for customers you bring) is also governed by the terms on the [Partner programme](/partners#terms) page.",
         "- **Free week:** once per account, you can put one website online for 7 days without paying. If you don't choose a plan by then, the website goes offline. Its content is kept for 30 more days so you can still choose a plan and bring it back; after that it is deleted for good. We email you before the week ends, when it goes offline, and 3 days before deletion.",
       ],
     },
@@ -81,12 +85,12 @@ const terms: LegalDoc = {
       el: [
         "Αν μια χρέωση αποτύχει, σας ειδοποιούμε με email και το Stripe ξαναδοκιμάζει τη χρέωση. Μπορείτε να αλλάξετε κάρτα από το dashboard.",
         "Αν η πληρωμή δεν ολοκληρωθεί ή ακυρώσετε, το site σας τίθεται εκτός λειτουργίας και σας ενημερώνουμε ξανά. **Το περιεχόμενό σας δεν διαγράφεται**: επανέρχεται μόλις ξαναενεργοποιήσετε τη συνδρομή.",
-        "Διατηρούμε τα δεδομένα ενός ανενεργού site για τουλάχιστον 90 ημέρες. Πριν διαγράψουμε οτιδήποτε, θα σας στείλουμε email τουλάχιστον 30 ημέρες νωρίτερα, ώστε να κατεβάσετε ό,τι χρειάζεστε.",
+        "Διατηρούμε τα δεδομένα ενός site που είχε συνδρομή και έγινε ανενεργό για τουλάχιστον 90 ημέρες. Πριν διαγράψουμε οτιδήποτε, θα σας στείλουμε email τουλάχιστον 30 ημέρες νωρίτερα, ώστε να κατεβάσετε ό,τι χρειάζεστε. Για σελίδες που ήταν online μόνο στη δωρεάν εβδομάδα ισχύει ο όρος της ενότητας 3.",
       ],
       en: [
         "If a charge fails, we email you and Stripe retries the payment. You can update your card from your dashboard.",
         "If payment is not completed or you cancel, your website is switched off and we notify you again. **Your content is not deleted**: it comes back as soon as you reactivate your subscription.",
-        "We keep the data of an inactive website for at least 90 days. Before deleting anything, we will email you at least 30 days in advance so you can download what you need.",
+        "We keep the data of a website that had a subscription and became inactive for at least 90 days. Before deleting anything, we will email you at least 30 days in advance so you can download what you need. Websites that were online only during the free week follow the rule in section 3.",
       ],
     },
     {
@@ -126,11 +130,11 @@ const terms: LegalDoc = {
     {
       h: { el: "8. Domains και άλλες υπηρεσίες", en: "8. Domains and other services" },
       el: [
-        "Το δικό σας domain (π.χ. www.epixeirisi.com) το αγοράζετε και το κατέχετε εσείς, από όποιον πάροχο θέλετε. Εμείς απλώς το συνδέουμε με το site σας.",
+        "Το δικό σας domain (π.χ. www.epixeirisi.com) το αγοράζετε και το κατέχετε εσείς, από όποιον πάροχο θέλετε. Εμείς απλώς το συνδέουμε με το site σας και, αν το ζητήσετε, σας καθοδηγούμε, χωρίς να μας δώσετε ποτέ τους κωδικούς σας.",
         "Κάποιες λειτουργίες βασίζονται σε άλλες εταιρείες, όπως το Stripe για πληρωμές και τα Google Analytics και Meta Pixel αν τα ενεργοποιήσετε. Για αυτές ισχύουν και οι δικοί τους όροι.",
       ],
       en: [
-        "You buy and own your own domain (e.g. www.yourbusiness.com) from any provider you like. We only connect it to your website.",
+        "You buy and own your own domain (e.g. www.yourbusiness.com) from any provider you like. We only connect it to your website and, if you ask, guide you through it, without you ever giving us your passwords.",
         "Some features rely on other companies, such as Stripe for payments, and Google Analytics and Meta Pixel if you turn them on. Their own terms also apply to those.",
       ],
     },
@@ -160,11 +164,11 @@ const terms: LegalDoc = {
       h: { el: "11. Αλλαγές στους όρους και λήξη", en: "11. Changes and termination" },
       el: [
         "Αν αλλάξουμε ουσιαστικά τους όρους, θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν ισχύσουν. Αν δεν συμφωνείτε, μπορείτε να ακυρώσετε πριν από αυτή την ημερομηνία.",
-        "Μπορείτε να κλείσετε τον λογαριασμό σας οποιαδήποτε στιγμή. Πριν το κλείσιμο μπορείτε να κατεβάσετε τα μηνύματα, τις παραγγελίες, τις κρατήσεις και τους πελάτες σας σε αρχεία CSV.",
+        "Μπορείτε να κλείσετε τον λογαριασμό σας οποιαδήποτε στιγμή: διαγράφετε τις σελίδες σας από τις Ρυθμίσεις και μας γράφετε από την Υποστήριξη ή στο {email}. Πριν το κλείσιμο μπορείτε να κατεβάσετε τα μηνύματα, τις παραγγελίες, τις κρατήσεις και τους πελάτες σας σε αρχεία CSV, που ανοίγουν και στο Excel.",
       ],
       en: [
         "If we change these terms substantially, we will email you at least 30 days before they take effect. If you do not agree, you can cancel before that date.",
-        "You can close your account at any time. Before closing it you can download your messages, orders, bookings and customers as CSV files.",
+        "You can close your account at any time: delete your websites from Settings and write to us from Support or at {email}. Before closing it you can download your messages, orders, bookings and customers as CSV files, which also open in Excel.",
       ],
     },
     {
@@ -194,7 +198,7 @@ const privacy: LegalDoc = {
     {
       h: { el: "1. Υπεύθυνος επεξεργασίας", en: "1. Data controller" },
       el: [
-        "Υπεύθυνος για τα δεδομένα των χρηστών της πλατφόρμας είναι η **{company}**, {address}. Επικοινωνία για θέματα απορρήτου: {email}.",
+        "Υπεύθυνος για τα δεδομένα των χρηστών της πλατφόρμας είναι: **{company}**, {address}. Επικοινωνία για θέματα απορρήτου: {email}.",
         "Για τα δεδομένα των **επισκεπτών και πελατών των sites** (μηνύματα, κρατήσεις, παραγγελίες) υπεύθυνος είναι ο ιδιοκτήτης κάθε site. Εμείς τα επεξεργαζόμαστε μόνο για λογαριασμό του, σύμφωνα με τη [Σύμβαση επεξεργασίας δεδομένων](/legal/dpa). Για αυτά απευθυνθείτε πρώτα στον ιδιοκτήτη του site.",
       ],
       en: [
@@ -210,6 +214,9 @@ const privacy: LegalDoc = {
         "- **Περιεχόμενο:** ό,τι βάζετε στα sites σας (κείμενα, φωτογραφίες, προϊόντα, άρθρα).",
         "- **Επικοινωνία:** μηνύματα υποστήριξης και αιτήματα που μας στέλνετε.",
         "- **Τεχνικά:** διεύθυνση IP, τύπος συσκευής και αρχεία καταγραφής του server, για ασφάλεια και εντοπισμό σφαλμάτων.",
+        "- **Από πού ήρθατε:** αν φτάσατε από διαφήμιση, από σύνδεσμο συνεργάτη ή από άλλο site, κρατάμε μαζί με τον λογαριασμό σας την πηγή (ετικέτες καμπάνιας, κωδικό συνεργάτη, το site που σας έστειλε), για να μετράμε ποιες προωθήσεις δουλεύουν και να πληρώνουμε τους συνεργάτες.",
+        "- **Πρόγραμμα συνεργατών:** για τους συνεργάτες, το ονοματεπώνυμο του δικαιούχου και το IBAN για τις πληρωμές, και ποιοι πελάτες ήρθαν από τον σύνδεσμό τους με τα ποσά της προμήθειας.",
+        "- **Επισκέψεις στα sites:** μόνο πόσες φορές ανοίχτηκε κάθε σελίδα ανά ημέρα, χωρίς cookie και χωρίς IP ή άλλο στοιχείο του επισκέπτη.",
         "Δεν πουλάμε δεδομένα, δεν τα χρησιμοποιούμε για διαφημίσεις και δεν βάζουμε διαφημιστικά cookies στην πλατφόρμα.",
       ],
       en: [
@@ -218,6 +225,9 @@ const privacy: LegalDoc = {
         "- **Content:** what you put on your websites (text, photos, products, articles).",
         "- **Communication:** support messages and requests you send us.",
         "- **Technical:** IP address, device type and server logs, for security and troubleshooting.",
+        "- **Where you came from:** if you arrived from an ad, a partner's link or another website, we keep the source with your account (campaign tags, partner code, the referring site), to measure which promotions work and to pay partners.",
+        "- **Partner programme:** for partners, the account holder's name and IBAN for payouts, and which customers came through their link with the commission amounts.",
+        "- **Visits to websites:** only how many times each page was opened per day, without a cookie and without the visitor's IP or any other detail.",
         "We do not sell data, do not use it for advertising and do not set advertising cookies on the platform.",
       ],
     },
@@ -226,13 +236,13 @@ const privacy: LegalDoc = {
       el: [
         "- **Εκτέλεση σύμβασης:** για να λειτουργεί ο λογαριασμός και τα sites σας, να χρεώνεται η συνδρομή και να σας εξυπηρετούμε.",
         "- **Νομική υποχρέωση:** για τιμολόγηση, φορολογικά αρχεία και αιτήματα αρχών.",
-        "- **Έννομο συμφέρον:** για την ασφάλεια (π.χ. κλείδωμα μετά από πολλές λάθος συνδέσεις), την πρόληψη απάτης και τη βελτίωση της υπηρεσίας.",
+        "- **Έννομο συμφέρον:** για την ασφάλεια (π.χ. κλείδωμα μετά από πολλές λάθος συνδέσεις), την πρόληψη απάτης, τη βελτίωση της υπηρεσίας, τη μέτρηση των προωθήσεων, και για χρήσιμα email για τις σελίδες σας (υπενθύμιση για σελίδα που δεν τελειώσατε, μηνιαία αναφορά). Τα email αυτά τα σταματάτε με ένα κλικ από τον σύνδεσμο στο κάτω μέρος τους.",
         "- **Συγκατάθεση:** για ό,τι προαιρετικό, όπως ενημερωτικά email. Μπορείτε να την ανακαλέσετε οποιαδήποτε στιγμή.",
       ],
       en: [
         "- **Performance of a contract:** to run your account and websites, charge your subscription and support you.",
         "- **Legal obligation:** for invoicing, tax records and requests from authorities.",
-        "- **Legitimate interest:** for security (e.g. locking sign-in after many wrong attempts), fraud prevention and improving the service.",
+        "- **Legitimate interest:** for security (e.g. locking sign-in after many wrong attempts), fraud prevention, improving the service, measuring promotions, and for useful emails about your websites (a reminder about a site you didn't finish, a monthly report). You can stop these emails with one click from the link at their bottom.",
         "- **Consent:** for anything optional, such as newsletters. You can withdraw it at any time.",
       ],
     },
@@ -240,19 +250,21 @@ const privacy: LegalDoc = {
       h: { el: "4. Με ποιους τα μοιραζόμαστε", en: "4. Who we share it with" },
       el: [
         "Χρησιμοποιούμε αξιόπιστους παρόχους που επεξεργάζονται δεδομένα μόνο για λογαριασμό μας, με σύμβαση επεξεργασίας:",
-        "- **Vercel Inc.:** φιλοξενία της πλατφόρμας και των sites, και αποθήκευση φωτογραφιών. Servers στη Φρανκφούρτη.",
+        "- **Vercel Inc.:** φιλοξενία της πλατφόρμας και των sites, και αποθήκευση φωτογραφιών. Η πλατφόρμα τρέχει στη Φρανκφούρτη. Οι σελίδες και οι φωτογραφίες διανέμονται από το παγκόσμιο δίκτυο της Vercel, για να ανοίγουν γρήγορα.",
         "- **Neon:** βάση δεδομένων, σε servers στη Φρανκφούρτη (ΕΕ).",
         "- **Stripe:** πληρωμές συνδρομών και e-shop.",
         "- **Resend:** αποστολή email (επιβεβαιώσεις, ειδοποιήσεις, επαναφορά κωδικού).",
+        "- **Bunny Fonts (BunnyWay d.o.o., Σλοβενία, ΕΕ):** γραμματοσειρές για την πλατφόρμα και τα sites, χωρίς cookies και χωρίς καταγραφή επισκεπτών.",
         "Όπου δεδομένα μεταφέρονται εκτός ΕΟΧ (π.χ. σε εταιρείες με έδρα τις ΗΠΑ), προστατεύονται από το Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ ή από Τυποποιημένες Συμβατικές Ρήτρες της Ευρωπαϊκής Επιτροπής.",
         "Δίνουμε δεδομένα σε αρχές μόνο όταν το απαιτεί ο νόμος.",
       ],
       en: [
         "We use trusted providers that process data only on our behalf, under a data processing agreement:",
-        "- **Vercel Inc.:** hosting of the platform and websites, and photo storage. Servers in Frankfurt.",
+        "- **Vercel Inc.:** hosting of the platform and websites, and photo storage. The platform runs in Frankfurt. Pages and photos are delivered from Vercel's global network so they open quickly.",
         "- **Neon:** database, on servers in Frankfurt (EU).",
         "- **Stripe:** subscription and online shop payments.",
         "- **Resend:** sending email (confirmations, notifications, password resets).",
+        "- **Bunny Fonts (BunnyWay d.o.o., Slovenia, EU):** web fonts for the platform and websites, without cookies and without logging visitors.",
         "Where data is transferred outside the EEA (e.g. to companies based in the US), it is protected by the EU-US Data Privacy Framework or the European Commission's Standard Contractual Clauses.",
         "We give data to authorities only when the law requires it.",
       ],
@@ -260,12 +272,14 @@ const privacy: LegalDoc = {
     {
       h: { el: "5. Πόσο καιρό τα κρατάμε", en: "5. How long we keep it" },
       el: [
-        "- Τα δεδομένα του λογαριασμού και των sites, για όσο είναι ενεργός ο λογαριασμός. Μετά το κλείσιμο διαγράφονται μέσα σε 90 ημέρες.",
+        "- Τα δεδομένα του λογαριασμού και των sites, για όσο είναι ενεργός ο λογαριασμός. Μετά το κλείσιμο διαγράφονται μέσα σε 90 ημέρες. Οι σελίδες της δωρεάν εβδομάδας χωρίς πακέτο διαγράφονται 30 ημέρες μετά τη λήξη της.",
+        "- Η πηγή από την οποία ήρθατε (cookie syr_src) κρατιέται στον browser σας έως 90 ημέρες. Τα στοιχεία των προμηθειών συνεργατών, για όσο απαιτεί η φορολογική νομοθεσία.",
         "- Τα στοιχεία χρέωσης και τιμολόγησης, για όσο απαιτεί η φορολογική νομοθεσία.",
         "- Τα αρχεία καταγραφής ασφαλείας, έως 12 μήνες. Οι αποτυχημένες συνδέσεις, έως 24 ώρες.",
       ],
       en: [
-        "- Account and website data, for as long as the account is active. After closing, it is deleted within 90 days.",
+        "- Account and website data, for as long as the account is active. After closing, it is deleted within 90 days. Free-week websites without a plan are deleted 30 days after the week ends.",
+        "- Where you came from (cookie syr_src) stays in your browser for up to 90 days. Partner commission records, for as long as tax law requires.",
         "- Billing and invoicing records, for as long as tax law requires.",
         "- Security logs, up to 12 months. Failed sign-in attempts, up to 24 hours.",
       ],
@@ -312,8 +326,8 @@ const cookies: LegalDoc = {
   slug: "cookies",
   title: { el: "Πολιτική cookies", en: "Cookie policy" },
   summary: {
-    el: "Η πλατφόρμα χρησιμοποιεί μόνο απαραίτητα cookies. Τα sites των πελατών μας ζητούν συγκατάθεση πριν από οποιοδήποτε cookie στατιστικών ή διαφήμισης.",
-    en: "The platform uses only essential cookies. Our customers' websites ask for consent before any analytics or advertising cookie.",
+    el: "Η πλατφόρμα χρησιμοποιεί μόνο cookies που χρειάζονται για τη λειτουργία της, και κανένα cookie διαφήμισης ή παρακολούθησης. Τα sites των πελατών μας ζητούν συγκατάθεση πριν από οποιοδήποτε cookie στατιστικών ή διαφήμισης.",
+    en: "The platform uses only cookies it needs to work, and no advertising or tracking cookies. Our customers' websites ask for consent before any analytics or advertising cookie.",
   },
   sections: [
     {
@@ -322,27 +336,29 @@ const cookies: LegalDoc = {
         "Στο {app} χρησιμοποιούμε μόνο cookies απαραίτητα για τη λειτουργία, γι' αυτό δεν χρειάζεται συγκατάθεση:",
         "- **bf_session:** σας κρατά συνδεδεμένους. Διαρκεί έως 30 ημέρες ή μέχρι την αποσύνδεση.",
         "- **mn-lang:** θυμάται τη γλώσσα που διαλέξατε. Διαρκεί 1 χρόνο.",
-        "Χρησιμοποιούμε επίσης την προσωρινή μνήμη του browser (sessionStorage) για μικρές ρυθμίσεις, όπως το ιστορικό του βοηθού, που σβήνονται όταν κλείσετε την καρτέλα.",
-        "Δεν χρησιμοποιούμε cookies στατιστικών ή διαφήμισης στην πλατφόρμα.",
+        "- **syr_src:** μπαίνει μόνο αν φτάσετε από σύνδεσμο με ετικέτες καμπάνιας, από σύνδεσμο συνεργάτη ή από άλλο site. Κρατά την πηγή, ώστε αν φτιάξετε λογαριασμό να πληρωθεί ο συνεργάτης που σας πρότεινε. Δεν το μοιραζόμαστε με κανέναν και δεν σας ακολουθεί σε άλλα sites. Διαρκεί 90 ημέρες.",
+        "Χρησιμοποιούμε επίσης την προσωρινή μνήμη του browser (sessionStorage) για μικρές ρυθμίσεις, όπως το ιστορικό του βοηθού, που σβήνονται όταν κλείσετε την καρτέλα, και τη μόνιμη μνήμη του browser (localStorage) για να θυμάται αν θέλετε ήχο στις ειδοποιήσεις.",
+        "Δεν χρησιμοποιούμε cookies διαφήμισης ή εργαλεία στατιστικών τρίτων (όπως Google Analytics) στην πλατφόρμα. Οι γραμματοσειρές φορτώνουν από το Bunny Fonts στην ΕΕ, χωρίς cookies.",
       ],
       en: [
         "On {app} we use only cookies that are essential for the service to work, so no consent is needed:",
         "- **bf_session:** keeps you signed in. Lasts up to 30 days or until you sign out.",
         "- **mn-lang:** remembers the language you chose. Lasts 1 year.",
-        "We also use the browser's temporary storage (sessionStorage) for small settings, such as the assistant's history, which are cleared when you close the tab.",
-        "We do not use analytics or advertising cookies on the platform.",
+        "- **syr_src:** set only if you arrive from a link with campaign tags, a partner's link or another website. It keeps the source so that, if you create an account, the partner who recommended us gets paid. We don't share it and it doesn't follow you to other websites. Lasts 90 days.",
+        "We also use the browser's temporary storage (sessionStorage) for small settings, such as the assistant's history, which are cleared when you close the tab, and its permanent storage (localStorage) to remember whether you want sound for notifications.",
+        "We don't use advertising cookies or third-party analytics tools (such as Google Analytics) on the platform. Fonts load from Bunny Fonts in the EU, without cookies.",
       ],
     },
     {
       h: { el: "2. Cookies στα sites των πελατών μας", en: "2. Cookies on our customers' websites" },
       el: [
-        "Τα sites που φτιάχνονται με τη {brand} δεν βάζουν cookies από μόνα τους. Το καλάθι του e-shop αποθηκεύεται μόνο στον browser του επισκέπτη (localStorage) για να μη χαθούν τα προϊόντα.",
+        "Τα sites που φτιάχνονται με τη {brand} δεν βάζουν cookies από μόνα τους. Το καλάθι του e-shop αποθηκεύεται μόνο στον browser του επισκέπτη (localStorage) για να μη χαθούν τα προϊόντα, και εκεί κρατιέται και η επιλογή του στο μήνυμα για τα cookies. Οι γραμματοσειρές φορτώνουν από το Bunny Fonts στην ΕΕ, χωρίς cookies και χωρίς καταγραφή.",
         "Για να βλέπει ο ιδιοκτήτης πόσες φορές ανοίχτηκαν οι σελίδες του, κάθε άνοιγμα σελίδας προσθέτει ένα στον μετρητή της ημέρας. Δεν χρησιμοποιείται cookie και δεν κρατάμε διεύθυνση IP ή άλλο στοιχείο του επισκέπτη.",
         "Αν ο ιδιοκτήτης ενός site ενεργοποιήσει Google Analytics ή Meta Pixel, το site **εμφανίζει μήνυμα συγκατάθεσης** και φορτώνει αυτά τα εργαλεία **μόνο αν ο επισκέπτης πατήσει «Αποδοχή»**. Η «Απόρριψη» έχει την ίδια θέση και το ίδιο μέγεθος, και ο επισκέπτης μπορεί να αλλάξει γνώμη από τον σύνδεσμο «Cookies» στο κάτω μέρος κάθε σελίδας.",
         "Για αυτά τα cookies υπεύθυνος είναι ο ιδιοκτήτης του site και ισχύουν και οι πολιτικές της Google και της Meta.",
       ],
       en: [
-        "Websites made with {brand} do not set cookies on their own. The online shop cart is stored only in the visitor's browser (localStorage) so the products are not lost.",
+        "Websites made with {brand} do not set cookies on their own. The online shop cart is stored only in the visitor's browser (localStorage) so the products are not lost, and the visitor's answer to the cookie message is kept there too. Fonts load from Bunny Fonts in the EU, without cookies or logging.",
         "So owners can see how often their pages are opened, each page view adds one to that day's counter. No cookie is used and we keep no IP address or other detail about the visitor.",
         "If a website owner turns on Google Analytics or Meta Pixel, the website **shows a consent message** and loads those tools **only if the visitor clicks \"Accept\"**. \"Reject\" has the same place and size, and visitors can change their mind from the \"Cookies\" link at the bottom of every page.",
         "The website owner is responsible for those cookies, and Google's and Meta's policies also apply.",
@@ -371,14 +387,14 @@ const dpa: LegalDoc = {
     {
       h: { el: "1. Ρόλοι", en: "1. Roles" },
       el: [
-        "Η σύμβαση αυτή είναι μέρος των [Όρων χρήσης](/legal/terms) και ισχύει αυτόματα για κάθε ιδιοκτήτη site («Υπεύθυνος επεξεργασίας»). Η **{company}** είναι ο «Εκτελών την επεξεργασία».",
+        "Η σύμβαση αυτή είναι μέρος των [Όρων χρήσης](/legal/terms) και ισχύει αυτόματα για κάθε ιδιοκτήτη site («Υπεύθυνος επεξεργασίας»). Ο πάροχος της υπηρεσίας, **{company}**, είναι ο «Εκτελών την επεξεργασία».",
         "Αφορά τα προσωπικά δεδομένα που συλλέγει το site σας: μηνύματα φορμών, κρατήσεις, παραγγελίες, στοιχεία αποστολής, λίστες πελατών και email που στέλνονται στους πελάτες σας.",
-        "Υποκείμενα των δεδομένων είναι οι επισκέπτες και οι πελάτες σας. Κατηγορίες δεδομένων: όνομα, email, τηλέφωνο, διεύθυνση, μηνύματα, στοιχεία κράτησης και παραγγελίας. Τα στοιχεία κάρτας τα επεξεργάζεται μόνο το Stripe.",
+        "Υποκείμενα των δεδομένων είναι οι επισκέπτες και οι πελάτες σας. Κατηγορίες δεδομένων: όνομα, email, τηλέφωνο, διεύθυνση, μηνύματα, στοιχεία κράτησης και παραγγελίας. Τα στοιχεία κάρτας τα επεξεργάζεται μόνο το Stripe. Για τις επισκέψεις μετράμε μόνο πόσες φορές ανοίχτηκε κάθε σελίδα, χωρίς προσωπικά δεδομένα.",
       ],
       en: [
         "This agreement is part of the [Terms of service](/legal/terms) and applies automatically to every website owner (\"Controller\"). **{company}** is the \"Processor\".",
         "It covers the personal data your website collects: form messages, bookings, orders, delivery details, customer lists and emails sent to your customers.",
-        "The data subjects are your visitors and customers. Categories of data: name, email, phone, address, messages, booking and order details. Only Stripe processes card details.",
+        "The data subjects are your visitors and customers. Categories of data: name, email, phone, address, messages, booking and order details. Only Stripe processes card details. For visits we only count how many times each page was opened, with no personal data.",
       ],
     },
     {
@@ -389,7 +405,7 @@ const dpa: LegalDoc = {
         "- Εφαρμόζουμε κατάλληλα τεχνικά και οργανωτικά μέτρα: κρυπτογράφηση σε μετάδοση, έλεγχο πρόσβασης ανά ρόλο, κρυπτογραφημένους κωδικούς, περιορισμό προσπαθειών, αντίγραφα ασφαλείας.",
         "- Σας βοηθάμε να απαντάτε σε αιτήματα των πελατών σας (πρόσβαση, διαγραφή, φορητότητα). Μπορείτε να εξάγετε ή να διαγράψετε δεδομένα από το dashboard.",
         "- Σας ενημερώνουμε για παραβίαση δεδομένων **χωρίς αδικαιολόγητη καθυστέρηση και το αργότερο σε 48 ώρες** από τη στιγμή που τη μάθουμε, με όσες πληροφορίες έχουμε.",
-        "- Στη λήξη της υπηρεσίας διαγράφουμε τα δεδομένα μέσα σε 90 ημέρες, αφού σας δοθεί η δυνατότητα να τα κατεβάσετε, εκτός αν ο νόμος απαιτεί να τα κρατήσουμε.",
+        "- Στη λήξη της υπηρεσίας διαγράφουμε τα δεδομένα μέσα σε 90 ημέρες, αφού σας δοθεί η δυνατότητα να τα κατεβάσετε, εκτός αν ο νόμος απαιτεί να τα κρατήσουμε. Σελίδες της δωρεάν εβδομάδας χωρίς πακέτο διαγράφονται 30 ημέρες μετά τη λήξη της, όπως ορίζουν οι Όροι χρήσης.",
         "- Σας δίνουμε τις πληροφορίες που χρειάζονται για να αποδείξετε ότι τηρείται ο GDPR, και δεχόμαστε εύλογους ελέγχους με προειδοποίηση 30 ημερών.",
       ],
       en: [
@@ -398,7 +414,7 @@ const dpa: LegalDoc = {
         "- We apply appropriate technical and organisational measures: encryption in transit, role-based access control, hashed passwords, rate limiting, backups.",
         "- We help you answer your customers' requests (access, erasure, portability). You can export or delete data from your dashboard.",
         "- We notify you of a data breach **without undue delay and at most within 48 hours** of becoming aware of it, with the information we have.",
-        "- When the service ends we delete the data within 90 days, after giving you the chance to download it, unless the law requires us to keep it.",
+        "- When the service ends we delete the data within 90 days, after giving you the chance to download it, unless the law requires us to keep it. Free-week websites without a plan are deleted 30 days after the week ends, as the Terms of service set out.",
         "- We give you the information you need to show GDPR compliance, and accept reasonable audits with 30 days' notice.",
       ],
     },
@@ -410,6 +426,7 @@ const dpa: LegalDoc = {
         "- **Neon:** βάση δεδομένων (Φρανκφούρτη)",
         "- **Stripe:** πληρωμές με κάρτα",
         "- **Resend:** αποστολή email",
+        "- **Bunny Fonts (BunnyWay d.o.o., ΕΕ):** γραμματοσειρές για τα sites, χωρίς cookies και χωρίς καταγραφή επισκεπτών",
         "Θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν προσθέσουμε ή αλλάξουμε υπεκτελούντα. Μπορείτε να διαφωνήσετε για εύλογο λόγο και, αν δεν βρεθεί λύση, να ακυρώσετε με επιστροφή χρημάτων για την περίοδο που δεν χρησιμοποιήσατε.",
         "Μεταφορές εκτός ΕΟΧ γίνονται μόνο με το Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ ή με Τυποποιημένες Συμβατικές Ρήτρες.",
       ],
@@ -419,6 +436,7 @@ const dpa: LegalDoc = {
         "- **Neon:** database (Frankfurt)",
         "- **Stripe:** card payments",
         "- **Resend:** sending email",
+        "- **Bunny Fonts (BunnyWay d.o.o., EU):** web fonts for websites, without cookies or logging of visitors",
         "We will email you at least 30 days before adding or replacing a sub-processor. You may object on reasonable grounds and, if no solution is found, cancel with a refund for the unused period.",
         "Transfers outside the EEA take place only under the EU-US Data Privacy Framework or Standard Contractual Clauses.",
       ],

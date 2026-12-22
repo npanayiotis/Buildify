@@ -28,8 +28,8 @@ export const KB: Entry[] = [
     topic: "start",
     q: { el: "Πώς ξεκινάω;", en: "How do I get started?" },
     a: {
-      el: "1. Κάντε [εγγραφή](/signup) (δωρεάν, χωρίς κάρτα).\n2. Πατήστε [Νέα σελίδα](/dashboard/new) και διαλέξτε template.\n3. Γράψτε το όνομα της επιχείρησής σας και πατήστε **Δημιουργία & επεξεργασία**.\n4. Αλλάξτε ό,τι θέλετε στον editor και πατήστε **Δημοσίευση**.",
-      en: "1. [Sign up](/signup) (free, no card).\n2. Click [New site](/dashboard/new) and pick a template.\n3. Enter your business name and click **Create & edit**.\n4. Change anything in the editor and click **Publish**.",
+      el: "1. Κάντε [εγγραφή](/signup) (δωρεάν, χωρίς κάρτα).\n2. Πατήστε [Νέα σελίδα](/dashboard/new) και διαλέξτε template.\n3. Πατήστε **Συνέχεια** και γράψτε τα στοιχεία της επιχείρησης (όνομα, τηλέφωνο, διεύθυνση, ωράριο). Μπαίνουν αυτόματα σε όλη τη σελίδα.\n4. Αλλάξτε ό,τι θέλετε στον editor και πατήστε **Δημοσίευση**: διαλέγετε πακέτο ή τη βγάζετε online δωρεάν για 7 μέρες.",
+      en: "1. [Sign up](/signup) (free, no card).\n2. Click [New site](/dashboard/new) and pick a template.\n3. Click **Continue** and enter your business details (name, phone, address, hours). They go into the whole site automatically.\n4. Change anything in the editor and click **Publish**: choose a plan or put it online free for 7 days.",
     },
     k: ["ξεκινω", "ξεκινησω", "αρχη", "εγγραφη", "λογαριασμο", "start", "get started", "begin", "sign up", "register", "νεα σελιδα", "new site", "δημιουργια"],
     related: ["templates", "free", "publish"],
@@ -61,8 +61,8 @@ export const KB: Entry[] = [
     topic: "billing",
     q: { el: "Ποια η διαφορά Παρουσία, Επιχείρηση και E-shop;", en: "What's the difference between Presence, Business and E-shop?" },
     a: {
-      el: "- **Παρουσία**: όλα τα templates και οι ενότητες, έως 5 σελίδες, φόρμες και αιτήματα κράτησης, blog, δικό σας domain, email σε κάθε μήνυμα (στο email της επιχείρησής σας), εξαγωγή δεδομένων σε Excel, συνεργάτες. Μικρό σήμα «Φτιαγμένο με Syrvane».\n- **Επιχείρηση**: ό,τι έχει η Παρουσία, έως 20 σελίδες, χωρίς σήμα, **online κρατήσεις με ημερολόγιο**, **δύο γλώσσες**, **Google Analytics / Meta Pixel**, **κουμπί WhatsApp**.\n- **E-shop**: ό,τι έχει η Επιχείρηση, απεριόριστες σελίδες και **e-shop**: καλάθι, κάρτα στον δικό σας Stripe, παραλλαγές προϊόντων, κουπόνια, δικά σας μεταφορικά, αποδείξεις με ΦΠΑ και επιστροφές χρημάτων. Στις πληρωμές με κάρτα κρατάμε 1%.",
-      en: "- **Presence**: all templates and sections, up to 5 pages, forms and booking requests, blog, your own domain, an email for every message (to your business email), data export to Excel, team members. A small \"Made with Syrvane\" badge.\n- **Business**: everything in Presence, up to 20 pages, no badge, **online bookings with a calendar**, **two languages**, **Google Analytics / Meta Pixel**, **WhatsApp button**.\n- **E-shop**: everything in Business, unlimited pages and an **e-shop**: cart, card payments to your own Stripe, product variants, coupons, your own shipping rates, VAT receipts and refunds. We keep 1% of card payments.",
+      el: "- **Παρουσία**: όλα τα templates και οι ενότητες, έως 5 σελίδες, φόρμες και αιτήματα κράτησης, blog, δικό σας domain, email σε κάθε μήνυμα (στο email της επιχείρησής σας), εξαγωγή δεδομένων σε Excel, πρόσβαση για την ομάδα σας. Μικρό σήμα «Φτιαγμένο με Syrvane».\n- **Επιχείρηση**: ό,τι έχει η Παρουσία, έως 20 σελίδες, χωρίς σήμα, **online κρατήσεις με ημερολόγιο**, **δύο γλώσσες**, **Google Analytics / Meta Pixel**, **κουμπί WhatsApp**.\n- **E-shop**: ό,τι έχει η Επιχείρηση, έως 100 σελίδες και **e-shop**: καλάθι, κάρτα στον δικό σας Stripe, παραλλαγές προϊόντων, κουπόνια, δικά σας μεταφορικά, αποδείξεις με ΦΠΑ και επιστροφές χρημάτων. Στις πληρωμές με κάρτα κρατάμε 1%.",
+      en: "- **Presence**: all templates and sections, up to 5 pages, forms and booking requests, blog, your own domain, an email for every message (to your business email), data export to Excel, team members. A small \"Made with Syrvane\" badge.\n- **Business**: everything in Presence, up to 20 pages, no badge, **online bookings with a calendar**, **two languages**, **Google Analytics / Meta Pixel**, **WhatsApp button**.\n- **E-shop**: everything in Business, up to 100 pages and an **e-shop**: cart, card payments to your own Stripe, product variants, coupons, your own shipping rates, VAT receipts and refunds. We keep 1% of card payments.",
     },
     k: ["διαφορα", "basic", "pro", "business", "μπεισικ", "μπιζνες", "difference", "compare", "συγκριση", "ποιο πακετο", "which plan"],
     related: ["pricing", "change_plan"],
@@ -248,8 +248,8 @@ export const KB: Entry[] = [
     topic: "editor",
     q: { el: "Πώς βλέπω τη σελίδα πριν τη δημοσιεύσω;", en: "How do I preview before publishing?" },
     a: {
-      el: "Πατήστε **Προεπισκόπηση** πάνω δεξιά στον editor. Ανοίγει η σελίδα ακριβώς όπως θα τη δουν οι επισκέπτες, με όλες τις σελίδες και το μενού. Τη βλέπετε μόνο εσείς.",
-      en: "Click **Preview** at the top right of the editor. The site opens exactly as visitors will see it, with all pages and the menu. Only you can see it.",
+      el: "Πατήστε **Προεπισκόπηση** πάνω δεξιά στον editor. Ανοίγει η σελίδα ακριβώς όπως θα τη δουν οι επισκέπτες, με όλες τις σελίδες και το μενού. Τη βλέπετε μόνο εσείς. Για να τη δείξετε σε κάποιον πριν βγει online, από την αρχική της σελίδας σας πατήστε **Φτιάξτε σύνδεσμο προεπισκόπησης**.",
+      en: "Click **Preview** at the top right of the editor. The site opens exactly as visitors will see it, with all pages and the menu. Only you can see it. To show it to someone before it goes online, press **Create a preview link** on your site's home page.",
     },
     k: ["προεπισκοπηση", "preview", "δω πριν", "δοκιμη", "see before"],
     related: ["publish"],
@@ -292,8 +292,8 @@ export const KB: Entry[] = [
     topic: "domain",
     q: { el: "Πώς συνδέω δικό μου domain;", en: "How do I connect my own domain?" },
     a: {
-      el: "(Όλα τα πακέτα)\n1. Δημοσιεύστε πρώτα τη σελίδα.\n2. Στη σελίδα διαχείρισης, στο **Δικό σας domain**, γράψτε π.χ. www.epixeirisi.com και πατήστε **Σύνδεση domain**.\n3. Στον πάροχο του domain (π.χ. Papaki, GoDaddy, Namecheap) προσθέστε την εγγραφή DNS που σας δείχνουμε:\n- για **www.**: `CNAME` → `cname.vercel-dns.com`\n- για σκέτο **epixeirisi.com**: `A` → `76.76.21.21`\n\nΕλέγχουμε πρώτα ότι το domain υπάρχει (είναι αγορασμένο). Το www και το σκέτο domain δουλεύουν και τα δύο: το ένα στέλνει αυτόματα στο άλλο. Η σύνδεση μπορεί να πάρει έως **24 ώρες**. Το SSL ενεργοποιείται αυτόματα.",
-      en: "(Every plan)\n1. Publish the site first.\n2. On the management page, under **Your own domain**, enter e.g. www.yourbusiness.com and click **Connect domain**.\n3. At your domain provider (e.g. GoDaddy, Namecheap) add the DNS record we show you:\n- for **www.**: `CNAME` → `cname.vercel-dns.com`\n- for the bare **yourbusiness.com**: `A` → `76.76.21.21`\n\nWe first check that the domain exists (has been bought). Both www and the bare domain work: one redirects to the other. It can take up to **24 hours**. SSL is enabled automatically.",
+      el: "(Όλα τα πακέτα)\n1. Δημοσιεύστε πρώτα τη σελίδα.\n2. Στη σελίδα διαχείρισης, στο **Δικό σας domain**, γράψτε π.χ. www.epixeirisi.com και πατήστε **Σύνδεση domain**.\n3. Στον πάροχο του domain (π.χ. Papaki, GoDaddy, Namecheap) προσθέστε την εγγραφή DNS που σας δείχνουμε:\n- για **www.**: `CNAME` → `cname.vercel-dns.com`\n- για σκέτο **epixeirisi.com**: `A` → `76.76.21.21`\n\nΕλέγχουμε πρώτα ότι το domain υπάρχει (είναι αγορασμένο). Το www και το σκέτο domain δουλεύουν και τα δύο: το ένα στέλνει αυτόματα στο άλλο. Η σύνδεση μπορεί να πάρει έως **24 ώρες**. Το SSL ενεργοποιείται αυτόματα.\n\nΔεν τα καταφέρνετε; Πατήστε **Χρειάζεστε βοήθεια; Το κάνουμε μαζί σας** κάτω από τη φόρμα. Το domain μένει δικό σας και δεν θα σας ζητήσουμε ποτέ κωδικούς.",
+      en: "(Every plan)\n1. Publish the site first.\n2. On the management page, under **Your own domain**, enter e.g. www.yourbusiness.com and click **Connect domain**.\n3. At your domain provider (e.g. GoDaddy, Namecheap) add the DNS record we show you:\n- for **www.**: `CNAME` → `cname.vercel-dns.com`\n- for the bare **yourbusiness.com**: `A` → `76.76.21.21`\n\nWe first check that the domain exists (has been bought). Both www and the bare domain work: one redirects to the other. It can take up to **24 hours**. SSL is enabled automatically.\n\nStuck? Press **Need help? We'll do it with you** under the form. The domain stays yours and we will never ask for your passwords.",
     },
     k: ["domain", "ντομειν", "ονομα χωρου", "dns", "cname", "www", "δικο μου domain", "own domain", "custom domain", "συνδεσω domain", "papaki", "godaddy", "namecheap"],
     related: ["buy_domain", "ssl", "plans_diff"],
@@ -506,6 +506,16 @@ export const KB: Entry[] = [
     k: ["μεταφορικα", "αποστολη", "courier", "κοστος αποστολης", "shipping", "delivery cost", "metaforika"],
   },
   {
+    id: "partners",
+    topic: "billing",
+    q: { el: "Πώς δουλεύει το πρόγραμμα συνεργατών;", en: "How does the partner programme work?" },
+    a: {
+      el: "Αν προτείνετε τη Syrvane σε πελάτες σας (π.χ. λογιστές, τυπογραφεία, σχεδιαστές), κερδίζετε **20%** από κάθε πληρωμή συνδρομής τους, χωρίς ΦΠΑ, για όσο μένουν συνδρομητές. Γίνεστε συνεργάτης δωρεάν από το μενού **Συνεργάτες** και παίρνετε τον δικό σας σύνδεσμο. Κάθε ποσό μένει σε αναμονή 30 μέρες και πληρώνεται με μεταφορά μία φορά τον μήνα, από €50. Δείτε τους [όρους](/partners#terms).",
+      en: "If you recommend Syrvane to your clients (e.g. accountants, print shops, designers), you earn **20%** of every subscription payment they make, excluding VAT, for as long as they stay subscribed. Join for free from the **Partners** menu and get your own link. Each amount is held for 30 days and paid by bank transfer once a month, from €50. See the [terms](/partners#terms).",
+    },
+    k: ["συνεργατης", "συνεργατες", "προμηθεια", "συσταση", "παραπομπη", "affiliate", "partner", "referral", "commission", "20%"],
+  },
+  {
     id: "refunds",
     topic: "other",
     q: { el: "Πώς κάνω επιστροφή χρημάτων;", en: "How do I refund an order?" },
@@ -538,7 +548,7 @@ export const KB: Entry[] = [
   {
     id: "team",
     topic: "account",
-    q: { el: "Μπορούν συνεργάτες να διαχειρίζονται τη σελίδα μου;", en: "Can my staff manage my site?" },
+    q: { el: "Μπορεί η ομάδα μου να διαχειρίζεται τη σελίδα;", en: "Can my staff manage my site?" },
     a: {
       el: "Ναι. Στη σελίδα σας στο dashboard, στην ενότητα **Ομάδα**, γράψτε το email τους και διαλέξτε ρόλο. Ο **Διαχειριστής** αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. Το **Προσωπικό** βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα. Λαμβάνουν πρόσκληση με email και μπαίνουν με δικό τους λογαριασμό.",
       en: "Yes. On your site's dashboard page, under **Team**, enter their email and choose a role. A **Manager** can change everything except the subscription, domain and deletion. **Staff** only see orders, bookings and messages. They get an email invitation and sign in with their own account.",

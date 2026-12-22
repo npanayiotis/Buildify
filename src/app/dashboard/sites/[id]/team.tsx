@@ -44,8 +44,8 @@ export function TeamManager({ siteId, members }: { siteId: string; members: Memb
         </ul>
       ) : null}
       <form action={action} className="flex flex-col gap-2 sm:flex-row">
-        <label htmlFor="invite-email" className="sr-only">{t("Email συνεργάτη")}</label>
-        <input id="invite-email" name="email" type="email" required placeholder={t("Email συνεργάτη")} className={fieldClass} />
+        <label htmlFor="invite-email" className="sr-only">{t("Email μέλους της ομάδας")}</label>
+        <input id="invite-email" name="email" type="email" required placeholder={t("Email μέλους της ομάδας")} className={fieldClass} />
         <label htmlFor="invite-role" className="sr-only">{t("Ρόλος")}</label>
         <select id="invite-role" name="role" defaultValue="staff" className={`${fieldClass} sm:w-44`}>
           <option value="staff" className="bg-neutral-900">{t("Προσωπικό")}</option>

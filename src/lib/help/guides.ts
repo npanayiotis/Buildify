@@ -31,18 +31,18 @@ export const GUIDES: Guide[] = [
       el: [
         "Φτιάξτε λογαριασμό με το email σας. Δεν χρειάζεται κάρτα.",
         "Πατήστε **Νέα σελίδα** και διαλέξτε το template που ταιριάζει στην επιχείρησή σας. Όλα έρχονται με έτοιμες σελίδες, κείμενα και φωτογραφίες.",
-        "Δώστε όνομα και πατήστε **Δημιουργία & επεξεργασία**. Ανοίγει ο editor.",
-        "Αλλάξτε το όνομα της επιχείρησης, τα κείμενα, το τηλέφωνο και τη διεύθυνση (δείτε τον οδηγό «Αλλαγή κειμένων»).",
+        "Πατήστε **Συνέχεια** και γράψτε τα στοιχεία της επιχείρησης: όνομα, τηλέφωνο, email, διεύθυνση, ωράριο, χρώμα και λογότυπο αν θέλετε. Πατήστε **Δημιουργία της σελίδας μου**: τα στοιχεία μπαίνουν αυτόματα σε όλη τη σελίδα και ανοίγει ο editor.",
+        "Αλλάξτε τα κείμενα και τις τιμές με τα δικά σας (δείτε τον οδηγό «Αλλαγή κειμένων»).",
         "Βάλτε τις δικές σας φωτογραφίες (οδηγός «Φωτογραφίες»).",
-        "Πατήστε **Προεπισκόπηση** για να τη δείτε όπως οι επισκέπτες, και **Δημοσίευση** όταν είστε έτοιμοι. Η πληρωμή ζητείται τη στιγμή της δημοσίευσης.",
+        "Πατήστε **Προεπισκόπηση** για να τη δείτε όπως οι επισκέπτες, και **Δημοσίευση** όταν είστε έτοιμοι: διαλέγετε πακέτο, ή τη βγάζετε πρώτα online δωρεάν για 7 μέρες.",
       ],
       en: [
         "Create an account with your email. No card needed.",
         "Press **New site** and pick the template that fits your business. Every template comes with pages, text and photos ready.",
-        "Give it a name and press **Create & edit**. The editor opens.",
-        "Change the business name, text, phone and address (see the guide \"Changing text\").",
+        "Press **Continue** and enter your business details: name, phone, email, address, opening hours, colour and a logo if you like. Press **Create my site**: the details go into the whole site and the editor opens.",
+        "Change the texts and prices to your own (see the guide \"Changing text\").",
         "Add your own photos (guide \"Photos\").",
-        "Press **Preview** to see it as visitors will, and **Publish** when you're ready. Payment is asked for when you publish.",
+        "Press **Preview** to see it as visitors will, and **Publish** when you're ready: choose a plan, or put it online free for 7 days first.",
       ],
     },
     tips: {
@@ -211,7 +211,7 @@ export const GUIDES: Guide[] = [
     slug: "bookings",
     group: "sell",
     title: { el: "Κρατήσεις και ραντεβού", en: "Bookings and appointments" },
-    summary: { el: "Υπηρεσίες, ωράριο, κλειστές μέρες, επιβεβαιώσεις.", en: "Services, hours, closed days, confirmations." },
+    summary: { el: "Υπηρεσίες, ωράριο, κλειστές μέρες, επιβεβαιώσεις. Στα πακέτα Επιχείρηση και E-shop.", en: "Services, hours, closed days, confirmations. On the Business and E-shop plans." },
     steps: {
       el: [
         "Ανοίξτε την καρτέλα **Κρατήσεις** της σελίδας σας.",
@@ -241,7 +241,7 @@ export const GUIDES: Guide[] = [
     slug: "shop",
     group: "sell",
     title: { el: "E-shop: προϊόντα, μεγέθη, μεταφορικά", en: "Shop: products, sizes, shipping" },
-    summary: { el: "Πώς στήνετε το κατάστημά σας.", en: "How to set up your shop." },
+    summary: { el: "Πώς στήνετε το κατάστημά σας. Στο πακέτο E-shop.", en: "How to set up your shop. On the E-shop plan." },
     steps: {
       el: [
         "Ανοίξτε την καρτέλα **E-shop** και πατήστε **Νέο προϊόν**: όνομα, περιγραφή, τιμή, απόθεμα, κατηγορία, φωτογραφίες.",
@@ -304,13 +304,13 @@ export const GUIDES: Guide[] = [
   {
     slug: "team",
     group: "manage",
-    title: { el: "Ομάδα και συνεργάτες", en: "Team members" },
+    title: { el: "Η ομάδα σας", en: "Team members" },
     summary: { el: "Δώστε πρόσβαση χωρίς να δώσετε τον κωδικό σας.", en: "Give access without sharing your password." },
     steps: {
       el: [
-        "Στη σελίδα διαχείρισης, στην **Ομάδα**, γράψτε το email του συνεργάτη και διαλέξτε ρόλο.",
+        "Στη σελίδα διαχείρισης, στην **Ομάδα**, γράψτε το email του μέλους της ομάδας και διαλέξτε ρόλο.",
         "**Διαχειριστής**: αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. **Προσωπικό**: βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα.",
-        "Ο συνεργάτης λαμβάνει email, φτιάχνει δικό του λογαριασμό και βλέπει τη σελίδα στο dashboard του.",
+        "Το μέλος της ομάδας λαμβάνει email, φτιάχνει δικό του λογαριασμό και βλέπει τη σελίδα στο dashboard του.",
         "Μπορείτε να αλλάξετε ρόλο ή να τον αφαιρέσετε όποτε θέλετε.",
       ],
       en: [

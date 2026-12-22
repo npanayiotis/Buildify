@@ -18,13 +18,25 @@ export const FONTS: Record<string, { css: string; stack: string }> = {
 
 export const FONT_OPTIONS = Object.keys(FONTS).map((f) => ({ label: f, value: f }));
 
+/** Where web fonts load from: Bunny Fonts (EU, no logging, no cookies), so visitors' IP addresses don't go to Google. */
+export const FONT_HOST = "https://fonts.bunny.net";
+
+/** "Open+Sans:wght@400;500" -> "open-sans:400,500" (the Google Fonts v1 syntax that Bunny Fonts serves). */
+const bunnyFamily = (css: string) => {
+  const [name, axes = ""] = css.split(":");
+  const weights = axes.replace(/^wght@/, "").split(";").filter(Boolean).join(",");
+  return `${name.replace(/\+/g, " ").toLowerCase().replace(/\s+/g, "-")}${weights ? `:${weights}` : ""}`;
+};
+
+export function fontsUrl(families: string[]) {
+  return `${FONT_HOST}/css?family=${families.map(bunnyFamily).join("|")}&display=swap`;
+}
+
 export function googleFontsUrl(theme: Pick<SiteTheme, "headingFont" | "bodyFont">) {
-  const families = Array.from(new Set([theme.headingFont, theme.bodyFont]))
+  const css = Array.from(new Set([theme.headingFont, theme.bodyFont]))
     .map((f) => FONTS[f]?.css)
-    .filter(Boolean)
-    .map((css) => `family=${css}`)
-    .join("&");
-  return `https://fonts.googleapis.com/css2?${families}&display=swap`;
+    .filter((x): x is string => Boolean(x));
+  return fontsUrl(css);
 }
 
 const RADIUS: Record<SiteTheme["radius"], string> = {
