@@ -108,6 +108,8 @@ export default async function PartnerPage() {
                         <Badge color="green">{t("Πληρώθηκε")}</Badge>
                       ) : r.status === "void" ? (
                         <Badge color="gray">{t("Ακυρώθηκε")}</Badge>
+                      ) : r.amount < 0 ? (
+                        <Badge color="gray">{t("Επιστροφή χρημάτων: αφαιρείται από την επόμενη πληρωμή")}</Badge>
                       ) : r.availableAt <= now ? (
                         <Badge color="blue">{t("Προς πληρωμή")}</Badge>
                       ) : (

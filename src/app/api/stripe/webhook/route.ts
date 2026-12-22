@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, sites } from "@/lib/db";
 import { env } from "@/lib/env";
 import { recordInvoice } from "@/lib/payments";
+import { adjustCommissionForRefund } from "@/lib/partners";
 import { publishSite, suspendSite } from "@/lib/publish";
 import { stripe, syncSubscription } from "@/lib/stripe";
 import { sendSubscriptionEmail } from "@/lib/subscription-notices";
@@ -66,6 +67,38 @@ export async function POST(req: Request) {
       await recordInvoice(event.data.object, event.type === "invoice.paid" ? "paid" : "failed").catch((e) => console.error("record invoice failed", e));
       break;
     }
+    // Money back to a customer: the partner's share follows (refund, chargeback, chargeback won).
+    case "charge.refunded": {
+      const charge = event.data.object;
+      await reverseForCharge(charge, charge.amount_refunded).catch((e) => console.error("partner refund adjustment failed", e));
+      break;
+    }
+    case "charge.dispute.created":
+    case "charge.dispute.closed": {
+      const dispute = event.data.object;
+      const chargeId = typeof dispute.charge === "string" ? dispute.charge : dispute.charge.id;
+      const charge = await stripe().charges.retrieve(chargeId);
+      const lost = event.type === "charge.dispute.created" || dispute.status === "lost";
+      await reverseForCharge(charge, lost ? charge.amount : charge.amount_refunded).catch((e) => console.error("partner dispute adjustment failed", e));
+      break;
+    }
   }
   return Response.json({ received: true });
+}
+
+/** The subscription invoice a card charge paid (older API versions put it on the charge, newer ones in invoice payments). */
+async function invoiceForCharge(charge: Stripe.Charge): Promise<string | null> {
+  const legacy = (charge as unknown as { invoice?: string | { id: string } | null }).invoice;
+  if (legacy) return typeof legacy === "string" ? legacy : legacy.id;
+  const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+  if (!pi) return null;
+  const list = await stripe().invoicePayments.list({ payment: { type: "payment_intent", payment_intent: pi }, limit: 1 });
+  const inv = list.data[0]?.invoice;
+  return inv ? (typeof inv === "string" ? inv : inv.id ?? null) : null;
+}
+
+async function reverseForCharge(charge: Stripe.Charge, returned: number) {
+  if (!charge.amount) return;
+  const invoiceId = await invoiceForCharge(charge);
+  if (invoiceId) await adjustCommissionForRefund(invoiceId, returned / charge.amount);
 }

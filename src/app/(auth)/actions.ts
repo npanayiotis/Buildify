@@ -11,6 +11,8 @@ import { getT } from "@/lib/i18n/server";
 import { loginBlocked, recordFailedLogin } from "@/lib/login-guard";
 import { LEGAL_VERSION } from "@/lib/legal/docs";
 import { CLOSED_MESSAGE } from "@/lib/account";
+import { after } from "next/server";
+import { notifyPartnerSignup } from "@/lib/partners";
 
 export type AuthState = { error?: string } | undefined;
 
@@ -54,6 +56,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
       landingPath: src.landing,
     })
     .returning();
+  after(() => notifyPartnerSignup(src.ref, user.id).catch((e) => console.error("partner signup email failed", e)));
   await createSession(user.id);
   redirect(safeNext(form.get("next")));
 }

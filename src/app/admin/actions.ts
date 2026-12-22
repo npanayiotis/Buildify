@@ -5,7 +5,7 @@ import { requireAdmin, setSetting, templateAvailability } from "@/lib/platform";
 import { getTemplate } from "@/templates";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, partnerCommissions, partnerPayouts, partners } from "@/lib/db";
-import { payableCommissions } from "@/lib/partners";
+import { partnerMail, payableCommissions } from "@/lib/partners";
 
 export async function setTemplateEnabled(id: string, enabled: boolean) {
   await requireAdmin();
@@ -64,7 +64,7 @@ export async function recordPartnerPayout(partnerId: string, _prev: unknown, for
   await requireAdmin();
   const due = await payableCommissions(partnerId);
   const total = due.reduce((a, c) => a + c.amount, 0);
-  if (!total) return { error: "Δεν υπάρχει ποσό προς πληρωμή." };
+  if (total <= 0) return { error: total < 0 ? "Το υπόλοιπο είναι αρνητικό λόγω επιστροφής χρημάτων. Θα συμψηφιστεί με τα επόμενα κέρδη." : "Δεν υπάρχει ποσό προς πληρωμή." };
   const reference = String(form.get("reference") ?? "").trim().slice(0, 120) || null;
   await db.transaction(async (tx) => {
     const [payout] = await tx.insert(partnerPayouts).values({ partnerId, amount: total, reference }).returning();
@@ -73,11 +73,19 @@ export async function recordPartnerPayout(partnerId: string, _prev: unknown, for
       .set({ status: "paid", payoutId: payout.id })
       .where(and(eq(partnerCommissions.partnerId, partnerId), inArray(partnerCommissions.id, due.map((c) => c.id)), eq(partnerCommissions.status, "pending")));
   });
+  const partner = await db.query.partners.findFirst({ where: eq(partners.id, partnerId) });
+  if (partner) {
+    const iban = partner.payoutIban?.replace(/\s+/g, "").slice(-4);
+    await partnerMail(partner, "Σας στείλαμε την πληρωμή σας", [
+      `Στείλαμε <strong>€${(total / 100).toFixed(2).replace(".", ",")}</strong> με τραπεζική μεταφορά${iban ? ` στον λογαριασμό που λήγει σε ${iban}` : ""}. Συνήθως φτάνει σε 1–2 εργάσιμες.`,
+      ...(reference ? [`Αιτιολογία μεταφοράς: ${reference.replace(/[<>&]/g, "")}`] : []),
+    ]);
+  }
   revalidatePath("/admin/partners");
   return { ok: `Καταγράφηκε πληρωμή €${(total / 100).toFixed(2)}.` };
 }
 
-/** Cancels one commission (refund, chargeback, abuse). */
+/** Cancels one commission by hand (abuse, or a refund made outside Stripe). Refunds in Stripe adjust commissions on their own. */
 export async function voidCommission(id: string) {
   await requireAdmin();
   await db.update(partnerCommissions).set({ status: "void" }).where(and(eq(partnerCommissions.id, id), eq(partnerCommissions.status, "pending")));

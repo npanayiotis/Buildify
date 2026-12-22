@@ -1,7 +1,9 @@
 import "server-only";
 import type Stripe from "stripe";
-import { and, desc, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, like, lte, sql } from "drizzle-orm";
 import { db, partnerCommissions, partners, users, type Site } from "@/lib/db";
+import { emailButton, emailEnabled, emailLayout, sendEmail } from "@/lib/email";
+import { env } from "@/lib/env";
 import { randomSuffix, slugify } from "@/lib/utils";
 
 /** Commissions wait this long before they can be paid out, in case the customer is refunded or disputes the charge. */
@@ -63,7 +65,99 @@ export async function recordCommission(inv: Stripe.Invoice, owner: { id: string;
     })
     .onConflictDoNothing({ target: partnerCommissions.stripeInvoiceId })
     .returning();
+  if (row) {
+    const [{ n }] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(partnerCommissions)
+      .where(and(eq(partnerCommissions.partnerId, partner.id), eq(partnerCommissions.referredUserId, owner.id), gt(partnerCommissions.amount, 0)));
+    if (n === 1) {
+      await partnerMail(partner, "Νέος πελάτης από τον σύνδεσμό σας", [
+        `Ένας πελάτης που ήρθε από τον σύνδεσμό σας πλήρωσε τη συνδρομή του. Κερδίσατε <strong>${eur(row.amount)}</strong>.`,
+        `Θα κερδίζετε ${partner.rate}% από κάθε πληρωμή του, για όσο μένει συνδρομητής. Το ποσό γίνεται προς πληρωμή σε ${HOLD_DAYS} μέρες.`,
+      ]);
+    }
+  }
   return row ?? null;
+}
+
+const eur = (cents: number) => new Intl.NumberFormat("el-GR", { style: "currency", currency: "EUR" }).format(cents / 100);
+
+/** A short email to the partner about their earnings. Money-related, so it goes out even if they turned off tips. */
+export async function partnerMail(partner: Pick<Partner, "userId">, subject: string, paragraphs: string[]) {
+  if (!emailEnabled()) return false;
+  const user = await db.query.users.findFirst({ where: eq(users.id, partner.userId), columns: { email: true, archivedAt: true } });
+  if (!user || user.archivedAt) return false;
+  const body = paragraphs.map((p) => `<p style="margin:0 0 14px">${p}</p>`).join("") + emailButton(`${env.appUrl}/dashboard/partner`, "Τα κέρδη μου");
+  return sendEmail({ to: user.email, subject, html: emailLayout(subject, body), replyTo: env.supportEmail }).catch((e) => {
+    console.error("partner email failed", e);
+    return false;
+  });
+}
+
+/** Someone signed up through a partner's link (no details about who, only that it worked). */
+export async function notifyPartnerSignup(refCode: string | null | undefined, newUserId: string) {
+  if (!refCode) return;
+  const partner = await db.query.partners.findFirst({ where: eq(partners.code, refCode.trim().toLowerCase()) });
+  if (!partner || partner.status !== "active" || partner.userId === newUserId) return;
+  await partnerMail(partner, "Κάποιος γράφτηκε από τον σύνδεσμό σας", [
+    "Ένας νέος χρήστης έφτιαξε λογαριασμό στη Syrvane από τον σύνδεσμό σας.",
+    `Μόλις πληρώσει συνδρομή, θα κερδίζετε ${partner.rate}% από κάθε πληρωμή του.`,
+  ]);
+}
+
+/**
+ * The customer got money back (refund or dispute), so the partner's share shrinks to match.
+ * `refundedShare` is the part of the payment returned, from 0 to 1 (cumulative, as Stripe reports it).
+ * Not paid yet: the commission itself is reduced or cancelled. Already paid: a negative line is added
+ * and taken off the next payout. Safe to call again with the same or a new total; a won dispute restores it.
+ */
+export async function adjustCommissionForRefund(invoiceId: string, refundedShare: number) {
+  const original = await db.query.partnerCommissions.findFirst({ where: eq(partnerCommissions.stripeInvoiceId, invoiceId) });
+  if (!original) return null;
+  const share = Math.min(1, Math.max(0, refundedShare));
+  const partner = await db.query.partners.findFirst({ where: eq(partners.id, original.partnerId) });
+  const full = Math.round((original.base * (partner?.rate ?? DEFAULT_RATE)) / 100);
+  const target = Math.round(full * (1 - share));
+
+  if (original.status !== "paid") {
+    if (original.status === "void" && target === 0) return null;
+    if (original.status === "pending" && original.amount === target) return null;
+    await db
+      .update(partnerCommissions)
+      .set(target === 0 ? { status: "void", amount: full } : { status: "pending", amount: target })
+      .where(eq(partnerCommissions.id, original.id));
+    if (partner && target < original.amount) {
+      await partnerMail(partner, target === 0 ? "Μια προμήθεια ακυρώθηκε" : "Μια προμήθεια μειώθηκε", [
+        `Ένας πελάτης σας πήρε πίσω ${target === 0 ? "τα χρήματα" : "μέρος των χρημάτων"} της πληρωμής του, οπότε το μερίδιό σας για αυτή την πληρωμή ${target === 0 ? "ακυρώθηκε" : `έγινε ${eur(target)}`}.`,
+      ]);
+    }
+    return target;
+  }
+
+  // Already paid out: settle the difference against future earnings.
+  const adjustments = await db
+    .select({ amount: partnerCommissions.amount })
+    .from(partnerCommissions)
+    .where(and(like(partnerCommissions.stripeInvoiceId, `${invoiceId}:adj:%`), inArray(partnerCommissions.status, ["pending", "paid"])));
+  const net = original.amount + adjustments.reduce((a, c) => a + c.amount, 0);
+  const delta = target - net;
+  if (delta === 0) return null;
+  await db.insert(partnerCommissions).values({
+    partnerId: original.partnerId,
+    stripeInvoiceId: `${invoiceId}:adj:${adjustments.length + 1}`,
+    referredUserId: original.referredUserId,
+    siteId: original.siteId,
+    base: Math.round(original.base * (target - net) / Math.max(full, 1)),
+    amount: delta,
+    currency: original.currency,
+    availableAt: new Date(),
+  });
+  if (partner && delta < 0) {
+    await partnerMail(partner, "Διόρθωση σε προμήθεια που πληρώθηκε", [
+      `Ένας πελάτης σας πήρε πίσω χρήματα από πληρωμή για την οποία σας έχουμε ήδη πληρώσει. Θα αφαιρεθούν <strong>${eur(-delta)}</strong> από την επόμενη πληρωμή σας.`,
+    ]);
+  }
+  return target;
 }
 
 /** Everything the partner page and the admin list show for one partner. */
@@ -90,7 +184,8 @@ export const recentCommissions = (partnerId: string, limit = 50) =>
   db.select().from(partnerCommissions).where(eq(partnerCommissions.partnerId, partnerId)).orderBy(desc(partnerCommissions.availableAt)).limit(limit);
 
 /** When the customer paid (the hold period counts from then). */
-export const paidOn = (c: { availableAt: Date }) => new Date(c.availableAt.getTime() - HOLD_DAYS * 86_400_000);
+export const paidOn = (c: { availableAt: Date; amount?: number }) =>
+  c.amount !== undefined && c.amount < 0 ? c.availableAt : new Date(c.availableAt.getTime() - HOLD_DAYS * 86_400_000);
 
 /** Commissions that can be paid now (past the holding period), oldest first. */
 export const payableCommissions = (partnerId: string, now = new Date()) =>

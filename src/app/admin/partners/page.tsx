@@ -124,6 +124,8 @@ export default async function AdminPartners() {
                         <Badge color="green">Πληρώθηκε</Badge>
                       ) : c.status === "void" ? (
                         <Badge color="gray">Ακυρώθηκε</Badge>
+                      ) : c.amount < 0 ? (
+                        <Badge color="gray">Επιστροφή χρημάτων: αφαιρείται από την επόμενη πληρωμή</Badge>
                       ) : (
                         <div className="flex items-center gap-3">
                           <Badge color={c.availableAt <= now ? "blue" : "yellow"}>{c.availableAt <= now ? "Προς πληρωμή" : `Αναμονή έως ${day.format(c.availableAt)}`}</Badge>
