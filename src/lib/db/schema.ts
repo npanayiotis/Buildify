@@ -3,6 +3,7 @@ import {
   boolean,
   customType,
   index,
+  primaryKey,
   integer,
   jsonb,
   pgEnum,
@@ -37,6 +38,8 @@ export const users = pgTable("users", {
   refCode: text("ref_code"),
   referrer: text("referrer"),
   landingPath: text("landing_path"),
+  /** The owner turned off tips and monthly reports (account emails such as receipts still go out). */
+  emailOptOut: boolean("email_opt_out").notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -187,6 +190,11 @@ export const sites = pgTable(
     customDomain: text("custom_domain").unique(),
     lastPublishedAt: timestamp("last_published_at", { withTimezone: true }),
     lastDeployError: text("last_deploy_error"),
+
+    /** Secret part of a share link to the unpublished site, so the owner can show it before paying. */
+    previewToken: text("preview_token").unique(),
+    /** Which automatic emails this site already got: reminders after creating it, last monthly report. */
+    emailLog: jsonb("email_log").$type<{ nudge1?: string; nudge3?: string; report?: string }>().notNull().default({}),
 
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -530,4 +538,20 @@ export const adSpend = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("ad_spend_month_idx").on(t.month)],
+);
+
+/**
+ * Page views per site per day, for the owner's monthly report. No cookies, no IP addresses, no personal data:
+ * the published site sends one anonymous "a page was opened" ping and we only add one to the day's counter.
+ */
+export const siteVisits = pgTable(
+  "site_visits",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    day: text("day").notNull(), // YYYY-MM-DD (UTC)
+    views: integer("views").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.day] })],
 );

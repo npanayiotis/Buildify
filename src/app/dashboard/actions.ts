@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import { db, formSubmissions, pages, sites } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
@@ -20,6 +21,8 @@ import { getLocale, getT } from "@/lib/i18n/server";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
+const digitsOnly = (v: string) => v.replace(/\D/g, "");
+
 export async function createSite(_: ActionState, form: FormData): Promise<ActionState> {
   const t = await getT();
   const user = await requireUser();
@@ -29,7 +32,23 @@ export async function createSite(_: ActionState, form: FormData): Promise<Action
   if (!getTemplate(templateId) || !(await isTemplateSellable(templateId))) return { error: t("Επιλέξτε ένα template.") };
   const plan = String(form.get("plan") ?? "");
   const interval = form.get("interval") === "year" ? "year" : "month";
-  const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80), { plan: isPlanId(plan) ? plan : null, interval });
+  const text = (k: string, max: number) => String(form.get(k) ?? "").trim().slice(0, max) || undefined;
+  const email = text("email", 200);
+  if (email && !z.string().email().safeParse(email).success) return { error: t("Το email δεν είναι σωστό.") };
+  const phone = text("phone", 40);
+  if (phone && digitsOnly(phone).length < 6) return { error: t("Το τηλέφωνο δεν είναι σωστό.") };
+  const brand = text("brand", 7);
+  const logo = text("logoUrl", 500);
+  const info = {
+    phone,
+    email,
+    address: text("address", 200),
+    hours: text("hours", 300),
+    brand: brand && /^#[0-9a-f]{6}$/i.test(brand) ? brand : undefined,
+    // Only logos uploaded through our own upload: Vercel Blob or /media on this server.
+    logoUrl: logo && (/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(logo) || logo.startsWith(`${env.appUrl}/media/`)) ? logo : undefined,
+  };
+  const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80), { plan: isPlanId(plan) ? plan : null, interval }, info);
   redirect(`/editor/${site.id}`);
 }
 
@@ -242,6 +261,24 @@ export async function disconnectDomain(siteId: string) {
     .update(sites)
     .set({ customDomain: null, liveUrl: site.vercelProjectId ? `https://${vercel.projectNameFor(site.slug)}.vercel.app` : site.liveUrl })
     .where(eq(sites.id, site.id));
+  revalidatePath(`/dashboard/sites/${siteId}`);
+}
+
+/** Turns on a share link to the unpublished site (or returns the one that exists). */
+export async function createPreviewLink(siteId: string): Promise<{ url?: string; error?: string }> {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId, "manage");
+  const token = site.previewToken ?? randomBytes(18).toString("base64url");
+  if (!site.previewToken) await db.update(sites).set({ previewToken: token }).where(eq(sites.id, site.id));
+  revalidatePath(`/dashboard/sites/${siteId}`);
+  return { url: `${env.appUrl}/share/${token}` };
+}
+
+/** Switches the share link off; anyone who has it gets "not found" from now on. */
+export async function removePreviewLink(siteId: string) {
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId, "manage");
+  await db.update(sites).set({ previewToken: null }).where(eq(sites.id, site.id));
   revalidatePath(`/dashboard/sites/${siteId}`);
 }
 

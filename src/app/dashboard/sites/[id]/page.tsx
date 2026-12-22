@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
-import { ArrowRight, CalendarDays, CheckCircle2, Circle, Inbox, ShoppingBag, Sparkles, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Circle, Eye, Inbox, ShoppingBag, Sparkles, Wallet } from "lucide-react";
 import { Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { bookings, db, formSubmissions, orders, pages } from "@/lib/db";
+import { bookings, db, formSubmissions, orders, pages, siteVisits } from "@/lib/db";
 import { toHHMM } from "@/lib/booking";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
 import { can, getOwnedSite, getSiteRole } from "@/lib/sites";
 import { normalizeTheme } from "@/lib/theme";
+import { env } from "@/lib/env";
+import { SharePreview } from "./client";
 
 export async function generateMetadata() {
   return { title: (await getT())("Διαχείριση σελίδας") };
@@ -60,6 +62,12 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
 
   const today = new Date().toISOString().slice(0, 10);
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const d30 = new Date();
+  d30.setUTCDate(d30.getUTCDate() - 30);
+  const since30 = d30.toISOString().slice(0, 10);
+  const [[visits]] = await Promise.all([
+    db.select({ n: sql<number>`coalesce(sum(${siteVisits.views}),0)::int` }).from(siteVisits).where(and(eq(siteVisits.siteId, site.id), gte(siteVisits.day, since30))),
+  ]);
   const [[msgs], latestMsgs, [bk], nextBookings, [od], latestOrders, [edited]] = await Promise.all([
     db.select({ unread: sql<number>`count(*) filter (where ${formSubmissions.read} = false)::int`, total: sql<number>`count(*)::int` }).from(formSubmissions).where(eq(formSubmissions.siteId, site.id)),
     db.select().from(formSubmissions).where(eq(formSubmissions.siteId, site.id)).orderBy(desc(formSubmissions.createdAt)).limit(3),
@@ -147,7 +155,20 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
         </Card>
       ) : null}
 
+      {site.status !== "live" && can(role, "manage") ? (
+        <Card className="p-6">
+          <h2 className="font-display text-lg font-bold">{t("Δείξτε τη σελίδα πριν βγει online")}</h2>
+          <p className="mb-4 mt-1 text-sm text-white/60">
+            {t("Ένας ιδιωτικός σύνδεσμος για να τη δει ο συνεταίρος, η οικογένεια ή ένας φίλος από το κινητό τους. Δεν εμφανίζεται στο Google και τον σβήνετε όποτε θέλετε.")}
+          </p>
+          <SharePreview siteId={site.id} siteName={site.name} initialUrl={site.previewToken ? `${env.appUrl}/share/${site.previewToken}` : null} />
+        </Card>
+      ) : null}
+
       <section aria-label={t("Με μια ματιά")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {site.status === "live" ? (
+          <Stat icon={Eye} label={t("Επισκέψεις (30 μέρες)")} value={String(visits.n)} hint={t("Σελίδες που άνοιξαν οι επισκέπτες")} href={base} tone="bg-sky-500/15 text-sky-200" />
+        ) : null}
         <Stat icon={Inbox} label={t("Νέα μηνύματα")} value={String(msgs.unread)} hint={t("{n} συνολικά", { n: msgs.total })} href={`${base}/messages`} tone="bg-purple-500/15 text-purple-200" />
         {plan.booking ? (
           <>

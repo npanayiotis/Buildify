@@ -71,6 +71,31 @@ const billingSteps = [
   { icon: SlidersHorizontal, title: "Αλλαγές όποτε θέλετε", text: "Αλλάζετε πακέτο ή κάρτα με ένα κλικ, ή ακυρώνετε. Σας ειδοποιούμε πριν σταματήσει οτιδήποτε." },
 ];
 
+/** Honest comparison with the usual ways to get a website ("usually", not about any one company). */
+const compareRows = ["Για να ξεκινήσετε", "Ποιος τη φτιάχνει", "Κρατήσεις και e-shop", "Υποστήριξη", "Αλλαγές αργότερα", "Αν δεν σας αρέσει"];
+const compareCols = [
+  {
+    name: "Γραφείο web design",
+    cells: ["Συνήθως €500–1.500 εφάπαξ, συν φιλοξενία", "Εκείνοι, σε μερικές εβδομάδες", "Συνήθως με επιπλέον κόστος", "Όσο κρατά η συνεργασία", "Συχνά με χρέωση για κάθε αλλαγή", "Έχετε ήδη πληρώσει"],
+  },
+  {
+    name: "Διεθνή εργαλεία",
+    cells: ["Μηνιαία συνδρομή", "Εσείς, μόνοι σας", "Συχνά σε ακριβότερα πακέτα ή με προμήθεια", "Συνήθως στα αγγλικά, με email", "Μόνοι σας", "Εξαρτάται από το εργαλείο"],
+  },
+  {
+    name: "Syrvane",
+    highlight: true,
+    cells: [
+      "Από €19 τον μήνα, χωρίς κόστος κατασκευής",
+      "Εσείς σε λίγα λεπτά, ή εμείς για εσάς από €149",
+      "Μέσα στα πακέτα. Στο e-shop 1% μόνο στις κάρτες",
+      "Στα ελληνικά, από ανθρώπους, απάντηση σε μία εργάσιμη",
+      "Δωρεάν, όσες φορές θέλετε",
+      "Επιστροφή όλων των χρημάτων μέσα σε 14 μέρες",
+    ],
+  },
+];
+
 const supportPoints = [
   { icon: MessageSquare, title: "Απάντηση σε μία εργάσιμη", text: "Γράψτε μας από τον πίνακά σας ή τη σελίδα επικοινωνίας. Απαντά άνθρωπος, όχι ρομπότ." },
   { icon: Headset, title: "Τη στήνουμε μαζί σας", text: "Αν δεν έχετε χρόνο, ένας εκπρόσωπός μας φτιάχνει τη σελίδα με τα δικά σας υλικά." },
@@ -94,7 +119,8 @@ const faqs = [
   { q: "Πώς μαθαίνω ότι κάποιος έκλεισε κράτηση ή έκανε παραγγελία;", a: "Λαμβάνετε email αμέσως και το βλέπετε στον πίνακα ελέγχου σας, με μετρητή για ό,τι είναι νέο. Από εκεί επιβεβαιώνετε, ακυρώνετε ή απαντάτε στον πελάτη." },
   { q: "Πώς πληρώνομαι από το e-shop;", a: "Συνδέετε τον δικό σας λογαριασμό Stripe και οι πληρωμές με κάρτα πάνε κατευθείαν σε εσάς. Μπορείτε επίσης να δέχεστε αντικαταβολή." },
   { q: "Μπορώ να ακυρώσω όποτε θέλω;", a: "Ναι, χωρίς δέσμευση. Η σελίδα παραμένει online μέχρι το τέλος της περιόδου που έχετε πληρώσει." },
-  { q: "Μπορώ να χρησιμοποιήσω δικό μου domain;", a: "Ναι, σε όλα τα πακέτα. Το συνδέετε από τις ρυθμίσεις της σελίδας και σας δείχνουμε ακριβώς τι να αλλάξετε στον πάροχό σας." },
+  { q: "Μπορώ να χρησιμοποιήσω δικό μου domain;", a: "Ναι, σε όλα τα πακέτα. Το domain το αγοράζετε εσείς από όποιον πάροχο θέλετε και μένει δικό σας. Το συνδέετε από τις ρυθμίσεις της σελίδας και σας δείχνουμε ακριβώς τι να αλλάξετε. Αν θέλετε, το κάνουμε μαζί σας βήμα-βήμα." },
+  { q: "Κι αν δεν μου αρέσει μετά την πληρωμή;", a: "Μέσα σε 14 μέρες από την πρώτη πληρωμή ακυρώνετε και σας επιστρέφουμε όλα τα χρήματα, χωρίς ερωτήσεις." },
   { q: "Μπορώ να δοκιμάσω πριν πληρώσω;", a: "Βεβαίως. Φτιάχνετε και επεξεργάζεστε τη σελίδα σας δωρεάν. Πληρώνετε μόνο όταν θέλετε να βγει online." },
 ];
 
@@ -356,6 +382,35 @@ export default async function Home() {
         </section>
 
         {/* Pricing */}
+        <section aria-labelledby="compare-title" className="isolate relative py-24">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 id="compare-title" className="max-w-3xl font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Γιατί μικρές επιχειρήσεις διαλέγουν τη Syrvane")}</h2>
+            <p className="mt-4 max-w-2xl text-lg text-white/75">{t("Συγκρίνετε με τους συνηθισμένους τρόπους να αποκτήσετε ιστοσελίδα.")}</p>
+            <div className="mt-12 grid gap-4 lg:grid-cols-3">
+              {compareCols.map((col) => (
+                <div
+                  key={col.name}
+                  className={
+                    col.highlight
+                      ? "rounded-2xl bg-gradient-to-br from-blue-600/30 via-purple-600/30 to-pink-600/25 p-6 ring-2 ring-purple-400/70 lg:order-first"
+                      : "rounded-2xl border border-white/12 bg-white/[0.04] p-6"
+                  }
+                >
+                  <h3 className="font-display text-xl font-bold">{col.highlight ? "Syrvane" : t(col.name)}</h3>
+                  <dl className="mt-5 space-y-4">
+                    {compareRows.map((row, i) => (
+                      <div key={row}>
+                        <dt className="text-xs font-semibold text-white/55">{t(row)}</dt>
+                        <dd className={`mt-0.5 text-[15px] leading-snug ${col.highlight ? "font-medium text-white" : "text-white/75"}`}>{t(col.cells[i])}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section id="pricing" aria-labelledby="pricing-title" className="isolate relative scroll-mt-20 py-24">
           <div className="mx-auto max-w-6xl px-6">
             <div className="max-w-2xl">

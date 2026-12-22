@@ -335,11 +335,13 @@ const cookies: LegalDoc = {
       h: { el: "2. Cookies στα sites των πελατών μας", en: "2. Cookies on our customers' websites" },
       el: [
         "Τα sites που φτιάχνονται με τη {brand} δεν βάζουν cookies από μόνα τους. Το καλάθι του e-shop αποθηκεύεται μόνο στον browser του επισκέπτη (localStorage) για να μη χαθούν τα προϊόντα.",
+        "Για να βλέπει ο ιδιοκτήτης πόσες φορές ανοίχτηκαν οι σελίδες του, κάθε άνοιγμα σελίδας προσθέτει ένα στον μετρητή της ημέρας. Δεν χρησιμοποιείται cookie και δεν κρατάμε διεύθυνση IP ή άλλο στοιχείο του επισκέπτη.",
         "Αν ο ιδιοκτήτης ενός site ενεργοποιήσει Google Analytics ή Meta Pixel, το site **εμφανίζει μήνυμα συγκατάθεσης** και φορτώνει αυτά τα εργαλεία **μόνο αν ο επισκέπτης πατήσει «Αποδοχή»**. Η «Απόρριψη» έχει την ίδια θέση και το ίδιο μέγεθος, και ο επισκέπτης μπορεί να αλλάξει γνώμη από τον σύνδεσμο «Cookies» στο κάτω μέρος κάθε σελίδας.",
         "Για αυτά τα cookies υπεύθυνος είναι ο ιδιοκτήτης του site και ισχύουν και οι πολιτικές της Google και της Meta.",
       ],
       en: [
         "Websites made with {brand} do not set cookies on their own. The online shop cart is stored only in the visitor's browser (localStorage) so the products are not lost.",
+        "So owners can see how often their pages are opened, each page view adds one to that day's counter. No cookie is used and we keep no IP address or other detail about the visitor.",
         "If a website owner turns on Google Analytics or Meta Pixel, the website **shows a consent message** and loads those tools **only if the visitor clicks \"Accept\"**. \"Reject\" has the same place and size, and visitors can change their mind from the \"Cookies\" link at the bottom of every page.",
         "The website owner is responsible for those cookies, and Google's and Meta's policies also apply.",
       ],

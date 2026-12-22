@@ -82,11 +82,61 @@ async function uniqueSlug(name: string) {
 }
 
 /** Copies a template into a new site owned by the user. */
-export async function createSiteFromTemplate(userId: string, templateId: string, name: string, choice?: { plan?: PlanId | null; interval?: "month" | "year" }) {
+/** What the owner tells us when creating a site; every field is optional except the name. */
+export type BusinessInfo = { phone?: string; email?: string; address?: string; hours?: string; brand?: string; logoUrl?: string };
+
+const digits = (v: string) => v.replace(/[^\d+]/g, "");
+
+/**
+ * Swaps the template's demo details (business name, phone, email, address, opening hours) for the owner's
+ * own, in the theme and in every block of every page, so the site is mostly ready before the editor opens.
+ */
+export function personalize<T>(data: T, demo: { name: string; phone?: string; email?: string; address?: string }, info: BusinessInfo & { name: string }): T {
+  const pairs: [string, string][] = [];
+  if (demo.name && info.name && demo.name !== info.name) pairs.push([demo.name, info.name]);
+  if (demo.phone && info.phone) {
+    pairs.push([demo.phone, info.phone]);
+    // tel: links and WhatsApp numbers carry the digits only.
+    pairs.push([digits(demo.phone), digits(info.phone)]);
+    pairs.push([digits(demo.phone).replace(/^\+/, ""), digits(info.phone).replace(/^\+/, "")]);
+  }
+  if (demo.email && info.email) pairs.push([demo.email, info.email]);
+  if (demo.address && info.address) pairs.push([demo.address, info.address]);
+  const swap = (v: string) => pairs.reduce((acc, [from, to]) => (from.length > 3 ? acc.split(from).join(to) : acc), v);
+  const walk = (v: unknown, key?: string): unknown => {
+    if (typeof v === "string") return key === "hours" && info.hours ? info.hours : swap(v);
+    if (Array.isArray(v)) return v.map((x) => walk(x));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
+    return v;
+  };
+  return walk(data) as T;
+}
+
+export async function createSiteFromTemplate(
+  userId: string,
+  templateId: string,
+  name: string,
+  choice?: { plan?: PlanId | null; interval?: "month" | "year" },
+  info: BusinessInfo = {},
+) {
   const template = getTemplate(templateId);
   if (!template) throw new Error("Unknown template");
   const slug = await uniqueSlug(name);
-  const theme: SiteTheme = { ...structuredClone(template.theme), siteName: name };
+  const demo = { name: template.theme.siteName, phone: template.theme.footer.phone, email: template.theme.footer.email, address: template.theme.footer.address };
+  const own = { ...info, name };
+  const theme: SiteTheme = {
+    ...personalize(structuredClone(template.theme), demo, own),
+    siteName: name,
+    ...(info.brand ? { brand: info.brand } : {}),
+    ...(info.logoUrl ? { logoUrl: info.logoUrl } : {}),
+  };
+  theme.footer = {
+    ...theme.footer,
+    ...(info.phone ? { phone: info.phone } : {}),
+    ...(info.email ? { email: info.email } : {}),
+    ...(info.address ? { address: info.address } : {}),
+  };
+  if (info.phone && theme.whatsapp) theme.whatsapp = digits(info.phone).replace(/^\+/, "");
 
   return db.transaction(async (tx) => {
     const seed = template.seed;
@@ -145,7 +195,7 @@ export async function createSiteFromTemplate(userId: string, templateId: string,
         title: p.title,
         position: i,
         showInNav: p.showInNav ?? true,
-        draft: structuredClone(p.data) as Data,
+        draft: personalize(structuredClone(p.data), demo, own) as Data,
       })),
     );
     return site;

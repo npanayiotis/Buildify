@@ -13,7 +13,7 @@ import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, openBillingPortal } from "../../../actions";
-import { CopyValue, DomainForm, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm } from "../client";
+import { CopyValue, DomainForm, DomainHelp, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm } from "../client";
 import { TeamManager } from "../team";
 
 export async function generateMetadata() {
@@ -151,7 +151,10 @@ export default async function SiteSettingsPage({
             </a>
           </p>
         ) : site.status === "draft" ? (
-          <p className="text-sm text-white/60">{t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε το domain σας.")}</p>
+          <div className="space-y-4">
+            <p className="text-sm text-white/60">{t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε το domain σας.")}</p>
+            <DomainHelp siteId={site.id} domain={null} />
+          </div>
         ) : (
           <div className="space-y-5">
             {!site.customDomain ? (
@@ -221,6 +224,7 @@ export default async function SiteSettingsPage({
                 </form>
               </div>
             ) : null}
+            <DomainHelp siteId={site.id} domain={site.customDomain} />
           </div>
         )}
       </Section>

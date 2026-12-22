@@ -25,6 +25,8 @@ export type RenderInput = {
   banner?: string;
   /** Plan-dependent extras (badge, WhatsApp). */
   features?: SiteMetadata["features"];
+  /** Counts an anonymous page view for the owner's monthly report (published pages only). */
+  countVisit?: boolean;
   /** Google Analytics / Meta Pixel ids, only on published pages. */
   analytics?: { gaId?: string; metaPixelId?: string };
   /** Language of this page (bilingual sites); defaults to the site language. */
@@ -192,6 +194,7 @@ ${hreflang}
 ${body}
 ${banner}
 <script>${siteScript(pageLang)}</script>
+${input.countVisit && input.siteId ? `<script>try{navigator.sendBeacon&&navigator.sendBeacon(${JSON.stringify(`${env.appUrl}/api/visit/${input.siteId}`)})}catch(e){}</script>` : ""}
 ${body.includes("data-bf-booking") ? `<script>${BOOKING_SCRIPT}</script>` : ""}
 ${body.includes('id="bf-shop"') ? `<script>${CART_SCRIPT}</script>` : ""}
 </body>

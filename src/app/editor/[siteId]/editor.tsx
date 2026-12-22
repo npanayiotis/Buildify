@@ -4,7 +4,7 @@ import "@puckeditor/core/puck.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Puck, useGetPuck, type Data } from "@puckeditor/core";
+import { createUsePuck, Puck, useGetPuck, type Data } from "@puckeditor/core";
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, CircleHelp, Eye, Plus, FilePlus2, Loader2, Rocket, Trash2, TriangleAlert } from "lucide-react";
 import { publish } from "@/app/dashboard/actions";
 import { puckConfig, splitTheme, startsWithImageHero, withTheme } from "@/lib/puck/config";
@@ -287,7 +287,7 @@ export function Editor(props: {
             rel="noreferrer"
             title={t("Οδηγοί βοήθειας")}
             aria-label={t("Οδηγοί βοήθειας")}
-            className="hidden items-center rounded-lg p-2 text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 md:flex"
+            className="flex items-center rounded-lg p-2 text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50"
           >
             <CircleHelp className="h-4 w-4" />
           </a>
@@ -296,9 +296,10 @@ export function Editor(props: {
             target="_blank"
             rel="noreferrer"
             onClick={() => void flush()}
-            className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50 sm:flex"
+            aria-label={t("Προεπισκόπηση")}
+            className="flex items-center gap-1.5 rounded-lg p-2 text-sm font-semibold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50 sm:px-3"
           >
-            <Eye className="h-4 w-4" /> {t("Προεπισκόπηση")}
+            <Eye className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">{t("Προεπισκόπηση")}</span>
           </a>
           <button
             onClick={doPublish}
@@ -352,11 +353,42 @@ export function Editor(props: {
           headerTitle={alt ? page.titleAlt || page.title : page.title}
           headerPath={page.path}
           height="100%"
-          overrides={{ headerActions: () => <></>, drawerItem: DrawerItem }}
+          overrides={{
+            headerActions: () => <></>,
+            drawerItem: DrawerItem,
+            preview: ({ children }) => (
+              <>
+                <MobileAutoFields />
+                {children}
+              </>
+            ),
+          }}
         />
       </div>
     </div>
   );
+}
+
+const usePuckStore = createUsePuck();
+
+/**
+ * On a phone, tapping a section should show its fields straight away (texts, photos, colours),
+ * instead of making people find the "Fields" tab at the bottom.
+ */
+function MobileAutoFields() {
+  const selected = usePuckStore((s) => s.appState.ui.itemSelector);
+  const dispatch = usePuckStore((s) => s.dispatch);
+  const key = selected ? `${selected.zone ?? ""}:${selected.index}` : null;
+  const last = useRef<string | null>(null);
+  useEffect(() => {
+    const changed = key !== last.current;
+    last.current = key;
+    if (!key || !changed) return;
+    if (window.matchMedia("(max-width: 765px)").matches) {
+      dispatch({ type: "setUi", ui: { plugin: { current: "fields" }, leftSideBarVisible: true, mobilePanelExpanded: true } });
+    }
+  }, [key, dispatch]);
+  return null;
 }
 
 function SaveIndicator({ state, error, onRetry }: { state: SaveState; error: string | null; onRetry: () => void }) {
@@ -369,14 +401,14 @@ function SaveIndicator({ state, error, onRetry }: { state: SaveState; error: str
     );
   }
   return (
-    <span className="hidden items-center gap-1.5 text-sm text-zinc-500 md:flex">
+    <span role="status" className="flex items-center gap-1.5 text-sm text-zinc-500" title={state === "saved" ? t("Αποθηκεύτηκε") : t("Αποθήκευση...")}>
       {state === "saved" ? (
         <>
-          <Check className="h-4 w-4 text-emerald-600" /> {t("Αποθηκεύτηκε")}
+          <Check className="h-4 w-4 text-emerald-600" aria-hidden /> <span className="sr-only md:not-sr-only">{t("Αποθηκεύτηκε")}</span>
         </>
       ) : (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" /> {t("Αποθήκευση...")}
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> <span className="sr-only md:not-sr-only">{t("Αποθήκευση...")}</span>
         </>
       )}
     </span>

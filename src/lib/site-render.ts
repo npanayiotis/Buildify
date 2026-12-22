@@ -221,6 +221,7 @@ export async function renderSitePath(ctx: SiteContext, path: string, opts: Rende
     formEndpoint: `${env.appUrl}/api/forms/${ctx.site.id}`,
     cssHref: opts.cssHref,
     banner: opts.banner,
+    countVisit: published && !opts.noindex,
     lang,
     extra: { ...extra, legal: legalNav(ctx, alt) },
     ...siteExtras(ctx.site, published),

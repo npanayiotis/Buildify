@@ -2,11 +2,12 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, CreditCard, Lock, RefreshCw, Rocket } from "lucide-react";
+import { Check, Copy, CreditCard, LifeBuoy, Link2, Lock, RefreshCw, Rocket, Share2 } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { Button, Input, Label } from "@/components/ui";
 import type { PlanId } from "@/lib/plans";
-import { changePlan, connectDomain, publish, renameSite, saveIntegrations, startCheckout, type ActionState } from "../../actions";
+import { changePlan, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, startCheckout, type ActionState } from "../../actions";
+import { createTicket, type TicketState } from "@/lib/support";
 
 function Result({ state }: { state: ActionState }) {
   if (state?.ok && !state.ok.startsWith("http")) return <p className="text-sm text-emerald-300">{state.ok}</p>;
@@ -85,6 +86,156 @@ export function DomainForm({ siteId, current }: { siteId: string; current: strin
       </div>
       <Result state={state} />
     </form>
+  );
+}
+
+/**
+ * "We'll do it with you": the owner asks Syrvane support for help connecting their domain.
+ * The domain stays theirs; we never ask for passwords, we guide them or use the access their provider lets them share.
+ */
+export function DomainHelp({ siteId, domain }: { siteId: string; domain: string | null }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<TicketState, FormData>(async (prev, form) => {
+    const provider = String(form.get("provider") ?? "");
+    const lines = [
+      `${t("Domain")}: ${String(form.get("domain") ?? "").trim() || t("δεν έχω ακόμα")}`,
+      `${t("Πάροχος")}: ${provider}`,
+      `${t("Τηλέφωνο για να με πάρετε")}: ${String(form.get("phone") ?? "").trim() || "-"}`,
+      "",
+      String(form.get("note") ?? "").trim(),
+    ];
+    const data = new FormData();
+    data.set("siteId", siteId);
+    data.set("subject", `${t("Βοήθεια με domain")}: ${String(form.get("domain") ?? "").trim() || t("νέο domain")}`);
+    data.set("message", lines.join("\n").trim());
+    return createTicket(prev, data);
+  }, undefined);
+
+  if (state?.ok)
+    return (
+      <p className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-200 ring-1 ring-emerald-500/30">
+        {t("Λάβαμε το αίτημά σας. Θα σας απαντήσουμε σύντομα, συνήθως την ίδια μέρα. Θα το βρείτε και στην Υποστήριξη.")}
+      </p>
+    );
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 text-sm font-medium text-purple-300 hover:underline">
+        <LifeBuoy className="h-4 w-4" aria-hidden /> {t("Χρειάζεστε βοήθεια; Το κάνουμε μαζί σας")}
+      </button>
+    );
+  return (
+    <form action={action} className="space-y-3 rounded-xl bg-white/5 p-4 ring-1 ring-white/15">
+      <p className="text-sm font-semibold">{t("Βοήθεια με το domain σας")}</p>
+      <p className="text-xs text-white/60">{t("Το domain μένει δικό σας. Σας καθοδηγούμε βήμα-βήμα στο τηλέφωνο ή με μήνυμα. Δεν θα σας ζητήσουμε ποτέ κωδικούς.")}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="help-domain">{t("Το domain σας (αν το έχετε)")}</Label>
+          <Input id="help-domain" name="domain" defaultValue={domain ?? ""} placeholder="www.epixeirisi.com" autoCapitalize="none" spellCheck={false} />
+        </div>
+        <div>
+          <Label htmlFor="help-provider">{t("Πού το αγοράσατε;")}</Label>
+          <select id="help-provider" name="provider" className="w-full rounded-xl bg-white/[0.06] px-4 py-3 text-sm text-white ring-1 ring-white/15 focus:outline-none focus:ring-2 focus:ring-purple-500">
+            <option className="bg-neutral-900">Papaki</option>
+            <option className="bg-neutral-900">GoDaddy</option>
+            <option className="bg-neutral-900">Namecheap</option>
+            <option className="bg-neutral-900">{t("Πάροχος στην Κύπρο (.com.cy)")}</option>
+            <option className="bg-neutral-900">{t("Άλλος πάροχος")}</option>
+            <option className="bg-neutral-900">{t("Δεν έχω αγοράσει ακόμα")}</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <Label htmlFor="help-phone">{t("Τηλέφωνο για να σας πάρουμε (προαιρετικό)")}</Label>
+        <Input id="help-phone" name="phone" type="tel" inputMode="tel" maxLength={40} />
+      </div>
+      <div>
+        <Label htmlFor="help-note">{t("Τι χρειάζεστε;")}</Label>
+        <textarea
+          id="help-note"
+          name="note"
+          rows={3}
+          maxLength={2000}
+          defaultValue={t("Θέλω βοήθεια να συνδέσω το domain μου με τη σελίδα.")}
+          className="w-full rounded-xl bg-white/[0.06] px-4 py-3 text-sm text-white ring-1 ring-white/15 focus:outline-none focus:ring-2 focus:ring-purple-500"
+        />
+      </div>
+      {state?.error ? <p className="text-sm text-red-300">{state.error}</p> : null}
+      <div className="flex items-center gap-3">
+        <Button type="submit" disabled={pending} variant="secondary">
+          {pending ? t("Αποστολή...") : t("Στείλτε μου βοήθεια")}
+        </Button>
+        <button type="button" onClick={() => setOpen(false)} className="text-sm text-white/60 hover:text-white">
+          {t("Άκυρο")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** A private link to show the unpublished site to someone (a partner, a friend) before paying. */
+export function SharePreview({ siteId, initialUrl, siteName }: { siteId: string; initialUrl: string | null; siteName: string }) {
+  const t = useT();
+  const [url, setUrl] = useState(initialUrl);
+  const [pending, start] = useTransition();
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
+  const copy = async (value: string) => {
+    await navigator.clipboard?.writeText(value).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  if (!url)
+    return (
+      <div>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const res: { url?: string; error?: string } = await createPreviewLink(siteId).catch(() => ({ error: t("Κάτι πήγε στραβά. Δοκιμάστε ξανά.") }));
+              if (res.url) setUrl(res.url);
+              else setError(res.error ?? "");
+            })
+          }
+        >
+          <Link2 className="h-4 w-4" aria-hidden /> {pending ? t("Δημιουργία...") : t("Φτιάξτε σύνδεσμο προεπισκόπησης")}
+        </Button>
+        {error ? <p className="mt-2 text-sm text-red-300">{error}</p> : null}
+      </div>
+    );
+  const text = t("Ρίξε μια ματιά στη νέα μας σελίδα, {name}:", { name: siteName });
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t("Σύνδεσμος προεπισκόπησης")} className="font-mono text-xs" />
+        <Button type="button" variant="secondary" onClick={() => copy(url)} className="shrink-0">
+          {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} {copied ? t("Αντιγράφηκε") : t("Αντιγραφή")}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-purple-300 hover:underline">
+          <Share2 className="h-4 w-4" aria-hidden /> {t("Αποστολή με WhatsApp")}
+        </a>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="font-medium text-purple-300 hover:underline">
+          {t("Άνοιγμα")}
+        </a>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              await removePreviewLink(siteId);
+              setUrl(null);
+            })
+          }
+          className="text-white/55 hover:text-red-300"
+        >
+          {t("Απενεργοποίηση συνδέσμου")}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -247,6 +398,14 @@ export function PlanChooser(props: {
           </button>
         ))}
       </div>
+      {props.needsCheckout ? (
+        <p className="mb-5 flex items-start gap-2 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100 ring-1 ring-emerald-400/30">
+          <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+          <span>
+            <strong>{t("Εγγύηση 14 ημερών.")}</strong> {t("Αν δεν σας αρέσει, ακυρώνετε μέσα σε 14 μέρες και παίρνετε πίσω όλα τα χρήματα, χωρίς ερωτήσεις.")}
+          </span>
+        </p>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-3">
         {props.plans.map((p) => {
           const current = p.id === props.current && interval === props.currentInterval;
