@@ -487,7 +487,7 @@ export const EN: Record<string, string> = {
   "Υπάρχει ήδη άρθρο με αυτή τη διεύθυνση.": "A post with this address already exists.",
   "Το άρθρο δεν βρέθηκε.": "Post not found.",
   "Άρθρα και νέα για τη σελίδα σας. Κάθε άρθρο έχει τη δική του διεύθυνση.": "Posts and news for your site. Each post gets its own address.",
-  "Για να εμφανίζονται τα άρθρα στη σελίδα, προσθέστε το block «Άρθρα blog» σε μια σελίδα από τον επεξεργαστή (ή φτιάξτε νέα σελίδα «Blog»).": "To show posts on your site, add the \"Blog posts\" block to a page in the editor (or create a new \"Blog\" page).",
+  "Για να εμφανίζονται τα άρθρα στη σελίδα, προσθέστε από τον επεξεργαστή την ενότητα «Blog (λίστα άρθρων)» σε μια σελίδα (ή φτιάξτε νέα σελίδα «Blog»).": "To show posts on your site, add the \"Blog (post list)\" section to a page in the editor (or create a new \"Blog\" page).",
   "Δεν υπάρχουν άρθρα ακόμα.": "No posts yet.",
   "Οι κρατήσεις υπάρχουν στα πακέτα Pro και Business.": "Bookings are included in the Pro and Business plans.",
   "Προσθέστε τουλάχιστον μία υπηρεσία.": "Add at least one service.",

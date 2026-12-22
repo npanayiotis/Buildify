@@ -457,8 +457,8 @@ export const KB: Entry[] = [
     topic: "other",
     q: { el: "Υπάρχει blog;", en: "Is there a blog?" },
     a: {
-      el: "Ναι, σε όλα τα πακέτα. Στην καρτέλα **Blog** της σελίδας διαχείρισης γράφετε άρθρα με εικόνα εξωφύλλου, κατηγορία και μορφοποιημένο κείμενο. Προσθέστε το block **Άρθρα blog** σε μια σελίδα (ή φτιάξτε νέα σελίδα «Blog»). Κάθε άρθρο έχει δική του διεύθυνση (/blog/…) και αν η σελίδα είναι online ενημερώνεται αυτόματα.",
-      en: "Yes, on every plan. In the **Blog** tab of the management page you write posts with a cover image, category and formatted text. Add the **Blog posts** block to a page (or create a new \"Blog\" page). Each post gets its own address (/blog/…) and if the site is online it updates automatically.",
+      el: "Ναι, σε όλα τα πακέτα. Στην καρτέλα **Blog** της σελίδας διαχείρισης γράφετε άρθρα με εικόνα εξωφύλλου, κατηγορία και μορφοποιημένο κείμενο. Προσθέστε από τον επεξεργαστή την ενότητα **Blog (λίστα άρθρων)** σε μια σελίδα (ή φτιάξτε νέα σελίδα «Blog»). Κάθε άρθρο έχει δική του διεύθυνση (/blog/…) και αν η σελίδα είναι online ενημερώνεται αυτόματα.",
+      en: "Yes, on every plan. In the **Blog** tab of the management page you write posts with a cover image, category and formatted text. Add the **Blog (post list)** section to a page in the editor (or create a new \"Blog\" page). Each post gets its own address (/blog/…) and if the site is online it updates automatically.",
     },
     k: ["blog", "μπλογκ", "αρθρα", "αρθρο", "νεα", "articles", "posts", "news"],
     related: ["pages"],

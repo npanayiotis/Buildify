@@ -37,7 +37,7 @@ export default async function BlogPage({ params }: { params: Promise<{ id: strin
 
       {!hasList ? (
         <div className="rounded-xl bg-blue-500/10 p-4 text-sm text-blue-100 ring-1 ring-blue-400/30">
-          {t("Για να εμφανίζονται τα άρθρα στη σελίδα, προσθέστε το block «Άρθρα blog» σε μια σελίδα από τον επεξεργαστή (ή φτιάξτε νέα σελίδα «Blog»).")}
+          {t("Για να εμφανίζονται τα άρθρα στη σελίδα, προσθέστε από τον επεξεργαστή την ενότητα «Blog (λίστα άρθρων)» σε μια σελίδα (ή φτιάξτε νέα σελίδα «Blog»).")}
         </div>
       ) : null}
 
