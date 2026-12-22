@@ -8,7 +8,7 @@ import { env } from "@/lib/env";
 import { decrementStock, nextOrderNumber, sendOrderEmails } from "@/lib/orders";
 import { PLATFORM_FEE_PERCENT, planFor } from "@/lib/plans";
 import { hasVariants, variantLabel, variantPrice } from "@/lib/product";
-import { clientIp, cors, preflight, publicSite, rateLimited } from "@/lib/public-api";
+import { clientIp, cors, preflight, publicSite, rateLimited, safeReturnUrl } from "@/lib/public-api";
 import { applyCoupon, normalizeShop, shippingFor, vatIncluded } from "@/lib/shop";
 import { stripe } from "@/lib/stripe";
 import { normalizeTheme } from "@/lib/theme";
@@ -133,6 +133,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
     return cors({ number: order.number });
   }
 
+  const returnUrl = safeReturnUrl(site, d.returnUrl, env.appUrl).toString();
   const cur = shop.currency.toLowerCase();
   const opts = { stripeAccount: shop.stripeAccountId };
   // A one-off Stripe coupon on the shop owner's account carries the discount into Checkout.
@@ -155,8 +156,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
         // Stripe passes this share to Syrvane's platform account; the rest is the shop owner's.
         ...(order.platformFee > 0 ? { application_fee_amount: order.platformFee } : {}),
       },
-      success_url: `${env.appUrl}/api/shop/${site.id}/return?session_id={CHECKOUT_SESSION_ID}&to=${encodeURIComponent(d.returnUrl)}`,
-      cancel_url: d.returnUrl,
+      success_url: `${env.appUrl}/api/shop/${site.id}/return?session_id={CHECKOUT_SESSION_ID}&to=${encodeURIComponent(returnUrl)}`,
+      cancel_url: returnUrl,
     },
     opts,
   );

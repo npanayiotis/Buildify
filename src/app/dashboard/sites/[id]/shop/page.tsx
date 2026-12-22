@@ -175,10 +175,22 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
               </form>
             ) : null}
           </div>
+        ) : !isOwner ? (
+          <p className="text-sm text-white/60">{t("Μόνο ο ιδιοκτήτης της σελίδας μπορεί να συνδέσει λογαριασμό Stripe, γιατί εκεί καταλήγουν τα χρήματα.")}</p>
         ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <ConnectStripeButton siteId={site.id} resume={Boolean(shop.stripeAccountId)} />
-            {shop.stripeAccountId ? <span className="text-sm text-amber-300">{t("Η εγγραφή στο Stripe δεν έχει ολοκληρωθεί.")}</span> : null}
+          <div className="space-y-4">
+            {!shop.stripeAccountId ? (
+              <ol className="list-decimal space-y-1.5 pl-5 text-sm text-white/70">
+                <li>{t("Πατήστε «Σύνδεση με Stripe». Ανοίγει η ασφαλής σελίδα εγγραφής του Stripe.")}</li>
+                <li>{t("Συμπληρώστε τα στοιχεία σας και το IBAN όπου θα μπαίνουν τα χρήματα. Ο λογαριασμός είναι δωρεάν και μπορεί να είναι στο όνομά σας ή της εταιρείας σας.")}</li>
+                <li>{t("Επιστρέφετε αυτόματα εδώ. Από εκεί και πέρα οι πελάτες πληρώνουν με κάρτα, Apple Pay ή Google Pay και το Stripe μεταφέρει τα χρήματα στην τράπεζά σας.")}</li>
+              </ol>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-3">
+              <ConnectStripeButton siteId={site.id} resume={Boolean(shop.stripeAccountId)} />
+              {shop.stripeAccountId ? <span className="text-sm text-amber-300">{t("Η εγγραφή στο Stripe δεν έχει ολοκληρωθεί.")}</span> : null}
+            </div>
+            <p className="text-xs text-white/60">{t("Τα στοιχεία της κάρτας των πελατών σας δεν περνούν ποτέ από εμάς ούτε από εσάς: τα χειρίζεται το Stripe.")}</p>
           </div>
         )}
       </Card>

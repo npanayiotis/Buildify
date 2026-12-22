@@ -13,7 +13,7 @@ import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, openBillingPortal } from "../../../actions";
-import { DomainForm, IntegrationsForm, PlanChooser, RenameForm } from "../client";
+import { CopyValue, DomainForm, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm } from "../client";
 import { TeamManager } from "../team";
 
 export async function generateMetadata() {
@@ -154,6 +154,16 @@ export default async function SiteSettingsPage({
           <p className="text-sm text-white/60">{t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε το domain σας.")}</p>
         ) : (
           <div className="space-y-5">
+            {!site.customDomain ? (
+              <ol className="list-decimal space-y-1.5 pl-5 text-sm text-white/70">
+                <li>
+                  {t("Αγοράστε ένα domain από έναν πάροχο, π.χ. Papaki, GoDaddy ή Namecheap (για .com.cy, έναν πάροχο στην Κύπρο). Κοστίζει συνήθως €10–20 τον χρόνο και το πληρώνετε απευθείας στον πάροχο.")}
+                </li>
+                <li>{t("Γράψτε το εδώ και πατήστε «Σύνδεση domain». Δεν χρειαζόμαστε κωδικούς ή πρόσβαση στον λογαριασμό σας στον πάροχο.")}</li>
+                <li>{t("Στον πάροχο, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που θα σας δείξουμε.")}</li>
+                <li>{t("Μέσα σε λίγα λεπτά έως 24 ώρες εμφανίζεται «Συνδεδεμένο». Το https (λουκέτο) ενεργοποιείται δωρεάν και αυτόματα.")}</li>
+              </ol>
+            ) : null}
             <DomainForm siteId={site.id} current={site.customDomain} />
             {site.customDomain ? (
               <div className="rounded-xl bg-white/5 p-4 text-sm ring-1 ring-white/15">
@@ -169,7 +179,7 @@ export default async function SiteSettingsPage({
                 </div>
                 {!dns || dns.misconfigured || !dns.verified ? (
                   <>
-                    <p className="mb-3 text-white/70">{t("Στον πάροχο του domain σας (π.χ. Papaki, GoDaddy) προσθέστε την παρακάτω εγγραφή DNS:")}</p>
+                    <p className="mb-3 text-white/70">{t("Στον πάροχο του domain σας (π.χ. Papaki, GoDaddy) προσθέστε τις παρακάτω εγγραφές DNS:")}</p>
                     <table className="w-full text-left font-mono text-xs">
                       <thead className="text-white/60">
                         <tr>
@@ -183,19 +193,27 @@ export default async function SiteSettingsPage({
                           <tr key={r.name}>
                             <td className="py-1">{r.type}</td>
                             <td className="py-1">{r.name}</td>
-                            <td className="py-1">{r.value}</td>
+                            <td className="py-1">
+                              {r.value} <CopyValue value={r.value} />
+                            </td>
                           </tr>
                         ))}
                         {dns?.verification?.map((v) => (
                           <tr key={v.value}>
                             <td className="py-1">{v.type}</td>
                             <td className="py-1">{v.domain}</td>
-                            <td className="break-all py-1">{v.value}</td>
+                            <td className="break-all py-1">
+                              {v.value} <CopyValue value={v.value} />
+                            </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                     <p className="mt-3 text-xs text-white/60">{t("Οι αλλαγές DNS μπορεί να χρειαστούν έως και 24 ώρες. Το SSL ενεργοποιείται αυτόματα.")}</p>
+                    <p className="mt-1 text-xs text-white/60">{t("Αν ο πάροχος έχει ήδη εγγραφή A για το @ ή CNAME για το www, αλλάξτε την τιμή της αντί να προσθέσετε δεύτερη.")}</p>
+                    <div className="mt-3">
+                      <RecheckDomain />
+                    </div>
                   </>
                 ) : null}
                 <form action={disconnectDomain.bind(null, site.id)} className="mt-3">

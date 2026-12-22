@@ -337,7 +337,7 @@ export function ShopExtrasForm({ siteId, initial, currency }: { siteId: string; 
           {coupons.map((c, i) => (
             <div key={i} className="grid gap-2 rounded-xl bg-white/[0.03] p-3 sm:grid-cols-6 sm:items-end">
               <label className="text-xs text-white/55 sm:col-span-2">
-                {t("Κωδικός")}
+                {t("Κωδικός κουπονιού")}
                 <input value={c.code} onChange={(e) => setCoupon(i, { code: e.target.value.toUpperCase() })} placeholder="SUMMER10" className={small + " font-mono"} />
               </label>
               <label className="text-xs text-white/55">

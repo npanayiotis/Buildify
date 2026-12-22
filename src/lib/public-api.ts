@@ -19,6 +19,39 @@ export async function publicSite(siteId: string): Promise<Site | null> {
   return site;
 }
 
+/**
+ * A buyer may only be sent back to the shop's own pages: its live address, its own domain or the built-in
+ * /s/<slug> address. Anything else falls back to the shop, so the payment flow can't be used to send people
+ * to a look-alike site.
+ */
+export function safeReturnUrl(site: Pick<Site, "liveUrl" | "customDomain" | "slug">, to: string | null | undefined, base: string): URL {
+  const fallback = new URL(site.liveUrl || `/s/${site.slug}`, base);
+  if (!to) return fallback;
+  let target: URL;
+  try {
+    target = new URL(to, base);
+  } catch {
+    return fallback;
+  }
+  if (!/^https?:$/.test(target.protocol)) return fallback;
+  const hosts = new Set<string>();
+  const app = new URL(base);
+  for (const u of [site.liveUrl, base]) {
+    try {
+      if (u) hosts.add(new URL(u).host);
+    } catch {}
+  }
+  if (site.customDomain) {
+    const d = site.customDomain.toLowerCase().replace(/^www\./, "");
+    hosts.add(d);
+    hosts.add(`www.${d}`);
+  }
+  if (!hosts.has(target.host)) return fallback;
+  // On the platform's own host only the shop's /s/<slug> pages count.
+  if (target.host === app.host && !(target.pathname === `/s/${site.slug}` || target.pathname.startsWith(`/s/${site.slug}/`))) return fallback;
+  return target;
+}
+
 /** Very small in-memory rate limit per key (per server instance). */
 const hits = new Map<string, number[]>();
 export function rateLimited(key: string, max = 10, windowMs = 60_000) {

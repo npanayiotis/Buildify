@@ -64,7 +64,8 @@ export async function saveShopSettings(siteId: string, _prev: FormState, form: F
 
 /** Starts (or resumes) Stripe Connect onboarding so card payments go straight to the shop owner's account. */
 export async function connectStripe(siteId: string) {
-  const { user, site } = await shopSite(siteId);
+  // Only the owner: whoever finishes this sign-up decides which bank account the shop's money goes to.
+  const { user, site } = await shopSite(siteId, "owner");
   const shop = normalizeShop(site.shop);
   let accountId = shop.stripeAccountId;
   if (!accountId) {

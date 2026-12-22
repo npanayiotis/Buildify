@@ -3,7 +3,8 @@ import { db, orders } from "@/lib/db";
 import { markOrderPaid } from "@/lib/orders";
 import { normalizeShop } from "@/lib/shop";
 import { stripe } from "@/lib/stripe";
-import { publicSite } from "@/lib/public-api";
+import { env } from "@/lib/env";
+import { publicSite, safeReturnUrl } from "@/lib/public-api";
 
 /** Stripe sends the buyer here after paying; we confirm the payment and return them to the shop. */
 export async function GET(req: Request, { params }: { params: Promise<{ siteId: string }> }) {
@@ -13,13 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ siteId: 
   const to = url.searchParams.get("to") ?? "";
   const site = await publicSite(siteId);
   const back = (q = "") => {
-    let target: URL;
-    try {
-      target = new URL(to);
-      if (!/^https?:$/.test(target.protocol)) throw new Error();
-    } catch {
-      target = new URL(site?.liveUrl ?? "/", url);
-    }
+    const target = site ? safeReturnUrl(site, to, env.appUrl) : new URL("/", env.appUrl);
     if (q) target.searchParams.set("order", q);
     return Response.redirect(target, 303);
   };

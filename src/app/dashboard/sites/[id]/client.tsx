@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CreditCard, Lock, Rocket } from "lucide-react";
+import { Check, Copy, CreditCard, Lock, RefreshCw, Rocket } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { Button, Input, Label } from "@/components/ui";
 import type { PlanId } from "@/lib/plans";
@@ -78,13 +78,52 @@ export function DomainForm({ siteId, current }: { siteId: string; current: strin
   return (
     <form action={action} className="space-y-2">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Input name="domain" defaultValue={current ?? ""} placeholder="www.epixeirisi.com" required />
+        <Input name="domain" defaultValue={current ?? ""} placeholder="www.epixeirisi.com" required aria-label={t("Το domain σας")} autoCapitalize="none" spellCheck={false} />
         <Button type="submit" disabled={pending} variant="secondary" className="shrink-0">
           {pending ? t("Σύνδεση...") : current ? t("Αλλαγή") : t("Σύνδεση domain")}
         </Button>
       </div>
       <Result state={state} />
     </form>
+  );
+}
+
+/** Copies one DNS value, so nobody has to retype it at their domain provider. */
+export function CopyValue({ value }: { value: string }) {
+  const t = useT();
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await navigator.clipboard?.writeText(value).catch(() => {});
+        setDone(true);
+        setTimeout(() => setDone(false), 1500);
+      }}
+      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-sans font-medium text-purple-300 hover:bg-white/10"
+      aria-label={`${t("Αντιγραφή")} ${value}`}
+    >
+      {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+      {done ? t("Αντιγράφηκε") : t("Αντιγραφή")}
+    </button>
+  );
+}
+
+/** Asks the server again whether the DNS records are in place. */
+export function RecheckDomain() {
+  const t = useT();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <button
+      type="button"
+      onClick={() => start(() => router.refresh())}
+      disabled={pending}
+      className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/15 disabled:opacity-60"
+    >
+      <RefreshCw className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} aria-hidden />
+      {pending ? t("Έλεγχος...") : t("Έλεγχος ξανά")}
+    </button>
   );
 }
 

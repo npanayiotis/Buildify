@@ -98,11 +98,18 @@ export async function changePlan(siteId: string, planId: PlanId, interval?: Inte
 
   if (billingEnabled() && site.stripeSubscriptionId) {
     const sub = await stripe().subscriptions.retrieve(site.stripeSubscriptionId);
-    await stripe().subscriptions.update(sub.id, {
-      items: [{ id: sub.items.data[0].id, price: await priceFor(plan.id, wantInterval) }],
-      proration_behavior: "create_prorations",
-      metadata: { ...sub.metadata, plan: plan.id },
-    });
+    // A cancelled subscription can't be changed: the owner subscribes again from the plans page.
+    if (sub.status === "canceled" || sub.status === "incomplete_expired") return { error: t("Η συνδρομή έχει λήξει. Ενεργοποιήστε τη ξανά από τα πακέτα.") };
+    try {
+      await stripe().subscriptions.update(sub.id, {
+        items: [{ id: sub.items.data[0].id, price: await priceFor(plan.id, wantInterval) }],
+        proration_behavior: "create_prorations",
+        metadata: { ...sub.metadata, plan: plan.id },
+      });
+    } catch (e) {
+      console.error("plan change failed", e);
+      return { error: t("Το Stripe δεν δέχτηκε την αλλαγή. Δοκιμάστε ξανά ή επικοινωνήστε μαζί μας.") };
+    }
   } else if (billingEnabled()) {
     // No subscription yet: the plan is chosen at checkout.
     return { error: t("Ενεργοποιήστε πρώτα τη συνδρομή.") };
