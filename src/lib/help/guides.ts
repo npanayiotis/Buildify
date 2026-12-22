@@ -172,13 +172,13 @@ export const GUIDES: Guide[] = [
     summary: { el: "Πώς βγαίνει online και πώς ενημερώνεται.", en: "How it goes online and how it stays up to date." },
     steps: {
       el: [
-        "Πατήστε **Δημοσίευση** πάνω δεξιά στον editor. Την πρώτη φορά διαλέγετε πακέτο και πληρώνετε.",
+        "Πατήστε **Δημοσίευση** πάνω δεξιά στον editor. Την πρώτη φορά διαλέγετε πακέτο και πληρώνετε, ή πατάτε **Online δωρεάν για 7 μέρες** για να τη δοκιμάσετε πρώτα (μία φορά ανά λογαριασμό).",
         "Σε λίγα δευτερόλεπτα η σελίδα είναι online σε μια δωρεάν διεύθυνση με https. Τη βλέπετε στη σελίδα διαχείρισης.",
         "Μπορείτε να αλλάζετε ό,τι θέλετε όσες φορές θέλετε, χωρίς χρέωση. Μετά από κάθε αλλαγή στον editor πατήστε ξανά **Δημοσίευση**.",
         "Προϊόντα, άρθρα blog και ρυθμίσεις κρατήσεων ενημερώνουν τη σελίδα αυτόματα, χωρίς να πατήσετε τίποτα.",
       ],
       en: [
-        "Press **Publish** at the top right of the editor. The first time you choose a plan and pay.",
+        "Press **Publish** at the top right of the editor. The first time you choose a plan and pay, or press **Online free for 7 days** to try it first (once per account).",
         "Within seconds the site is online at a free https address, shown on its management page.",
         "Change anything as often as you like, at no extra cost. After each change in the editor press **Publish** again.",
         "Products, blog posts and booking settings update the live site automatically.",
@@ -361,6 +361,7 @@ export const GUIDES: Guide[] = [
         "Αν αποτύχει μια πληρωμή ή ακυρώσετε, σας ειδοποιούμε με email και μήνυμα στο dashboard πριν σταματήσει οτιδήποτε.",
         "Στα **Τα δεδομένα σας** κατεβάζετε πελάτες, παραγγελίες, κρατήσεις και μηνύματα σε Excel, όποτε θέλετε.",
         "Αν η συνδρομή σταματήσει, η σελίδα βγαίνει εκτός λειτουργίας αλλά τίποτα δεν σβήνεται. Ενεργοποιήστε ξανά και επιστρέφει όπως ήταν.",
+        "Στη **δωρεάν εβδομάδα**, αν δεν διαλέξετε πακέτο, η σελίδα βγαίνει offline στις 7 μέρες. Κρατιέται άλλες 30 μέρες για να την επαναφέρετε με ένα πακέτο, και μετά διαγράφεται. Σας στέλνουμε email πριν από κάθε βήμα.",
       ],
       en: [
         "On the management page, under **Plan**, switch plans or move to **yearly** billing (2 months free) whenever you like. The difference is prorated.",
@@ -368,6 +369,7 @@ export const GUIDES: Guide[] = [
         "If a payment fails or you cancel, we warn you by email and on your dashboard before anything stops.",
         "Under **Your data** download customers, orders, bookings and messages as Excel files at any time.",
         "If the subscription stops, the site goes offline but nothing is deleted. Reactivate and it comes back as it was.",
+        "During the **free week**, if you don't choose a plan the site goes offline after 7 days. It is kept for 30 more days so you can bring it back with a plan, then deleted. We email you before each step.",
       ],
     },
   },

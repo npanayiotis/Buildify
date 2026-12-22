@@ -37,8 +37,8 @@ const domainFaq: Faq = {
 const buildFaq: Faq = {
   q: p("Δεν έχω χρόνο. Μπορείτε να τη φτιάξετε εσείς;", "I don't have time. Can you build it for me?"),
   a: p(
-    "Ναι. Με την επιλογή «Με εκπρόσωπο» μαθαίνουμε την επιχείρησή σας και στήνουμε τη σελίδα με τα δικά σας κείμενα και φωτογραφίες, από €149 εφάπαξ.",
-    "Yes. With the “With a representative” option we learn about your business and set up the site with your own texts and photos, from €149 one-off.",
+    "Ναι. Με την επιλογή «Με εκπρόσωπο» μαθαίνουμε την επιχείρησή σας και στήνουμε τη σελίδα με τα δικά σας κείμενα και φωτογραφίες, από {setup} εφάπαξ.",
+    "Yes. With the “With a representative” option we learn about your business and set up the site with your own texts and photos, from {setup} one-off.",
   ),
 };
 

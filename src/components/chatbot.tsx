@@ -8,6 +8,7 @@ import { ArrowUp, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
 import { BrandMark } from "./effects";
 import { useLocale, useT } from "./i18n";
 import type { Entry } from "@/lib/chatbot/kb";
+import { PRICE_VARS } from "@/lib/plans";
 import { byId, search, smallTalk } from "@/lib/chatbot/match";
 import { cn } from "@/lib/utils";
 
@@ -142,7 +143,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
     const support = supportEmail ? `: [${supportEmail}](mailto:${supportEmail})` : "";
     return {
       role: "assistant",
-      content: entry.a[locale].replace("{support}", support),
+      content: entry.a[locale].replace("{support}", support).replace(/\{(basic|pro|business|setup)\}/g, (_m, k: keyof typeof PRICE_VARS) => PRICE_VARS[k]),
       chips: entry.related,
       chipsLabel: t("Σχετικές ερωτήσεις"),
     };

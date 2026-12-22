@@ -4,13 +4,14 @@ import "./globals.css";
 import { Chatbot } from "@/components/chatbot";
 import { I18nProvider } from "@/components/i18n";
 import { env } from "@/lib/env";
+import { PRICE_VARS } from "@/lib/plans";
 import { getLocale, getT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: { default: t("Syrvane · Ιστοσελίδα για την επιχείρησή σας, με κρατήσεις και e-shop"), template: "%s · Syrvane" },
-    description: t("Φτιάξτε επαγγελματική ιστοσελίδα χωρίς προγραμματιστή: έτοιμα templates, online κρατήσεις, e-shop με πληρωμή με κάρτα και δικό σας domain. Από €15 τον μήνα, χωρίς δέσμευση."),
+    description: t("Φτιάξτε επαγγελματική ιστοσελίδα χωρίς προγραμματιστή: έτοιμα templates, online κρατήσεις, e-shop με πληρωμή με κάρτα και δικό σας domain. Από {price} τον μήνα, χωρίς δέσμευση.", PRICE_VARS),
     metadataBase: new URL(env.appUrl),
     applicationName: "Syrvane",
     openGraph: { siteName: "Syrvane", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },

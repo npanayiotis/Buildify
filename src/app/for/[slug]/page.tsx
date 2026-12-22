@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 import { getUser } from "@/lib/auth";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { isTemplateSellable } from "@/lib/platform";
-import { PLANS } from "@/lib/plans";
+import { PLANS, PRICE_VARS } from "@/lib/plans";
 import { PROFESSIONS, professionBySlug } from "@/lib/professions";
 import { getTemplate } from "@/templates";
 
@@ -37,10 +37,11 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
   const target = `/dashboard/new?template=${p.template}`;
   // New visitors go straight to sign-up and then to the template; signed-in owners skip that step.
   const start = (await getUser()) ? target : `/signup?next=${encodeURIComponent(target)}`;
+  const fill = (v: string) => v.replace(/\{(\w+)\}/g, (m, k: string) => (PRICE_VARS as Record<string, string>)[k] ?? m);
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q[lang], acceptedAnswer: { "@type": "Answer", text: f.a[lang] } })),
+    mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q[lang], acceptedAnswer: { "@type": "Answer", text: fill(f.a[lang]) } })),
   };
   const crumbsLd = {
     "@context": "https://schema.org",
@@ -132,7 +133,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
             {p.faq.map((f) => (
               <details key={f.q.el} className="group p-5">
                 <summary className="cursor-pointer list-none font-semibold marker:hidden">{f.q[lang]}</summary>
-                <p className="mt-3 leading-relaxed text-white/75">{f.a[lang]}</p>
+                <p className="mt-3 leading-relaxed text-white/75">{fill(f.a[lang])}</p>
               </details>
             ))}
           </div>

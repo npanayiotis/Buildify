@@ -20,7 +20,7 @@ export default async function NewSitePage({ searchParams }: { searchParams: Prom
       <p className="mt-1 text-white/60">{t("Διαλέξτε template και πείτε μας δυο λόγια για την επιχείρησή σας. Θα μπορείτε να αλλάξετε τα πάντα στον editor.")}</p>
       {isPlanId(plan) ? (
         <p className="mt-3 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm">
-          {t("Πακέτο {plan}: η πληρωμή γίνεται όταν δημοσιεύσετε τη σελίδα.", { plan: t(PLANS[plan].name) })}
+          {t("Πακέτο {plan}: πληρώνετε όταν τη βγάλετε online, ή τη δοκιμάζετε πρώτα δωρεάν για 7 μέρες.", { plan: t(PLANS[plan].name) })}
         </p>
       ) : null}
       <NewSiteForm

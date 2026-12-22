@@ -166,3 +166,11 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     `Προμήθεια Syrvane ${PLATFORM_FEE_PERCENT}% μόνο στις πληρωμές με κάρτα`,
   ],
 };
+
+/** One-off price of "we build it for you" (the representative option). */
+export const SETUP_FROM = process.env.NEXT_PUBLIC_SETUP_FROM ?? "€149";
+/** The cheapest monthly price, for "From €19 a month" in texts. Always from the plans, never typed by hand. */
+export const FROM_PRICE = PLANS.basic.price;
+/** Values for {basic} {pro} {business} {setup} {price} placeholders in texts. */
+export const PRICE_VARS = { basic: PLANS.basic.price, pro: PLANS.pro.price, business: PLANS.business.price, setup: SETUP_FROM, price: PLANS.basic.price };
+

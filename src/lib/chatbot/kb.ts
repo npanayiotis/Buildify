@@ -39,8 +39,8 @@ export const KB: Entry[] = [
     topic: "billing",
     q: { el: "Μπορώ να δοκιμάσω δωρεάν;", en: "Can I try it for free?" },
     a: {
-      el: "Ναι. Η εγγραφή, η δημιουργία και η επεξεργασία της σελίδας είναι **δωρεάν** και δεν χρειάζεται κάρτα. Μπορείτε να δείτε και την [προεπισκόπηση](/dashboard). Πληρώνετε μόνο όταν θέλετε να βγει η σελίδα online.",
-      en: "Yes. Signing up, building and editing your site is **free** and needs no card. You can also see a [preview](/dashboard). You only pay when you want the site to go online.",
+      el: "Ναι. Η εγγραφή, η δημιουργία και η επεξεργασία της σελίδας είναι **δωρεάν** και δεν χρειάζεται κάρτα. Μπορείτε επίσης να βγάλετε τη σελίδα **online δωρεάν για 7 μέρες** (μία φορά ανά λογαριασμό). Αν δεν διαλέξετε πακέτο, βγαίνει offline και διαγράφεται 30 μέρες αργότερα. Μετά την πρώτη πληρωμή έχετε 14 μέρες για επιστροφή όλων των χρημάτων.",
+      en: "Yes. Signing up, building and editing your site is **free** and needs no card. You can also put your site **online free for 7 days** (once per account). If you don't choose a plan, it goes offline and is deleted 30 days later. After the first payment you have 14 days to get all your money back.",
     },
     k: ["δωρεαν", "δοκιμη", "δοκιμασω", "free", "trial", "try", "χωρις καρτα", "no card"],
     related: ["pricing", "start"],
@@ -50,8 +50,8 @@ export const KB: Entry[] = [
     topic: "billing",
     q: { el: "Πόσο κοστίζει;", en: "How much does it cost?" },
     a: {
-      el: "Υπάρχουν 3 πακέτα ανά ιστοσελίδα, με ΦΠΑ:\n- **Παρουσία €19/μήνα**: όλα τα templates, έως 5 σελίδες, δικό σας domain, φόρμες, αιτήματα κράτησης, blog.\n- **Επιχείρηση €29/μήνα**: όλα της Παρουσίας + online κρατήσεις με ημερολόγιο, δύο γλώσσες, χωρίς σήμα, Analytics, WhatsApp.\n- **E-shop €39/μήνα**: όλα της Επιχείρησης + κατάστημα με κάρτα, παραλλαγές, κουπόνια, αποδείξεις. Στις πληρωμές με κάρτα κρατάμε 1%.\n\nΜε **ετήσια** πληρωμή έχετε 2 μήνες δώρο. Θέλετε να τη στήσει για εσάς ένας εκπρόσωπός μας; Δείτε την επιλογή **Με εκπρόσωπο** στα [πακέτα](/#pricing). Χωρίς δέσμευση, ακύρωση όποτε θέλετε.",
-      en: "There are 3 plans per website, VAT included:\n- **Presence €19/month**: all templates, up to 5 pages, your own domain, forms, booking requests, blog.\n- **Business €29/month**: everything in Presence + online bookings with a calendar, two languages, no badge, Analytics, WhatsApp.\n- **E-shop €39/month**: everything in Business + a shop with card payments, variants, coupons, receipts. We keep 1% of card payments.\n\nPay **yearly** and get 2 months free. Want one of our team to build it for you? See **With a representative** in the [plans](/#pricing). No commitment, cancel any time.",
+      el: "Υπάρχουν 3 πακέτα ανά ιστοσελίδα, με ΦΠΑ:\n- **Παρουσία {basic}/μήνα**: όλα τα templates, έως 5 σελίδες, δικό σας domain, φόρμες, αιτήματα κράτησης, blog.\n- **Επιχείρηση {pro}/μήνα**: όλα της Παρουσίας + online κρατήσεις με ημερολόγιο, δύο γλώσσες, χωρίς σήμα, Analytics, WhatsApp.\n- **E-shop {business}/μήνα**: όλα της Επιχείρησης + κατάστημα με κάρτα, παραλλαγές, κουπόνια, αποδείξεις. Στις πληρωμές με κάρτα κρατάμε 1%.\n\nΜε **ετήσια** πληρωμή έχετε 2 μήνες δώρο. Θέλετε να τη στήσει για εσάς ένας εκπρόσωπός μας; Δείτε την επιλογή **Με εκπρόσωπο** στα [πακέτα](/#pricing). Χωρίς δέσμευση, ακύρωση όποτε θέλετε.",
+      en: "There are 3 plans per website, VAT included:\n- **Presence {basic}/month**: all templates, up to 5 pages, your own domain, forms, booking requests, blog.\n- **Business {pro}/month**: everything in Presence + online bookings with a calendar, two languages, no badge, Analytics, WhatsApp.\n- **E-shop {business}/month**: everything in Business + a shop with card payments, variants, coupons, receipts. We keep 1% of card payments.\n\nPay **yearly** and get 2 months free. Want one of our team to build it for you? See **With a representative** in the [plans](/#pricing). No commitment, cancel any time.",
     },
     k: ["τιμη", "τιμες", "κοστος", "κοστιζει", "ποσο", "πακετο", "πακετα", "συνδρομη", "price", "pricing", "cost", "how much", "plan", "plans", "subscription", "ευρω", "euro"],
     related: ["plans_diff", "change_plan", "cancel"],

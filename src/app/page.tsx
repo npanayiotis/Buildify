@@ -12,13 +12,12 @@ import { ButtonLink, PagePreview } from "@/components/ui";
 import { PricingCards } from "@/components/pricing";
 import { env } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
-import { formatEuro, monthlyEquivalent, PLAN_FEATURES, PLAN_IDS, PLANS } from "@/lib/plans";
+import { formatEuro, monthlyEquivalent, PLAN_FEATURES, PLAN_IDS, PLANS, PRICE_VARS, SETUP_FROM } from "@/lib/plans";
 import { sellableTemplates } from "@/lib/platform";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 /** Starting price of a site built by a Syrvane representative (one-off). */
-const SETUP_FROM = process.env.NEXT_PUBLIC_SETUP_FROM ?? "€149";
 
 /** What the customer's website does for them, grouped by the owner's everyday jobs. */
 const jobs = [
@@ -67,7 +66,7 @@ const promises = [
 /** The paid part of the journey, step by step. */
 const billingSteps = [
   { icon: UserPlus, title: "Δωρεάν λογαριασμός", text: "Φτιάχνετε λογαριασμό και τη σελίδα σας χωρίς κάρτα, όσο χρόνο θέλετε." },
-  { icon: CreditCard, title: "Πληρωμή στη δημοσίευση", text: "Όταν είστε έτοιμοι, διαλέγετε πακέτο, μηνιαία ή ετήσια χρέωση, και πληρώνετε με κάρτα στη σελίδα του Stripe." },
+  { icon: CreditCard, title: "Δωρεάν εβδομάδα, μετά πακέτο", text: "Βγάζετε τη σελίδα online δωρεάν για 7 μέρες. Για να μείνει online, διαλέγετε πακέτο, μηνιαία ή ετήσια χρέωση, και πληρώνετε με κάρτα στη σελίδα του Stripe." },
   { icon: Repeat, title: "Αυτόματη ανανέωση", text: "Η κάρτα χρεώνεται αυτόματα κάθε μήνα ή χρόνο και το τιμολόγιο έρχεται στο email σας." },
   { icon: SlidersHorizontal, title: "Αλλαγές όποτε θέλετε", text: "Αλλάζετε πακέτο ή κάρτα με ένα κλικ, ή ακυρώνετε. Σας ειδοποιούμε πριν σταματήσει οτιδήποτε." },
 ];
@@ -87,8 +86,8 @@ const compareCols = [
     name: "Syrvane",
     highlight: true,
     cells: [
-      "Από €19 τον μήνα, χωρίς κόστος κατασκευής",
-      "Εσείς σε λίγα λεπτά, ή εμείς για εσάς από €149",
+      "Από {price} τον μήνα, χωρίς κόστος κατασκευής",
+      "Εσείς σε λίγα λεπτά, ή εμείς για εσάς από {setup}",
       "Μέσα στα πακέτα. Στο e-shop 1% μόνο στις κάρτες",
       "Στα ελληνικά, από ανθρώπους, απάντηση σε μία εργάσιμη",
       "Δωρεάν, όσες φορές θέλετε",
@@ -111,9 +110,9 @@ const steps = [
 ];
 
 const faqs = [
-  { q: "Πώς πληρώνω και πότε χρεώνομαι;", a: "Με κάρτα, μέσω Stripe, τη στιγμή που δημοσιεύετε τη σελίδα. Μετά η κάρτα χρεώνεται αυτόματα κάθε μήνα (ή κάθε χρόνο, αν διαλέξετε ετήσια χρέωση με 2 μήνες δώρο) και το τιμολόγιο έρχεται στο email σας. Αλλάζετε πακέτο ή ακυρώνετε όποτε θέλετε." },
+  { q: "Πώς πληρώνω και πότε χρεώνομαι;", a: "Με κάρτα, μέσω Stripe, όταν διαλέξετε πακέτο: στη δημοσίευση ή στο τέλος της δωρεάν εβδομάδας. Μετά η κάρτα χρεώνεται αυτόματα κάθε μήνα (ή κάθε χρόνο, αν διαλέξετε ετήσια χρέωση με 2 μήνες δώρο) και το τιμολόγιο έρχεται στο email σας. Αλλάζετε πακέτο ή ακυρώνετε όποτε θέλετε." },
   { q: "Παίρνει η Syrvane προμήθεια από τις πωλήσεις μου;", a: "Μόνο στο e-shop και μόνο στις πληρωμές με κάρτα: 1% της παραγγελίας. Τα υπόλοιπα πάνε απευθείας στον δικό σας λογαριασμό Stripe. Στην αντικαταβολή και στις κρατήσεις δεν κρατάμε τίποτα. Το Stripe έχει τις δικές του χρεώσεις για τις κάρτες." },
-  { q: "Μπορεί να μου φτιάξει κάποιος τη σελίδα;", a: "Ναι. Με την επιλογή «Με εκπρόσωπο» σας καλούμε, μαθαίνουμε την επιχείρησή σας και στήνουμε τη σελίδα με τα δικά σας κείμενα και φωτογραφίες, από €149 εφάπαξ μαζί με ένα από τα πακέτα." },
+  { q: "Μπορεί να μου φτιάξει κάποιος τη σελίδα;", a: "Ναι. Με την επιλογή «Με εκπρόσωπο» σας καλούμε, μαθαίνουμε την επιχείρησή σας και στήνουμε τη σελίδα με τα δικά σας κείμενα και φωτογραφίες, από {setup} εφάπαξ μαζί με ένα από τα πακέτα." },
   { q: "Χρειάζομαι γνώσεις προγραμματισμού;", a: "Όχι. Ό,τι βλέπετε το αλλάζετε με κλικ, όπως σε ένα έγγραφο." },
   { q: "Μπορώ να αλλάζω κείμενα και φωτογραφίες μόνος μου, και μετά τη δημοσίευση;", a: "Ναι, όσες φορές θέλετε και χωρίς χρέωση. Ανοίγετε τον editor, κάνετε κλικ σε ό,τι θέλετε να αλλάξετε, ανεβάζετε φωτογραφίες από τον υπολογιστή ή το κινητό και πατάτε Δημοσίευση. Υπάρχουν βήμα-βήμα οδηγοί για όλα." },
   { q: "Είναι μόνο για επιχειρήσεις;", a: "Όχι. Ελεύθεροι επαγγελματίες, καλλιτέχνες, σύλλογοι ή όποιος θέλει τη δική του σελίδα μπορεί να ξεκινήσει από ένα template και να το κάνει δικό του." },
@@ -122,7 +121,7 @@ const faqs = [
   { q: "Μπορώ να ακυρώσω όποτε θέλω;", a: "Ναι, χωρίς δέσμευση. Η σελίδα παραμένει online μέχρι το τέλος της περιόδου που έχετε πληρώσει." },
   { q: "Μπορώ να χρησιμοποιήσω δικό μου domain;", a: "Ναι, σε όλα τα πακέτα. Το domain το αγοράζετε εσείς από όποιον πάροχο θέλετε και μένει δικό σας. Το συνδέετε από τις ρυθμίσεις της σελίδας και σας δείχνουμε ακριβώς τι να αλλάξετε. Αν θέλετε, το κάνουμε μαζί σας βήμα-βήμα." },
   { q: "Κι αν δεν μου αρέσει μετά την πληρωμή;", a: "Μέσα σε 14 μέρες από την πρώτη πληρωμή ακυρώνετε και σας επιστρέφουμε όλα τα χρήματα, χωρίς ερωτήσεις." },
-  { q: "Μπορώ να δοκιμάσω πριν πληρώσω;", a: "Βεβαίως. Φτιάχνετε και επεξεργάζεστε τη σελίδα σας δωρεάν. Πληρώνετε μόνο όταν θέλετε να βγει online." },
+  { q: "Μπορώ να δοκιμάσω πριν πληρώσω;", a: "Βεβαίως. Φτιάχνετε και επεξεργάζεστε τη σελίδα σας δωρεάν, και μπορείτε να τη βγάλετε online δωρεάν για 7 μέρες, χωρίς κάρτα. Αν δεν διαλέξετε πακέτο, βγαίνει offline. Και αφού πληρώσετε, έχετε 14 μέρες για επιστροφή όλων των χρημάτων." },
 ];
 
 /** The hero's picture: a real template in a browser window, the editor's block list and a booking that just came in. */
@@ -209,7 +208,7 @@ export default async function Home() {
             {
               "@context": "https://schema.org",
               "@type": "FAQPage",
-              mainEntity: faqs.map((f) => ({ "@type": "Question", name: t(f.q), acceptedAnswer: { "@type": "Answer", text: t(f.a) } })),
+              mainEntity: faqs.map((f) => ({ "@type": "Question", name: t(f.q), acceptedAnswer: { "@type": "Answer", text: t(f.a, PRICE_VARS) } })),
             },
           ]).replace(/</g, "\\u003c"),
         }}
@@ -240,9 +239,9 @@ export default async function Home() {
                   </ButtonLink>
                 </div>
                 <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70 lg:justify-start">
-                  {["Χωρίς κάρτα για να ξεκινήσετε", "Από €15 τον μήνα", "Ακύρωση όποτε θέλετε"].map((x) => (
+                  {["Χωρίς κάρτα για να ξεκινήσετε", "Από {price} τον μήνα", "Ακύρωση όποτε θέλετε"].map((x) => (
                     <li key={x} className="flex items-center gap-1.5">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden /> {t(x)}
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden /> {t(x, PRICE_VARS)}
                     </li>
                   ))}
                 </ul>
@@ -407,7 +406,7 @@ export default async function Home() {
                     {compareRows.map((row, i) => (
                       <div key={row}>
                         <dt className="text-xs font-semibold text-white/55">{t(row)}</dt>
-                        <dd className={`mt-0.5 text-[15px] leading-snug ${col.highlight ? "font-medium text-white" : "text-white/75"}`}>{t(col.cells[i])}</dd>
+                        <dd className={`mt-0.5 text-[15px] leading-snug ${col.highlight ? "font-medium text-white" : "text-white/75"}`}>{t(col.cells[i], PRICE_VARS)}</dd>
                       </div>
                     ))}
                   </dl>
@@ -500,7 +499,7 @@ export default async function Home() {
                     {t(f.q)}
                     <Plus className="h-5 w-5 shrink-0 text-purple-200 transition group-open:rotate-45" aria-hidden />
                   </summary>
-                  <p className="mt-3 leading-relaxed text-white/75">{t(f.a)}</p>
+                  <p className="mt-3 leading-relaxed text-white/75">{t(f.a, PRICE_VARS)}</p>
                 </details>
               ))}
             </div>
