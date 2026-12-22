@@ -555,3 +555,57 @@ export const siteVisits = pgTable(
   },
   (t) => [primaryKey({ columns: [t.siteId, t.day] })],
 );
+
+/**
+ * Partner programme: accountants, print shops, freelancers who recommend Syrvane. Each has a code for links
+ * (?ref=code); customers who sign up through it earn the partner a share of every subscription payment.
+ */
+export const partners = pgTable("partners", {
+  id: id(),
+  userId: text("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  code: text("code").notNull().unique(),
+  /** Share of each subscription payment, in percent. */
+  rate: integer("rate").notNull().default(20),
+  status: text("status").$type<"active" | "paused">().notNull().default("active"),
+  payoutName: text("payout_name"),
+  payoutIban: text("payout_iban"),
+  acceptedTermsAt: timestamp("accepted_terms_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: createdAt(),
+});
+
+/** One share of one paid subscription invoice. Payable after a holding period (refunds, chargebacks), then paid out. */
+export const partnerCommissions = pgTable(
+  "partner_commissions",
+  {
+    id: id(),
+    partnerId: text("partner_id")
+      .notNull()
+      .references(() => partners.id, { onDelete: "cascade" }),
+    stripeInvoiceId: text("stripe_invoice_id").notNull().unique(),
+    referredUserId: text("referred_user_id"),
+    siteId: text("site_id"),
+    /** Invoice amount without VAT, in cents. */
+    base: integer("base").notNull(),
+    amount: integer("amount").notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    status: text("status").$type<"pending" | "paid" | "void">().notNull().default("pending"),
+    availableAt: timestamp("available_at", { withTimezone: true }).notNull(),
+    payoutId: text("payout_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("partner_commissions_partner_idx").on(t.partnerId)],
+);
+
+/** A transfer to a partner, covering the commissions it marks as paid. */
+export const partnerPayouts = pgTable("partner_payouts", {
+  id: id(),
+  partnerId: text("partner_id")
+    .notNull()
+    .references(() => partners.id, { onDelete: "cascade" }),
+  amount: integer("amount").notNull(),
+  reference: text("reference"),
+  createdAt: createdAt(),
+});

@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, setSetting, templateAvailability } from "@/lib/platform";
 import { getTemplate } from "@/templates";
+import { and, eq, inArray } from "drizzle-orm";
+import { db, partnerCommissions, partnerPayouts, partners } from "@/lib/db";
+import { payableCommissions } from "@/lib/partners";
 
 export async function setTemplateEnabled(id: string, enabled: boolean) {
   await requireAdmin();
@@ -55,3 +58,36 @@ export async function deleteAdSpend(id: string) {
   await db.delete(adSpend).where(eq(adSpend.id, id));
   revalidatePath("/admin/sources");
 }
+
+/** Records a bank transfer to a partner and marks the commissions it covers as paid. */
+export async function recordPartnerPayout(partnerId: string, _prev: unknown, form: FormData): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const due = await payableCommissions(partnerId);
+  const total = due.reduce((a, c) => a + c.amount, 0);
+  if (!total) return { error: "Δεν υπάρχει ποσό προς πληρωμή." };
+  const reference = String(form.get("reference") ?? "").trim().slice(0, 120) || null;
+  await db.transaction(async (tx) => {
+    const [payout] = await tx.insert(partnerPayouts).values({ partnerId, amount: total, reference }).returning();
+    await tx
+      .update(partnerCommissions)
+      .set({ status: "paid", payoutId: payout.id })
+      .where(and(eq(partnerCommissions.partnerId, partnerId), inArray(partnerCommissions.id, due.map((c) => c.id)), eq(partnerCommissions.status, "pending")));
+  });
+  revalidatePath("/admin/partners");
+  return { ok: `Καταγράφηκε πληρωμή €${(total / 100).toFixed(2)}.` };
+}
+
+/** Cancels one commission (refund, chargeback, abuse). */
+export async function voidCommission(id: string) {
+  await requireAdmin();
+  await db.update(partnerCommissions).set({ status: "void" }).where(and(eq(partnerCommissions.id, id), eq(partnerCommissions.status, "pending")));
+  revalidatePath("/admin/partners");
+}
+
+/** Pauses or resumes a partner: paused partners earn nothing on new payments. */
+export async function setPartnerStatus(id: string, status: "active" | "paused") {
+  await requireAdmin();
+  await db.update(partners).set({ status }).where(eq(partners.id, id));
+  revalidatePath("/admin/partners");
+}
+

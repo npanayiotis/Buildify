@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { NotificationBell } from "@/components/notifications";
 import { logout } from "@/app/(auth)/actions";
@@ -12,14 +13,16 @@ import { isAdminEmail } from "@/lib/platform";
 export const metadata = { robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser("/dashboard");
+  const wanted = (await headers()).get("x-syr-path");
+  const user = await requireUser(wanted && wanted.startsWith("/dashboard") ? wanted : "/dashboard");
   const t = await getT();
-  const item = "rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5";
+  const item = "whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/5";
   const links = [
     { href: "/dashboard", label: t("Οι σελίδες μου"), className: item },
     { href: "/templates", label: "Templates", className: item },
     { href: "/help", label: t("Οδηγοί"), className: item },
     { href: "/dashboard/support", label: t("Υποστήριξη"), className: item },
+    { href: "/dashboard/partner", label: t("Συνεργάτες"), className: item },
   ];
   return (
     <div className="mn-bg relative isolate min-h-screen overflow-x-clip">
@@ -29,9 +32,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <GlowOrbs className="opacity-60" />
       <header className="border-b border-white/10 bg-white/[0.06]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-6">
             <Logo />
-            <nav aria-label={t("Κύριο μενού")} className="hidden gap-1 sm:flex">
+            <nav aria-label={t("Κύριο μενού")} className="hidden gap-1 lg:flex">
               {links.map((l) => (
                 <Link key={l.href} href={l.href} className={l.className}>
                   {l.label}
@@ -47,7 +50,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </Link>
             ) : null}
             <LanguageSwitcher />
-            <span className="hidden text-sm text-white/60 md:block">{user.email}</span>
+            <span className="hidden max-w-[220px] truncate text-sm text-white/60 xl:block">{user.email}</span>
             <form action={logout}>
               <button className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/5" title={t("Αποσύνδεση")}>
                 <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">{t("Έξοδος")}</span>
@@ -56,7 +59,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
         {/* On phones the menu sits on its own row so nothing is hidden. */}
-        <nav aria-label={t("Κύριο μενού")} className="flex gap-1 overflow-x-auto border-t border-white/10 px-4 py-2 sm:hidden">
+        <nav aria-label={t("Κύριο μενού")} className="flex gap-1 overflow-x-auto border-t border-white/10 px-4 py-2 lg:hidden">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={`${l.className} shrink-0 whitespace-nowrap`}>
               {l.label}

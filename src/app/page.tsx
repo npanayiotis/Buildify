@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { professionForTemplate } from "@/lib/professions";
 import {
   ArrowRight, BadgeEuro, BookOpen, CreditCard, Headset, Repeat, SlidersHorizontal, Sparkles, UserPlus, Bell, Briefcase, Camera, CalendarCheck, CheckCircle2, Crown, Dumbbell, GripVertical, HandCoins, Hotel, Image as ImageIcon,
   LayoutTemplate, MessageSquare, MousePointerClick, Plus, Rocket, Scissors, Search, ServerCog, ShieldCheck, ShoppingBag, Stethoscope, UtensilsCrossed,
@@ -260,14 +261,19 @@ export default async function Home() {
         <section aria-labelledby="for-title" className="isolate relative pb-24">
           <div className="mx-auto max-w-6xl px-6">
             <h2 id="for-title" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">{t("Φτιαγμένο για τη δική σας δουλειά")}</h2>
-            <p className="mt-3 max-w-2xl text-lg text-white/75">{t("Κάθε σχέδιο έρχεται με τις σελίδες, τα κείμενα και τις λειτουργίες που χρειάζεται ο κλάδος σας.")}</p>
+            <p className="mt-3 max-w-2xl text-lg text-white/75">
+              {t("Κάθε σχέδιο έρχεται με τις σελίδες, τα κείμενα και τις λειτουργίες που χρειάζεται ο κλάδος σας.")}{" "}
+              <Link href="/for" className="font-semibold text-purple-200 underline-offset-4 hover:underline">
+                {t("Δείτε όλα τα επαγγέλματα")}
+              </Link>
+            </p>
             <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {audiences
                 .filter((a) => TEMPLATES.some((x) => x.id === a.template))
                 .map((a) => (
                   <li key={a.title}>
                     <Link
-                      href={`/templates/${a.template}`}
+                      href={professionForTemplate(a.template) ? `/for/${professionForTemplate(a.template)!.slug}` : `/templates/${a.template}`}
                       className="group flex h-full items-start gap-3 rounded-2xl border border-white/12 bg-white/[0.05] p-4 transition hover:border-white/30 hover:bg-white/[0.09]"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-purple-100 transition group-hover:bg-gradient-to-br group-hover:from-blue-500 group-hover:via-purple-500 group-hover:to-pink-500 group-hover:text-white">

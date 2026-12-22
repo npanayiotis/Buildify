@@ -96,6 +96,7 @@ export async function MarketingFooter() {
       title: t("Προϊόν"),
       links: [
         { href: "/templates", label: "Templates" },
+        { href: "/for", label: t("Ανά επάγγελμα") },
         { href: "/#pricing", label: t("Τιμές") },
         { href: "/signup", label: t("Δημιουργία λογαριασμού") },
       ],
@@ -114,6 +115,7 @@ export async function MarketingFooter() {
       title: "Syrvane",
       links: [
         { href: "/login", label: t("Σύνδεση") },
+        { href: "/partners", label: t("Γίνετε συνεργάτης") },
         { href: "/brand", label: t("Το brand μας") },
       ],
     },

@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, payments, sites, users } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
+import { recordCommission } from "@/lib/partners";
 
 /** The subscription an invoice belongs to (newer Stripe API versions keep it under `parent`). */
 function subscriptionOf(inv: Stripe.Invoice): string | null {
@@ -40,6 +41,8 @@ export async function recordInvoice(inv: Stripe.Invoice, status: "paid" | "faile
     .insert(payments)
     .values(row)
     .onConflictDoUpdate({ target: payments.stripeInvoiceId, set: { status: row.status, amount: row.amount, invoiceUrl: row.invoiceUrl, siteId: row.siteId, userId: row.userId } });
+  // The partner who brought this customer earns their share of every paid invoice.
+  if (status === "paid") await recordCommission(inv, owner, site).catch((e) => console.error("partner commission failed", e));
 }
 
 /** Imports the latest subscription invoices from Stripe (for payments made before the webhook recorded them). */
