@@ -505,7 +505,7 @@ function PageMenu(props: {
         <div className="absolute left-0 top-11 z-50 w-80 rounded-xl border border-zinc-200 bg-white p-2 shadow-2xl">
           {mode === "list" ? (
             <>
-              <div className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t("Σελίδες")} <span className="font-normal normal-case">({props.pages.filter((p) => countsTowardLimit(p.path)).length}/{props.maxPages >= 100 ? "∞" : props.maxPages})</span></div>
+              <div className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t("Σελίδες")} <span className="font-normal normal-case">({props.pages.filter((p) => countsTowardLimit(p.path)).length}/{props.maxPages})</span></div>
               {props.pages.map((p, i) => (
                 <div key={p.id} className={cn("group flex items-center rounded-lg hover:bg-zinc-100", p.id === props.current.id && "bg-indigo-50 text-indigo-700")}>
                   <button
