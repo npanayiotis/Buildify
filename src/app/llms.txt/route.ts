@@ -1,6 +1,6 @@
 import { env } from "@/lib/env";
 import { GUIDES } from "@/lib/help/guides";
-import { formatEuro, PLAN_FEATURES, PLAN_IDS, PLANS } from "@/lib/plans";
+import { formatEuro, PLAN_FEATURES, PLAN_IDS, PLANS, SETUP_FROM } from "@/lib/plans";
 
 const EN_NAME = { basic: "Presence", pro: "Business", business: "E-shop" } as const;
 import { sellableTemplates } from "@/lib/platform";
@@ -24,7 +24,7 @@ export async function GET() {
     ...GUIDES.map((g) => `- [${g.title.en}](${b}/help/${g.slug}): ${g.summary.en}`),
     "",
     "## Done for you",
-    `- [Built by a Syrvane representative](${b}/contact?topic=setup): we set up the site with your texts and photos, from €149 one-off plus the plan.`,
+    `- [Built by a Syrvane representative](${b}/contact?topic=setup): we set up the site with your texts and photos, from ${SETUP_FROM} one-off plus the plan.`,
     "",
     "## Links",
     `- [Home](${b}/)`,

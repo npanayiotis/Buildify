@@ -3,6 +3,7 @@ import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { ButtonLink } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
 import { DEFAULT_RATE, HOLD_DAYS, MIN_PAYOUT } from "@/lib/partners";
+import { formatEuro, PLANS } from "@/lib/plans";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -50,7 +51,7 @@ export default async function PartnersPage() {
               {t("Έχω ήδη λογαριασμό")}
             </ButtonLink>
           </div>
-          <p className="mt-6 text-sm text-white/60">{t("Παράδειγμα: 10 πελάτες στο πακέτο Επιχείρηση (€29 τον μήνα) σας φέρνουν περίπου €48 κάθε μήνα.")}</p>
+          <p className="mt-6 text-sm text-white/60">{t("Παράδειγμα: 10 πελάτες στο πακέτο Επιχείρηση ({price} τον μήνα) σας φέρνουν περίπου {earn} κάθε μήνα.", { price: PLANS.pro.price, earn: formatEuro(Math.floor((PLANS.pro.monthly / 1.19) * (DEFAULT_RATE / 100) * 10 / 100) * 100) })}</p>
         </section>
 
         <section aria-labelledby="how-title" className="mx-auto max-w-6xl px-6 pb-20">

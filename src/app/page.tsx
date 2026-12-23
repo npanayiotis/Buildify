@@ -5,6 +5,7 @@ import {
   Hotel, Inbox, MessageSquare, Plus, Repeat, Scissors, ServerCog, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Stethoscope, UserPlus, Users, UtensilsCrossed,
 } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
+import { HeroCube } from "@/components/hero-cube";
 import { ButtonLink, PagePreview } from "@/components/ui";
 import { PricingCards } from "@/components/pricing";
 import { env } from "@/lib/env";
@@ -142,10 +143,10 @@ const faqs = [
  */
 function TodayBoard({ t }: { t: T }) {
   const appts = [
-    { time: "10:00", who: "Μαρία Κ.", what: t("Κούρεμα και χτένισμα"), state: "ok" },
-    { time: "11:30", who: "Ελένη Χ.", what: t("Βαφή ρίζας"), state: "new" },
-    { time: "13:00", who: "Άννα Π.", what: t("Manicure"), state: "ok" },
-    { time: "17:30", who: "Σοφία Λ.", what: t("Κούρεμα"), state: "ok" },
+    { time: "10:00", who: t("Μαρία Κ."), what: t("Κούρεμα και χτένισμα"), state: "ok" },
+    { time: "11:30", who: t("Ελένη Χ."), what: t("Βαφή ρίζας"), state: "new" },
+    { time: "13:00", who: t("Άννα Π."), what: t("Manicure"), state: "ok" },
+    { time: "17:30", who: t("Σοφία Λ."), what: t("Κούρεμα"), state: "ok" },
   ];
   const week = [38, 52, 44, 61, 57, 74, 69];
   const max = Math.max(...week);
@@ -272,8 +273,10 @@ export default async function Home() {
 
       <main id="content" tabIndex={-1} className="outline-none">
         {/* Hero: the promise on the left, the platform's own "Today" screen on the right. */}
-        <section aria-labelledby="hero-title" className="relative">
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-14 md:pt-20 lg:grid-cols-[1fr_1.08fr]">
+        <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
+          {/* The turning cube sits behind everything in the hero, faded toward the edges. */}
+          <HeroCube className="pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(65%_75%_at_55%_45%,#000_35%,transparent_80%)]" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-14 md:pt-20 lg:grid-cols-[1fr_1.08fr]">
             <div>
               <h1 id="hero-title" className="font-display text-[2.5rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3.4rem] lg:text-[3.9rem]">
                 {t("Όλη η επιχείρησή σας,")} <span className="syr-grad-text">{t("σε μία πλατφόρμα.")}</span>

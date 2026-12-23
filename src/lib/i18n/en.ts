@@ -1605,4 +1605,13 @@ export const EN: Record<string, string> = {
   "Το σήμα είναι τρία επίπεδα που σχηματίζουν ένα «S»: ιστοσελίδα, ραντεβού και e-shop σε μία πλατφόρμα. Αφήστε γύρω του κενό ίσο με το μισό ύψος του σήματος.": "The mark is three layers that form an S: website, bookings and shop on one platform. Leave clear space around it equal to half the mark's height.",
   "Η Syrvane είναι η πλατφόρμα της μικρής επιχείρησης. Το ύφος μας είναι ήρεμο και σκούρο, σαν οθόνη που κοιτάτε όλη μέρα χωρίς να κουράζεστε: γραφίτης, ανοιχτό κείμενο και η διαβάθμιση από μπλε σε ροζ για τις στιγμές που μετράνε: το σήμα, τα κύρια κουμπιά, τους τίτλους.": "Syrvane is the small business's platform. Our style is calm and dark, a screen you can look at all day without tiring: graphite, light text and the blue-to-pink gradient for the moments that matter: the mark, the main buttons, the headlines.",
   "Το σήμα μπαίνει πάντα με τα τρία χρώματα, σε σκούρο ή ανοιχτό φόντο. Το όνομα γράφεται με μικρά: syrvane.": "The mark always appears in its three colours, on a dark or light background. The name is written in lower case: syrvane.",
+  "Η σύνδεση με Google δεν ολοκληρώθηκε. Δοκιμάστε ξανά.": "Signing in with Google didn't finish. Please try again.",
+  "Η σύνδεση με Google ακυρώθηκε.": "Signing in with Google was cancelled.",
+  "Δεν υπάρχει ακόμα λογαριασμός με αυτό το Google. Αποδεχτείτε τους όρους και πατήστε ξανά «Συνέχεια με Google».": "There's no account with this Google address yet. Accept the terms and press \"Continue with Google\" again.",
+  "Αυτός ο λογαριασμός έχει κλείσει. Για επαναφορά, γράψτε μας από τη σελίδα Επικοινωνία.": "This account has been closed. To restore it, write to us from the Contact page.",
+  "Συνέχεια με Google": "Continue with Google",
+  "Τσεκάρετε πρώτα τους όρους πιο κάτω.": "Tick the terms below first.",
+  "ή με email": "or with email",
+  "Παράδειγμα: 10 πελάτες στο πακέτο Επιχείρηση ({price} τον μήνα) σας φέρνουν περίπου {earn} κάθε μήνα.": "Example: 10 customers on the Business plan ({price} a month) bring you about {earn} every month.",
+  "Πάρα πολλές εγγραφές από αυτό το δίκτυο. Δοκιμάστε ξανά σε λίγο.": "Too many sign-ups from this network. Please try again a little later.",
 };
