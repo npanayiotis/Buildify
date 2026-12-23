@@ -48,6 +48,11 @@ export default async function TodayPage() {
         <div>
           <p className="text-sm font-medium capitalize text-slate-ink">{dateLine}</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl">{first ? `${hello}, ${first}` : hello}</h1>
+          {single && single.role !== "owner" ? (
+            <p className="mt-1 text-sm text-slate-ink">
+              {t("Ρόλος σας στο {site}: {role}", { site: single.name, role: single.role === "manager" ? t("Διαχειριστής") : t("Προσωπικό") })}
+            </p>
+          ) : null}
         </div>
         {single ? (
           <div className="flex flex-wrap gap-2">

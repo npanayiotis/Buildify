@@ -42,7 +42,7 @@ export async function destroySession() {
 }
 
 /** The signed-in user, or null. Cached per request. */
-export const getUser = cache(async (): Promise<Pick<User, "id" | "email" | "name" | "stripeCustomerId" | "termsAcceptedAt" | "termsVersion" | "createdAt"> | null> => {
+export const getUser = cache(async (): Promise<Pick<User, "id" | "email" | "name" | "stripeCustomerId" | "termsAcceptedAt" | "termsVersion" | "createdAt" | "emailVerifiedAt"> | null> => {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;
@@ -55,6 +55,7 @@ export const getUser = cache(async (): Promise<Pick<User, "id" | "email" | "name
       termsAcceptedAt: users.termsAcceptedAt,
       termsVersion: users.termsVersion,
       createdAt: users.createdAt,
+      emailVerifiedAt: users.emailVerifiedAt,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))

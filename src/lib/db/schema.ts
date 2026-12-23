@@ -26,6 +26,8 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   name: text("name"),
   passwordHash: text("password_hash").notNull(),
+  /** When the person proved the address is theirs (link in the welcome email, or Google). Null = not yet. */
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
   stripeCustomerId: text("stripe_customer_id").unique(),
   // When and which version of the terms and privacy policy the user accepted at sign-up (proof of consent).
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),

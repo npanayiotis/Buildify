@@ -17,7 +17,8 @@ if (!url) {
   process.exit(0);
 }
 
-const pool = new pg.Pool({ connectionString: url, max: 1 });
+// Same strict certificate check as the app (see src/lib/db/index.ts), without pg's sslmode warning.
+const pool = new pg.Pool({ connectionString: url.replace(/([?&]sslmode=)(require|prefer|verify-ca)(?=&|$)/, "$1verify-full"), max: 1 });
 try {
   await migrate(drizzle(pool), { migrationsFolder: "drizzle" });
   console.log("migrate: database is up to date");

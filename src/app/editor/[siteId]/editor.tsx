@@ -1,6 +1,6 @@
 "use client";
 
-import "@puckeditor/core/puck.css";
+import "@puckeditor/core/no-external.css"; // same styles, without the font from cdn.puck.run (no visitor IP sent to a third party)
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -45,7 +45,9 @@ export function Editor(props: {
 
   // Latest values kept in refs so the save logic never sees stale state.
   const themeRef = useRef(props.theme);
-  const pendingRef = useRef<{ pageId: string; data: Data; alt: boolean } | null>(null);
+  // Unsaved changes, one entry per page (and language), so switching pages quickly never drops the previous page's edit.
+  const pendingRef = useRef(new Map<string, { pageId: string; data: Data; alt: boolean }>());
+  const inFlightRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Drafts per page and language: "<pageId>" for the main language, "<pageId>:alt" for the second.
   const draftsRef = useRef(
@@ -74,29 +76,49 @@ export function Editor(props: {
     setHeroOverlay(startsWithImageHero(draft));
   }, []);
 
-  const flush = useCallback(async () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    const pending = pendingRef.current;
-    if (!pending) return true;
-    pendingRef.current = null;
+  // Saves run one after another, so an older save can never land after (and overwrite) a newer one.
+  const queueRef = useRef<Promise<boolean>>(Promise.resolve(true));
+  const saveNow = useCallback(async () => {
+    const batch = [...pendingRef.current.entries()];
+    if (!batch.length) return true;
+    pendingRef.current.clear();
     setSaveState("saving");
+    inFlightRef.current += 1;
+    let failed: (typeof batch)[number] | null = null;
     try {
-      const res = await fetch(`/api/sites/${site.id}/pages/${pending.pageId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: pending.data, alt: pending.alt }),
-      });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? t("Η αποθήκευση απέτυχε"));
-      setSaveState(pendingRef.current ? "dirty" : "saved");
+      for (const entry of batch) {
+        failed = entry;
+        const [, pending] = entry;
+        const body = JSON.stringify({ data: pending.data, alt: pending.alt });
+        const res = await fetch(`/api/sites/${site.id}/pages/${pending.pageId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body,
+          // Lets a small save finish even if the person closes the tab or leaves the editor right now.
+          keepalive: body.length < 60_000,
+        });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? t("Η αποθήκευση απέτυχε"));
+        failed = null;
+      }
+      setSaveState(pendingRef.current.size ? "dirty" : "saved");
       setSaveError(null);
       return true;
     } catch (e) {
-      pendingRef.current ??= pending; // retry on next change / action
+      // Put back whatever wasn't saved, unless a newer change for that page is already waiting.
+      for (const [key, value] of batch.slice(failed ? batch.indexOf(failed) : batch.length)) if (!pendingRef.current.has(key)) pendingRef.current.set(key, value);
       setSaveState("error");
       setSaveError(e instanceof Error ? e.message : t("Η αποθήκευση απέτυχε"));
       return false;
+    } finally {
+      inFlightRef.current -= 1;
     }
   }, [site.id, t]);
+  const flush = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    const next = queueRef.current.then(saveNow, saveNow);
+    queueRef.current = next;
+    return next;
+  }, [saveNow]);
 
   const onChange = useCallback(
     (data: Data) => {
@@ -107,7 +129,7 @@ export function Editor(props: {
       setSecondLang(theme.secondLanguage || undefined);
       draftsRef.current.set(alt ? `${page.id}:alt` : page.id, pageData);
       setHeroOverlay(startsWithImageHero(data));
-      pendingRef.current = { pageId: page.id, data, alt };
+      pendingRef.current.set(`${page.id}:${alt ? "alt" : "main"}`, { pageId: page.id, data, alt });
       setSaveState("dirty");
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(flush, 1200);
@@ -117,7 +139,7 @@ export function Editor(props: {
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (pendingRef.current) e.preventDefault();
+      if (pendingRef.current.size || inFlightRef.current) e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
@@ -191,7 +213,7 @@ export function Editor(props: {
     const target = pages.find((p) => p.id === id);
     if (!target || target.path === "/") return;
     if (!confirm(t("Διαγραφή της σελίδας «{title}»;", { title: target.title }))) return;
-    if (pendingRef.current?.pageId === id) pendingRef.current = null;
+    for (const key of [...pendingRef.current.keys()]) if (key.startsWith(`${id}:`)) pendingRef.current.delete(key);
     const res = await fetch(`/api/sites/${site.id}/pages/${id}`, { method: "DELETE" });
     if (!res.ok) return alert(t("Η διαγραφή απέτυχε"));
     draftsRef.current.delete(id);

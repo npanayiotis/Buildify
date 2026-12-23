@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db, formSubmissions, sites, users } from "@/lib/db";
 import { sendFormNotification } from "@/lib/email";
 import { planFor } from "@/lib/plans";
-import { clientIp, rateLimited } from "@/lib/public-api";
+import { clientIp, rateLimited, rateLimitedShared } from "@/lib/public-api";
 
 /** Public endpoint for the contact / booking forms on published sites (they live on other domains). */
 
@@ -55,6 +55,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
   if (!site || site.status === "draft" || site.status === "suspended") {
     return Response.json({ error: "not found" }, { status: 404, headers: cors });
   }
+  if (await rateLimitedShared(`form:${site.id}:${clientIp(req)}`, 10, 3600_000)) return Response.json({ error: "rate" }, { status: 429, headers: cors });
 
   // Bots fill the hidden field: pretend success and drop it.
   if (!company) {

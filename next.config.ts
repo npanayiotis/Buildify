@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
+  // No remote images: next/image isn't used, and an open pattern would let anyone use our image optimizer.
+  images: { unoptimized: true },
   serverExternalPackages: ["@prisma/client", "pg"],
   poweredByHeader: false,
   async headers() {

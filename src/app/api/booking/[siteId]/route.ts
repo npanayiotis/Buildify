@@ -9,7 +9,7 @@ import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { ownerEmail } from "@/lib/notify";
 import { planFor } from "@/lib/plans";
-import { clientIp, cors, preflight, publicSite, rateLimited } from "@/lib/public-api";
+import { clientIp, cors, preflight, publicSite, rateLimited, rateLimitedShared } from "@/lib/public-api";
 import { normalizeTheme } from "@/lib/theme";
 
 type Ctx = { params: Promise<{ siteId: string }> };
@@ -62,6 +62,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const res = await bookable(siteId);
   if (!res) return cors({ error: "Bookings are not available" }, 404);
   const { site, settings } = res;
+  if (await rateLimitedShared(`book:${site.id}:${clientIp(req)}`, 15, 3600_000)) return cors({ error: "Too many requests" }, 429);
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return cors({ error: "Invalid data" }, 400);
   const d = parsed.data;

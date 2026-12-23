@@ -7,7 +7,8 @@ import { Logo } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { LanguageSwitcher } from "@/components/i18n";
-import { isAdminEmail } from "@/lib/platform";
+import { isAdminUser } from "@/lib/platform";
+import { VerifyBanner } from "@/components/verify-banner";
 import { siteActivity } from "@/lib/activity";
 import { workspaceSites } from "@/lib/today";
 import { MobileMenu, WorkspaceNav } from "./nav";
@@ -25,7 +26,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const list = await workspaceSites(user.id);
   const activity = await siteActivity(list.map((s) => s.id));
   const attention = Object.values(activity).reduce((a, x) => a + x.messages + x.bookings + x.orders, 0);
-  const admin = isAdminEmail(user.email);
+  const admin = isAdminUser(user);
 
   const footer = (
     <div className="space-y-3 border-t border-hair pt-4">
@@ -81,7 +82,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </header>
 
       <main id="content" tabIndex={-1} className="outline-none lg:pl-64">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">{children}</div>
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+          {!user.emailVerifiedAt ? <VerifyBanner email={user.email} /> : null}
+          {children}
+        </div>
       </main>
     </div>
   );

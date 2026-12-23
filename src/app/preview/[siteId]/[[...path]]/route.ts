@@ -1,15 +1,15 @@
-import { and, eq } from "drizzle-orm";
 import { getUser } from "@/lib/auth";
-import { db, sites } from "@/lib/db";
+import { getSiteRole } from "@/lib/sites";
 import { getT } from "@/lib/i18n/server";
 import { loadSiteContext, renderSitePath } from "@/lib/site-render";
 
-/** Owner-only preview of the draft (unpublished) content, including blog posts and the second language. */
+/** Preview for the site's team of the draft (unpublished) content, including blog posts and the second language. */
 export async function GET(_req: Request, { params }: { params: Promise<{ siteId: string; path?: string[] }> }) {
   const { siteId, path } = await params;
   const user = await getUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
-  const site = await db.query.sites.findFirst({ where: and(eq(sites.id, siteId), eq(sites.userId, user.id)) });
+  // The owner and the people they invited (managers, staff) can all see the unpublished version.
+  const site = (await getSiteRole(user.id, siteId))?.site;
   if (!site) return new Response("Not found", { status: 404 });
 
   const t = await getT();

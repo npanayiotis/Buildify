@@ -8,7 +8,7 @@ import { emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { notifySite } from "@/lib/notifications";
 import { ownerEmail } from "@/lib/notify";
 import { planFor } from "@/lib/plans";
-import { rateLimited } from "@/lib/public-api";
+import { rateLimited, rateLimitedShared } from "@/lib/public-api";
 import { WITHDRAW_TEXT, type WithdrawLang } from "./strings";
 
 export type WithdrawState =
@@ -36,6 +36,7 @@ export async function submitWithdrawal(siteId: string, lang: WithdrawLang, _prev
 
   const site = await db.query.sites.findFirst({ where: eq(sites.id, siteId) });
   if (!site || !planFor(site.plan).shop || site.status === "draft") return { error: T.notShop };
+  if (await rateLimitedShared(`withdraw:${site.id}:${ip}`, 10, 3600_000)) return { error: T.rate };
 
   const now = new Date();
   const when = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "el-GR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Nicosia" }).format(now);

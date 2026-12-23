@@ -9,14 +9,17 @@ import { TEMPLATES, type Template } from "@/templates";
 
 export const isAdminEmail = (email: string | null | undefined) => Boolean(email && env.adminEmails.includes(email.toLowerCase()));
 
+/** An admin is a listed address that the person has also confirmed is theirs (otherwise anyone could sign up with it). */
+export const isAdminUser = (user: { email: string; emailVerifiedAt?: Date | null } | null | undefined) => Boolean(user && user.emailVerifiedAt && isAdminEmail(user.email));
+
 /** The signed-in Syrvane admin, or a 404 for everyone else (the panel's existence stays hidden). */
 export async function requireAdmin() {
   const user = await requireUser("/admin");
-  if (!isAdminEmail(user.email)) notFound();
+  if (!isAdminUser(user)) notFound();
   return user;
 }
 
-export const isAdmin = cache(async () => isAdminEmail((await getUser())?.email));
+export const isAdmin = cache(async () => isAdminUser(await getUser()));
 
 async function getSetting<T>(key: string, fallback: T): Promise<T> {
   try {

@@ -10,7 +10,7 @@ import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { env, teamInbox } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
 import { requireAdmin } from "@/lib/platform";
-import { rateLimited } from "@/lib/public-api";
+import { rateLimited, rateLimitedShared } from "@/lib/public-api";
 import { getTemplate } from "@/templates";
 
 export type LeadState = { error?: string; ok?: boolean } | undefined;
@@ -27,7 +27,7 @@ export async function submitLead(_prev: LeadState, form: FormData): Promise<Lead
   const t = await getT();
   if (clean(form.get("website"), 100)) return { ok: true }; // honeypot: bots fill every field
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (rateLimited(`lead:${ip}`, 5, 60 * 60_000)) return { error: t("Πολλές προσπάθειες, δοκιμάστε σε λίγο.") };
+  if (rateLimited(`lead:${ip}`, 5, 60 * 60_000) || (await rateLimitedShared(`lead:${ip}`, 10, 60 * 60_000))) return { error: t("Πολλές προσπάθειες, δοκιμάστε σε λίγο.") };
   const kindRaw = clean(form.get("kind"), 20);
   const kind = (KINDS as readonly string[]).includes(kindRaw) ? kindRaw : "contact";
   const name = clean(form.get("name"), 100);

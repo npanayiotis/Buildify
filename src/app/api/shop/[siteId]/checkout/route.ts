@@ -1,14 +1,14 @@
 import { notifySite } from "@/lib/notifications";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, orders, products, type OrderItem } from "@/lib/db";
 import { env } from "@/lib/env";
 import { decrementStock, nextOrderNumber, sendOrderEmails } from "@/lib/orders";
 import { PLATFORM_FEE_PERCENT, planFor } from "@/lib/plans";
 import { hasVariants, variantLabel, variantPrice } from "@/lib/product";
-import { clientIp, cors, preflight, publicSite, rateLimited, safeReturnUrl } from "@/lib/public-api";
+import { clientIp, cors, preflight, publicSite, rateLimited, rateLimitedShared, safeReturnUrl } from "@/lib/public-api";
 import { applyCoupon, normalizeShop, shippingFor, vatIncluded } from "@/lib/shop";
 import { discounted, salePercent, shopToday } from "@/lib/sales";
 import { stripe } from "@/lib/stripe";
@@ -45,6 +45,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
   const E = (el: string, english: string) => (en ? english : el);
   if (rateLimited(`order:${siteId}:${clientIp(req)}`, 8)) return cors({ error: E("Πολλές προσπάθειες, δοκιμάστε σε λίγο.", "Too many attempts, try again shortly.") }, 429);
   if (!site || !planFor(site.plan).shop) return cors({ error: E("Το κατάστημα δεν είναι διαθέσιμο.", "The shop is not available.") }, 404);
+  if (await rateLimitedShared(`order:${site.id}:${clientIp(req)}`, 20, 3600_000)) return cors({ error: E("Πολλές προσπάθειες, δοκιμάστε σε λίγο.", "Too many attempts, try again shortly.") }, 429);
   const shop = normalizeShop(site.shop);
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return cors({ error: E("Ελέγξτε τα στοιχεία σας.", "Please check your details.") }, 400);
@@ -59,6 +60,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
 
   const ids = [...new Set(d.items.map((i) => i.id))];
   const rows = await db.select().from(products).where(and(eq(products.siteId, site.id), eq(products.active, true), inArray(products.id, ids)));
+  // Card orders still at Stripe hold their items for 30 minutes, so two buyers can't pay for the last one.
+  const held = new Map<string, number>();
+  const pending = await db
+    .select({ items: orders.items })
+    .from(orders)
+    .where(and(eq(orders.siteId, site.id), eq(orders.status, "pending_payment"), gt(orders.createdAt, new Date(Date.now() - 30 * 60_000))));
+  for (const o of pending) for (const i of o.items) held.set(i.variantId ?? i.productId, (held.get(i.variantId ?? i.productId) ?? 0) + i.qty);
   const items: OrderItem[] = [];
   const today = shopToday();
   const wanted = new Map<string, number>(); // product or variant -> total qty in the cart
@@ -71,13 +79,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       const label = variantLabel(p, v);
       const qty = (wanted.get(v.id) ?? 0) + line.qty;
       wanted.set(v.id, qty);
-      if (v.stock !== null && qty > v.stock)
+      if (v.stock !== null && qty + (held.get(v.id) ?? 0) > v.stock)
         return cors({ error: E(`Δεν υπάρχει αρκετό απόθεμα για «${p.name} ${label}» (διαθέσιμα: ${v.stock}).`, `Not enough stock for "${p.name} ${label}" (available: ${v.stock}).`) }, 409);
       items.push({ productId: p.id, variantId: v.id, variant: label, name: `${p.name} (${label})`, price: discounted(variantPrice(p, v), salePercent(shop, p, today)), qty: line.qty, image: p.images[0] });
     } else {
       const qty = (wanted.get(p.id) ?? 0) + line.qty;
       wanted.set(p.id, qty);
-      if (p.stock !== null && qty > p.stock)
+      if (p.stock !== null && qty + (held.get(p.id) ?? 0) > p.stock)
         return cors({ error: E(`Δεν υπάρχει αρκετό απόθεμα για «${p.name}» (διαθέσιμα: ${p.stock}).`, `Not enough stock for "${p.name}" (available: ${p.stock}).`) }, 409);
       items.push({ productId: p.id, name: p.name, price: discounted(p.price, salePercent(shop, p, today)), qty: line.qty, image: p.images[0] });
     }
@@ -86,6 +94,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
 
   let discount = 0;
   let couponCode: string | null = null;
+  let couponMax = 0;
   if (d.coupon) {
     const code = d.coupon.toUpperCase();
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(orders).where(and(eq(orders.siteId, site.id), eq(orders.couponCode, code)));
@@ -93,12 +102,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
     if (!res.ok) return cors({ error: E("Το κουπόνι δεν ισχύει.", "This coupon isn't valid.") }, 400);
     discount = res.discount;
     couponCode = res.coupon.code;
+    couponMax = res.coupon.maxUses ?? 0;
   }
   const ship = shippingFor(shop, subtotal - discount, d.fulfilment, d.rate);
   const total = subtotal - discount + ship.cost;
   const vat = vatIncluded(total, shop.business?.vatRate ?? 0);
 
   const order = await db.transaction(async (tx) => {
+    if (couponCode && couponMax > 0) {
+      // Count the coupon's uses again under a lock, so two buyers at once can't go past its limit.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`coupon:${site.id}:${couponCode}`}))`);
+      const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(orders).where(and(eq(orders.siteId, site.id), eq(orders.couponCode, couponCode)));
+      if (n >= couponMax) return null;
+    }
     const number = await nextOrderNumber(tx, site.id);
     const [row] = await tx
       .insert(orders)
@@ -125,6 +141,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       .returning();
     return row;
   });
+  if (!order) return cors({ error: E("Το κουπόνι δεν ισχύει.", "This coupon isn't valid.") }, 400);
 
   if (d.payment === "cod") {
     after(async () => {

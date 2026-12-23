@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { ATTRIBUTION_COOKIE, channelOf, parseAttribution } from "@/lib/attribution";
 import { createSession, hashPassword } from "@/lib/auth";
-import { db, users } from "@/lib/db";
+import { db, sessions, users } from "@/lib/db";
 import { env, googleEnabled } from "@/lib/env";
 import { GOOGLE_COOKIE, googleProfile, readIntent } from "@/lib/google-auth";
 import { LEGAL_VERSION } from "@/lib/legal/docs";
@@ -32,8 +32,16 @@ export async function GET(req: NextRequest) {
   const profile = await googleProfile(code, intent.verifier).catch(() => null);
   if (!profile) return back(from, "google");
 
-  const existing = await db.query.users.findFirst({ where: eq(users.email, profile.email), columns: { id: true, archivedAt: true } });
+  const existing = await db.query.users.findFirst({ where: eq(users.email, profile.email), columns: { id: true, archivedAt: true, emailVerifiedAt: true } });
   if (existing?.archivedAt) return back("/login", "closed");
+  if (existing && !existing.emailVerifiedAt) {
+    // Someone may have signed up with this address and a password without owning it. Google has just proved
+    // who owns it: confirm the address, replace the unknown password and sign everyone else out of the account.
+    await db.transaction(async (tx) => {
+      await tx.update(users).set({ emailVerifiedAt: new Date(), passwordHash: await hashPassword(randomBytes(32).toString("base64url")) }).where(eq(users.id, existing.id));
+      await tx.delete(sessions).where(eq(sessions.userId, existing.id));
+    });
+  }
 
   let userId = existing?.id;
   if (!userId) {
@@ -49,6 +57,7 @@ export async function GET(req: NextRequest) {
         email: profile.email,
         // No password yet: the person can set one any time with "Forgot your password?".
         passwordHash: await hashPassword(randomBytes(32).toString("base64url")),
+        emailVerifiedAt: new Date(), // Google verified it
         termsAcceptedAt: new Date(),
         termsVersion: LEGAL_VERSION,
         signupChannel: channelOf(src),

@@ -7,7 +7,15 @@ import * as schema from "./schema";
  * Connection string. On Vercel with the Neon integration, DATABASE_URL is the pooled
  * connection (PgBouncer), which is what serverless functions should use.
  */
-export const databaseUrl = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+export const databaseUrl = strictSsl(process.env.DATABASE_URL ?? process.env.POSTGRES_URL);
+
+/**
+ * pg treats sslmode=require/prefer/verify-ca as verify-full today and warns on every connection that this
+ * will change. Asking for verify-full outright keeps today's (strict) certificate check and silences the warning.
+ */
+function strictSsl(url: string | undefined) {
+  return url?.replace(/([?&]sslmode=)(require|prefer|verify-ca)(?=&|$)/, "$1verify-full");
+}
 
 const globalForDb = globalThis as unknown as { pool?: Pool };
 

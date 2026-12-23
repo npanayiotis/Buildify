@@ -1,7 +1,8 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
-import { rateLimited } from "@/lib/public-api";
+import { rateLimited, rateLimitedShared } from "@/lib/public-api";
+import { sendVerifyEmail } from "@/lib/email-verify";
 import { ATTRIBUTION_COOKIE, channelOf, parseAttribution } from "@/lib/attribution";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -40,7 +41,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   if (existing) return { error: t("Υπάρχει ήδη λογαριασμός με αυτό το email.") };
   // At most 20 new accounts an hour from one address, so nobody can fill the platform with fake accounts.
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (ip && rateLimited(`signup:${ip}`, 20, 60 * 60_000)) return { error: t("Πάρα πολλές εγγραφές από αυτό το δίκτυο. Δοκιμάστε ξανά σε λίγο.") };
+  if (ip && (rateLimited(`signup:${ip}`, 20, 60 * 60_000) || (await rateLimitedShared(`signup:${ip}`, 20, 60 * 60_000)))) return { error: t("Πάρα πολλές εγγραφές από αυτό το δίκτυο. Δοκιμάστε ξανά σε λίγο.") };
 
   const src = parseAttribution((await cookies()).get(ATTRIBUTION_COOKIE)?.value);
   const [user] = await db
@@ -61,6 +62,8 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     })
     .returning();
   after(() => notifyPartnerSignup(src.ref, user.id).catch((e) => console.error("partner signup email failed", e)));
+  // Confirms the address is theirs (needed before Google sign-in can join this account, and for admin access).
+  after(() => sendVerifyEmail(user, t).catch((e) => console.error("verify email failed", e)));
   await createSession(user.id);
   redirect(safeNext(form.get("next")));
 }
