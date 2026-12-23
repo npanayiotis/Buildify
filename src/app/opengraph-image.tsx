@@ -24,8 +24,8 @@ export default function OpenGraphImage() {
           <svg width="88" height="88" viewBox="0 0 64 64">
             <defs>
               <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#6a4dff" />
-                <stop offset="1" stopColor="#3b22c4" />
+                <stop offset="0" stopColor="#2563eb" /><stop offset=".5" stopColor="#7c3aed" />
+                <stop offset="1" stopColor="#db2777" />
               </linearGradient>
             </defs>
             <rect width="64" height="64" rx="18" fill="url(#g)" />
@@ -37,7 +37,7 @@ export default function OpenGraphImage() {
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, maxWidth: 980 }}>Your whole business, on one platform.</div>
           <div style={{ fontSize: 34, color: "#566079" }}>Website, bookings, shop and customers in one place.</div>
         </div>
-        <div style={{ display: "flex", height: 8, width: 160, borderRadius: 8, background: "#5b3df5" }} />
+        <div style={{ display: "flex", height: 8, width: 160, borderRadius: 8, background: "linear-gradient(90deg, #2563eb, #7c3aed, #db2777)" }} />
       </div>
     ),
     size,

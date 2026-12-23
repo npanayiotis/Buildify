@@ -213,7 +213,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
           >
             <div className="relative flex items-center gap-3 overflow-hidden border-b border-white/10 px-4 py-3.5">
               <div className="absolute inset-0 -z-10 bg-violet-brand/5" />
-              <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 shadow-lg shadow-purple-900/50">
+              <div className="grid h-10 w-10 place-items-center rounded-full syr-grad shadow-lg shadow-purple-900/50">
                 <BrandMark size={24} />
               </div>
               <div className="flex-1">
@@ -309,7 +309,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
         transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.6 }}
         aria-label={open ? t("Κλείσιμο βοήθειας") : t("Άνοιγμα βοήθειας")}
         className={cn(
-          "group relative grid place-items-center rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white shadow-2xl shadow-purple-700/50",
+          "group relative grid place-items-center rounded-full syr-grad text-white shadow-2xl shadow-purple-700/50",
           inEditor ? "h-12 w-12" : "h-14 w-14",
         )}
       >

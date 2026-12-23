@@ -6,7 +6,7 @@ import { BrandMark } from "./effects";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-violet-brand text-snow shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_6px_16px_-8px_rgb(91_61_245/0.7)] hover:bg-violet-deep",
+  primary: "syr-grad text-snow shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_8px_20px_-8px_rgb(124_58_237/0.65)] hover:brightness-110",
   secondary: "bg-snow text-navy ring-1 ring-inset ring-hair hover:bg-paper hover:ring-[#c9cfdc]",
   ghost: "text-navy/75 hover:bg-navy/[0.06] hover:text-navy",
   danger: "bg-snow text-red-300 ring-1 ring-inset ring-red-300/40 hover:bg-red-300/[0.06]",

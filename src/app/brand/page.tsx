@@ -22,7 +22,7 @@ const COLORS = [
   { name: "Snow", hex: "#ffffff", use: "Επιφάνειες: κάρτες, πίνακες, πεδία", text: "#0f1730" },
   { name: "Navy", hex: "#0f1730", use: "Κείμενο, και φόντο για ό,τι πρέπει να ξεχωρίσει", text: "#ffffff" },
   { name: "Slate", hex: "#566079", use: "Δευτερεύον κείμενο και ετικέτες", text: "#ffffff" },
-  { name: "Violet", hex: "#5b3df5", use: "Το ένα χρώμα δράσης: κουμπιά, ενεργή επιλογή, μετρητές", text: "#ffffff" },
+  { name: "Violet", hex: "#5b3df5", use: "Ενεργή επιλογή, σύνδεσμοι, εστίαση", text: "#ffffff" },
   { name: "Sea", hex: "#087a70", use: "Μόνο για «online» και επιβεβαιωμένα", text: "#ffffff" },
 ];
 
@@ -35,7 +35,7 @@ export default async function BrandPage() {
         <header className="max-w-2xl">
           <h1 className="font-display text-5xl font-bold tracking-[-0.04em]">{t("Το brand της Syrvane")}</h1>
           <p className="mt-4 text-lg leading-relaxed text-white/80">
-            {t("Η Syrvane είναι η πλατφόρμα της μικρής επιχείρησης. Το ύφος μας είναι ήρεμο και καθαρό, σαν καλά οργανωμένο γραφείο: φωτεινό χαρτί, σκούρο μπλε κείμενο και ένα βιολετί για ό,τι πατάτε.")}
+            {t("Η Syrvane είναι η πλατφόρμα της μικρής επιχείρησης. Το ύφος μας είναι ήρεμο και καθαρό, σαν καλά οργανωμένο γραφείο: φωτεινό χαρτί και σκούρο μπλε κείμενο. Η διαβάθμιση από μπλε σε ροζ και ο νυχτερινός ουρανός μένουν για τις στιγμές που μετράνε: το σήμα, τα κύρια κουμπιά, τους τίτλους.")}
           </p>
         </header>
 
@@ -62,7 +62,7 @@ export default async function BrandPage() {
             <BrandMark size={48} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/syrvane-icon.svg" alt={t("Εικονίδιο εφαρμογής Syrvane")} className="h-12 w-12" />
-            <p className="max-w-md text-sm text-white/75">{t("Το σήμα μένει πάντα πάνω στο βιολετί. Το όνομα γράφεται με μικρά: syrvane.")}</p>
+            <p className="max-w-md text-sm text-white/75">{t("Το σήμα μένει πάντα πάνω στη διαβάθμιση. Το όνομα γράφεται με μικρά: syrvane.")}</p>
             <a href="/brand/syrvane-icon.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15">
               <Download className="h-3.5 w-3.5" aria-hidden /> {t("Κατέβασμα εικονιδίου")}
             </a>
@@ -86,6 +86,14 @@ export default async function BrandPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="flex h-24 items-end rounded-2xl syr-grad p-4 font-display text-lg font-bold text-snow" role="img" aria-label={t("Η διαβάθμιση της Syrvane: μπλε, βιολετί, ροζ")}>
+              {t("Διαβάθμιση")} <span className="ml-2 font-mono text-xs font-medium opacity-80">#2563eb → #7c3aed → #db2777</span>
+            </div>
+            <div className="flex h-24 items-end rounded-2xl syr-night p-4 font-display text-lg font-bold text-snow" role="img" aria-label={t("Νυχτερινός ουρανός: σκούρο μωβ με μπλε και ροζ φως")}>
+              {t("Νύχτα")} <span className="ml-2 font-mono text-xs font-medium opacity-80">#0f0b22 → #1a0b3a</span>
+            </div>
+          </div>
         </section>
 
         <section aria-labelledby="type-title">

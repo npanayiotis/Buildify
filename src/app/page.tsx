@@ -196,7 +196,7 @@ function TodayBoard({ t }: { t: T }) {
             <p className="tabular mt-1 font-display text-2xl font-bold">395 <span className="text-sm font-semibold text-sea">+18%</span></p>
             <div className="mt-4 flex h-20 items-end gap-1.5">
               {week.map((v, i) => (
-                <span key={i} className={`flex-1 rounded-t ${i === week.length - 1 ? "bg-violet-brand" : "bg-violet-brand/25"}`} style={{ height: `${(v / max) * 100}%` }} />
+                <span key={i} className={`flex-1 rounded-t ${i === week.length - 1 ? "syr-grad" : "bg-violet-brand/20"}`} style={{ height: `${(v / max) * 100}%` }} />
               ))}
             </div>
             <div className="mt-5 rounded-xl bg-paper p-3">
@@ -276,7 +276,7 @@ export default async function Home() {
           <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-14 md:pt-20 lg:grid-cols-[1fr_1.08fr]">
             <div>
               <h1 id="hero-title" className="font-display text-[2.5rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3.4rem] lg:text-[3.9rem]">
-                {t("Όλη η επιχείρησή σας, σε μία πλατφόρμα.")}
+                {t("Όλη η επιχείρησή σας,")} <span className="syr-grad-text">{t("σε μία πλατφόρμα.")}</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-ink md:text-xl">
                 {t("Ιστοσελίδα, ραντεβού, παραγγελίες, πελάτες και πληρωμές, στο ίδιο μέρος. Κάθε πρωί ανοίγετε τη Syrvane και ξέρετε τι έχει η μέρα σας.")}
@@ -332,7 +332,7 @@ export default async function Home() {
             <ol className="mt-12 grid gap-8 md:grid-cols-3">
               {steps.map((s, i) => (
                 <li key={s.title} className="rounded-2xl border border-hair bg-snow p-6">
-                  <span className="tabular grid h-8 w-8 place-items-center rounded-full bg-navy text-sm font-bold text-snow">{i + 1}</span>
+                  <span className="tabular grid h-8 w-8 place-items-center rounded-full syr-grad text-sm font-bold text-snow">{i + 1}</span>
                   <h3 className="mt-4 font-display text-xl font-bold tracking-[-0.02em]">{t(s.title)}</h3>
                   <p className="mt-2 leading-relaxed text-slate-ink">{t(s.text)}</p>
                 </li>
@@ -419,7 +419,7 @@ export default async function Home() {
               {compareCols.map((col) => (
                 <div
                   key={col.name}
-                  className={col.highlight ? "rounded-2xl bg-navy p-6 text-snow lg:order-first" : "rounded-2xl border border-hair bg-paper p-6"}
+                  className={col.highlight ? "rounded-2xl syr-night p-6 text-snow lg:order-first" : "rounded-2xl border border-hair bg-paper p-6"}
                 >
                   <h3 className="font-display text-xl font-bold">{col.highlight ? "Syrvane" : t(col.name)}</h3>
                   <dl className="mt-5 space-y-4">
@@ -514,7 +514,7 @@ export default async function Home() {
 
         {/* Final CTA */}
         <section aria-labelledby="cta-title" className="px-6 pb-24">
-          <div className="mx-auto max-w-6xl rounded-3xl bg-navy px-6 py-16 text-center text-snow md:py-20">
+          <div className="mx-auto max-w-6xl rounded-3xl syr-night px-6 py-16 text-center text-snow md:py-20">
             <h2 id="cta-title" className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-[-0.035em] md:text-5xl">{t("Αύριο το πρωί, η μέρα σας σε μία οθόνη.")}</h2>
             <p className="mx-auto mt-5 max-w-xl text-lg text-snow/75">{t("Στήστε την επιχείρησή σας στη Syrvane σήμερα, δωρεάν, και βγείτε online όταν είστε έτοιμοι.")}</p>
             <ButtonLink href="/signup" className="group mt-9 px-7 py-3.5 text-base">

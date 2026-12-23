@@ -90,8 +90,9 @@ export function BrandMark({ size = 32, className }: { size?: number; className?:
     <svg aria-hidden viewBox="0 0 64 64" width={size} height={size} className={cn("shrink-0", className)}>
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6a4dff" />
-          <stop offset="1" stopColor="#3b22c4" />
+          <stop offset="0" stopColor="#2563eb" />
+          <stop offset=".5" stopColor="#7c3aed" />
+          <stop offset="1" stopColor="#db2777" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="18" fill={`url(#${gid})`} />

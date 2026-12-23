@@ -1527,4 +1527,10 @@ export const EN: Record<string, string> = {
   "Δευτερεύον κείμενο και ετικέτες": "Secondary text and labels",
   "Το ένα χρώμα δράσης: κουμπιά, ενεργή επιλογή, μετρητές": "The one action colour: buttons, the active choice, counters",
   "Μόνο για «online» και επιβεβαιωμένα": "Only for \"online\" and confirmed",
+  "Όλη η επιχείρησή σας,": "Your whole business,",
+  "σε μία πλατφόρμα.": "on one platform.",
+  "Ενεργή επιλογή, σύνδεσμοι, εστίαση": "Active choice, links, focus",
+  "Η Syrvane είναι η πλατφόρμα της μικρής επιχείρησης. Το ύφος μας είναι ήρεμο και καθαρό, σαν καλά οργανωμένο γραφείο: φωτεινό χαρτί και σκούρο μπλε κείμενο. Η διαβάθμιση από μπλε σε ροζ και ο νυχτερινός ουρανός μένουν για τις στιγμές που μετράνε: το σήμα, τα κύρια κουμπιά, τους τίτλους.": "Syrvane is the small business's platform. Our style is calm and clear, like a well-run office: bright paper and dark blue text. The blue-to-pink gradient and the night sky are kept for the moments that matter: the mark, the main buttons, the headlines.",
+  "Νυχτερινός ουρανός: σκούρο μωβ με μπλε και ροζ φως": "Night sky: deep plum with blue and pink light",
+  "Νύχτα": "Night",
 };

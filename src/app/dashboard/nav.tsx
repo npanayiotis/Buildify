@@ -40,7 +40,7 @@ export function WorkspaceNav({ attention = 0 }: { attention?: number }) {
           <i.icon className={cn("h-4 w-4 shrink-0", active ? "text-violet-brand" : "")} aria-hidden />
           <span className="flex-1 truncate">{i.label}</span>
           {i.count ? (
-            <span className="tabular grid min-w-5 place-items-center rounded-full bg-violet-brand px-1.5 text-[11px] font-bold leading-5 text-snow" aria-label={t("{n} χρειάζονται προσοχή", { n: i.count })}>
+            <span className="tabular grid min-w-5 place-items-center rounded-full syr-grad px-1.5 text-[11px] font-bold leading-5 text-snow" aria-label={t("{n} χρειάζονται προσοχή", { n: i.count })}>
               {i.count}
             </span>
           ) : null}

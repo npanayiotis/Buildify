@@ -111,7 +111,7 @@ export default async function TodayPage() {
               </p>
               <div className="mt-3 flex h-9 items-end gap-1" aria-hidden>
                 {data.visitsByDay.map((d, i) => (
-                  <span key={d.day} className={`flex-1 rounded-sm ${i === data.visitsByDay.length - 1 ? "bg-violet-brand" : "bg-violet-brand/25"}`} style={{ height: `${Math.max(6, (d.views / maxDay) * 100)}%` }} />
+                  <span key={d.day} className={`flex-1 rounded-sm ${i === data.visitsByDay.length - 1 ? "syr-grad" : "bg-violet-brand/20"}`} style={{ height: `${Math.max(6, (d.views / maxDay) * 100)}%` }} />
                 ))}
               </div>
             </div>

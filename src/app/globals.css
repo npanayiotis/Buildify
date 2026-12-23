@@ -97,7 +97,8 @@
 /* On a solid colour, "white" means white again (buttons, counters, the chat bubble). */
 .syr-light :is([class~="from-blue-600"], [class~="from-blue-500"], [class~="from-purple-500"], [class~="from-purple-600"], .bg-purple-500, .bg-purple-600,
   .bg-violet-brand, .bg-violet-deep, .bg-navy, .bg-emerald-500, .bg-emerald-600, .bg-red-500, .bg-red-600, .bg-blue-600,
-  .bg-zinc-900, .bg-zinc-800, .bg-zinc-700, .bg-neutral-900, .bg-neutral-800, .bg-black, .bg-indigo-600, .bg-amber-600) {
+  .bg-zinc-900, .bg-zinc-800, .bg-zinc-700, .bg-neutral-900, .bg-neutral-800, .bg-black, .bg-indigo-600, .bg-amber-600,
+  .syr-grad, .syr-night, .mn-gradient) {
   --color-white: #fff;
   --syr-faint: rgb(255 255 255 / 0.72);
 }
@@ -127,12 +128,28 @@
 }
 
 @layer components {
-  /* Signature background: night slate with a plum core and soft blue/pink light at the top. */
-  /* Paper. A faint wash of violet at the very top, nothing else. */
+  /* Paper, with the old night sky's blue and pink light kept as a faint glow at the top. */
   .mn-bg {
     background:
-      radial-gradient(60% 320px at 50% 0%, rgb(91 61 245 / 0.07), transparent 70%),
+      radial-gradient(40% 340px at 22% 0%, rgb(37 99 235 / 0.10), transparent 70%),
+      radial-gradient(40% 340px at 78% 0%, rgb(219 39 119 / 0.08), transparent 70%),
+      radial-gradient(60% 320px at 50% 0%, rgb(124 58 237 / 0.07), transparent 70%),
       var(--color-paper);
+  }
+  /* The signature Syrvane gradient (blue, violet, rose), used sparingly for the moments that matter. */
+  .syr-grad { background-image: linear-gradient(100deg, #2563eb 0%, #7c3aed 50%, #db2777 100%); }
+  .syr-grad-text {
+    background-image: linear-gradient(100deg, #2563eb 0%, #7c3aed 50%, #db2777 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Night: the previous brand's deep plum sky, for the few dark statement cards. */
+  .syr-night {
+    background:
+      radial-gradient(55% 70% at 12% 0%, rgb(37 99 235 / 0.38), transparent 65%),
+      radial-gradient(50% 70% at 92% 100%, rgb(219 39 119 / 0.32), transparent 65%),
+      linear-gradient(160deg, #0f0b22 0%, #1a0b3a 55%, #0f172a 100%);
   }
   /* Fine blueprint grid that fades out from the centre: the page as something being built. */
   .mn-grid {
@@ -148,8 +165,13 @@
     background: var(--color-hair);
   }
   /* Accent words stay ink: the platform does not shout. */
-  .mn-gradient-text { color: var(--color-violet-brand); }
-  .mn-gradient { background: var(--color-violet-brand); }
+  .mn-gradient-text {
+    background-image: linear-gradient(100deg, #2563eb 0%, #7c3aed 50%, #db2777 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .mn-gradient { background-image: linear-gradient(100deg, #2563eb 0%, #7c3aed 50%, #db2777 100%); }
   /* A surface: white, a hairline, a soft lift. */
   .mn-glass {
     background: var(--color-snow);
