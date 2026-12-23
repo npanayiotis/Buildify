@@ -316,7 +316,7 @@ export const GUIDES: Guide[] = [
       en: [
         "In your business's **Settings**, under **Team**, enter their email and pick a role.",
         "**Manager**: changes everything except subscription, domain and deletion. **Staff**: only sees orders, bookings and messages.",
-        "They get an email, create their own account and see the business in their own panel, under "My businesses".",
+        "They get an email, create their own account and see the business in their own panel, under My businesses.",
         "Change their role or remove them any time.",
       ],
     },
