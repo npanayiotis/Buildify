@@ -50,6 +50,16 @@ export const Hero: ComponentConfig<HeroProps> = {
     },
     overlay: { type: "number", label: "Σκοτείνιασμα εικόνας (0-90)", min: 0, max: 90, step: 5 },
   },
+  // "Text only" shows no picture, so its picture fields are hidden; the darkening only applies to a background picture.
+  resolveFields: (data, { fields }) => {
+    const out = { ...fields } as Record<string, unknown>;
+    if (data.props.variant === "centered") {
+      delete out.image;
+      delete out.imageAlt;
+    }
+    if (data.props.variant !== "image") delete out.overlay;
+    return out as typeof fields;
+  },
   defaultProps: {
     variant: "image",
     eyebrow: "Καλώς ήρθατε",

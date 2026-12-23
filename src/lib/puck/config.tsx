@@ -213,8 +213,9 @@ for (const component of Object.values(puckConfig.components) as Array<Record<str
       {render(props)}
     </SectionStyle>
   );
-  component.resolveFields = (data: { props: SectionStyleProps }) => {
-    const out: Record<string, unknown> = { ...ordered };
+  // Start from the fields Puck passes in: in the English or Russian editor they carry the translated labels.
+  component.resolveFields = (data: { props: SectionStyleProps }, params?: { fields?: Record<string, unknown> }) => {
+    const out: Record<string, unknown> = { ...(params?.fields ?? ordered) };
     if (data.props.background !== "custom") delete out.customBg;
     if (data.props.textColor !== "custom") delete out.customText;
     return out;
