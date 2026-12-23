@@ -1,11 +1,13 @@
 import { sql } from "drizzle-orm";
 import { db, sites } from "@/lib/db";
 import { PLANS } from "@/lib/plans";
-import { templateAvailability } from "@/lib/platform";
+import { templateAvailability, requireAdmin } from "@/lib/platform";
 import { TEMPLATES } from "@/templates";
 import { TemplateToggle } from "./toggle";
 
 export default async function AdminTemplates() {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const [enabled, usage] = await Promise.all([
     templateAvailability(),
     db.select({ id: sites.templateId, n: sql<number>`count(*)::int` }).from(sites).groupBy(sites.templateId),

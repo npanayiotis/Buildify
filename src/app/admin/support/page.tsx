@@ -1,9 +1,12 @@
+import { requireAdmin } from "@/lib/platform";
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { Badge, Card } from "@/components/ui";
 import { db, supportTickets, users } from "@/lib/db";
 
 export default async function AdminSupport({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const { status = "open" } = await searchParams;
   const filter = ["open", "answered", "closed"].includes(status) ? (status as "open" | "answered" | "closed") : null;
   const rows = await db

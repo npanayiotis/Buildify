@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertTriangle, CalendarX, CreditCard, Handshake, LifeBuoy, ServerCrash } from "lucide-react";
@@ -42,6 +43,8 @@ function Row({ main, sub, action }: { main: ReactNode; sub?: ReactNode; action?:
 const btn = "shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/15";
 
 export default async function AdminPending() {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const p = await pendingItems();
   const fmt = new Intl.DateTimeFormat("el-GR", { dateStyle: "medium" });
   const mail = (to: string, subject: string) => `mailto:${to}?subject=${encodeURIComponent(subject)}`;

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import Link from "next/link";
 import { desc, gte, inArray, sql } from "drizzle-orm";
 import { Trash2 } from "lucide-react";
@@ -22,6 +23,8 @@ const RANGES = [
 const label = (c: string | null) => CHANNELS[(c ?? "direct") as Channel] ?? c ?? CHANNELS.direct;
 
 export default async function AdminSources({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const { range = "90" } = await searchParams;
   const r = RANGES.find((x) => x.id === range) ?? RANGES[1];
   // eslint-disable-next-line react-hooks/purity

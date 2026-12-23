@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import Link from "next/link";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { ExternalLink } from "lucide-react";
@@ -12,6 +13,8 @@ const eur = (cents: number) => new Intl.NumberFormat("el-GR", { style: "currency
 const orderStatus: Record<string, string> = { paid: "Πληρώθηκε", shipped: "Στάλθηκε", completed: "Ολοκληρώθηκε", refunded: "Επιστροφή", new: "Νέα", pending_payment: "Αναμένει πληρωμή", cancelled: "Ακυρώθηκε" };
 
 export default async function AdminPayments({ searchParams }: { searchParams: Promise<{ view?: string; status?: string }> }) {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const { view = "subscriptions", status = "" } = await searchParams;
   // eslint-disable-next-line react-hooks/purity
   const monthAgo = new Date(Date.now() - 30 * 86_400_000);

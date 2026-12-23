@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import { desc } from "drizzle-orm";
 import { Card } from "@/components/ui";
 import { db, leads } from "@/lib/db";
@@ -9,6 +10,8 @@ const KIND: Record<string, string> = { setup: "Σελίδα από εκπρόσ�
 
 /** Requests from the "With a representative" card and the contact page. */
 export default async function AdminLeads() {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const rows = await db.select().from(leads).orderBy(desc(leads.createdAt)).limit(300);
   const fmt = new Intl.DateTimeFormat("el-GR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Nicosia" });
   return (

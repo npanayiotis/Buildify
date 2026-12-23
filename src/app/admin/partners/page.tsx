@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import { desc, eq, inArray } from "drizzle-orm";
 import { Badge, Card } from "@/components/ui";
 import { db, partnerCommissions, partners, users } from "@/lib/db";
@@ -13,6 +14,8 @@ const day = new Intl.DateTimeFormat("el-GR", { day: "numeric", month: "short", y
 
 /** Partners, what they earned, and the monthly transfers. */
 export default async function AdminPartners() {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const list = await db.select({ p: partners, email: users.email, name: users.name }).from(partners).innerJoin(users, eq(users.id, partners.userId)).orderBy(desc(partners.createdAt));
   const rows = await Promise.all(list.map(async (r) => ({ ...r, s: await partnerSummary(r.p) })));
   const recent = await db.select().from(partnerCommissions).orderBy(desc(partnerCommissions.availableAt)).limit(40);

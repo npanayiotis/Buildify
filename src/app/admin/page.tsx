@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import Link from "next/link";
 import { desc, eq, gte, sql } from "drizzle-orm";
 import { AlertTriangle } from "lucide-react";
@@ -33,6 +34,8 @@ const eur = (cents: number) => new Intl.NumberFormat("el-GR", { style: "currency
 const monthlyValue = (s: { plan: string; interval: string }) => (s.interval === "year" ? Math.round(planFor(s.plan).yearly / 12) : planFor(s.plan).monthly);
 
 export default async function AdminHome() {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   // Server component: rendered once per request, so reading the clock here is fine.
   // eslint-disable-next-line react-hooks/purity
   const monthAgo = new Date(Date.now() - 30 * 86_400_000);

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import { desc, eq, sql } from "drizzle-orm";
 import { ExternalLink } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
@@ -8,6 +9,8 @@ import { getTemplate } from "@/templates";
 import { setComplimentary } from "../actions";
 
 export default async function AdminSites({ searchParams }: { searchParams: Promise<{ q?: string; owner?: string }> }) {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const { q = "", owner = "" } = await searchParams;
   const needle = (q || owner).trim().toLowerCase();
   const rows = await db

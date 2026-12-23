@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -8,6 +9,8 @@ import { planFor } from "@/lib/plans";
 import { AdminReplyForm } from "./reply";
 
 export default async function AdminTicket({ params }: { params: Promise<{ id: string }> }) {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const { id } = await params;
   const ticket = await db.query.supportTickets.findFirst({ where: eq(supportTickets.id, id) });
   if (!ticket) notFound();

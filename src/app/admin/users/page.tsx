@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/platform";
 import { and, desc, isNotNull, isNull, sql } from "drizzle-orm";
 import { restoreArchivedAccount } from "@/app/admin/actions";
 import { purgeDate } from "@/lib/account";
@@ -6,6 +7,8 @@ import { db, payments, sites, users } from "@/lib/db";
 import { CHANNELS, type Channel } from "@/lib/attribution";
 
 export default async function AdminUsers({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
+  // Checked here as well as in the layout: Next.js can render a page without its layout.
+  await requireAdmin();
   const { q = "", show } = await searchParams;
   const archive = show === "archived";
   const needle = q.trim().toLowerCase();
