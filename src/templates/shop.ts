@@ -170,8 +170,8 @@ export const shop: Template = {
   seed: {
     products: [
       { name: "Παρθένο ελαιόλαδο 1L", description: "Ψυχρής έκθλιψης, από ελιές Κορωνέικη της Ανώγυρας. Σοδειά 2026.", price: 1450, category: "Ελαιόλαδο", images: [img("photo-1474979266404-7eaacbcd87c5", 900)], stock: 40 },
-      { name: "Μέλι θυμαριού 450g", description: "Από μελίσσια στο Τρόοδος. Ακατέργαστο, χωρίς θέρμανση.", price: 1200, category: "Μέλι", images: [img("photo-1587049352846-4a222e784d38", 900)], stock: 25 },
-      { name: "Χαρουπόμελο 500g", description: "Παραδοσιακό κυπριακό σιρόπι χαρουπιού, χωρίς ζάχαρη.", price: 750, category: "Γλυκά", images: [img("photo-1471193945509-9ad0617afabf", 900)], stock: 30 },
+      { name: "Μέλι θυμαριού 450g", description: "Από μελίσσια στο Τρόοδος. Ακατέργαστο, χωρίς θέρμανση.", price: 1200, category: "Μέλι", images: [img("photo-1558642452-9d2a7deb7f62", 900)], stock: 25 },
+      { name: "Χαρουπόμελο 500g", description: "Παραδοσιακό κυπριακό σιρόπι χαρουπιού, χωρίς ζάχαρη.", price: 750, category: "Γλυκά", images: [img("photo-1471943311424-646960669fbc", 900)], stock: 30 },
       { name: "Τσάι του βουνού", description: "Σιδερίτης από το Τρόοδος, 50g.", price: 450, category: "Βότανα", images: [img("photo-1556679343-c7306c1976bc", 900)], stock: null },
       { name: "Σουτζούκος αμυγδάλου", description: "Χειροποίητος, από την Αγία Αννα. 2 τεμάχια.", price: 650, comparePrice: 800, category: "Γλυκά", images: [img("photo-1505253716362-afaea1d3d1af", 900)], stock: 15 },
       { name: "Καλάθι δώρου «Κύπρος»", description: "Ελαιόλαδο 500ml, μέλι, χαρουπόμελο και τσάι του βουνού σε ξύλινο κουτί.", price: 4500, category: "Δώρα", images: [img("photo-1549465220-1a8b9238cd48", 900)], stock: 10 },
