@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { getUser } from "@/lib/auth";
 import { db, leads } from "@/lib/db";
 import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
-import { env } from "@/lib/env";
+import { env, teamInbox } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
 import { requireAdmin } from "@/lib/platform";
 import { rateLimited } from "@/lib/public-api";
@@ -17,7 +17,7 @@ export type LeadState = { error?: string; ok?: boolean } | undefined;
 
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 const KINDS = ["setup", "contact", "multisite", "report"] as const;
-const inbox = () => (env.adminEmails.length ? env.adminEmails : env.supportEmail ? [env.supportEmail] : []);
+const inbox = teamInbox;
 
 /**
  * Someone asks a Syrvane representative to build their site (or asks a sales question).

@@ -6,14 +6,14 @@ import { and, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { db, sites, supportTickets, users, type TicketMessage } from "@/lib/db";
 import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
-import { env } from "@/lib/env";
+import { env, teamInbox } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
 import { requireAdmin } from "@/lib/platform";
 
 export type TicketState = { error?: string; ok?: boolean } | undefined;
 
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
-const supportInbox = () => (env.adminEmails.length ? env.adminEmails : env.supportEmail ? [env.supportEmail] : []);
+const supportInbox = teamInbox;
 
 async function notifyAdmins(ticketId: string, subject: string, from: string, text: string) {
   for (const to of supportInbox()) {

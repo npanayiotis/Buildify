@@ -6,7 +6,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export const emailEnabled = () => Boolean(env.resendApiKey);
 
 /** Sends one email through Resend's HTTP API. Returns false when email isn't configured. */
-/** "Café Lena <hello@mail.syrvane.app>": the business name in front of the platform's verified sending address. */
+/** "Café Lena" <notifications@syrvane.com>: the business name in front of the platform's verified sending address. */
 export function fromWithName(name: string) {
   const addr = env.emailFrom.match(/<([^>]+)>/)?.[1] ?? env.emailFrom;
   const clean = name.replace(/["<>\r\n]/g, "").trim().slice(0, 60);

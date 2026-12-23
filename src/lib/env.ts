@@ -14,7 +14,7 @@ export const env = {
   vercelProjectPrefix: process.env.VERCEL_PROJECT_PREFIX ?? "mn-",
   blobToken: process.env.BLOB_READ_WRITE_TOKEN,
   resendApiKey: process.env.RESEND_API_KEY,
-  emailFrom: process.env.EMAIL_FROM ?? "Syrvane <notifications@syrvane.app>",
+  emailFrom: process.env.EMAIL_FROM ?? "Syrvane <notifications@syrvane.com>",
   supportEmail: process.env.SUPPORT_EMAIL,
   /** Syrvane admins (comma separated emails): they get the /admin panel. */
   adminEmails: (process.env.ADMIN_EMAILS ?? "")
@@ -22,6 +22,9 @@ export const env = {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
 };
+
+/** Where support requests and sales leads go: the support mailbox plus every admin, each address once. */
+export const teamInbox = () => [...new Set([env.supportEmail?.trim().toLowerCase(), ...env.adminEmails].filter((e): e is string => Boolean(e)))];
 
 export const billingEnabled = () => Boolean(env.stripeSecretKey);
 export const vercelEnabled = () => Boolean(env.vercelToken);
