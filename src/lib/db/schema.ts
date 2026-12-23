@@ -181,6 +181,8 @@ export type SiteSettings = {
   metaPixelId?: string; // Meta (Facebook) Pixel id (Pro+)
   notifyEmail?: string; // business email: notifications and customers' replies go here
   googleVerification?: string; // Google Search Console "HTML tag" code
+  /** Free of charge: a site an admin made, or one an admin gave for free. Works like an active subscription. */
+  complimentary?: boolean;
 };
 
 export const sites = pgTable(

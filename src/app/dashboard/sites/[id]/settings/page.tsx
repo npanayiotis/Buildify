@@ -91,6 +91,11 @@ export default async function SiteSettingsPage({
   return (
     <div className="space-y-6">
       <h2 className="sr-only">{t("Ρυθμίσεις")}</h2>
+      {site.settings?.complimentary ? (
+        <div className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-100 ring-1 ring-emerald-400/30">
+          {t("Αυτή η σελίδα είναι δωρεάν από τον διαχειριστή: δημοσιεύεται και αλλάζει πακέτο χωρίς πληρωμή.")}
+        </div>
+      ) : null}
       {changedTo && changedTo === site.plan ? (
         <div className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-200 ring-1 ring-emerald-400/30">
           {t("Το πακέτο άλλαξε σε {plan}.", { plan: plan.name })}

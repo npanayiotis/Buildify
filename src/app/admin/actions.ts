@@ -112,6 +112,24 @@ export async function setPartnerStatus(id: string, status: "active" | "paused") 
 }
 
 
+/**
+ * Makes a site free of charge (it works as if it had a subscription), or takes that away. Taking it away from a live
+ * site without a paid subscription takes the site offline, as when a subscription ends.
+ */
+export async function setComplimentary(siteId: string, on: boolean) {
+  await requireAdmin();
+  const { db: d, sites } = await import("@/lib/db");
+  const site = await d.query.sites.findFirst({ where: eq(sites.id, siteId) });
+  if (!site) return;
+  await d.update(sites).set({ settings: { ...(site.settings ?? {}), complimentary: on || undefined } }).where(eq(sites.id, siteId));
+  if (!on) {
+    const { hasActiveSubscription, suspendSite } = await import("@/lib/publish");
+    const fresh = await d.query.sites.findFirst({ where: eq(sites.id, siteId) });
+    if (fresh && !hasActiveSubscription(fresh) && fresh.status === "live") await suspendSite(siteId);
+  }
+  revalidatePath("/admin/sites");
+}
+
 /** Brings a closed account back from the archive. Its sites stay offline until the owner publishes and pays again. */
 export async function restoreArchivedAccount(userId: string) {
   await requireAdmin();

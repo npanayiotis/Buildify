@@ -15,7 +15,7 @@ import { createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, priceFor, stripe } from "@/lib/stripe";
 import { subscriptionWithdrawalUntil, withdrawSubscription } from "@/lib/subscription-withdrawal";
 import * as vercel from "@/lib/vercel";
-import { isTemplateSellable } from "@/lib/platform";
+import { isAdminEmail, isTemplateSellable } from "@/lib/platform";
 import { getTemplate } from "@/templates";
 import { countsTowardLimit, isPlanId, PLANS, planFor, type Interval, type PlanId } from "@/lib/plans";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -49,7 +49,10 @@ export async function createSite(_: ActionState, form: FormData): Promise<Action
     // Only logos uploaded through our own upload: Vercel Blob or /media on this server.
     logoUrl: logo && (/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(logo) || logo.startsWith(`${env.appUrl}/media/`)) ? logo : undefined,
   };
-  const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80), { plan: isPlanId(plan) ? plan : null, interval }, info);
+  // The platform admin makes sites without paying: they work like a subscription, on the plan chosen (E-shop if none).
+  const admin = isAdminEmail(user.email);
+  const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80), { plan: isPlanId(plan) ? plan : admin ? "business" : null, interval }, info);
+  if (admin) await db.update(sites).set({ settings: { ...(site.settings ?? {}), complimentary: true } }).where(eq(sites.id, site.id));
   redirect(`/editor/${site.id}`);
 }
 
@@ -130,7 +133,7 @@ export async function changePlan(siteId: string, planId: PlanId, interval?: Inte
       console.error("plan change failed", e);
       return { error: t("Το Stripe δεν δέχτηκε την αλλαγή. Δοκιμάστε ξανά ή επικοινωνήστε μαζί μας.") };
     }
-  } else if (billingEnabled()) {
+  } else if (billingEnabled() && !site.settings?.complimentary) {
     // No subscription yet: the plan is chosen at checkout.
     return { error: t("Ενεργοποιήστε πρώτα τη συνδρομή.") };
   }

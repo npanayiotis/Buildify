@@ -10,6 +10,7 @@ import { SITE_CSS } from "@/site/site-css";
 import { deployFiles, ensureProject, projectNameFor, type DeployFile } from "@/lib/vercel";
 
 export function hasActiveSubscription(site: Site) {
+  if (site.settings?.complimentary) return true; // free site from the platform admin
   return site.subscriptionStatus === "active" || site.subscriptionStatus === "trialing" || site.subscriptionStatus === "past_due";
 }
 

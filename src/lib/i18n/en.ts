@@ -1680,4 +1680,5 @@ export const EN: Record<string, string> = {
   "Η συνδρομή σταματά αμέσως, η σελίδα βγαίνει offline και το ποσό επιστρέφεται στην κάρτα σας. Το περιεχόμενο δεν σβήνεται.": "The subscription stops at once, the website goes offline and the amount is refunded to your card. The content is not deleted.",
   "Περιμένετε…": "Please wait…",
   "Επιβεβαίωση υπαναχώρησης": "Confirm withdrawal",
+  "Αυτή η σελίδα είναι δωρεάν από τον διαχειριστή: δημοσιεύεται και αλλάζει πακέτο χωρίς πληρωμή.": "This website is free from the platform admin: it publishes and changes plan without payment.",
 };

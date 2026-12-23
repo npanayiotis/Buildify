@@ -5,6 +5,7 @@ import { Card } from "@/components/ui";
 import { db, sites, users } from "@/lib/db";
 import { planFor } from "@/lib/plans";
 import { getTemplate } from "@/templates";
+import { setComplimentary } from "../actions";
 
 export default async function AdminSites({ searchParams }: { searchParams: Promise<{ q?: string; owner?: string }> }) {
   const { q = "", owner = "" } = await searchParams;
@@ -57,7 +58,12 @@ export default async function AdminSites({ searchParams }: { searchParams: Promi
                 <td className="px-5 py-3 text-white/75">{email}</td>
                 <td className="px-5 py-3 text-white/75">{getTemplate(site.templateId)?.name ?? site.templateId}</td>
                 <td className="px-5 py-3 font-semibold">{planFor(site.plan).name}</td>
-                <td className="px-5 py-3 text-white/75">{sub[site.subscriptionStatus] ?? site.subscriptionStatus}</td>
+                <td className="px-5 py-3 text-white/75">
+                  {site.settings?.complimentary ? <span className="font-semibold text-sea">Δωρεάν (admin)</span> : (sub[site.subscriptionStatus] ?? site.subscriptionStatus)}
+                  <form action={setComplimentary.bind(null, site.id, !site.settings?.complimentary)} className="mt-1">
+                    <button className="text-xs font-semibold text-violet-brand hover:underline">{site.settings?.complimentary ? "Αφαίρεση δωρεάν" : "Κάν’ το δωρεάν"}</button>
+                  </form>
+                </td>
                 <td className="px-5 py-3">
                   <SiteStatusBadge status={site.status} />
                 </td>
