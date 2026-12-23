@@ -550,8 +550,8 @@ export const KB: Entry[] = [
     topic: "other",
     q: { el: "Μπορώ να κατεβάσω τους πελάτες και τις παραγγελίες μου;", en: "Can I download my customers and orders?" },
     a: {
-      el: "Ναι, σε όλα τα πακέτα. Στη σελίδα σας στο dashboard, στην ενότητα **Τα δεδομένα σας**, κατεβάστε **Πελάτες**, **Παραγγελίες**, **Κρατήσεις** και **Μηνύματα** σε αρχεία CSV που ανοίγουν στο Excel. Τα δεδομένα ανήκουν σε εσάς.",
-      en: "Yes, on every plan. On your site's dashboard page, under **Your data**, download **Customers**, **Orders**, **Bookings** and **Messages** as CSV files that open in Excel. The data belongs to you.",
+      el: "Ναι, σε όλα τα πακέτα. Από [Οι επιχειρήσεις μου](/dashboard/sites) ανοίξτε την επιχείρησή σας. Η καρτέλα **Πελάτες** δείχνει όλους τους πελάτες μαζί, και στις **Ρυθμίσεις**, στην ενότητα **Τα δεδομένα σας**, κατεβάστε **Πελάτες**, **Παραγγελίες**, **Κρατήσεις** και **Μηνύματα** σε αρχεία CSV που ανοίγουν στο Excel. Τα δεδομένα ανήκουν σε εσάς.",
+      en: "Yes, on every plan. Open your business from [My businesses](/dashboard/sites). The **Customers** tab shows all your customers together, and in **Settings**, under **Your data**, download **Customers**, **Orders**, **Bookings** and **Messages** as CSV files that open in Excel. The data belongs to you.",
     },
     k: ["εξαγωγη", "κατεβασω", "excel", "csv", "λιστα πελατων", "export", "download", "customers list", "backup", "eksagogi"],
   },
@@ -560,8 +560,8 @@ export const KB: Entry[] = [
     topic: "account",
     q: { el: "Μπορεί η ομάδα μου να διαχειρίζεται τη σελίδα;", en: "Can my staff manage my site?" },
     a: {
-      el: "Ναι. Στη σελίδα σας στο dashboard, στην ενότητα **Ομάδα**, γράψτε το email τους και διαλέξτε ρόλο. Ο **Διαχειριστής** αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. Το **Προσωπικό** βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα. Λαμβάνουν πρόσκληση με email και μπαίνουν με δικό τους λογαριασμό.",
-      en: "Yes. On your site's dashboard page, under **Team**, enter their email and choose a role. A **Manager** can change everything except the subscription, domain and deletion. **Staff** only see orders, bookings and messages. They get an email invitation and sign in with their own account.",
+      el: "Ναι. Από [Οι επιχειρήσεις μου](/dashboard/sites) ανοίξτε την επιχείρησή σας και πηγαίνετε στις **Ρυθμίσεις**, στην ενότητα **Ομάδα**: γράψτε το email τους και διαλέξτε ρόλο. Ο **Διαχειριστής** αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. Το **Προσωπικό** βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα. Λαμβάνουν πρόσκληση με email και μπαίνουν με δικό τους λογαριασμό.",
+      en: "Yes. Open your business from [My businesses](/dashboard/sites) and go to **Settings**, under **Team**: enter their email and choose a role. A **Manager** can change everything except the subscription, domain and deletion. **Staff** only see orders, bookings and messages. They get an email invitation and sign in with their own account.",
     },
     k: ["συνεργατης", "συνεργατες", "υπαλληλος", "προσωπικο", "ομαδα", "προσβαση", "team", "staff", "employee", "invite", "access", "roles"],
   },

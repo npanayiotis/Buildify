@@ -173,13 +173,13 @@ export const GUIDES: Guide[] = [
     steps: {
       el: [
         "Πατήστε **Δημοσίευση** πάνω δεξιά στον editor. Την πρώτη φορά διαλέγετε πακέτο και πληρώνετε, ή πατάτε **Online δωρεάν για 7 μέρες** για να τη δοκιμάσετε πρώτα (μία φορά ανά λογαριασμό).",
-        "Σε λίγα δευτερόλεπτα η σελίδα είναι online σε μια δωρεάν διεύθυνση με https. Τη βλέπετε στη σελίδα διαχείρισης.",
+        "Σε λίγα δευτερόλεπτα η σελίδα είναι online σε μια δωρεάν διεύθυνση με https. Τη βλέπετε στην Επισκόπηση της επιχείρησής σας.",
         "Μπορείτε να αλλάζετε ό,τι θέλετε όσες φορές θέλετε, χωρίς χρέωση. Μετά από κάθε αλλαγή στον editor πατήστε ξανά **Δημοσίευση**.",
         "Προϊόντα, άρθρα blog και ρυθμίσεις κρατήσεων ενημερώνουν τη σελίδα αυτόματα, χωρίς να πατήσετε τίποτα.",
       ],
       en: [
         "Press **Publish** at the top right of the editor. The first time you choose a plan and pay, or press **Online free for 7 days** to try it first (once per account).",
-        "Within seconds the site is online at a free https address, shown on its management page.",
+        "Within seconds the site is online at a free https address, shown on its overview page.",
         "Change anything as often as you like, at no extra cost. After each change in the editor press **Publish** again.",
         "Products, blog posts and booking settings update the live site automatically.",
       ],
@@ -194,14 +194,14 @@ export const GUIDES: Guide[] = [
       el: [
         "Αγοράστε το domain από έναν πάροχο (π.χ. Papaki, GoDaddy, Namecheap, ή για .com.cy έναν πάροχο στην Κύπρο). Κοστίζει συνήθως €10–20 τον χρόνο και το πληρώνετε απευθείας στον πάροχο. Η Syrvane δεν πουλάει domains και δεν χρειάζεται τους κωδικούς σας.",
         "Δημοσιεύστε πρώτα τη σελίδα σας.",
-        "Στη σελίδα διαχείρισης, στο **Δικό σας domain**, γράψτε το domain και πατήστε **Σύνδεση domain**. Ελέγχουμε ότι υπάρχει και ότι δεν το χρησιμοποιεί άλλη σελίδα.",
+        "Στις **Ρυθμίσεις** της επιχείρησής σας, στο **Δικό σας domain**, γράψτε το domain και πατήστε **Σύνδεση domain**. Ελέγχουμε ότι υπάρχει και ότι δεν το χρησιμοποιεί άλλη σελίδα.",
         "Στον πάροχό σας, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που σας δείχνουμε (συνήθως `A @ → 76.76.21.21` και `CNAME www → cname.vercel-dns.com`).",
         "Μέσα σε λίγη ώρα (έως 24 ώρες) εμφανίζεται **Συνδεδεμένο**. Το https ενεργοποιείται μόνο του, και το www και το σκέτο domain δουλεύουν και τα δύο.",
       ],
       en: [
         "Buy the domain from a provider (e.g. Namecheap, GoDaddy). It usually costs €10–20 a year, paid directly to the provider. Syrvane doesn't sell domains and never needs your passwords.",
         "Publish your site first.",
-        "On the management page, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.",
+        "In your business's **Settings**, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.",
         "At your provider, in the DNS settings, add the records we show you (usually `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com`).",
         "Within a while (up to 24 hours) it shows **Connected**. https is set up automatically, and both www and the bare domain work.",
       ],
@@ -288,13 +288,13 @@ export const GUIDES: Guide[] = [
     summary: { el: "Πού έρχονται και πώς απαντάτε.", en: "Where they arrive and how to reply." },
     steps: {
       el: [
-        "Κάθε φόρμα της σελίδας σας στέλνει τα μηνύματα στη σελίδα διαχείρισης, στα **Μηνύματα**, και σας έρχεται email.",
+        "Κάθε φόρμα της σελίδας σας στέλνει τα μηνύματα στην καρτέλα **Μηνύματα** της επιχείρησής σας, και σας έρχεται email.",
         "Στις **Ενσωματώσεις** γράψτε το **Email της επιχείρησης** αν θέλετε οι ειδοποιήσεις να πηγαίνουν σε άλλο email από αυτό του λογαριασμού.",
         "Απαντάτε με ένα κλικ: email, κλήση ή WhatsApp.",
         "Οι πελάτες σας λαμβάνουν email με το όνομα της επιχείρησής σας, και οι απαντήσεις τους έρχονται σε εσάς.",
       ],
       en: [
-        "Every form on your site sends messages to the management page, under **Messages**, and you get an email.",
+        "Every form on your site sends messages to your business's **Messages** tab, and you get an email.",
         "Under **Integrations** set the **Business email** if notifications should go somewhere other than your account email.",
         "Reply with one click: email, call or WhatsApp.",
         "Your customers get emails with your business name, and their replies come to you.",
@@ -308,15 +308,15 @@ export const GUIDES: Guide[] = [
     summary: { el: "Δώστε πρόσβαση χωρίς να δώσετε τον κωδικό σας.", en: "Give access without sharing your password." },
     steps: {
       el: [
-        "Στη σελίδα διαχείρισης, στην **Ομάδα**, γράψτε το email του μέλους της ομάδας και διαλέξτε ρόλο.",
+        "Στις **Ρυθμίσεις** της επιχείρησής σας, στην **Ομάδα**, γράψτε το email του μέλους της ομάδας και διαλέξτε ρόλο.",
         "**Διαχειριστής**: αλλάζει τα πάντα εκτός από συνδρομή, domain και διαγραφή. **Προσωπικό**: βλέπει μόνο παραγγελίες, κρατήσεις και μηνύματα.",
-        "Το μέλος της ομάδας λαμβάνει email, φτιάχνει δικό του λογαριασμό και βλέπει τη σελίδα στο dashboard του.",
+        "Το μέλος της ομάδας λαμβάνει email, φτιάχνει δικό του λογαριασμό και βλέπει την επιχείρηση στο δικό του πάνελ, στο «Οι επιχειρήσεις μου».",
         "Μπορείτε να αλλάξετε ρόλο ή να τον αφαιρέσετε όποτε θέλετε.",
       ],
       en: [
-        "On the management page, under **Team**, enter their email and pick a role.",
+        "In your business's **Settings**, under **Team**, enter their email and pick a role.",
         "**Manager**: changes everything except subscription, domain and deletion. **Staff**: only sees orders, bookings and messages.",
-        "They get an email, create their own account and see the site in their dashboard.",
+        "They get an email, create their own account and see the business in their own panel, under "My businesses".",
         "Change their role or remove them any time.",
       ],
     },
@@ -356,7 +356,7 @@ export const GUIDES: Guide[] = [
     summary: { el: "Αλλαγή πακέτου, ακύρωση, εξαγωγή.", en: "Changing plan, cancelling, exporting." },
     steps: {
       el: [
-        "Στη σελίδα διαχείρισης, στο **Πακέτο**, αλλάζετε πακέτο ή περνάτε σε **ετήσια** χρέωση (2 μήνες δώρο) όποτε θέλετε. Η διαφορά χρεώνεται αναλογικά.",
+        "Στις **Ρυθμίσεις** της επιχείρησής σας, στο **Πακέτο**, αλλάζετε πακέτο ή περνάτε σε **ετήσια** χρέωση (2 μήνες δώρο) όποτε θέλετε. Η διαφορά χρεώνεται αναλογικά.",
         "Με **Διαχείριση συνδρομής & τιμολόγια** ενημερώνετε κάρτα, κατεβάζετε τιμολόγια ή ακυρώνετε.",
         "Αν αποτύχει μια πληρωμή ή ακυρώσετε, σας ειδοποιούμε με email και μήνυμα στο dashboard πριν σταματήσει οτιδήποτε.",
         "Στα **Τα δεδομένα σας** κατεβάζετε πελάτες, παραγγελίες, κρατήσεις και μηνύματα σε Excel, όποτε θέλετε.",
@@ -364,7 +364,7 @@ export const GUIDES: Guide[] = [
         "Στη **δωρεάν εβδομάδα**, αν δεν διαλέξετε πακέτο, η σελίδα βγαίνει offline στις 7 μέρες. Κρατιέται άλλες 30 μέρες για να την επαναφέρετε με ένα πακέτο, και μετά διαγράφεται. Σας στέλνουμε email πριν από κάθε βήμα.",
       ],
       en: [
-        "On the management page, under **Plan**, switch plans or move to **yearly** billing (2 months free) whenever you like. The difference is prorated.",
+        "In your business's **Settings**, under **Plan**, switch plans or move to **yearly** billing (2 months free) whenever you like. The difference is prorated.",
         "With **Manage subscription & invoices** update your card, download invoices or cancel.",
         "If a payment fails or you cancel, we warn you by email and on your dashboard before anything stops.",
         "Under **Your data** download customers, orders, bookings and messages as Excel files at any time.",
