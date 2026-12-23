@@ -418,7 +418,7 @@ export function PlanChooser(props: {
             type="button"
             aria-pressed={interval === i}
             onClick={() => setInterval(i)}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${interval === i ? "bg-snow text-neutral-900" : "text-white/75 hover:text-white"}`}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${interval === i ? "bg-navy text-snow" : "text-white/75 hover:text-white"}`}
           >
             {i === "month" ? t("Μηνιαία") : t("Ετήσια")}
             {i === "year" ? <span className={`ml-2 text-xs ${interval === i ? "text-emerald-700" : "text-emerald-300"}`}>{t("2 μήνες δώρο")}</span> : null}

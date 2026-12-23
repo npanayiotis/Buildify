@@ -240,7 +240,7 @@ export function Editor(props: {
   if (!page || !session) return <div className="p-10">{t("Δεν υπάρχουν σελίδες.")}</div>;
 
   return (
-    <div className="flex h-screen flex-col bg-snow text-zinc-900">
+    <div className="syr-paper flex h-screen flex-col bg-snow text-zinc-900">
       <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-3">
         <div className="flex min-w-0 items-center gap-2">
           <Link

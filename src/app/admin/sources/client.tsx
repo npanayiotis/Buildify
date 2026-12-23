@@ -32,7 +32,7 @@ export function SpendForm({ channels, month }: { channels: { id: string; label: 
         <span className="mb-1 block text-white/70">Σημείωση (προαιρετικά)</span>
         <input name="note" placeholder="π.χ. καμπάνια ταβέρνες" className={field} />
       </label>
-      <button disabled={pending} className="rounded-xl bg-snow px-4 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-white/90 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
+      <button disabled={pending} className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-snow hover:opacity-90 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
         {pending ? "Αποθήκευση..." : "Προσθήκη"}
       </button>
       <p role="status" className={`text-sm sm:col-span-2 ${state?.error ? "text-red-300" : "text-emerald-300"}`}>

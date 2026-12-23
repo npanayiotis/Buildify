@@ -158,7 +158,7 @@ function TodayBoard({ t }: { t: T }) {
             <p className="text-xs text-slate-ink">{t("Τρίτη 23 Δεκεμβρίου")}</p>
             <p className="font-display text-lg font-bold tracking-[-0.02em]">{t("Σήμερα στο Studio Άλμα")}</p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sea/10 px-2.5 py-1 text-xs font-semibold text-[#06695f]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sea/10 px-2.5 py-1 text-xs font-semibold text-sea">
             <span className="h-1.5 w-1.5 rounded-full bg-sea" /> {t("Online")}
           </span>
         </div>

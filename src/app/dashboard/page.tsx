@@ -79,7 +79,7 @@ export default async function TodayPage() {
         <Link
           key={s.id}
           href={`/dashboard/sites/${s.id}/settings#plan`}
-          className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium ring-1 ring-inset ${n!.kind === "ending" ? "bg-[#f6b521]/10 text-[#7a4a06] ring-[#d99a0b]/30" : "bg-[#e5484d]/10 text-[#a3121c] ring-[#e5484d]/25"}`}
+          className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium ring-1 ring-inset ${n!.kind === "ending" ? "bg-[#f6b521]/10 text-amber-200 ring-[#d99a0b]/30" : "bg-[#e5484d]/10 text-red-300 ring-[#e5484d]/25"}`}
         >
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
           <span className="flex-1">
@@ -102,7 +102,7 @@ export default async function TodayPage() {
               <p className="tabular mt-1 flex items-baseline gap-2 font-display text-3xl font-bold">
                 {k.visits7}
                 {trend !== null ? (
-                  <span className={`inline-flex items-center gap-0.5 text-sm font-semibold ${trend >= 0 ? "text-sea" : "text-[#b4161f]"}`}>
+                  <span className={`inline-flex items-center gap-0.5 text-sm font-semibold ${trend >= 0 ? "text-sea" : "text-red-300"}`}>
                     {trend >= 0 ? <TrendingUp className="h-3.5 w-3.5" aria-hidden /> : <TrendingDown className="h-3.5 w-3.5" aria-hidden />}
                     {trend > 0 ? "+" : ""}
                     {trend}%
@@ -253,7 +253,7 @@ export default async function TodayPage() {
 
 function Kpi({ href, icon: Icon, value, label, note }: { href: string; icon: typeof Inbox; value: number; label: string; note?: string }) {
   return (
-    <Link href={href} className="group bg-snow p-5 transition-colors hover:bg-[#fbfcfe]">
+    <Link href={href} className="group bg-snow p-5 transition-colors hover:bg-navy/[0.03]">
       <span className="flex items-center justify-between text-slate-ink">
         <span className="text-sm">{label}</span>
         <Icon className="h-4 w-4 group-hover:text-violet-brand" aria-hidden />

@@ -68,7 +68,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
             key={t.id}
             href={`/admin/payments?view=${t.id}`}
             aria-current={view === t.id ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 ${view === t.id ? "bg-snow text-neutral-900 ring-white" : "text-white/75 ring-white/15 hover:bg-white/10"}`}
+            className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 ${view === t.id ? "bg-navy text-snow ring-white" : "text-white/75 ring-white/15 hover:bg-white/10"}`}
           >
             {t.label}
           </Link>

@@ -26,7 +26,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
               className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${interval === i ? "bg-navy text-snow" : "text-slate-ink hover:text-navy"}`}
             >
               {i === "month" ? t("Μηνιαία") : t("Ετήσια")}
-              {i === "year" ? <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${interval === i ? "bg-snow/15 text-snow" : "bg-sea/10 text-[#06695f]"}`}>{t("2 μήνες δώρο")}</span> : null}
+              {i === "year" ? <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${interval === i ? "bg-snow/15 text-snow" : "bg-sea/10 text-sea"}`}>{t("2 μήνες δώρο")}</span> : null}
             </button>
           ))}
         </div>
@@ -71,7 +71,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
         })}
 
         {/* Built for you by a Syrvane representative */}
-        <div className="flex h-full flex-col rounded-2xl border border-dashed border-[#b9c0d0] bg-paper p-7">
+        <div className="flex h-full flex-col rounded-2xl border border-dashed border-navy/25 bg-paper p-7">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-xl font-bold">{t("Με εκπρόσωπο")}</h3>
             <Headset className="h-5 w-5 text-violet-brand" aria-hidden />

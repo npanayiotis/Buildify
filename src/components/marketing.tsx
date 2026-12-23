@@ -31,7 +31,7 @@ export async function MarketingHeader() {
             ))}
             <LanguageSwitcher className="mx-1" />
             {user && isAdminEmail(user.email) ? (
-              <Link href="/admin" className="hidden items-center gap-1.5 rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-snow hover:bg-[#1c2647] sm:inline-flex">
+              <Link href="/admin" className="hidden items-center gap-1.5 rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-snow hover:opacity-90 sm:inline-flex">
                 <ShieldCheck className="h-4 w-4" aria-hidden /> Admin
               </Link>
             ) : null}

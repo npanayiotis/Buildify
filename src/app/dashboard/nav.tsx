@@ -53,7 +53,7 @@ export function WorkspaceNav({ attention = 0 }: { attention?: number }) {
       <ul className="space-y-1">{main.map(row)}</ul>
       <Link
         href="/dashboard/new"
-        className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#b9c0d0] px-3 py-2 text-sm font-semibold text-navy hover:border-violet-brand hover:text-violet-deep"
+        className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-navy/25 px-3 py-2 text-sm font-semibold text-navy hover:border-violet-brand hover:text-violet-deep"
       >
         <Plus className="h-4 w-4" aria-hidden /> {t("Νέα επιχείρηση")}
       </Link>

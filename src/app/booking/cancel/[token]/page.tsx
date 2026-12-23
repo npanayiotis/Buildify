@@ -40,7 +40,7 @@ export default async function CancelBooking({ params }: { params: Promise<{ toke
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <main className="grid min-h-screen place-items-center bg-zinc-50 p-6 text-zinc-900">
+    <main className="syr-paper grid min-h-screen place-items-center bg-zinc-50 p-6 text-zinc-900">
       <div className="w-full max-w-md rounded-2xl bg-snow p-8 shadow-xl ring-1 ring-zinc-200">
         {!booking || !theme ? (
           <p>{T.notFound}</p>

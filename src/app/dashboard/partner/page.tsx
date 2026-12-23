@@ -92,7 +92,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
             <ShareText channel="post" title={t("Post για Facebook, Instagram ή LinkedIn")} text={t("Η επιχείρησή σας δεν έχει ακόμα ιστοσελίδα; Με τη Syrvane φτιάχνετε μόνοι σας επαγγελματική σελίδα σε λίγα λεπτά, από {price} τον μήνα. Δοκιμάστε τη δωρεάν για 7 μέρες: {link}", { price, link: home })} />
             <ShareText channel="whatsapp" title={t("Μήνυμα για WhatsApp ή Viber")} text={t("Γεια! Αν θέλεις ιστοσελίδα για την επιχείρηση, δες αυτό: τη φτιάχνεις μόνος σου σε λίγα λεπτά, από {price} τον μήνα, και τη δοκιμάζεις δωρεάν 7 μέρες. {link}", { price, link: home })} />
           </div>
-          <div className="rounded-xl bg-snow p-4 text-center text-neutral-900">
+          <div className="syr-paper rounded-xl bg-snow p-4 text-center text-neutral-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/api/partner/qr?format=svg" alt={t("QR code με τον σύνδεσμό σας")} width={208} height={208} className="mx-auto h-52 w-52" />
             <p className="mt-2 text-xs text-neutral-600">{t("Για κάρτες, πάγκο, βιτρίνα ή αποδείξεις.")}</p>

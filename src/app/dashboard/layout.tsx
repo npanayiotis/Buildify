@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const footer = (
     <div className="space-y-3 border-t border-hair pt-4">
       {admin ? (
-        <Link href="/admin" className="flex items-center gap-2 rounded-lg bg-navy px-3 py-2 text-sm font-semibold text-snow hover:bg-[#1c2647]">
+        <Link href="/admin" className="flex items-center gap-2 rounded-lg bg-navy px-3 py-2 text-sm font-semibold text-snow hover:opacity-90">
           <ShieldCheck className="h-4 w-4" aria-hidden /> {t("Πίνακας admin")}
         </Link>
       ) : null}

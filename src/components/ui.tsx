@@ -7,7 +7,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
   primary: "syr-grad text-snow shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_8px_20px_-8px_rgb(124_58_237/0.65)] hover:brightness-110",
-  secondary: "bg-snow text-navy ring-1 ring-inset ring-hair hover:bg-paper hover:ring-[#c9cfdc]",
+  secondary: "bg-snow text-navy ring-1 ring-inset ring-hair hover:bg-paper hover:ring-navy/25",
   ghost: "text-navy/75 hover:bg-navy/[0.06] hover:text-navy",
   danger: "bg-snow text-red-300 ring-1 ring-inset ring-red-300/40 hover:bg-red-300/[0.06]",
 };
@@ -53,9 +53,9 @@ export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: st
 
 const badgeColors = {
   gray: "bg-navy/[0.06] text-slate-ink ring-1 ring-inset ring-navy/10",
-  green: "bg-sea/10 text-[#06695f] ring-1 ring-inset ring-sea/25",
-  yellow: "bg-[#f6b521]/15 text-[#7a4a06] ring-1 ring-inset ring-[#d99a0b]/30",
-  red: "bg-[#e5484d]/10 text-[#b4161f] ring-1 ring-inset ring-[#e5484d]/25",
+  green: "bg-sea/10 text-sea ring-1 ring-inset ring-sea/25",
+  yellow: "bg-[#f6b521]/15 text-amber-200 ring-1 ring-inset ring-[#d99a0b]/30",
+  red: "bg-[#e5484d]/10 text-red-300 ring-1 ring-inset ring-[#e5484d]/25",
   blue: "bg-violet-brand/10 text-violet-deep ring-1 ring-inset ring-violet-brand/20",
 };
 

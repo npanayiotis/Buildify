@@ -57,7 +57,7 @@ export default async function CustomersPage({ params, searchParams }: { params: 
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-ink" aria-hidden />
           <input id="q" name="q" defaultValue={q} placeholder={t("Όνομα, email ή τηλέφωνο")} className="w-full rounded-xl border border-hair bg-snow py-2.5 pl-9 pr-3 text-sm outline-none focus:border-violet-brand focus:ring-4 focus:ring-violet-brand/15" />
         </div>
-        <button className="rounded-xl bg-navy px-4 text-sm font-semibold text-snow hover:bg-[#1c2647]">{t("Αναζήτηση")}</button>
+        <button className="rounded-xl bg-navy px-4 text-sm font-semibold text-snow hover:opacity-90">{t("Αναζήτηση")}</button>
       </form>
 
       {list.length === 0 ? (
