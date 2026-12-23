@@ -1681,4 +1681,10 @@ export const EN: Record<string, string> = {
   "Περιμένετε…": "Please wait…",
   "Επιβεβαίωση υπαναχώρησης": "Confirm withdrawal",
   "Αυτή η σελίδα είναι δωρεάν από τον διαχειριστή: δημοσιεύεται και αλλάζει πακέτο χωρίς πληρωμή.": "This website is free from the platform admin: it publishes and changes plan without payment.",
+  "Τεχνικοί & Επισκευές": "Technicians & Repairs",
+  "Τεχνικοί": "Technicians",
+  "Για υδραυλικούς, ηλεκτρολόγους, τεχνικούς κλιματιστικών και κλειδαράδες: κουμπί κλήσης για επείγοντα, τιμές, περιοχές και ραντεβού επίσκεψης.": "For plumbers, electricians, air-con technicians and locksmiths: a call button for emergencies, prices, service areas and visit bookings.",
+  "Περιοχές": "Areas",
+  "Κράτηση επίσκεψης": "Book a visit",
+  "Ποιοι είμαστε": "About us",
 };

@@ -255,6 +255,23 @@ export const PROFESSIONS: Profession[] = [
     ],
     faq: [domainFaq, buildFaq],
   },
+  {
+    slug: "texnikoi",
+    template: "technician",
+    name: p("Υδραυλικοί, ηλεκτρολόγοι και τεχνικοί", "Plumbers, electricians and technicians"),
+    title: p("Ιστοσελίδα για υδραυλικό, ηλεκτρολόγο ή τεχνικό κλιματιστικών", "Website for a plumber, electrician or air-con technician"),
+    lead: p(
+      "Όποιος έχει βλάβη ψάχνει στο κινητό και καλεί τον πρώτο που βρίσκει. Με τη δική σας σελίδα σας βρίσκει στο Google, βλέπει τι κάνετε και πού έρχεστε, και σας καλεί με ένα πάτημα ή κλείνει μόνος του επίσκεψη.",
+      "Anyone with a breakdown searches on their phone and calls the first one they find. With your own site they find you on Google, see what you do and where you go, and call you with one tap or book a visit themselves.",
+    ),
+    points: [
+      { title: p("Κουμπί «Καλέστε τώρα»", "A “Call now” button"), text: p("Το τηλέφωνό σας παντού στη σελίδα και κουμπί WhatsApp, για τα επείγοντα.", "Your number everywhere on the site and a WhatsApp button, for emergencies.") },
+      { title: p("Υπηρεσίες με ενδεικτικές τιμές", "Services with guide prices"), text: p("Ο πελάτης ξέρει από πριν τι πάνω-κάτω θα πληρώσει, κι εσείς χάνετε λιγότερο χρόνο σε τηλέφωνα.", "Customers know roughly what they'll pay beforehand, and you spend less time on the phone.") },
+      { title: p("Περιοχές που καλύπτετε", "The areas you cover"), text: p("Μια σελίδα με τις πόλεις και τα χωριά όπου πηγαίνετε, για να σας βρίσκουν στο Google με την περιοχή τους.", "A page with the towns and villages you serve, so people find you on Google by their area.") },
+      { title: p("Ραντεβού για επίσκεψη και προσφορές", "Visit bookings and quote requests"), text: p("Ο πελάτης κλείνει ώρα για σέρβις ή στέλνει αίτημα με το τι χρειάζεται και πού είναι.", "Customers book a slot for a service or send a request saying what they need and where they are.") },
+    ],
+    faq: [bookingFaq, domainFaq, buildFaq],
+  },
 ];
 
 export const professionBySlug = (slug: string) => PROFESSIONS.find((x) => x.slug === slug);

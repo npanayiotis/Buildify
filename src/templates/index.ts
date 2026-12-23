@@ -11,6 +11,7 @@ import { realestate } from "./realestate";
 import { salon } from "./salon";
 import { shop } from "./shop";
 import { tutoring } from "./tutoring";
+import { technician } from "./technician";
 import { gym } from "./gym";
 import { law } from "./law";
 import { medical } from "./medical";
@@ -28,6 +29,7 @@ const ALL: Template[] = [
   business,
   realestate,
   construction,
+  technician,
   portfolio,
   gym,
   medical,
