@@ -10,6 +10,7 @@ import { siteText, type SiteLang } from "@/site/strings";
 import { BOOKING_SCRIPT, CART_SCRIPT } from "@/site/scripts";
 import { SiteLayout } from "@/site/layout";
 import { env } from "@/lib/env";
+import { createHash } from "node:crypto";
 
 export type RenderInput = {
   theme: SiteTheme;
@@ -115,7 +116,7 @@ function analyticsTags(a: RenderInput["analytics"], lang: string) {
     link: "Cookies",
   };
   const cfg = JSON.stringify({ ga, px, t: text }).replace(/</g, "\\u003c");
-  return `<script>(function(){var C=${cfg},K="mn-consent";
+  return `(function(){var C=${cfg},K="mn-consent";
 function get(){try{return localStorage.getItem(K)}catch(e){return null}}
 function put(v){try{localStorage.setItem(K,v)}catch(e){}}
 function load(){if(window.__mnLoaded)return;window.__mnLoaded=1;
@@ -128,7 +129,22 @@ var p=document.createElement("p");p.textContent=C.t.msg;p.style.margin="0 0 .8re
 r.appendChild(btn(C.t.no,function(){var had=get()==="yes";put("no");d.remove();if(had)location.reload();}));r.appendChild(btn(C.t.yes,function(){put("yes");d.remove();load();}));d.appendChild(r);document.body.appendChild(d);}
 function link(){var f=document.querySelector("footer");if(!f||document.getElementById("mn-cc-link"))return;var b=document.createElement("button");b.id="mn-cc-link";b.type="button";b.textContent=C.t.link;b.style.cssText="display:block;margin:0 auto 1rem;background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem";b.onclick=banner;f.appendChild(b);}
 function init(){var v=get();if(v==="yes")load();else if(v!=="no")banner();link();}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>`;
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();`;
+}
+
+/**
+ * Content-Security-Policy for a site page: only the scripts we wrote for this exact page may run (each one by its
+ * hash), plus what they load themselves (Google Analytics, Meta Pixel). Anything that ends up in the page some
+ * other way, for example code hidden in a text, is blocked by the browser.
+ */
+function siteCsp(scripts: string[]) {
+  const hashes = scripts.map((s) => `'sha256-${createHash("sha256").update(proxyImagesInHtml(s, env.appUrl)).digest("base64")}'`);
+  const policy = [
+    `script-src 'strict-dynamic' ${hashes.join(" ")} 'unsafe-inline' https:`,
+    "object-src 'none'",
+    "base-uri 'none'",
+  ].join("; ");
+  return `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
 }
 
 export async function renderPageHtml(input: RenderInput) {
@@ -174,10 +190,22 @@ export async function renderPageHtml(input: RenderInput) {
     ? `<div style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;font:600 13px system-ui;padding:8px 14px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.3)">${escapeHtml(input.banner)}</div>`
     : "";
 
+  const analytics = analyticsTags(input.analytics, pageLang);
+  const tail = [
+    siteScript(pageLang),
+    input.countVisit && input.siteId
+      ? `try{navigator.sendBeacon&&navigator.sendBeacon(${JSON.stringify(`${env.appUrl}/api/visit/${input.siteId}`)})}catch(e){}`
+      : "",
+    body.includes("data-bf-booking") ? BOOKING_SCRIPT : "",
+    body.includes('id="bf-shop"') ? CART_SCRIPT : "",
+  ].filter(Boolean);
+  const scripts = [analytics, ...tail].filter(Boolean);
+
   return proxyImagesInHtml(`<!doctype html>
 <html lang="${pageLang}">
 <head>
 <meta charset="utf-8">
+${siteCsp(scripts)}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
@@ -187,24 +215,21 @@ export async function renderPageHtml(input: RenderInput) {
 ${input.theme.logoUrl ? `<link rel="icon" href="${escapeHtml(input.theme.logoUrl)}">` : ""}
 ${css}
 ${seoHead(input.seo, title, description)}
-${analyticsTags(input.analytics, pageLang)}
+${analytics ? `<script>${analytics}</script>` : ""}
 ${hreflang}
 <style>html{scroll-behavior:smooth}body{margin:0}</style>
 </head>
 <body>
 ${body}
 ${banner}
-<script>${siteScript(pageLang)}</script>
-${input.countVisit && input.siteId ? `<script>try{navigator.sendBeacon&&navigator.sendBeacon(${JSON.stringify(`${env.appUrl}/api/visit/${input.siteId}`)})}catch(e){}</script>` : ""}
-${body.includes("data-bf-booking") ? `<script>${BOOKING_SCRIPT}</script>` : ""}
-${body.includes('id="bf-shop"') ? `<script>${CART_SCRIPT}</script>` : ""}
+${tail.map((c) => `<script>${c}</script>`).join("\n")}
 </body>
 </html>`, env.appUrl);
 }
 
 /** Simple page used when a site's subscription has ended. */
 export function suspendedHtml(siteName: string, lang: SiteLang = "el", key: "unavailable" | "notFound" = "unavailable") {
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(
     siteName,
   )}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fafafa;color:#18181b;text-align:center;padding:24px}h1{font-size:28px;margin:0 0 8px}p{color:#71717a;margin:0}</style></head><body><div><h1>${escapeHtml(
     siteName,
