@@ -31,7 +31,7 @@ export default async function AdminSupport({ searchParams }: { searchParams: Pro
             key={t.s}
             href={`/admin/support?status=${t.s}`}
             aria-current={(filter ?? "all") === t.s ? "page" : undefined}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ${(filter ?? "all") === t.s ? "bg-amber-300 text-neutral-900 ring-amber-300" : "bg-white/5 text-white/75 ring-white/15 hover:bg-white/10"}`}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ${(filter ?? "all") === t.s ? "bg-navy text-snow ring-navy" : "bg-white/5 text-white/75 ring-white/15 hover:bg-white/10"}`}
           >
             {t.label}
           </Link>

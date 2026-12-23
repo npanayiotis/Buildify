@@ -87,7 +87,7 @@ export default async function AdminSources({ searchParams }: { searchParams: Pro
         </div>
         <nav aria-label="Περίοδος" className="flex gap-1.5">
           {RANGES.map((x) => (
-            <Link key={x.id} href={`/admin/sources?range=${x.id}`} aria-current={x.id === r.id ? "page" : undefined} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ${x.id === r.id ? "bg-white text-neutral-900 ring-white" : "text-white/75 ring-white/15 hover:bg-white/10"}`}>
+            <Link key={x.id} href={`/admin/sources?range=${x.id}`} aria-current={x.id === r.id ? "page" : undefined} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ${x.id === r.id ? "bg-snow text-neutral-900 ring-white" : "text-white/75 ring-white/15 hover:bg-white/10"}`}>
               {x.label}
             </Link>
           ))}

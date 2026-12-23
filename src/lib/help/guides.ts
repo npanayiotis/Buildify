@@ -30,7 +30,7 @@ export const GUIDES: Guide[] = [
     steps: {
       el: [
         "Φτιάξτε λογαριασμό με το email σας. Δεν χρειάζεται κάρτα.",
-        "Πατήστε **Νέα σελίδα** και διαλέξτε το template που ταιριάζει στην επιχείρησή σας. Όλα έρχονται με έτοιμες σελίδες, κείμενα και φωτογραφίες.",
+        "Πατήστε **Νέα επιχείρηση** και διαλέξτε το template που ταιριάζει στην επιχείρησή σας. Όλα έρχονται με έτοιμες σελίδες, κείμενα και φωτογραφίες.",
         "Πατήστε **Συνέχεια** και γράψτε τα στοιχεία της επιχείρησης: όνομα, τηλέφωνο, email, διεύθυνση, ωράριο, χρώμα και λογότυπο αν θέλετε. Πατήστε **Δημιουργία της σελίδας μου**: τα στοιχεία μπαίνουν αυτόματα σε όλη τη σελίδα και ανοίγει ο editor.",
         "Αλλάξτε τα κείμενα και τις τιμές με τα δικά σας (δείτε τον οδηγό «Αλλαγή κειμένων»).",
         "Βάλτε τις δικές σας φωτογραφίες (οδηγός «Φωτογραφίες»).",
@@ -38,7 +38,7 @@ export const GUIDES: Guide[] = [
       ],
       en: [
         "Create an account with your email. No card needed.",
-        "Press **New site** and pick the template that fits your business. Every template comes with pages, text and photos ready.",
+        "Press **New business** and pick the template that fits your business. Every template comes with pages, text and photos ready.",
         "Press **Continue** and enter your business details: name, phone, email, address, opening hours, colour and a logo if you like. Press **Create my site**: the details go into the whole site and the editor opens.",
         "Change the texts and prices to your own (see the guide \"Changing text\").",
         "Add your own photos (guide \"Photos\").",
@@ -58,7 +58,7 @@ export const GUIDES: Guide[] = [
     summary: { el: "Τίτλοι, περιγραφές, τιμές, ωράριο, τηλέφωνα.", en: "Headings, descriptions, prices, opening hours, phone numbers." },
     steps: {
       el: [
-        "Από **Οι σελίδες μου** πατήστε **Επεξεργασία** στη σελίδα σας.",
+        "Από **Οι επιχειρήσεις μου** ανοίξτε την επιχείρησή σας και πατήστε **Επεξεργασία ιστοσελίδας**.",
         "Στα αριστερά διαλέξτε ποια σελίδα θέλετε (π.χ. Αρχική, Μενού, Επικοινωνία).",
         "Κάντε κλικ πάνω στην ενότητα που θέλετε να αλλάξετε. Στη δεξιά στήλη εμφανίζονται όλα τα κείμενά της.",
         "Γράψτε τα δικά σας. Η σελίδα στη μέση αλλάζει αμέσως.",
@@ -67,7 +67,7 @@ export const GUIDES: Guide[] = [
         "Όταν τελειώσετε, πατήστε **Δημοσίευση** για να φανούν οι αλλαγές στο κοινό.",
       ],
       en: [
-        "From **My sites** press **Edit** on your site.",
+        "From **My businesses** open your business and press **Edit website**.",
         "On the left, pick the page you want (e.g. Home, Menu, Contact).",
         "Click the section you want to change. The right column shows all its text.",
         "Type your own. The page in the middle updates at once.",

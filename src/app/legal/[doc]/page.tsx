@@ -91,7 +91,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
               aria-current={x.slug === d.slug ? "page" : undefined}
               className={
                 x.slug === d.slug
-                  ? "rounded-full bg-white px-3 py-1 font-semibold text-zinc-900"
+                  ? "rounded-full bg-snow px-3 py-1 font-semibold text-zinc-900"
                   : "rounded-full border border-white/15 px-3 py-1 text-white/75 hover:border-white/40 hover:text-white"
               }
             >

@@ -2,14 +2,25 @@
 @import "../site/theme.css";
 
 /* ------------------------------------------------------------------
-   Syrvane brand: deep slate/purple backgrounds, blue -> purple -> pink
-   gradients, glass surfaces and glowing, floating light.
+   Syrvane platform (2027): a light workspace. Porcelain paper, white
+   surfaces, Aegean-navy ink, one violet for actions and the active state,
+   sea green for "live". One Greek-made typeface (Commissioner) for all text.
    (Customer sites use their own theme from src/site/theme.css.)
 ------------------------------------------------------------------- */
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Commissioner", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+
+  /* Platform tokens */
+  --color-paper: #f3f5f9;
+  --color-snow: #ffffff;
+  --color-navy: #0f1730;
+  --color-slate-ink: #566079;
+  --color-hair: #dde2ec;
+  --color-violet-brand: #5b3df5;
+  --color-violet-deep: #4a2fe0;
+  --color-sea: #087a70;
 
   --color-mn-blue: #3b82f6;
   --color-mn-purple: #8b5cf6;
@@ -49,66 +60,108 @@
   }
 }
 
+/*
+  The light theme, set once on <body class="syr-light">. Most of the app was written for a dark background
+  (text-white/60, bg-white/5, text-purple-200 …). Here "white" becomes the navy ink, so those classes turn into
+  ink text and faint ink tints on paper, and the pale accent shades become their deep, readable versions.
+  Customer-site renders (.bf-site) get the original colours back.
+*/
+.syr-light {
+  color-scheme: light;
+  --color-white: #0f1730;
+  --color-purple-100: #3b22c4; --color-purple-200: #4a2fe0; --color-purple-300: #5b3df5; --color-purple-400: #5b3df5;
+  --color-purple-500: #5b3df5; --color-purple-600: #4a2fe0;
+  --color-emerald-100: #05664f; --color-emerald-200: #05664f; --color-emerald-300: #0b7a5a; --color-emerald-400: #0b8a7e;
+  --color-amber-100: #7a3a06; --color-amber-200: #8a4a07; --color-amber-300: #a15c07;
+  --color-red-100: #a3121c; --color-red-200: #b4161f; --color-red-300: #c0262d;
+  --color-blue-100: #1a3fb0; --color-blue-200: #1d4ed8; --color-blue-300: #1d4ed8;
+  --color-pink-200: #b3165f; --color-pink-300: #b3165f; --color-sky-200: #0369a1;
+  /* The old blue -> purple -> pink gradients collapse into the one violet. */
+  --color-blue-500: #5b3df5; --color-blue-600: #4a2fe0; --color-pink-500: #6a4dff; --color-pink-600: #4a2fe0;
+  --color-mn-blue: #5b3df5; --color-mn-purple: #5b3df5; --color-mn-pink: #6a4dff;
+  background: var(--color-paper);
+  color: var(--color-navy);
+}
+.syr-light .bf-site, .syr-light .syr-keep-colors {
+  --color-white: #fff;
+  --color-purple-100: #f3e8ff; --color-purple-200: #e9d5ff; --color-purple-300: #d9b3ff; --color-purple-400: #c07eff;
+  --color-purple-500: #ac4bff; --color-purple-600: #9810fa;
+  --color-emerald-100: #d0fae5; --color-emerald-200: #a4f4cf; --color-emerald-300: #5ee9b5; --color-emerald-400: #00d294;
+  --color-amber-100: #fef3c6; --color-amber-200: #fee685; --color-amber-300: #ffd236;
+  --color-red-100: #ffe2e2; --color-red-200: #ffcaca; --color-red-300: #ffa3a3;
+  --color-blue-100: #dbeafe; --color-blue-200: #bedbff; --color-blue-300: #8ec5ff;
+  --color-pink-200: #fccee8; --color-pink-300: #fda5d5; --color-sky-200: #b8e6fe;
+  --color-blue-500: #3080ff; --color-blue-600: #155dfc; --color-pink-500: #f6339a; --color-pink-600: #e30076;
+  --color-mn-blue: #3b82f6; --color-mn-purple: #8b5cf6; --color-mn-pink: #ec4899;
+}
+/* On a solid colour, "white" means white again (buttons, counters, the chat bubble). */
+.syr-light :is([class~="from-blue-600"], [class~="from-blue-500"], [class~="from-purple-500"], [class~="from-purple-600"], .bg-purple-500, .bg-purple-600,
+  .bg-violet-brand, .bg-violet-deep, .bg-navy, .bg-emerald-500, .bg-emerald-600, .bg-red-500, .bg-red-600, .bg-blue-600,
+  .bg-zinc-900, .bg-zinc-800, .bg-zinc-700, .bg-neutral-900, .bg-neutral-800, .bg-black, .bg-indigo-600, .bg-amber-600) {
+  --color-white: #fff;
+  --syr-faint: rgb(255 255 255 / 0.72);
+}
+/* Old "glass" panels (a faint white fill plus a faint white edge) are surfaces: in the light theme they are white. */
+.syr-light :is([class*="bg-white/["], .bg-white\/5, .bg-white\/10):is([class*="border-white"], [class*="ring-white"]):not(.bf-site *):not(.syr-keep-colors *) {
+  background-color: var(--color-snow);
+}
+/* Faint navy text (white/30–55 under the light theme) is raised to slate ink so it stays readable (WCAG AA); on solid fills it stays light. */
+.syr-light :is(.text-white\/30, .text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50, .text-white\/55):not(.bf-site *):not(.syr-keep-colors *) {
+  color: var(--syr-faint, var(--color-slate-ink));
+}
+
 @layer base {
   h1, h2, h3, .font-display {
     font-feature-settings: "ss01", "cv01";
     text-wrap: balance;
   }
   ::selection {
-    background: rgb(139 92 246 / 0.45);
+    background: rgb(91 61 245 / 0.22);
   }
-  /* Visible keyboard focus everywhere on the platform (WCAG 2.4.7). */
+/* Visible keyboard focus everywhere on the platform (WCAG 2.4.7). */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid #c4b5fd;
+    outline: 2px solid #5b3df5;
     outline-offset: 2px;
   }
+  .tabular { font-variant-numeric: tabular-nums; }
 }
 
 @layer components {
   /* Signature background: night slate with a plum core and soft blue/pink light at the top. */
+  /* Paper. A faint wash of violet at the very top, nothing else. */
   .mn-bg {
     background:
-      radial-gradient(70% 45% at 50% -5%, rgb(124 58 237 / 0.35), transparent 70%),
-      radial-gradient(40% 35% at 8% 12%, rgb(37 99 235 / 0.22), transparent 70%),
-      radial-gradient(40% 35% at 92% 18%, rgb(219 39 119 / 0.16), transparent 70%),
-      linear-gradient(180deg, #0f0b22 0%, #1a0b3a 45%, #0f172a 100%);
+      radial-gradient(60% 320px at 50% 0%, rgb(91 61 245 / 0.07), transparent 70%),
+      var(--color-paper);
   }
   /* Fine blueprint grid that fades out from the centre: the page as something being built. */
   .mn-grid {
     background-image:
-      linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+      linear-gradient(rgb(15 23 48 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(15 23 48 / 0.05) 1px, transparent 1px);
     background-size: 56px 56px;
     mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
   }
   /* Hairline gradient frame for the hero product shot (wrap content in .mn-frame > div). */
   .mn-frame {
     @apply rounded-[1.4rem] p-px;
-    background: linear-gradient(140deg, rgb(96 165 250 / 0.8), rgb(167 139 250 / 0.35) 40%, rgb(244 114 182 / 0.8));
+    background: var(--color-hair);
   }
-  .mn-gradient-text {
-    @apply bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent;
-    background-size: 200% auto;
-    animation: var(--animate-gradient-shift);
-  }
-  .mn-gradient {
-    @apply bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600;
-  }
+  /* Accent words stay ink: the platform does not shout. */
+  .mn-gradient-text { color: var(--color-violet-brand); }
+  .mn-gradient { background: var(--color-violet-brand); }
+  /* A surface: white, a hairline, a soft lift. */
   .mn-glass {
-    @apply border border-white/15 bg-white/[0.07] backdrop-blur-md;
+    background: var(--color-snow);
+    border: 1px solid var(--color-hair);
+    box-shadow: 0 1px 2px rgb(15 23 48 / 0.04), 0 8px 24px -16px rgb(15 23 48 / 0.18);
   }
-  .mn-glass-hover {
-    @apply transition duration-300 hover:border-white/25 hover:bg-white/[0.12];
-  }
-  .mn-glow {
-    box-shadow: 0 0 40px -8px rgb(139 92 246 / 0.55);
-  }
-  /* Animated gradient border (wrap content in .mn-border > div) */
+  .mn-glass-hover { transition: border-color .2s, box-shadow .2s; }
+  .mn-glass-hover:hover { border-color: #c9cfdc; box-shadow: 0 1px 2px rgb(15 23 48 / 0.05), 0 14px 32px -18px rgb(15 23 48 / 0.28); }
+  .mn-glow { box-shadow: 0 0 0 4px rgb(91 61 245 / 0.10); }
   .mn-border {
     @apply rounded-3xl p-px;
-    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #3b82f6);
-    background-size: 300% 300%;
-    animation: var(--animate-gradient-shift);
+    background: var(--color-violet-brand);
   }
 }
 
@@ -126,8 +179,8 @@
 .bf-editor p { margin: 0.6em 0; line-height: 1.7; }
 .bf-editor ul { list-style: disc; padding-left: 1.4em; }
 .bf-editor ol { list-style: decimal; padding-left: 1.4em; }
-.bf-editor blockquote { border-left: 3px solid rgb(168 85 247 / 0.6); padding-left: 1em; color: rgb(255 255 255 / 0.7); }
-.bf-editor a { color: rgb(216 180 254); text-decoration: underline; }
+.bf-editor blockquote { border-left: 3px solid rgb(91 61 245 / 0.6); padding-left: 1em; color: rgb(15 23 48 / 0.7); }
+.bf-editor a { color: #4a2fe0; text-decoration: underline; }
 
 /* Large and very large screens: scale the whole interface (Tailwind sizes are in rem) so pages don't look tiny. */
 @media (min-width: 1920px) { html { font-size: 17px; } }

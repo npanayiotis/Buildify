@@ -72,8 +72,8 @@ export const KB: Entry[] = [
     topic: "billing",
     q: { el: "Πώς αλλάζω πακέτο;", en: "How do I change plan?" },
     a: {
-      el: "Στη σελίδα διαχείρισης του site ([Οι σελίδες μου](/dashboard) → ⚙️), στην ενότητα **Πακέτο** πατήστε το πακέτο που θέλετε. Η αλλαγή γίνεται αμέσως και η χρέωση προσαρμόζεται αναλογικά. Μετά πατήστε **Δημοσίευση αλλαγών** για να εφαρμοστούν οι νέες δυνατότητες στη σελίδα.",
-      en: "On the site's management page ([My sites](/dashboard) → ⚙️), in the **Plan** section click the plan you want. The change is immediate and billing is prorated. Then click **Publish changes** so the new features apply to the site.",
+      el: "Στην επιχείρησή σας ([Οι επιχειρήσεις μου](/dashboard/sites) → **Ρυθμίσεις**), στην ενότητα **Πακέτο** πατήστε το πακέτο που θέλετε. Η αλλαγή γίνεται αμέσως και η χρέωση προσαρμόζεται αναλογικά. Μετά πατήστε **Δημοσίευση αλλαγών** για να εφαρμοστούν οι νέες δυνατότητες στη σελίδα.",
+      en: "In your business ([My businesses](/dashboard/sites) → **Settings**), in the **Plan** section click the plan you want. The change is immediate and billing is prorated. Then click **Publish changes** so the new features apply to the site.",
     },
     k: ["αλλαγη πακετου", "αλλαξω πακετο", "αναβαθμιση", "upgrade", "downgrade", "change plan", "switch plan", "αλλαξω συνδρομη"],
     related: ["plans_diff", "cancel"],
@@ -413,8 +413,8 @@ export const KB: Entry[] = [
     topic: "account",
     q: { el: "Μπορώ να έχω περισσότερες από μία σελίδες/sites;", en: "Can I have more than one site?" },
     a: {
-      el: "Ναι. Από [Οι σελίδες μου](/dashboard) πατήστε **Νέα σελίδα** όσες φορές θέλετε. Κάθε site έχει δική του συνδρομή και δικό του πακέτο.",
-      en: "Yes. From [My sites](/dashboard) click **New site** as many times as you like. Each site has its own subscription and plan.",
+      el: "Ναι. Στο μενού της πλατφόρμας πατήστε **Νέα επιχείρηση** όσες φορές θέλετε. Κάθε site έχει δική του συνδρομή και δικό του πακέτο.",
+      en: "Yes. In the platform menu click **New business** as many times as you like. Each site has its own subscription and plan.",
     },
     k: ["πολλα sites", "δευτερο site", "περισσοτερα", "αλλο site", "multiple sites", "another site", "second site", "more sites"],
     related: ["pricing"],

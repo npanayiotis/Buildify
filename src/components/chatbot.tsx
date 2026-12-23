@@ -209,10 +209,10 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
             role="dialog"
             aria-label={t("Βοήθεια Syrvane")}
-            className="absolute bottom-[4.5rem] right-0 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#120f2a]/95 text-[15px] text-white/85 shadow-2xl shadow-black/50 backdrop-blur-xl"
+            className="absolute bottom-[4.5rem] right-0 flex h-[min(600px,calc(100vh-7rem))] w-[min(400px,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/15 bg-snow text-[15px] text-white/85 shadow-2xl shadow-black/50 backdrop-blur-xl"
           >
             <div className="relative flex items-center gap-3 overflow-hidden border-b border-white/10 px-4 py-3.5">
-              <div className="absolute inset-0 -z-10 bg-gradient-to-r from-blue-600/25 via-purple-600/25 to-pink-600/25" />
+              <div className="absolute inset-0 -z-10 bg-violet-brand/5" />
               <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 shadow-lg shadow-purple-900/50">
                 <BrandMark size={24} />
               </div>
@@ -316,7 +316,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
         {!open ? <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-purple-500/40 [animation-duration:2.5s]" /> : null}
         {open ? <X className="h-6 w-6" /> : <MessageCircleQuestion className={inEditor ? "h-6 w-6" : "h-7 w-7"} />}
         {!open && !inEditor ? (
-          <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full border border-white/15 bg-[#120f2a]/90 px-3 py-1.5 text-sm font-medium text-white opacity-0 shadow-lg backdrop-blur transition group-hover:opacity-100">
+          <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full border border-white/15 bg-snow px-3 py-1.5 text-sm font-medium text-white opacity-0 shadow-lg backdrop-blur transition group-hover:opacity-100">
             {t("Χρειάζεστε βοήθεια;")}
           </span>
         ) : null}

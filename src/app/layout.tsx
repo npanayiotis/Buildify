@@ -12,8 +12,8 @@ import { getLocale, getT } from "@/lib/i18n/server";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: { default: t("Syrvane · Ιστοσελίδα για την επιχείρησή σας, με κρατήσεις και e-shop"), template: "%s · Syrvane" },
-    description: t("Φτιάξτε επαγγελματική ιστοσελίδα χωρίς προγραμματιστή: έτοιμα templates, online κρατήσεις, e-shop με πληρωμή με κάρτα και δικό σας domain. Από {price} τον μήνα, χωρίς δέσμευση.", PRICE_VARS),
+    title: { default: t("Syrvane · Πλατφόρμα για την επιχείρησή σας: ιστοσελίδα, ραντεβού και e-shop"), template: "%s · Syrvane" },
+    description: t("Η πλατφόρμα για μικρές επιχειρήσεις: ιστοσελίδα χωρίς προγραμματιστή, online ραντεβού, e-shop με κάρτα, πελάτες και αναφορές σε ένα μέρος. Από {price} τον μήνα, χωρίς δέσμευση.", PRICE_VARS),
     metadataBase: new URL(env.appUrl),
     applicationName: "Syrvane",
     openGraph: { siteName: "Syrvane", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0f0b22", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#f3f5f9", colorScheme: "light" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
@@ -34,10 +34,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href={fontsUrl(["Commissioner:wght@500;600;700;800", "Inter:wght@400;500;600;700"])}
+          href={fontsUrl(["Commissioner:wght@400;500;600;700;800"])}
         />
       </head>
-      <body className="bg-mn-night font-sans text-white antialiased">
+      <body className="syr-light bg-paper font-sans text-navy antialiased">
         <I18nProvider locale={locale}>
           {children}
           <Chatbot supportEmail={env.supportEmail} />

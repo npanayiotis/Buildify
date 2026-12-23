@@ -182,7 +182,7 @@ export function NewSiteForm({ templates, initialTemplate, plan, interval, accoun
               {logo ? (
                 <div className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo} alt={tr("Το λογότυπό σας")} className="h-12 max-w-[160px] rounded-lg bg-white object-contain p-1" />
+                  <img src={logo} alt={tr("Το λογότυπό σας")} className="h-12 max-w-[160px] rounded-lg bg-snow object-contain p-1" />
                   <button type="button" onClick={() => setLogo("")} className="inline-flex items-center gap-1 text-sm text-red-300 hover:underline">
                     <X className="h-3.5 w-3.5" aria-hidden /> {tr("Αφαίρεση")}
                   </button>

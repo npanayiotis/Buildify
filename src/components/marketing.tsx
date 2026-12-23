@@ -9,6 +9,7 @@ import { ButtonLink, Logo } from "./ui";
 export async function MarketingHeader() {
   const [user, t] = await Promise.all([getUser(), getT()]);
   const links = [
+    { href: "/#platform", label: t("Πλατφόρμα") },
     { href: "/templates", label: "Templates" },
     { href: "/#pricing", label: t("Τιμές") },
     { href: "/help", label: t("Οδηγοί") },
@@ -16,31 +17,31 @@ export async function MarketingHeader() {
   ];
   return (
     <>
-      <a href="#content" className="sr-only z-50 rounded-lg bg-white px-4 py-2 font-semibold text-neutral-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#content" className="sr-only z-50 rounded-lg bg-snow px-4 py-2 font-semibold text-navy ring-2 ring-violet-brand focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t("Μετάβαση στο περιεχόμενο")}
       </a>
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#120d28]/70 pl-4 pr-2 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:pl-5">
+      <header className="sticky top-0 z-30 border-b border-hair bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo />
           <nav aria-label={t("Κύριο μενού")} className="flex items-center gap-1 sm:gap-2">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="hidden rounded-full px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white md:block">
+              <Link key={l.href} href={l.href} className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-ink transition-colors hover:bg-navy/[0.05] hover:text-navy md:block">
                 {l.label}
               </Link>
             ))}
             <LanguageSwitcher className="mx-1" />
             {user && isAdminEmail(user.email) ? (
-              <Link href="/admin" className="hidden items-center gap-1.5 rounded-full bg-amber-300 px-3.5 py-2 text-sm font-bold text-neutral-900 hover:bg-amber-200 sm:inline-flex">
+              <Link href="/admin" className="hidden items-center gap-1.5 rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-snow hover:bg-[#1c2647] sm:inline-flex">
                 <ShieldCheck className="h-4 w-4" aria-hidden /> Admin
               </Link>
             ) : null}
             {user ? (
               <span className="hidden sm:block">
-                <ButtonLink href="/dashboard">{t("Οι σελίδες μου")}</ButtonLink>
+                <ButtonLink href="/dashboard">{t("Άνοιγμα πλατφόρμας")}</ButtonLink>
               </span>
             ) : (
               <>
-                <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:text-white sm:block">
+                <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-ink hover:text-navy sm:block">
                   {t("Σύνδεση")}
                 </Link>
                 <span className="hidden sm:block">
@@ -50,32 +51,32 @@ export async function MarketingHeader() {
             )}
             {/* Phones and tablets: everything behind one menu button (works without JavaScript). */}
             <details className="group relative md:hidden">
-              <summary className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg text-white/85 ring-1 ring-white/15 hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+              <summary className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg bg-snow text-navy ring-1 ring-hair hover:bg-paper [&::-webkit-details-marker]:hidden">
                 <Menu className="h-5 w-5" aria-hidden />
                 <span className="sr-only">{t("Μενού")}</span>
               </summary>
-              <div className="absolute right-0 top-12 w-64 rounded-2xl border border-white/15 bg-[#1a1236] p-2 shadow-2xl">
+              <div className="absolute right-0 top-12 w-64 rounded-2xl border border-hair bg-snow p-2 shadow-[0_20px_50px_-20px_rgb(15_23_48/0.35)]">
                 {links.map((l) => (
-                  <Link key={l.href} href={l.href} className="block rounded-xl px-4 py-3 font-medium text-white/85 hover:bg-white/10">
+                  <Link key={l.href} href={l.href} className="block rounded-xl px-4 py-3 font-medium text-navy hover:bg-paper">
                     {l.label}
                   </Link>
                 ))}
-                <div className="my-2 border-t border-white/10" />
+                <div className="my-2 border-t border-hair" />
                 {user && isAdminEmail(user.email) ? (
-                  <Link href="/admin" className="mb-1 flex items-center justify-center gap-1.5 rounded-xl bg-amber-300 px-4 py-3 font-bold text-neutral-900">
+                  <Link href="/admin" className="mb-1 flex items-center justify-center gap-1.5 rounded-xl bg-navy px-4 py-3 font-semibold text-snow">
                     <ShieldCheck className="h-4 w-4" aria-hidden /> {t("Πίνακας admin")}
                   </Link>
                 ) : null}
                 {user ? (
-                  <Link href="/dashboard" className="block rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-3 text-center font-semibold">
-                    {t("Οι σελίδες μου")}
+                  <Link href="/dashboard" className="block rounded-xl bg-violet-brand px-4 py-3 text-center font-semibold text-snow">
+                    {t("Άνοιγμα πλατφόρμας")}
                   </Link>
                 ) : (
                   <>
-                    <Link href="/login" className="block rounded-xl px-4 py-3 font-medium text-white/85 hover:bg-white/10">
+                    <Link href="/login" className="block rounded-xl px-4 py-3 font-medium text-navy hover:bg-paper">
                       {t("Σύνδεση")}
                     </Link>
-                    <Link href="/signup" className="mt-1 block rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-3 text-center font-semibold">
+                    <Link href="/signup" className="mt-1 block rounded-xl bg-violet-brand px-4 py-3 text-center font-semibold text-snow">
                       {t("Ξεκινήστε δωρεάν")}
                     </Link>
                   </>
@@ -131,21 +132,21 @@ export async function MarketingFooter() {
     },
   ];
   return (
-    <footer className="relative mt-8 border-t border-white/10 bg-[#0b0818]/60">
+    <footer className="relative mt-8 border-t border-hair bg-snow">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
-            {t("Ιστοσελίδες με κρατήσεις και e-shop για μικρές επιχειρήσεις, επαγγελματίες και όποιον θέλει τη δική του σελίδα.")}
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-ink">
+            {t("Η πλατφόρμα για τη μικρή επιχείρηση: ιστοσελίδα, ραντεβού, πωλήσεις και πελάτες σε ένα μέρος.")}
           </p>
         </div>
         {cols.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <h2 className="text-sm font-semibold text-white">{c.title}</h2>
+            <h2 className="text-sm font-semibold text-navy">{c.title}</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="rounded text-white/70 hover:text-white hover:underline">
+                  <Link href={l.href} className="rounded text-slate-ink hover:text-navy hover:underline">
                     {l.label}
                   </Link>
                 </li>
@@ -154,8 +155,8 @@ export async function MarketingFooter() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-6 py-5 text-sm text-white/60">© {new Date().getFullYear()} Syrvane. {t("Φτιαγμένο με αγάπη στην Κύπρο")}</p>
+      <div className="border-t border-hair">
+        <p className="mx-auto max-w-6xl px-6 py-5 text-sm text-slate-ink">© {new Date().getFullYear()} Syrvane. {t("Φτιαγμένο με αγάπη στην Κύπρο")}</p>
       </div>
     </footer>
   );
