@@ -14,7 +14,7 @@ export const DEFAULT_SHOP: ShopSettings = {
 };
 
 export function normalizeShop(s: Partial<ShopSettings> | null | undefined): ShopSettings {
-  return { ...DEFAULT_SHOP, ...s, shippingRates: s?.shippingRates ?? [], coupons: s?.coupons ?? [], business: { ...DEFAULT_SHOP.business, ...s?.business } };
+  return { ...DEFAULT_SHOP, ...s, shippingRates: s?.shippingRates ?? [], coupons: s?.coupons ?? [], sales: s?.sales ?? [], business: { ...DEFAULT_SHOP.business, ...s?.business } };
 }
 
 export function formatMoney(cents: number, currency = "EUR", lang: "el" | "en" = "el") {

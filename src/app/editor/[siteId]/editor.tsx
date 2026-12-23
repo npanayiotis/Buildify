@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createUsePuck, Puck, useGetPuck, type Data } from "@puckeditor/core";
+import { SectionSwitch } from "./section-switch";
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, CircleHelp, Eye, Plus, FilePlus2, Loader2, Rocket, Trash2, TriangleAlert } from "lucide-react";
 import { publish } from "@/app/dashboard/actions";
 import { puckConfig, splitTheme, startsWithImageHero, withTheme } from "@/lib/puck/config";
@@ -356,6 +357,12 @@ export function Editor(props: {
           overrides={{
             headerActions: () => <></>,
             drawerItem: DrawerItem,
+            fields: ({ children, itemSelector }) => (
+              <>
+                {itemSelector ? <SectionSwitch /> : null}
+                {children}
+              </>
+            ),
             preview: ({ children }) => (
               <>
                 <MobileAutoFields />

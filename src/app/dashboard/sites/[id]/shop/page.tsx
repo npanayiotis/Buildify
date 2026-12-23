@@ -13,6 +13,8 @@ import { formatMoney, normalizeShop } from "@/lib/shop";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { openStripeDashboard, refreshStripeStatus } from "./actions";
 import { ConnectStripeButton, OrderRow, ShopExtrasForm, ShopSettingsForm } from "./client";
+import { PriceChangeForm, SalesForm } from "./sales-client";
+import { discounted, salePercent, shopToday } from "@/lib/sales";
 
 export async function generateMetadata() {
   return { title: "E-shop" };
@@ -51,6 +53,9 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   const couponUses = new Map<string, number>();
   for (const o of orderList) if (o.couponCode) couponUses.set(o.couponCode, (couponUses.get(o.couponCode) ?? 0) + 1);
   const open = orderList.filter((o) => ["new", "paid"].includes(o.status)).length;
+  const today = shopToday();
+  const categories = [...new Set(productList.map((p) => p.category.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "el"));
+  const productLite = productList.map((p) => ({ id: p.id, name: p.name, category: p.category, price: p.price }));
 
   return (
     <div className="space-y-6">
@@ -149,13 +154,44 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
                         : t("Απόθεμα: {n}", { n: p.stock })}
                   </p>
                 </div>
-                <span className="font-semibold">{money(p.price)}</span>
+                {salePercent(shop, p, today) ? (
+                  <span className="text-right">
+                    <span className="block text-xs text-white/50 line-through">{money(p.price)}</span>
+                    <span className="font-semibold text-sea">{money(discounted(p.price, salePercent(shop, p, today)))}</span>
+                  </span>
+                ) : (
+                  <span className="font-semibold">{money(p.price)}</span>
+                )}
                 {!p.active ? <Badge color="gray">{t("Κρυφό")}</Badge> : p.stock === 0 ? <Badge color="red">{t("Εξαντλήθηκε")}</Badge> : null}
               </Link>
             ))}
           </div>
         )}
       </Card>
+
+      {productList.length ? (
+        <>
+          <SalesForm
+            siteId={site.id}
+            today={today}
+            lang={lang}
+            categories={categories}
+            products={productLite}
+            initial={(shop.sales ?? []).map((x) => ({
+              id: x.id,
+              name: x.name,
+              percent: String(x.percent),
+              scope: x.scope,
+              category: x.category ?? categories[0] ?? "",
+              productIds: x.productIds ?? [],
+              starts: x.starts ?? "",
+              ends: x.ends ?? "",
+              active: x.active,
+            }))}
+          />
+          <PriceChangeForm siteId={site.id} categories={categories} products={productLite} money={{ currency: shop.currency, lang }} />
+        </>
+      ) : null}
 
       <Card className="p-6">
         <h2 className="mb-1 flex items-center gap-2 font-display text-lg font-bold">

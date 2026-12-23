@@ -10,6 +10,7 @@ import { PLATFORM_FEE_PERCENT, planFor } from "@/lib/plans";
 import { hasVariants, variantLabel, variantPrice } from "@/lib/product";
 import { clientIp, cors, preflight, publicSite, rateLimited, safeReturnUrl } from "@/lib/public-api";
 import { applyCoupon, normalizeShop, shippingFor, vatIncluded } from "@/lib/shop";
+import { discounted, salePercent, shopToday } from "@/lib/sales";
 import { stripe } from "@/lib/stripe";
 import { normalizeTheme } from "@/lib/theme";
 
@@ -59,6 +60,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
   const ids = [...new Set(d.items.map((i) => i.id))];
   const rows = await db.select().from(products).where(and(eq(products.siteId, site.id), eq(products.active, true), inArray(products.id, ids)));
   const items: OrderItem[] = [];
+  const today = shopToday();
   const wanted = new Map<string, number>(); // product or variant -> total qty in the cart
   for (const line of d.items) {
     const p = rows.find((r) => r.id === line.id);
@@ -71,13 +73,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       wanted.set(v.id, qty);
       if (v.stock !== null && qty > v.stock)
         return cors({ error: E(`Δεν υπάρχει αρκετό απόθεμα για «${p.name} ${label}» (διαθέσιμα: ${v.stock}).`, `Not enough stock for "${p.name} ${label}" (available: ${v.stock}).`) }, 409);
-      items.push({ productId: p.id, variantId: v.id, variant: label, name: `${p.name} (${label})`, price: variantPrice(p, v), qty: line.qty, image: p.images[0] });
+      items.push({ productId: p.id, variantId: v.id, variant: label, name: `${p.name} (${label})`, price: discounted(variantPrice(p, v), salePercent(shop, p, today)), qty: line.qty, image: p.images[0] });
     } else {
       const qty = (wanted.get(p.id) ?? 0) + line.qty;
       wanted.set(p.id, qty);
       if (p.stock !== null && qty > p.stock)
         return cors({ error: E(`Δεν υπάρχει αρκετό απόθεμα για «${p.name}» (διαθέσιμα: ${p.stock}).`, `Not enough stock for "${p.name}" (available: ${p.stock}).`) }, 409);
-      items.push({ productId: p.id, name: p.name, price: p.price, qty: line.qty, image: p.images[0] });
+      items.push({ productId: p.id, name: p.name, price: discounted(p.price, salePercent(shop, p, today)), qty: line.qty, image: p.images[0] });
     }
   }
   const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);

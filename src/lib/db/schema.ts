@@ -133,8 +133,22 @@ export type ShopSettings = {
   /** Delivery options set by the owner, e.g. "Λευκωσία" €3, "Υπόλοιπη Κύπρος" €5. Empty = the single fee above. */
   shippingRates?: ShippingRate[];
   coupons?: Coupon[];
+  /** Price reductions the owner runs: a percentage off everything, a category or chosen products, between two dates. */
+  sales?: Sale[];
   /** Shown on receipts. Prices include VAT at vatRate (%) when vatRate > 0. */
   business?: { legalName?: string; vatNumber?: string; address?: string; vatRate?: number };
+};
+
+export type Sale = {
+  id: string;
+  name: string; // e.g. "Χριστουγεννιάτικες προσφορές"
+  percent: number; // 1-90
+  scope: "all" | "category" | "products";
+  category?: string;
+  productIds?: string[];
+  starts?: string; // YYYY-MM-DD, empty = from now
+  ends?: string; // YYYY-MM-DD (inclusive), empty = until turned off
+  active: boolean;
 };
 
 export type ShippingRate = { id: string; name: string; price: number; freeOver: number };

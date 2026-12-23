@@ -172,7 +172,12 @@ export function Button({
   );
 }
 
-export function Img({ src, alt, className }: { src?: string; alt?: string; className?: string }) {
+/**
+ * A picture. With no picture chosen: in the editor a soft placeholder shows where it goes; on the live site
+ * (hideEmpty) nothing is drawn, so a removed photo leaves no grey box behind.
+ */
+export function Img({ src, alt, className, hideEmpty }: { src?: string; alt?: string; className?: string; hideEmpty?: boolean }) {
+  if (!src && hideEmpty) return null;
   if (!src) {
     return (
       <div className={cn("bf-img-placeholder flex items-center justify-center", className)}>

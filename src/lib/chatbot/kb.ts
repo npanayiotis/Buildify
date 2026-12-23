@@ -496,6 +496,17 @@ export const KB: Entry[] = [
     k: ["κουπονι", "κουπονια", "εκπτωση", "κωδικος εκπτωσης", "coupon", "discount", "promo code", "kouponi", "ekptosi"],
   },
   {
+    id: "sales",
+    topic: "other",
+    q: { el: "Πώς κάνω προσφορά ή έκπτωση σε προϊόντα;", en: "How do I put products on sale?" },
+    a: {
+      el: "Στο **E-shop**, στην ενότητα **Προσφορές**, πατήστε **Νέα προσφορά**. Γράψτε το ποσοστό (π.χ. 20%) και διαλέξτε **Όλα τα προϊόντα**, **Μία κατηγορία** ή **Επιλεγμένα προϊόντα**. Αν θέλετε, βάλτε από ποια μέρα έως ποια ισχύει. Οι πελάτες βλέπουν την παλιά τιμή διαγραμμένη και το «−20%», και όταν λήξει οι τιμές γυρίζουν μόνες τους. Για μόνιμη αλλαγή τιμών χρησιμοποιήστε την **Αλλαγή τιμών μαζικά**.",
+      en: "In **E-shop**, under **Sales**, press **New sale**. Enter the percentage (e.g. 20%) and choose **All products**, **One category** or **Chosen products**. Optionally set the days it runs. Customers see the old price crossed out and the \"−20%\", and when it ends prices go back by themselves. For a lasting price change use **Change prices in bulk**.",
+    },
+    k: ["προσφορα", "προσφορες", "εκπτωσεις", "εκπτωση ποσοστο", "black friday", "sale", "sales", "price drop", "allagi timon", "αλλαγη τιμων", "τιμες", "prosfora"],
+    related: ["coupons"],
+  },
+  {
     id: "shipping_rates",
     topic: "other",
     q: { el: "Πώς ορίζω τα μεταφορικά;", en: "How do I set shipping costs?" },
@@ -628,5 +639,15 @@ export const KB: Entry[] = [
       en: "In the dashboard open **Support** and send us a request: you'll see our answer there and by email. You can also email us{support}.",
     },
     k: ["υποστηριξη", "βοηθεια", "επικοινωνια μαζι σας", "ανθρωπο", "support", "help", "contact you", "human", "agent", "τηλεφωνο σας"],
+  },
+  {
+    id: "switch_section",
+    topic: "editor",
+    q: { el: "Μπορώ να αλλάξω μια ενότητα σε άλλη, π.χ. κείμενο σε κείμενο με εικόνα;", en: "Can I change a section into another kind, e.g. text into text with a photo?" },
+    a: {
+      el: "Ναι. Στον editor κάντε κλικ στην ενότητα και δεξιά, πάνω πάνω, διαλέξτε **Αλλαγή ενότητας σε** και πατήστε **Αλλαγή**. Ο τίτλος, το κείμενο, η εικόνα και το κουμπί μεταφέρονται, και με Ctrl+Z γυρίζει πίσω. Αν αφαιρέσετε μια εικόνα ή σβήσετε ένα κείμενο, στη σελίδα σας δεν μένει κενό: στο «Κείμενο + εικόνα» το κείμενο απλώνεται σε όλο το πλάτος.",
+      en: "Yes. In the editor click the section and, at the top on the right, choose **Change this section to** and press **Change**. The title, text, photo and button come along, and Ctrl+Z turns it back. If you remove a photo or empty a text, no gap is left on your site: in \"Text + photo\" the text spreads across.",
+    },
+    k: ["αλλαγη ενοτητας", "αλλαξω ενοτητα", "αντικατασταση", "εικονα στη θεση", "σβησω εικονα", "αφαιρεση εικονας", "κενο", "replace section", "change section", "swap", "remove image", "allagi enotitas"],
   },
 ];

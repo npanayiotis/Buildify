@@ -70,10 +70,13 @@ export const TextImage: ComponentConfig<TextImageProps> = {
     background: "default",
     anchor: "",
   },
-  render: ({ eyebrow, title, text: body, bullets, image, imageAlt, imagePosition, buttonLabel, buttonLink, background, anchor, puck }) => (
+  render: ({ eyebrow, title, text: body, bullets, image, imageAlt, imagePosition, buttonLabel, buttonLink, background, anchor, puck }) => {
+    // No picture on the live site: the text takes the whole width instead of leaving an empty half.
+    const textOnly = !image && !meta(puck).editing;
+    return (
     <Section id={anchor} background={background}>
-      <Container className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
-        <div className={cn(imagePosition === "left" && "md:order-2")}>
+      <Container className={cn("grid items-center gap-12 md:gap-16", textOnly ? "max-w-3xl" : "md:grid-cols-2")}>
+        <div className={cn(imagePosition === "left" && !textOnly && "md:order-2")}>
           {eyebrow ? <p className="bf-eyebrow mb-3 text-sm font-semibold uppercase tracking-[0.18em]">{eyebrow}</p> : null}
           <h2 className="font-heading text-3xl font-bold leading-tight tracking-tight md:text-4xl">{title}</h2>
           <p className="bf-muted mt-5 whitespace-pre-line text-lg leading-relaxed">{body}</p>
@@ -97,10 +100,11 @@ export const TextImage: ComponentConfig<TextImageProps> = {
             </div>
           ) : null}
         </div>
-        <Img src={image} alt={imageAlt ?? ""} className="aspect-[4/3] w-full rounded-site" />
+        <Img src={image} alt={imageAlt ?? ""} hideEmpty={!meta(puck).editing} className="aspect-[4/3] w-full rounded-site" />
       </Container>
     </Section>
-  ),
+    );
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -240,7 +244,7 @@ export const Cards: ComponentConfig<CardsProps> = {
           <div className={cn("grid gap-6", gridCols[columns] ?? gridCols[3])}>
             {items?.map((item, i) => (
               <article key={i} className="bf-card group flex flex-col overflow-hidden rounded-site">
-                <Img src={item.image} alt="" className="aspect-[4/3] w-full" />
+                <Img src={item.image} alt="" hideEmpty={!meta(puck).editing} className="aspect-[4/3] w-full" />
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="font-heading text-lg font-semibold">{item.title}</h3>

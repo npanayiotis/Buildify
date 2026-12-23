@@ -15,6 +15,7 @@ import type { NavPage, PostSummary, ProductSummary, PublicShop, SiteTheme } from
 import { PostArticle } from "@/site/post";
 import { ProductDetail } from "@/site/product";
 import { hasVariants, isSoldOut, variantLabel, variantPrice } from "@/lib/product";
+import { discounted, salePercent, shopToday } from "@/lib/sales";
 
 type Lang = "el" | "en";
 export type RenderMode = "published" | "preview";
@@ -60,6 +61,7 @@ export async function loadSiteContext(site: Site, mode: RenderMode): Promise<Sit
 
   const pages = mode === "published" ? allPages.filter((p) => p.published) : allPages;
   const shopSettings = plan.shop ? normalizeShop(site.shop) : null;
+  const today = shopToday();
   const canPay = shopSettings && (shopSettings.cod || (shopSettings.card && shopSettings.stripeReady));
   const shop: PublicShop | null =
     plan.shop && shopSettings && canPay
@@ -85,21 +87,26 @@ export async function loadSiteContext(site: Site, mode: RenderMode): Promise<Sit
     secondary,
     pages,
     posts,
-    products: productRows.map((p) => ({
+    products: productRows.map((p) => {
+      // A running sale lowers the price everywhere it shows; the price before the sale shows crossed out.
+      const off = salePercent(shopSettings, p, today);
+      const base = hasVariants(p) ? Math.min(...p.variants.map((v) => variantPrice(p, v))) : p.price;
+      return {
       id: p.id,
       name: p.name,
       description: p.description,
-      price: hasVariants(p) ? Math.min(...p.variants.map((v) => variantPrice(p, v))) : p.price,
-      comparePrice: p.comparePrice,
+      price: discounted(base, off),
+      comparePrice: off ? Math.max(base, p.comparePrice ?? 0) : p.comparePrice,
       image: p.images[0] ?? null,
       images: p.images,
       category: p.category,
       soldOut: isSoldOut(p),
       options: hasVariants(p) ? p.options : undefined,
       variants: hasVariants(p)
-        ? p.variants.map((v) => ({ id: v.id, label: variantLabel(p, v), values: v.values, price: variantPrice(p, v), soldOut: v.stock !== null && v.stock <= 0 }))
+        ? p.variants.map((v) => ({ id: v.id, label: variantLabel(p, v), values: v.values, price: discounted(variantPrice(p, v), off), soldOut: v.stock !== null && v.stock <= 0 }))
         : undefined,
-    })),
+      };
+    }),
     shop,
     bookingEnabled: planFor(site.plan).booking && Boolean(site.booking && normalizeBooking(site.booking).enabled),
   };

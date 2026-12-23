@@ -156,7 +156,7 @@ export const Gallery: ComponentConfig<GalleryProps> = {
     background: "default",
     anchor: "",
   },
-  render: ({ eyebrow, title, subtitle, columns, aspect, images, background, anchor }) => {
+  render: ({ eyebrow, title, subtitle, columns, aspect, images, background, anchor, puck }) => {
     const ratio = { square: "aspect-square", landscape: "aspect-[4/3]", portrait: "aspect-[3/4]" }[aspect] ?? "aspect-square";
     const cols = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[columns] ?? "sm:grid-cols-3";
     return (
@@ -166,7 +166,7 @@ export const Gallery: ComponentConfig<GalleryProps> = {
           <div className={cn("grid grid-cols-1 gap-4", cols)} data-bf-gallery>
             {images?.map((img, i) => (
               <figure key={i} className="group relative cursor-zoom-in overflow-hidden rounded-site">
-                <Img src={img.url} alt={img.caption} className={cn("w-full transition duration-500 group-hover:scale-105", ratio)} />
+                <Img src={img.url} alt={img.caption} hideEmpty={!meta(puck).editing} className={cn("w-full transition duration-500 group-hover:scale-105", ratio)} />
                 {img.caption ? (
                   <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-sm font-medium text-white">
                     {img.caption}
@@ -298,7 +298,7 @@ export const Team: ComponentConfig<TeamProps> = {
     background: "default",
     anchor: "",
   },
-  render: ({ eyebrow, title, subtitle, columns, members, background, anchor }) => {
+  render: ({ eyebrow, title, subtitle, columns, members, background, anchor, puck }) => {
     const cols = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[columns] ?? "";
     return (
       <Section id={anchor} background={background}>
@@ -307,7 +307,7 @@ export const Team: ComponentConfig<TeamProps> = {
           <div className={cn("grid gap-8", cols)}>
             {members?.map((m, i) => (
               <div key={i} className="text-center">
-                <Img src={m.photo} alt={m.name} className="mx-auto aspect-[4/5] w-full rounded-site" />
+                <Img src={m.photo} alt={m.name} hideEmpty={!meta(puck).editing} className="mx-auto aspect-[4/5] w-full rounded-site" />
                 <h3 className="mt-5 font-heading text-lg font-semibold">{m.name}</h3>
                 <p className="bf-eyebrow text-sm font-medium">{m.role}</p>
                 {m.bio ? <p className="bf-muted mt-2 text-[15px] leading-relaxed">{m.bio}</p> : null}

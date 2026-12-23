@@ -2,6 +2,22 @@ import { emailEnabled } from "@/lib/email";
 import { runGrowthEmails } from "@/lib/growth-emails";
 import { runTrials } from "@/lib/trials";
 import { purgeArchivedAccounts } from "@/lib/account";
+import { isNotNull } from "drizzle-orm";
+import { db, sites } from "@/lib/db";
+import { republishIfLive } from "@/lib/publish";
+import { saleChangesToday } from "@/lib/sales";
+
+/** Shops whose sale starts today or ended yesterday get their published pages refreshed with the new prices. */
+async function refreshSalePrices() {
+  const rows = await db.select({ id: sites.id, shop: sites.shop }).from(sites).where(isNotNull(sites.shop));
+  let n = 0;
+  for (const r of rows) {
+    if (!saleChangesToday(r.shop)) continue;
+    await republishIfLive(r.id);
+    n++;
+  }
+  return n;
+}
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -14,6 +30,7 @@ export async function GET(req: Request) {
   const trials = await runTrials();
   // Closed accounts whose archive period is over are erased (the closing email already gave the date).
   const purged = await purgeArchivedAccounts();
-  if (!emailEnabled()) return Response.json({ trials, purged, sent: 0, reason: "email not configured" });
-  return Response.json({ trials, purged, ...(await runGrowthEmails()) });
+  const salesRefreshed = await refreshSalePrices().catch((e) => (console.error("sale refresh failed", e), 0));
+  if (!emailEnabled()) return Response.json({ trials, purged, salesRefreshed, sent: 0, reason: "email not configured" });
+  return Response.json({ trials, purged, salesRefreshed, ...(await runGrowthEmails()) });
 }

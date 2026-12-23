@@ -14,6 +14,10 @@
 }
 
 @layer components {
+  /* A title or text the owner emptied leaves no gap behind on the page. */
+  .bf-site :is(h1, h2, h3, h4, p, li):empty {
+    display: none;
+  }
   .bf-site { -webkit-font-smoothing: antialiased; }
   .bf-site h1, .bf-site h2, .bf-site h3, .bf-site h4 { font-family: var(--bf-heading); }
   .bf-site summary::-webkit-details-marker { display: none; }

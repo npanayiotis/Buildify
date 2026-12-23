@@ -16,7 +16,8 @@ import { normalizeShop, parseMoney } from "@/lib/shop";
 import { getOwnedSite } from "@/lib/sites";
 import { stripe } from "@/lib/stripe";
 import { decrementStock, sendOrderStatusEmail, sendRefundEmail } from "@/lib/orders";
-import type { Coupon, ShippingRate } from "@/lib/db/schema";
+import type { Coupon, Sale, ShippingRate } from "@/lib/db/schema";
+import { MAX_SALE_PERCENT } from "@/lib/sales";
 
 async function shopSite(siteId: string, need: "owner" | "manage" | "operate" = "manage") {
   const user = await requireUser();
@@ -286,4 +287,77 @@ export async function openStripeDashboard(siteId: string) {
   if (!shop.stripeAccountId) redirect(`/dashboard/sites/${site.id}/shop`);
   const link = await stripe().accounts.createLoginLink(shop.stripeAccountId);
   redirect(link.url);
+}
+
+/** Saves the shop's sales (percentage off everything, a category or chosen products, between dates). */
+export async function saveSales(siteId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const t = await getT();
+  const { site } = await shopSite(siteId);
+  const current = normalizeShop(site.shop);
+  const date = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "");
+  let sales: Sale[] = [];
+  try {
+    sales = (JSON.parse(String(form.get("sales") ?? "[]")) as Record<string, unknown>[]).slice(0, 30).map((s, i) => {
+      const scope = s.scope === "category" ? "category" : s.scope === "products" ? "products" : "all";
+      return {
+        id: String(s.id || `s${Date.now().toString(36)}${i}`).slice(0, 40),
+        name: String(s.name ?? "").trim().slice(0, 60),
+        percent: Math.min(MAX_SALE_PERCENT, Math.max(0, Math.round(Number(String(s.percent ?? "").replace(",", ".")) || 0))),
+        scope,
+        category: scope === "category" ? String(s.category ?? "").slice(0, 80) : undefined,
+        productIds: scope === "products" ? (Array.isArray(s.productIds) ? s.productIds.map(String).slice(0, 500) : []) : undefined,
+        starts: date(s.starts),
+        ends: date(s.ends),
+        active: s.active !== false,
+      } satisfies Sale;
+    });
+  } catch {
+    return { error: t("Κάτι πήγε στραβά. Δοκιμάστε ξανά.") };
+  }
+  for (const s of sales) {
+    if (!(s.percent > 0)) return { error: t("Βάλτε ποσοστό έκπτωσης από 1 έως {max}% σε κάθε προσφορά.", { max: MAX_SALE_PERCENT }) };
+    if (s.scope === "category" && !s.category) return { error: t("Διαλέξτε κατηγορία για την προσφορά «{name}».", { name: s.name || "—" }) };
+    if (s.scope === "products" && !s.productIds?.length) return { error: t("Διαλέξτε τουλάχιστον ένα προϊόν για την προσφορά «{name}».", { name: s.name || "—" }) };
+    if (s.starts && s.ends && s.ends < s.starts) return { error: t("Η προσφορά «{name}» λήγει πριν ξεκινήσει.", { name: s.name || "—" }) };
+  }
+  await db.update(sites).set({ shop: { ...current, sales } }).where(eq(sites.id, site.id));
+  done(site.id);
+  return { ok: true };
+}
+
+/**
+ * Changes many prices at once: up or down by a percentage, for every product or one category.
+ * Variant prices change with them. Rounded to the cent, or to the nearest 10 cents if asked.
+ */
+export type PriceChangeState = { error?: string; ok?: boolean; changed?: number } | undefined;
+
+export async function changePrices(siteId: string, _prev: PriceChangeState, form: FormData): Promise<PriceChangeState> {
+  const t = await getT();
+  const { site } = await shopSite(siteId);
+  const percent = Number(String(form.get("percent") ?? "").replace(",", "."));
+  const direction = form.get("direction") === "down" ? -1 : 1;
+  const category = String(form.get("category") ?? "");
+  const roundTen = form.get("round") === "10";
+  if (!Number.isFinite(percent) || percent <= 0 || percent > 90) return { error: t("Βάλτε ποσοστό από 0,1 έως 90%.") };
+  const factor = 1 + (direction * percent) / 100;
+  const adjust = (c: number) => {
+    const v = c * factor;
+    return Math.max(1, roundTen ? Math.round(v / 10) * 10 : Math.round(v));
+  };
+  const rows = await db
+    .select()
+    .from(products)
+    .where(category ? and(eq(products.siteId, site.id), eq(products.category, category)) : eq(products.siteId, site.id));
+  for (const p of rows) {
+    await db
+      .update(products)
+      .set({
+        price: adjust(p.price),
+        comparePrice: p.comparePrice ? adjust(p.comparePrice) : p.comparePrice,
+        variants: p.variants.map((v) => (v.price ? { ...v, price: adjust(v.price) } : v)),
+      })
+      .where(eq(products.id, p.id));
+  }
+  done(site.id);
+  return { ok: true, changed: rows.length };
 }

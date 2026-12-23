@@ -85,14 +85,14 @@ export const Hero: ComponentConfig<HeroProps> = {
     if (variant === "split") {
       return (
         <section className="bg-bg text-ink">
-          <Container className={cn("grid items-center gap-12 py-16 md:grid-cols-2 md:py-24", height === "full" && "min-h-[calc(100vh-72px)]")}>
+          <Container className={cn("grid items-center gap-12 py-16 md:py-24", image || meta(puck).editing ? "md:grid-cols-2" : "max-w-3xl", height === "full" && "min-h-[calc(100vh-72px)]")}>
             <div>
               {eyebrow ? <p className="bf-eyebrow mb-4 text-sm font-semibold uppercase tracking-[0.18em]">{eyebrow}</p> : null}
               <h1 className="font-heading text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl">{title}</h1>
               {subtitle ? <p className="bf-muted mt-6 max-w-xl text-lg leading-relaxed">{subtitle}</p> : null}
               {buttons(false)}
             </div>
-            <Img src={image} alt={imageAlt ?? ""} className="aspect-[4/5] w-full rounded-site md:aspect-[4/5]" />
+            <Img src={image} alt={imageAlt ?? ""} hideEmpty={!meta(puck).editing} className="aspect-[4/5] w-full rounded-site md:aspect-[4/5]" />
           </Container>
         </section>
       );
