@@ -5,12 +5,20 @@ const GREEK: Record<string, string> = {
   ξ: "x", ο: "o", π: "p", ρ: "r", σ: "s", ς: "s", τ: "t", υ: "i", φ: "f", χ: "x", ψ: "ps", ω: "o",
 };
 
+const CYRILLIC: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o",
+  п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "i", ь: "", э: "e",
+  ю: "yu", я: "ya",
+};
+
 /**
- * Brings Greek, greeklish and English spellings to one form, so "κράτηση", "kratisi" and "krathsh" match.
+ * Brings Greek, greeklish, English and Russian spellings to one form, so "κράτηση", "kratisi" and "krathsh" match
+ * (Russian is transliterated the same way, so Russian questions find Russian keywords).
  */
 export function normalize(input: string) {
-  let s = input.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  let s = input.toLowerCase().replace(/ё/g, "е").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   s = s.replace(/[α-ως]/g, (c) => GREEK[c] ?? c);
+  s = s.replace(/[а-я]/g, (c) => CYRILLIC[c] ?? c);
   s = s
     .replace(/th/g, "8")
     .replace(/ch/g, "x")
@@ -31,7 +39,9 @@ export function normalize(input: string) {
 const STOP = new Set(
   ["to", "ta", "ti", "tin", "tis", "ton", "o", "i", "oi", "kai", "na", "me", "se", "sto", "sti", "stin", "apo", "gia", "pos", "pu",
    "an", "ena", "mia", "mu", "su", "mas", "sas", "a", "an", "the", "is", "do", "i", "my", "to", "of", "in", "on", "can", "how", "it",
-   "you", "and", "for", "what", "ine", "exo", "8elo", "mporo", "pio", "pia", "ti", "posa"].map(normalize),
+   "you", "and", "for", "what", "ine", "exo", "8elo", "mporo", "pio", "pia", "ti", "posa",
+   "как", "что", "где", "можно", "мой", "моя", "мои", "моё", "мне", "меня", "это", "для", "или", "есть", "ли", "на", "в", "и",
+   "я", "с", "по", "не", "у", "из", "за", "от", "сколько", "какой", "какие", "будет"].map(normalize),
 );
 
 const tokens = (s: string) => normalize(s).split(" ").filter((t) => t.length > 1 && !STOP.has(t));
@@ -47,8 +57,9 @@ type Indexed = { entry: Entry; phrases: string[][]; question: string[] };
 
 const INDEX: Indexed[] = KB.map((entry) => ({
   entry,
-  phrases: entry.k.map(tokens).filter((p) => p.length),
-  question: [...tokens(entry.q.el), ...tokens(entry.q.en)],
+  // Russian has no hand-made keywords: every longer word of the Russian question counts as one.
+  phrases: [...entry.k.map(tokens), ...tokens(entry.q.ru ?? "").filter((w) => w.length >= 4).map((w) => [w])].filter((p) => p.length),
+  question: [...tokens(entry.q.el), ...tokens(entry.q.en), ...tokens(entry.q.ru ?? "")],
 }));
 
 export function search(text: string, limit = 3) {
@@ -69,8 +80,8 @@ export function search(text: string, limit = 3) {
   return scored.slice(0, limit);
 }
 
-const GREETINGS = ["γεια", "γεια σας", "καλησπερα", "καλημερα", "hello", "hi", "hey", "geia", "yo", "χαιρετε"].map(normalize);
-const THANKS = ["ευχαριστω", "ευχαριστουμε", "thanks", "thank", "efxaristo", "ευχαριστ", "τελεια", "great", "ok", "οκ"].map(normalize);
+const GREETINGS = ["γεια", "γεια σας", "καλησπερα", "καλημερα", "hello", "hi", "hey", "geia", "yo", "χαιρετε", "привет", "здравствуйте", "добрый день"].map(normalize);
+const THANKS = ["ευχαριστω", "ευχαριστουμε", "thanks", "thank", "efxaristo", "ευχαριστ", "τελεια", "great", "ok", "οκ", "спасибо", "благодарю"].map(normalize);
 
 export function smallTalk(text: string): "greeting" | "thanks" | null {
   const n = normalize(text);

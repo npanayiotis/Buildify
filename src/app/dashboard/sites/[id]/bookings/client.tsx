@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/lib/i18n";
 import { useState, useTransition } from "react";
 import { Check, Loader2, Plus, Trash2, X } from "lucide-react";
 import { fieldClass } from "@/components/dashboard-bits";
@@ -43,7 +44,7 @@ export function BookingSettingsForm({ siteId, initial }: { siteId: string; initi
   const [s, setS] = useState(initial);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok?: boolean; error?: string } | null>(null);
-  const dayName = (d: number) => new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + d)));
+  const dayName = (d: number) => new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + d)));
   const set = <K extends keyof BookingSettings>(k: K, v: BookingSettings[K]) => setS((x) => ({ ...x, [k]: v }));
   const setRange = (d: number, i: number, j: 0 | 1, v: string) =>
     set("hours", { ...s.hours, [d]: (s.hours[d] ?? []).map((r, k) => (k === i ? ((j === 0 ? [v, r[1]] : [r[0], v]) as [string, string]) : r)) });

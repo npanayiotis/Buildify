@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CalendarDays, Eye, Inbox, Pencil, Plus, ShoppingBag, TrendingDown, TrendingUp } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
@@ -19,7 +20,7 @@ export default async function TodayPage() {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const list = await workspaceSites(user.id);
   const data = await workspaceToday(list);
-  const loc = locale === "el" ? "el-GR" : "en-GB";
+  const loc = intlLocale(locale);
   const first = user.name?.trim().split(/\s+/)[0];
   const hour = Math.floor(nowIn("Europe/Nicosia").minutes / 60);
   const hello = hour < 12 ? t("Καλημέρα") : t("Καλησπέρα");
@@ -46,7 +47,7 @@ export default async function TodayPage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium capitalize text-slate-ink">{dateLine}</p>
+          <p className="text-sm font-medium text-slate-ink first-letter:uppercase">{dateLine}</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl">{first ? `${hello}, ${first}` : hello}</h1>
           {single && single.role !== "owner" ? (
             <p className="mt-1 text-sm text-slate-ink">

@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/server";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { after, NextResponse, type NextRequest } from "next/server";
@@ -60,6 +61,7 @@ export async function GET(req: NextRequest) {
         emailVerifiedAt: new Date(), // Google verified it
         termsAcceptedAt: new Date(),
         termsVersion: LEGAL_VERSION,
+        locale: await getLocale(),
         signupChannel: channelOf(src),
         utmSource: src.utmSource,
         utmMedium: src.utmMedium,

@@ -1,8 +1,10 @@
+import { addRussian } from "@/lib/i18n/content";
+import { PROFESSIONS_RU } from "./professions.ru";
 /**
  * Landing pages per profession (/for/<slug>): what a website does for that kind of business, the template made
  * for it, and the questions those owners ask. They bring people searching "website for a hair salon" etc.
  */
-type L = { el: string; en: string };
+type L = { el: string; en: string; ru?: string };
 type Point = { title: L; text: L };
 type Faq = { q: L; a: L };
 
@@ -42,7 +44,7 @@ const buildFaq: Faq = {
   ),
 };
 
-export const PROFESSIONS: Profession[] = [
+const LIST: Profession[] = [
   {
     slug: "kommotiria",
     template: "salon",
@@ -273,6 +275,9 @@ export const PROFESSIONS: Profession[] = [
     faq: [bookingFaq, domainFaq, buildFaq],
   },
 ];
+
+/** With Russian filled in from ./professions.ru.ts. */
+export const PROFESSIONS: Profession[] = addRussian(LIST, PROFESSIONS_RU);
 
 export const professionBySlug = (slug: string) => PROFESSIONS.find((x) => x.slug === slug);
 export const professionForTemplate = (template: string) => PROFESSIONS.find((x) => x.template === template);

@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { desc, eq } from "drizzle-orm";
 import { Download, Inbox, Mail, MessageCircle, Phone } from "lucide-react";
 import { Card } from "@/components/ui";
@@ -52,7 +53,7 @@ function Section({ icon: Icon, title, children, id }: { icon: typeof Inbox; titl
 export default async function SiteMessagesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const dateFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const dateFmt = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
   const user = await requireUser(`/dashboard/sites/${id}/messages`);
   const site = await getOwnedSite(user.id, id, "operate");
   const submissions = await db.select().from(formSubmissions).where(eq(formSubmissions.siteId, site.id)).orderBy(desc(formSubmissions.createdAt)).limit(200);

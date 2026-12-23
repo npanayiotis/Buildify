@@ -1,3 +1,4 @@
+import { intlLocale, makeT, type Locale } from "@/lib/i18n";
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, eq, isNotNull, isNull, lt } from "drizzle-orm";
@@ -13,7 +14,7 @@ import * as vercel from "@/lib/vercel";
 export const ACCOUNT_KEEP_DAYS = 90;
 
 /** The word the owner types to confirm closing, in the language they see. */
-export const CONFIRM_WORD = { el: "ΚΛΕΙΣΙΜΟ", en: "CLOSE" } as const;
+export const CONFIRM_WORD = { el: "ΚΛΕΙΣΙΜΟ", en: "CLOSE", ru: "ЗАКРЫТЬ" } as const;
 
 const p = (s: string) => `<p style="margin:0 0 14px">${s}</p>`;
 
@@ -25,7 +26,7 @@ export const purgeDate = (archivedAt: Date) => new Date(archivedAt.getTime() + A
  * team members lose access, the partner link stops earning, all sign-ins end,
  * and the account moves to the archive for ACCOUNT_KEEP_DAYS.
  */
-export async function closeAccount(userId: string, lang: "el" | "en" = "el") {
+export async function closeAccount(userId: string, lang: Locale = "el") {
   const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
   if (!user || user.archivedAt) return;
   const owned = await db.query.sites.findMany({ where: eq(sites.userId, userId) });
@@ -61,14 +62,12 @@ export async function closeAccount(userId: string, lang: "el" | "en" = "el") {
   await db.delete(sessions).where(eq(sessions.userId, userId));
 
   if (emailEnabled()) {
-    const en = lang === "en";
-    const day = new Intl.DateTimeFormat(en ? "en-GB" : "el-GR", { day: "numeric", month: "long", year: "numeric" }).format(purgeDate(now));
-    const subject = en ? "Your Syrvane account is closed" : "Ο λογαριασμός σας στη Syrvane έκλεισε";
-    const body = en
-      ? p("Your account is closed. Your subscriptions are cancelled, so there will be no more charges, and your sites are offline.") +
-        p(`Everything is kept in the archive until <strong>${day}</strong>. Until then you can get it all back by replying to this email. After that date your sites and personal data are deleted for good. Invoices stay with Stripe for as long as tax law requires.`)
-      : p("Ο λογαριασμός σας έκλεισε. Οι συνδρομές ακυρώθηκαν, οπότε δεν θα υπάρξει άλλη χρέωση, και οι σελίδες σας είναι offline.") +
-        p(`Όλα φυλάσσονται στο αρχείο μέχρι τις <strong>${day}</strong>. Ως τότε μπορείτε να τα πάρετε όλα πίσω απαντώντας σε αυτό το email. Μετά από αυτή την ημερομηνία οι σελίδες και τα προσωπικά σας δεδομένα διαγράφονται οριστικά. Τα τιμολόγια μένουν στο Stripe όσο ορίζει η φορολογική νομοθεσία.`);
+    const t = makeT(lang);
+    const day = new Intl.DateTimeFormat(intlLocale(lang), { day: "numeric", month: "long", year: "numeric" }).format(purgeDate(now));
+    const subject = t("Ο λογαριασμός σας στη Syrvane έκλεισε");
+    const body =
+      p(t("Ο λογαριασμός σας έκλεισε. Οι συνδρομές ακυρώθηκαν, οπότε δεν θα υπάρξει άλλη χρέωση, και οι σελίδες σας είναι offline.")) +
+      p(t("Όλα φυλάσσονται στο αρχείο μέχρι τις {day}. Ως τότε μπορείτε να τα πάρετε όλα πίσω απαντώντας σε αυτό το email. Μετά από αυτή την ημερομηνία οι σελίδες και τα προσωπικά σας δεδομένα διαγράφονται οριστικά. Τα τιμολόγια μένουν στο Stripe όσο ορίζει η φορολογική νομοθεσία.", { day: `<strong>${day}</strong>` }));
     await sendEmail({ to: user.email, subject, html: emailLayout(subject, body), replyTo: env.supportEmail }).catch(() => undefined);
   }
 }

@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { getUser } from "@/lib/auth";
 import { db, notifications, type Notification } from "@/lib/db";
@@ -10,7 +11,7 @@ export async function GET() {
   const user = await getUser();
   if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const money = new Intl.NumberFormat(locale === "el" ? "el-GR" : "en-GB", { style: "currency", currency: "EUR" });
+  const money = new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "EUR" });
   const [rows, [{ unread }]] = await Promise.all([
     db.select().from(notifications).where(eq(notifications.userId, user.id)).orderBy(desc(notifications.createdAt)).limit(30),
     db

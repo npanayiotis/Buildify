@@ -1,3 +1,4 @@
+import { pick } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
@@ -16,12 +17,12 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const p = professionBySlug((await params).slug);
   if (!p) return { title: "Syrvane" };
-  const lang = (await getLocale()) === "el" ? "el" : "en";
+  const lang = await getLocale();
   return {
-    title: p.title[lang],
-    description: p.lead[lang].slice(0, 160),
+    title: pick(p.title, lang),
+    description: pick(p.lead, lang).slice(0, 160),
     alternates: { canonical: `/for/${p.slug}` },
-    openGraph: { title: p.title[lang], description: p.lead[lang].slice(0, 200) },
+    openGraph: { title: pick(p.title, lang), description: pick(p.lead, lang).slice(0, 200) },
   };
 }
 
@@ -31,7 +32,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
   const p = professionBySlug(slug);
   if (!p || !(await isTemplateSellable(p.template))) notFound();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const lang = locale === "el" ? "el" : "en";
+  const lang = locale;
   const tpl = getTemplate(p.template)!;
   const plan = PLANS[tpl.plan ?? "basic"];
   const target = `/dashboard/new?template=${p.template}`;
@@ -41,7 +42,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q[lang], acceptedAnswer: { "@type": "Answer", text: fill(f.a[lang]) } })),
+    mainEntity: p.faq.map((f) => ({ "@type": "Question", name: pick(f.q, lang), acceptedAnswer: { "@type": "Answer", text: fill(pick(f.a, lang)) } })),
   };
   const crumbsLd = {
     "@context": "https://schema.org",
@@ -49,7 +50,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Syrvane", item: `${env.appUrl}/` },
       { "@type": "ListItem", position: 2, name: t("Ανά επάγγελμα"), item: `${env.appUrl}/for` },
-      { "@type": "ListItem", position: 3, name: p.name[lang], item: `${env.appUrl}/for/${p.slug}` },
+      { "@type": "ListItem", position: 3, name: pick(p.name, lang), item: `${env.appUrl}/for/${p.slug}` },
     ],
   };
   const others = PROFESSIONS.filter((x) => x.slug !== p.slug);
@@ -65,12 +66,12 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
               <Link href="/for" className="hover:text-white">
                 {t("Ανά επάγγελμα")}
               </Link>{" "}
-              / <span className="text-white/80">{p.name[lang]}</span>
+              / <span className="text-white/80">{pick(p.name, lang)}</span>
             </nav>
             <h1 id="pro-title" className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-[-0.04em] md:text-6xl">
-              {p.title[lang]}
+              {pick(p.title, lang)}
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">{p.lead[lang]}</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">{pick(p.lead, lang)}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href={start}>
                 {t("Ξεκινήστε δωρεάν")} <ArrowRight className="h-4 w-4" aria-hidden />
@@ -96,9 +97,9 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
             {p.points.map((pt) => (
               <li key={pt.title.el} className="rounded-2xl border border-white/12 bg-white/[0.05] p-6">
                 <h3 className="flex items-start gap-2 font-display text-lg font-bold">
-                  <Check className="mt-1 h-5 w-5 shrink-0 text-emerald-300" aria-hidden /> {pt.title[lang]}
+                  <Check className="mt-1 h-5 w-5 shrink-0 text-emerald-300" aria-hidden /> {pick(pt.title, lang)}
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/75">{pt.text[lang]}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/75">{pick(pt.text, lang)}</p>
               </li>
             ))}
           </ul>
@@ -132,8 +133,8 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
           <div className="mt-8 divide-y divide-white/10 rounded-2xl border border-white/12 bg-white/[0.04]">
             {p.faq.map((f) => (
               <details key={f.q.el} className="group p-5">
-                <summary className="cursor-pointer list-none font-semibold marker:hidden">{f.q[lang]}</summary>
-                <p className="mt-3 leading-relaxed text-white/75">{fill(f.a[lang])}</p>
+                <summary className="cursor-pointer list-none font-semibold marker:hidden">{pick(f.q, lang)}</summary>
+                <p className="mt-3 leading-relaxed text-white/75">{fill(pick(f.a, lang))}</p>
               </details>
             ))}
           </div>
@@ -155,7 +156,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
             {others.map((o) => (
               <li key={o.slug}>
                 <Link href={`/for/${o.slug}`} className="inline-flex rounded-full bg-white/[0.06] px-4 py-2 text-sm ring-1 ring-white/12 hover:bg-white/10">
-                  {o.name[lang]}
+                  {pick(o.name, lang)}
                 </Link>
               </li>
             ))}

@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { makeT, type Locale } from "@/lib/i18n";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -64,19 +65,22 @@ export async function sendFormNotification(input: {
   message?: string;
   data: Record<string, string>;
   kind?: "message" | "booking";
+  /** The owner's language (from their account). */
+  locale?: Locale;
 }) {
   if (!env.resendApiKey) return;
+  const t = makeT(input.locale ?? "el");
   const booking = input.kind === "booking";
   const rows: [string, string | undefined][] = [
-    ["Όνομα / Name", input.name],
+    [t("Όνομα"), input.name],
     ["Email", input.email],
-    ["Τηλέφωνο / Phone", input.phone],
+    [t("Τηλέφωνο"), input.phone],
     ...Object.entries(input.data),
-    ["Μήνυμα / Message", input.message],
+    [t("Μήνυμα"), input.message],
   ];
   const html = `
 <div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#18181b">
-  <h2 style="margin:0 0 4px">${booking ? "Νέο αίτημα κράτησης · New booking request" : "Νέο μήνυμα · New message"}</h2>
+  <h2 style="margin:0 0 4px">${booking ? t("Νέο αίτημα κράτησης") : t("Νέο μήνυμα")}</h2>
   <p style="margin:0 0 20px;color:#71717a">${esc(input.siteName)}</p>
   <table style="width:100%;border-collapse:collapse">
     ${rows
@@ -87,14 +91,14 @@ export async function sendFormNotification(input: {
       )
       .join("")}
   </table>
-  ${input.email ? `<p style="margin-top:20px;color:#71717a">Απαντήστε σε αυτό το email για να γράψετε απευθείας στον πελάτη. · Reply to this email to write to the customer.</p>` : ""}
-  <p style="margin-top:24px"><a href="${env.appUrl}/dashboard/sites/${input.siteId}/messages" style="color:#7c3aed">Άνοιγμα στη Syrvane →</a></p>
+  ${input.email ? `<p style="margin-top:20px;color:#71717a">${t("Απαντήστε σε αυτό το email για να γράψετε απευθείας στον πελάτη.")}</p>` : ""}
+  <p style="margin-top:24px"><a href="${env.appUrl}/dashboard/sites/${input.siteId}/messages" style="color:#7c3aed">${t("Άνοιγμα στη Syrvane")} →</a></p>
 </div>`;
 
   await sendEmail({
     to: input.to,
     replyTo: input.email,
-    subject: `${booking ? "Αίτημα κράτησης" : input.siteName}: ${input.name || input.email || "νέο μήνυμα / new message"}${booking ? ` · ${input.siteName}` : ""}`,
+    subject: `${booking ? t("Αίτημα κράτησης") : input.siteName}: ${input.name || input.email || t("νέο μήνυμα")}${booking ? ` · ${input.siteName}` : ""}`,
     html,
   });
 }

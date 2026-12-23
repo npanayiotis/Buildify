@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { proxyImage } from "@/lib/img-proxy";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
@@ -22,7 +23,7 @@ export default async function BlogPage({ params }: { params: Promise<{ id: strin
     listPages(site.id),
   ]);
   const hasList = pageList.some((p) => (p.draft.content ?? []).some((b) => b.type === "BlogList"));
-  const fmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium" });
+  const fmt = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
 
   return (
     <div className="space-y-6">

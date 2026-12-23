@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { proxyImage } from "@/lib/img-proxy";
 import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
@@ -42,7 +43,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   if (stripeReturn === "return" && canManage) await refreshStripeStatus(site.id).catch(() => null);
   const fresh = stripeReturn === "return" ? await getOwnedSite(user.id, id, "operate") : site;
   const shop = normalizeShop(fresh.shop);
-  const lang = locale === "el" ? "el" : "en";
+  const lang = locale;
   const money = (c: number) => formatMoney(c, shop.currency, lang);
   const [productList, orderList, pageList] = await Promise.all([
     db.select().from(products).where(eq(products.siteId, site.id)).orderBy(asc(products.position), asc(products.createdAt)),
@@ -50,7 +51,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
     listPages(site.id),
   ]);
   const hasBlock = pageList.some((p) => (p.draft.content ?? []).some((b) => b.type === "Products"));
-  const dateFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const dateFmt = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
   const couponUses = new Map<string, number>();
   for (const o of orderList) if (o.couponCode) couponUses.set(o.couponCode, (couponUses.get(o.couponCode) ?? 0) + 1);
   const open = orderList.filter((o) => ["new", "paid"].includes(o.status)).length;

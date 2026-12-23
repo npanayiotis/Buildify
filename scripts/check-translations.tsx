@@ -1,4 +1,4 @@
-// Fails if any Greek UI text used with t() has no English translation in src/lib/i18n/en.ts.
+// Fails if any Greek UI text used with t() has no English (src/lib/i18n/en.ts) or Russian (src/lib/i18n/ru.ts) translation.
 // Run: npm run i18n:check
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -7,6 +7,7 @@ import { TEMPLATES } from "@/templates";
 import { PLAN_FEATURES } from "@/lib/plans";
 import { PAGE_PRESETS } from "@/templates/page-presets";
 import { EN } from "@/lib/i18n/en";
+import { RU } from "@/lib/i18n/ru";
 
 const found = new Set<string>();
 const greek = /[Α-Ωα-ωάέήίόύώ]/;
@@ -41,5 +42,11 @@ Object.values(PLAN_FEATURES).flat().forEach((x) => found.add(x));
 PAGE_PRESETS.forEach((p) => found.add(p.name));
 const all = [...found].filter((s) => greek.test(s));
 const missing = all.filter((s) => !(s in EN));
-if (missing.length) { console.error("Missing English translations:\n" + missing.join("\n")); process.exit(1); }
-console.log("total", all.length, "missing", missing.length);
+const missingRu = all.filter((s) => !(s in RU));
+const ph = (x: string) => (x.match(/\{\w+\}/g) ?? []).sort().join(",");
+const badRu = all.filter((s) => s in RU && s in EN && ph(RU[s]) !== ph(EN[s]));
+if (missing.length) console.error("Missing English translations:\n" + missing.join("\n"));
+if (missingRu.length) console.error("Missing Russian translations:\n" + missingRu.join("\n"));
+if (badRu.length) console.error("Russian text with different {placeholders} than English:\n" + badRu.join("\n"));
+if (missing.length || missingRu.length || badRu.length) process.exit(1);
+console.log("total", all.length, "missing", missing.length, "missing ru", missingRu.length);

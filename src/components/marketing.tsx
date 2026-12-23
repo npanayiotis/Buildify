@@ -10,7 +10,7 @@ export async function MarketingHeader() {
   const [user, t] = await Promise.all([getUser(), getT()]);
   const links = [
     { href: "/#platform", label: t("Πλατφόρμα") },
-    { href: "/templates", label: "Templates" },
+    { href: "/templates", label: t("Templates") },
     { href: "/#pricing", label: t("Τιμές") },
     { href: "/help", label: t("Οδηγοί") },
     { href: "/contact", label: t("Επικοινωνία") },
@@ -96,7 +96,7 @@ export async function MarketingFooter() {
     {
       title: t("Προϊόν"),
       links: [
-        { href: "/templates", label: "Templates" },
+        { href: "/templates", label: t("Templates") },
         { href: "/for", label: t("Ανά επάγγελμα") },
         { href: "/#pricing", label: t("Τιμές") },
         { href: "/signup", label: t("Δημιουργία λογαριασμού") },

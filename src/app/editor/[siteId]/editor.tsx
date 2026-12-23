@@ -16,6 +16,7 @@ import { countsTowardLimit } from "@/lib/plans";
 import { useLocale, useT } from "@/components/i18n";
 import { localizeConfig } from "@/lib/puck/localize";
 import { PUCK_EL } from "@/lib/puck/dictionary-el";
+import { PUCK_RU } from "@/lib/puck/dictionary-ru";
 
 type EditorPage = { id: string; path: string; title: string; titleAlt: string | null; showInNav: boolean; draft: Data; draftAlt: Data | null };
 type Lang = "el" | "en";
@@ -36,7 +37,7 @@ export function Editor(props: {
   const router = useRouter();
   const t = useT();
   const locale = useLocale();
-  const config = useMemo(() => (locale === "en" ? localizeConfig(puckConfig, t) : puckConfig), [locale, t]);
+  const config = useMemo(() => (locale === "el" ? puckConfig : localizeConfig(puckConfig, t)), [locale, t]);
   const [pages, setPages] = useState(props.pages);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -368,7 +369,7 @@ export function Editor(props: {
         <Puck
           key={`${page.id}:${alt ? "alt" : "main"}`}
           config={config}
-          dictionary={locale === "el" ? PUCK_EL : undefined}
+          dictionary={locale === "el" ? PUCK_EL : locale === "ru" ? PUCK_RU : undefined}
           data={session.data}
           metadata={metadata}
           onChange={onChange}

@@ -1,5 +1,6 @@
 "use client";
 
+import { pick } from "@/lib/i18n";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
@@ -113,7 +114,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
   const inApp = pathname.startsWith("/dashboard") || pathname.startsWith("/editor");
   const inEditor = pathname.startsWith("/editor");
   const popular = inApp ? POPULAR_APP : POPULAR_GUEST;
-  const qText = (id: string) => byId(id)?.q[locale] ?? id;
+  const qText = (id: string) => { const e = byId(id); return e ? pick(e.q, locale) : id; };
 
   useEffect(() => {
     try {
@@ -143,7 +144,7 @@ export function Chatbot({ supportEmail }: { supportEmail?: string }) {
     const support = supportEmail ? `: [${supportEmail}](mailto:${supportEmail})` : "";
     return {
       role: "assistant",
-      content: entry.a[locale].replace("{support}", support).replace(/\{(basic|pro|business|setup)\}/g, (_m, k: keyof typeof PRICE_VARS) => PRICE_VARS[k]),
+      content: pick(entry.a, locale).replace("{support}", support).replace(/\{(basic|pro|business|setup)\}/g, (_m, k: keyof typeof PRICE_VARS) => PRICE_VARS[k]),
       chips: entry.related,
       chipsLabel: t("Σχετικές ερωτήσεις"),
     };

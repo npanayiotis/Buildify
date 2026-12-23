@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Eye, Pencil } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
@@ -35,7 +36,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const trialAvailable = billingEnabled() && role === "owner" && !account?.trialUsedAt && !hasActiveSubscription(site) && !site.trialEndsAt;
   const trialOn = inTrial(site);
   const trialOver = Boolean(site.trialEndsAt) && !trialOn && !hasActiveSubscription(site) && !site.stripeSubscriptionId;
-  const day = new Intl.DateTimeFormat((await getLocale()) === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long" });
+  const day = new Intl.DateTimeFormat(intlLocale(await getLocale()), { day: "numeric", month: "long" });
   const deleteOn = site.trialEndsAt ? new Date(site.trialEndsAt.getTime() + TRIAL_KEEP_DAYS * 86_400_000) : null;
   return (
     <div className="space-y-6">

@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
 import { ArrowRight, CalendarDays, CheckCircle2, Circle, Eye, Inbox, ShoppingBag, Sparkles, Wallet } from "lucide-react";
@@ -49,7 +50,7 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
   const { id } = await params;
   const { checkout } = await searchParams;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const lang = locale === "el" ? "el-GR" : "en-GB";
+  const lang = intlLocale(locale);
   const money = new Intl.NumberFormat(lang, { style: "currency", currency: "EUR" });
   const dayFmt = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const ago = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

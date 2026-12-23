@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { CheckCircle2, Circle, CreditCard, Download, Search, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings, Users } from "lucide-react";
@@ -54,7 +55,7 @@ export default async function SiteSettingsPage({
   const { id } = await params;
   const { plan: changedTo, withdrawn } = await searchParams;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const dateFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const dateFmt = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
   const user = await requireUser(`/dashboard/sites/${id}/settings`);
   const site = await getOwnedSite(user.id, id, "manage");
   const role = (await getSiteRole(user.id, id))!.role;

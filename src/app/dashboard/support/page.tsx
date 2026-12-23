@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { desc, eq } from "drizzle-orm";
 import { LifeBuoy } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
@@ -17,7 +18,7 @@ export default async function SupportPage() {
     db.select().from(supportTickets).where(eq(supportTickets.userId, user.id)).orderBy(desc(supportTickets.updatedAt)),
     db.select({ id: sites.id, name: sites.name }).from(sites).where(eq(sites.userId, user.id)),
   ]);
-  const fmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const fmt = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" });
   const status = (s: string) =>
     s === "answered" ? <Badge color="green">{t("Απαντήθηκε")}</Badge> : s === "closed" ? <Badge color="gray">{t("Έκλεισε")}</Badge> : <Badge color="yellow">{t("Σε αναμονή")}</Badge>;
 

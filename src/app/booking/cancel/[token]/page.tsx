@@ -1,3 +1,4 @@
+import { userT } from "@/lib/i18n/owner";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -17,12 +18,14 @@ async function cancel(token: string) {
   after(async () => {
     const site = await db.query.sites.findFirst({ where: eq(sites.id, booking.siteId) });
     const to = site ? await ownerEmail(site) : null;
-    if (to)
+    if (to) {
+      const { t: ot } = await userT(site!.userId);
       await sendEmail({
         to,
-        subject: `Ακύρωση κράτησης: ${booking.name} · ${booking.date} ${toHHMM(booking.start)}`,
-        html: emailLayout("Ο πελάτης ακύρωσε την κράτηση", `<p>${escapeHtml(booking.name)} · ${escapeHtml(booking.serviceName)}<br>${booking.date} · ${toHHMM(booking.start)}</p>`, site!.name),
+        subject: ot("Ακύρωση κράτησης: {name} · {when}", { name: booking.name, when: `${booking.date} ${toHHMM(booking.start)}` }),
+        html: emailLayout(ot("Ο πελάτης ακύρωσε την κράτηση"), `<p>${escapeHtml(booking.name)} · ${escapeHtml(booking.serviceName)}<br>${booking.date} · ${toHHMM(booking.start)}</p>`, site!.name),
       });
+    }
   });
   revalidatePath(`/booking/cancel/${token}`);
 }

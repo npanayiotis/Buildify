@@ -34,10 +34,11 @@ export async function inviteMember(siteId: string, _prev: TeamState, form: FormD
     sendEmail({
       to: email,
       replyTo: user.email,
-      subject: `Πρόσκληση: ${site.name} · Syrvane`,
+      // In the inviter's language: the person invited has no account (or language) with us yet.
+      subject: t("Πρόσκληση: {site} · Syrvane", { site: site.name }),
       html: emailLayout(
-        `Ο/Η ${escapeHtml(user.name || user.email)} σας προσκαλεί στη σελίδα «${escapeHtml(site.name)}»`,
-        `<p>Ρόλος: <strong>${role === "manager" ? "Διαχειριστής" : "Προσωπικό"}</strong></p>${emailButton(link, "Αποδοχή πρόσκλησης")}`,
+        t("Ο/Η {name} σας προσκαλεί στη σελίδα «{site}»", { name: escapeHtml(user.name || user.email), site: escapeHtml(site.name) }),
+        `<p>${t("Ρόλος: {role}", { role: `<strong>${role === "manager" ? t("Διαχειριστής") : t("Προσωπικό")}</strong>` })}</p>${emailButton(link, t("Αποδοχή πρόσκλησης"))}`,
       ),
     }).then(() => undefined),
   );

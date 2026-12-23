@@ -1,3 +1,4 @@
+import { pick } from "@/lib/i18n";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
@@ -17,7 +18,7 @@ export async function generateMetadata() {
 
 export default async function ProfessionsIndex() {
   const [t, locale, templates] = await Promise.all([getT(), getLocale(), sellableTemplates()]);
-  const lang = locale === "el" ? "el" : "en";
+  const lang = locale;
   const list = PROFESSIONS.filter((p) => templates.some((x) => x.id === p.template));
   return (
     <div className="mn-bg relative min-h-screen">
@@ -29,11 +30,11 @@ export default async function ProfessionsIndex() {
           {list.map((p) => (
             <li key={p.slug}>
               <Link href={`/for/${p.slug}`} className="group block overflow-hidden rounded-2xl bg-white/[0.05] ring-1 ring-white/12 transition hover:ring-white/30">
-                <PagePreview src={`/templates/${p.template}/view`} title={p.name[lang]} />
+                <PagePreview src={`/templates/${p.template}/view`} title={pick(p.name, lang)} />
                 <span className="flex items-center justify-between gap-3 p-4">
                   <span>
-                    <span className="block font-semibold">{p.name[lang]}</span>
-                    <span className="mt-0.5 block text-sm text-white/65">{p.title[lang]}</span>
+                    <span className="block font-semibold">{pick(p.name, lang)}</span>
+                    <span className="mt-0.5 block text-sm text-white/65">{pick(p.title, lang)}</span>
                   </span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-white/50 transition group-hover:translate-x-0.5 group-hover:text-white" aria-hidden />
                 </span>

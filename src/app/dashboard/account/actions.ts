@@ -13,7 +13,7 @@ export type CloseState = { error?: string } | undefined;
 
 export async function closeMyAccount(_: CloseState, form: FormData): Promise<CloseState> {
   const t = await getT();
-  const locale = (await getLocale()) === "en" ? "en" : "el";
+  const locale = await getLocale();
   const user = await requireUser("/dashboard/account");
   if (isAdminEmail(user.email)) return { error: t("Ο λογαριασμός διαχειριστή της πλατφόρμας δεν κλείνει από εδώ.") };
 

@@ -5,7 +5,8 @@ import { emailButton, emailEnabled, emailLayout, escapeHtml, sendEmail } from "@
 import { env, vercelEnabled } from "@/lib/env";
 import { ownerEmail } from "@/lib/notify";
 import { hasActiveSubscription, suspendSite, TRIAL_KEEP_DAYS } from "@/lib/publish";
-import { normalizeTheme } from "@/lib/theme";
+import { intlLocale } from "@/lib/i18n";
+import { userT } from "@/lib/i18n/owner";
 import * as vercel from "@/lib/vercel";
 
 const DAY = 86_400_000;
@@ -14,22 +15,31 @@ const p = (s: string) => `<p>${s}</p>`;
 async function mail(site: Site, kind: "reminder" | "ended" | "deleteWarn", deleteOn: Date) {
   const to = await ownerEmail(site);
   if (!to) return false;
-  const en = normalizeTheme(site.theme).language === "en";
-  const name = escapeHtml(site.name);
-  const day = new Intl.DateTimeFormat(en ? "en-GB" : "el-GR", { day: "numeric", month: "long" }).format(kind === "reminder" ? site.trialEndsAt! : deleteOn);
+  // In the owner's language (from their account), not the site's.
+  const { t, locale } = await userT(site.userId);
+  const name = `<strong>${escapeHtml(site.name)}</strong>`;
+  const day = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long" }).format(kind === "reminder" ? site.trialEndsAt! : deleteOn);
+  const strongDay = `<strong>${day}</strong>`;
   const plans = `${env.appUrl}/dashboard/sites/${site.id}/settings#plan`;
   const copy = {
-    reminder: en
-      ? { s: `Your free week for ${site.name} ends on ${day}`, b: p(`<strong>${name}</strong> is online for free until <strong>${day}</strong>. Choose a plan to keep it online: nothing changes for your visitors.`) }
-      : { s: `Η δωρεάν εβδομάδα για τη σελίδα «${site.name}» λήγει στις ${day}`, b: p(`Η σελίδα <strong>${name}</strong> είναι online δωρεάν μέχρι <strong>${day}</strong>. Διαλέξτε πακέτο για να μείνει online: για τους επισκέπτες σας δεν αλλάζει τίποτα.`) },
-    ended: en
-      ? { s: `${site.name} is now offline`, b: p(`Your free week has ended, so <strong>${name}</strong> is offline. Everything you made is kept: choose a plan and it's back online at once.`) + p(`If no plan is chosen, the site will be deleted on ${day}.`) }
-      : { s: `Η σελίδα «${site.name}» είναι πλέον offline`, b: p(`Η δωρεάν εβδομάδα τελείωσε, οπότε η σελίδα <strong>${name}</strong> είναι offline. Ό,τι φτιάξατε κρατιέται: διαλέξτε πακέτο και ξαναβγαίνει online αμέσως.`) + p(`Αν δεν διαλέξετε πακέτο, η σελίδα θα διαγραφεί στις ${day}.`) },
-    deleteWarn: en
-      ? { s: `${site.name} will be deleted on ${day}`, b: p(`<strong>${name}</strong> has been offline since your free week ended. On <strong>${day}</strong> it will be deleted for good, with its pages, photos and messages.`) + p("To keep it, choose a plan before then.") }
-      : { s: `Η σελίδα «${site.name}» θα διαγραφεί στις ${day}`, b: p(`Η σελίδα <strong>${name}</strong> είναι offline από τότε που τελείωσε η δωρεάν εβδομάδα. Στις <strong>${day}</strong> θα διαγραφεί οριστικά, μαζί με τις σελίδες, τις φωτογραφίες και τα μηνύματά της.`) + p("Για να την κρατήσετε, διαλέξτε πακέτο πριν από τότε.") },
+    reminder: {
+      s: t("Η δωρεάν εβδομάδα για τη σελίδα «{site}» λήγει στις {day}", { site: site.name, day }),
+      b: p(t("Η σελίδα {name} είναι online δωρεάν μέχρι {day}. Διαλέξτε πακέτο για να μείνει online: για τους επισκέπτες σας δεν αλλάζει τίποτα.", { name, day: strongDay })),
+    },
+    ended: {
+      s: t("Η σελίδα «{site}» είναι πλέον offline", { site: site.name }),
+      b:
+        p(t("Η δωρεάν εβδομάδα τελείωσε, οπότε η σελίδα {name} είναι offline. Ό,τι φτιάξατε κρατιέται: διαλέξτε πακέτο και ξαναβγαίνει online αμέσως.", { name })) +
+        p(t("Αν δεν διαλέξετε πακέτο, η σελίδα θα διαγραφεί στις {day}.", { day })),
+    },
+    deleteWarn: {
+      s: t("Η σελίδα «{site}» θα διαγραφεί στις {day}", { site: site.name, day }),
+      b:
+        p(t("Η σελίδα {name} είναι offline από τότε που τελείωσε η δωρεάν εβδομάδα. Στις {day} θα διαγραφεί οριστικά, μαζί με τις σελίδες, τις φωτογραφίες και τα μηνύματά της.", { name, day: strongDay })) +
+        p(t("Για να την κρατήσετε, διαλέξτε πακέτο πριν από τότε.")),
+    },
   }[kind];
-  return sendEmail({ to, subject: copy.s, html: emailLayout(copy.s, copy.b + emailButton(plans, en ? "Choose a plan" : "Διαλέξτε πακέτο")), replyTo: env.supportEmail });
+  return sendEmail({ to, subject: copy.s, html: emailLayout(copy.s, copy.b + emailButton(plans, t("Διαλέξτε πακέτο"))), replyTo: env.supportEmail });
 }
 
 /**

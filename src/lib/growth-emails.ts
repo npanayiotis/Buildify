@@ -6,7 +6,8 @@ import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { ownerEmail } from "@/lib/notify";
 import { planFor } from "@/lib/plans";
-import { normalizeTheme } from "@/lib/theme";
+import { intlLocale, type T } from "@/lib/i18n";
+import { userT } from "@/lib/i18n/owner";
 
 const HOUR = 3_600_000;
 
@@ -19,46 +20,39 @@ export function validOptOut(userId: string, token: string) {
   const b = Buffer.from(token);
   return a.length === b.length && timingSafeEqual(a, b);
 }
-const optOutLink = (userId: string, en: boolean) =>
-  `<p style="font-size:12px;color:#71717a">${en ? "Don't want these emails?" : "Δεν θέλετε αυτά τα email;"} <a href="${env.appUrl}/api/email-optout?u=${encodeURIComponent(userId)}&t=${optOutToken(userId)}" style="color:#71717a">${en ? "Unsubscribe" : "Διακοπή"}</a></p>`;
+const optOutLink = (userId: string, t: T) =>
+  `<p style="font-size:12px;color:#71717a">${t("Δεν θέλετε αυτά τα email;")} <a href="${env.appUrl}/api/email-optout?u=${encodeURIComponent(userId)}&t=${optOutToken(userId)}" style="color:#71717a">${t("Διακοπή")}</a></p>`;
 
 const p = (text: string) => `<p>${text}</p>`;
 
-/** Reminder 1 day and 3 days after creating a site that is still not online. */
+/** Reminder 1 day and 3 days after creating a site that is still not online. In the owner's language. */
 async function nudge(site: Site, which: "nudge1" | "nudge3", userId: string) {
   const to = await ownerEmail(site);
   if (!to) return false;
-  const en = normalizeTheme(site.theme).language === "en";
-  const name = escapeHtml(site.name);
+  const { t } = await userT(userId);
+  const name = `<strong>${escapeHtml(site.name)}</strong>`;
   const editor = `${env.appUrl}/editor/${site.id}`;
   const home = `${env.appUrl}/dashboard/sites/${site.id}`;
+  const subject = which === "nudge1" ? t("Η σελίδα «{site}» είναι σχεδόν έτοιμη", { site: site.name }) : t("Χρειάζεστε βοήθεια με τη σελίδα σας;");
   const html =
     which === "nudge1"
       ? emailLayout(
-          en ? `"${site.name}" is almost ready` : `Η σελίδα «${site.name}» είναι σχεδόν έτοιμη`,
-          (en
-            ? p(`You started <strong>${name}</strong> yesterday. Three short steps and it's online:`) +
-              `<ol><li>Swap the photos for your own.</li><li>Check the texts and prices.</li><li>Press <strong>Publish</strong>.</li></ol>` +
-              p("Rather have us build it for you? Just reply to this email.")
-            : p(`Χθες ξεκινήσατε τη σελίδα <strong>${name}</strong>. Τρία μικρά βήματα και βγαίνει online:`) +
-              `<ol><li>Αλλάξτε τις φωτογραφίες με δικές σας.</li><li>Ελέγξτε τα κείμενα και τις τιμές.</li><li>Πατήστε <strong>Δημοσίευση</strong>.</li></ol>` +
-              p("Προτιμάτε να τη φτιάξουμε εμείς για εσάς; Απαντήστε απλώς σε αυτό το email.")) +
-            emailButton(editor, en ? "Continue editing" : "Συνέχεια στη σελίδα μου") +
-            optOutLink(userId, en),
+          subject,
+          p(t("Χθες ξεκινήσατε τη σελίδα {name}. Τρία μικρά βήματα και βγαίνει online:", { name })) +
+            `<ol><li>${t("Αλλάξτε τις φωτογραφίες με δικές σας.")}</li><li>${t("Ελέγξτε τα κείμενα και τις τιμές.")}</li><li>${t("Πατήστε {publish}.", { publish: `<strong>${t("Δημοσίευση")}</strong>` })}</li></ol>` +
+            p(t("Προτιμάτε να τη φτιάξουμε εμείς για εσάς; Απαντήστε απλώς σε αυτό το email.")) +
+            emailButton(editor, t("Συνέχεια στη σελίδα μου")) +
+            optOutLink(userId, t),
         )
       : emailLayout(
-          en ? "Need a hand with your site?" : "Χρειάζεστε βοήθεια με τη σελίδα σας;",
-          (en
-            ? p(`<strong>${name}</strong> isn't online yet. If something is holding you back, tell us: we answer within one working day, in your language.`) +
-              p("Want a second opinion first? Send a private preview link to a partner or friend from your site's home page.") +
-              p("When you go online, you have 14 days to change your mind and get all your money back.")
-            : p(`Η σελίδα <strong>${name}</strong> δεν είναι ακόμα online. Αν κάτι σας δυσκολεύει, πείτε μας: απαντάμε μέσα σε μία εργάσιμη.`) +
-              p("Θέλετε πρώτα μια δεύτερη γνώμη; Από την αρχική της σελίδας σας στείλτε έναν ιδιωτικό σύνδεσμο προεπισκόπησης σε συνεταίρο ή φίλο.") +
-              p("Όταν τη βγάλετε online, έχετε 14 μέρες να το ξανασκεφτείτε και να πάρετε πίσω όλα τα χρήματα.")) +
-            emailButton(home, en ? "Open my site" : "Άνοιγμα της σελίδας μου") +
-            optOutLink(userId, en),
+          subject,
+          p(t("Η σελίδα {name} δεν είναι ακόμα online. Αν κάτι σας δυσκολεύει, πείτε μας: απαντάμε μέσα σε μία εργάσιμη.", { name })) +
+            p(t("Θέλετε πρώτα μια δεύτερη γνώμη; Από την αρχική της σελίδας σας στείλτε έναν ιδιωτικό σύνδεσμο προεπισκόπησης σε συνεταίρο ή φίλο.")) +
+            p(t("Όταν τη βγάλετε online, έχετε 14 μέρες να το ξανασκεφτείτε και να πάρετε πίσω όλα τα χρήματα.")) +
+            emailButton(home, t("Άνοιγμα της σελίδας μου")) +
+            optOutLink(userId, t),
         );
-  return sendEmail({ to, subject: en ? (which === "nudge1" ? `"${site.name}" is almost ready` : "Need a hand with your site?") : which === "nudge1" ? `Η σελίδα «${site.name}» είναι σχεδόν έτοιμη` : "Χρειάζεστε βοήθεια με τη σελίδα σας;", html, replyTo: env.supportEmail });
+  return sendEmail({ to, subject, html, replyTo: env.supportEmail });
 }
 
 /** Last month in numbers, so owners see what the site brings them. Skipped when there is nothing to show. */
@@ -81,30 +75,30 @@ async function report(site: Site, monthKey: string, from: Date, to: Date, userId
   if (!s.views && !s.messages && !s.bookings && !s.orders) return false;
   const to_ = await ownerEmail(site);
   if (!to_) return false;
-  const en = normalizeTheme(site.theme).language === "en";
+  const { t, locale } = await userT(userId);
   const plan = planFor(site.plan);
-  const month = new Intl.DateTimeFormat(en ? "en-GB" : "el-GR", { month: "long", year: "numeric", timeZone: "UTC" }).format(from);
-  const money = new Intl.NumberFormat(en ? "en-GB" : "el-GR", { style: "currency", currency: "EUR" }).format(s.sales / 100);
+  const month = new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(from);
+  const money = new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "EUR" }).format(s.sales / 100);
   const rows = [
-    [en ? "Page views" : "Επισκέψεις σελίδων", String(s.views)],
-    [en ? "Messages" : "Μηνύματα", String(s.messages)],
-    ...(plan.booking ? [[en ? "Bookings" : "Κρατήσεις", String(s.bookings)]] : []),
-    ...(plan.shop ? [[en ? "Orders" : "Παραγγελίες", `${s.orders} · ${money}`]] : []),
+    [t("Επισκέψεις σελίδων"), String(s.views)],
+    [t("Μηνύματα"), String(s.messages)],
+    ...(plan.booking ? [[t("Κρατήσεις"), String(s.bookings)]] : []),
+    ...(plan.shop ? [[t("Παραγγελίες"), `${s.orders} · ${money}`]] : []),
   ];
   const table = `<table style="width:100%;border-collapse:collapse;margin:8px 0 4px">${rows
     .map(([k, v]) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#52525b">${k}</td><td style="padding:10px 0;border-bottom:1px solid #e4e4e7;text-align:right;font-weight:700;font-size:18px">${escapeHtml(v)}</td></tr>`)
     .join("")}</table>`;
-  const title = en ? `${site.name} in ${month}` : `Η σελίδα «${site.name}» τον ${month}`;
+  const title = t("Η σελίδα «{site}» τον {month}", { site: site.name, month });
   const ok = await sendEmail({
     to: to_,
     subject: title,
     html: emailLayout(
       title,
-      p(en ? "Here is what your site brought you last month:" : "Αυτά σας έφερε η σελίδα σας τον προηγούμενο μήνα:") +
+      p(t("Αυτά σας έφερε η σελίδα σας τον προηγούμενο μήνα:")) +
         table +
-        p(en ? "Tip: share your site on Instagram or Facebook and ask happy customers for a Google review. Both bring more visits." : "Συμβουλή: μοιραστείτε τη σελίδα στο Instagram ή στο Facebook και ζητήστε από ικανοποιημένους πελάτες μια κριτική στο Google. Και τα δύο φέρνουν περισσότερες επισκέψεις.") +
-        emailButton(`${env.appUrl}/dashboard/sites/${site.id}`, en ? "Open my dashboard" : "Άνοιγμα του πίνακά μου") +
-        optOutLink(userId, en),
+        p(t("Συμβουλή: μοιραστείτε τη σελίδα στο Instagram ή στο Facebook και ζητήστε από ικανοποιημένους πελάτες μια κριτική στο Google. Και τα δύο φέρνουν περισσότερες επισκέψεις.")) +
+        emailButton(`${env.appUrl}/dashboard/sites/${site.id}`, t("Άνοιγμα του πίνακά μου")) +
+        optOutLink(userId, t),
     ),
     replyTo: env.supportEmail,
   });

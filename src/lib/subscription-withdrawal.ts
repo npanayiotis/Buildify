@@ -4,6 +4,8 @@ import { db, payments, sites, type Site, type User } from "@/lib/db";
 import { emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { billingEnabled, teamInbox } from "@/lib/env";
 import { planFor } from "@/lib/plans";
+import { intlLocale } from "@/lib/i18n";
+import { userT } from "@/lib/i18n/owner";
 import { stripe } from "@/lib/stripe";
 
 /*
@@ -66,14 +68,27 @@ export async function withdrawSubscription(site: Site, user: Pick<User, "email" 
   ]
     .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#71717a">${escapeHtml(k)}</td><td style="padding:4px 0"><strong>${escapeHtml(v)}</strong></td></tr>`)
     .join("");
+  // The acknowledgement on a durable medium, in the language of the person's account. The team copy stays Greek.
+  const { t, locale } = await userT(site.userId);
+  const fmtWhen = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Nicosia" }).format(now);
+  const userAmount = first ? new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: first.currency }).format(first.amount / 100) : "";
+  const userRows = [
+    [t("Ονοματεπώνυμο"), user.name || "—"],
+    ["Email", user.email],
+    [t("Σύμβαση"), t("Συνδρομή {plan} για τη σελίδα «{site}»", { plan: t(plan.name), site: site.name })],
+    [t("Ημερομηνία και ώρα"), fmtWhen],
+  ]
+    .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#71717a">${escapeHtml(k)}</td><td style="padding:4px 0"><strong>${escapeHtml(v)}</strong></td></tr>`)
+    .join("");
+  const ack = t("Λάβαμε την υπαναχώρησή σας");
   await sendEmail({
     to: user.email,
-    subject: "Λάβαμε την υπαναχώρησή σας",
+    subject: ack,
     html: emailLayout(
-      "Λάβαμε την υπαναχώρησή σας",
-      `<p>Η δήλωσή σας:</p><table style="border-collapse:collapse;font-size:14px">${rows}</table>
-<p>Η συνδρομή σταμάτησε και δεν θα υπάρξει άλλη χρέωση. ${refunded ? `Επιστρέψαμε ${escapeHtml(amount)} στην κάρτα σας· φαίνεται στον λογαριασμό σας σε 5 έως 10 ημέρες.` : `Θα σας επιστρέψουμε ${escapeHtml(amount)} στην κάρτα σας μέσα σε 14 ημέρες.`}</p>
-<p>Η σελίδα σας βγαίνει offline, αλλά το περιεχόμενό της κρατιέται. Αν αλλάξετε γνώμη, ενεργοποιήστε ξανά ένα πακέτο από τις Ρυθμίσεις.</p>`,
+      ack,
+      `<p>${t("Η δήλωσή σας:")}</p><table style="border-collapse:collapse;font-size:14px">${userRows}</table>
+<p>${t("Η συνδρομή σταμάτησε και δεν θα υπάρξει άλλη χρέωση.")} ${refunded ? t("Επιστρέψαμε {amount} στην κάρτα σας· φαίνεται στον λογαριασμό σας σε 5 έως 10 ημέρες.", { amount: escapeHtml(userAmount) }) : t("Θα σας επιστρέψουμε {amount} στην κάρτα σας μέσα σε 14 ημέρες.", { amount: escapeHtml(userAmount) })}</p>
+<p>${t("Η σελίδα σας βγαίνει offline, αλλά το περιεχόμενό της κρατιέται. Αν αλλάξετε γνώμη, ενεργοποιήστε ξανά ένα πακέτο από τις Ρυθμίσεις.")}</p>`,
     ),
   }).catch((e) => console.error("withdrawal ack failed", e));
   for (const to of teamInbox())

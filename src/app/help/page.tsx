@@ -1,3 +1,4 @@
+import { pick } from "@/lib/i18n";
 import Link from "next/link";
 import { BookOpen, ChevronRight, LifeBuoy } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
@@ -15,7 +16,7 @@ export async function generateMetadata() {
 
 export default async function HelpIndex() {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const lang = locale === "el" ? "el" : "en";
+  const lang = locale;
   return (
     <div className="mn-bg relative min-h-screen">
       <MarketingHeader />
@@ -31,7 +32,7 @@ export default async function HelpIndex() {
         <div className="mt-14 space-y-14">
           {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
             <section key={g} aria-labelledby={`g-${g}`}>
-              <h2 id={`g-${g}`} className="font-display text-2xl font-bold">{GROUPS[g][lang]}</h2>
+              <h2 id={`g-${g}`} className="font-display text-2xl font-bold">{pick(GROUPS[g], lang)}</h2>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {GUIDES.filter((x) => x.group === g).map((x) => (
                   <li key={x.slug}>
@@ -40,8 +41,8 @@ export default async function HelpIndex() {
                       className="group flex h-full items-start gap-3 rounded-2xl border border-white/12 bg-white/[0.05] p-5 transition hover:border-white/30 hover:bg-white/[0.08]"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{x.title[lang]}</span>
-                        <span className="mt-1 block text-sm text-white/65">{x.summary[lang]}</span>
+                        <span className="block font-semibold">{pick(x.title, lang)}</span>
+                        <span className="mt-1 block text-sm text-white/65">{pick(x.summary, lang)}</span>
                       </span>
                       <ChevronRight className="mt-0.5 h-5 w-5 shrink-0 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-white" aria-hidden />
                     </Link>

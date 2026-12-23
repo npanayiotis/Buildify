@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { and, asc, eq, gte } from "drizzle-orm";
 import { PlanLock } from "@/components/dashboard-bits";
 import { Badge, Card } from "@/components/ui";
@@ -25,7 +26,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
       <PlanLock
         siteId={site.id}
         title={t("Κρατήσεις & ραντεβού")}
-        text={t("Οι πελάτες σας κλείνουν ραντεβού ή τραπέζι online, με διαθέσιμες ώρες σε πραγματικό χρόνο και email επιβεβαίωσης. Υπάρχει στα πακέτα Pro και Business.")}
+        text={t("Οι πελάτες σας κλείνουν ραντεβού ή τραπέζι online, με διαθέσιμες ώρες σε πραγματικό χρόνο και email επιβεβαίωσης. Υπάρχει στα πακέτα Επιχείρηση και E-shop.")}
       />
     );
   }
@@ -42,7 +43,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ id: s
     listPages(site.id),
   ]);
   const hasWidget = pageList.some((p) => (p.draft.content ?? []).some((b) => b.type === "BookingWidget"));
-  const dayFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const dayFmt = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const statusBadge = (s: string) =>
     s === "confirmed" ? <Badge color="green">{t("Επιβεβαιωμένη")}</Badge> : s === "pending" ? <Badge color="yellow">{t("Σε αναμονή")}</Badge> : <Badge color="gray">{t("Ακυρωμένη")}</Badge>;
 

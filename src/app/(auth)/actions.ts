@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
 import { db, users } from "@/lib/db";
-import { getT } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { loginBlocked, recordFailedLogin } from "@/lib/login-guard";
 import { LEGAL_VERSION } from "@/lib/legal/docs";
 import { CLOSED_MESSAGE } from "@/lib/account";
@@ -52,6 +52,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
       passwordHash: await hashPassword(password),
       termsAcceptedAt: new Date(),
       termsVersion: LEGAL_VERSION,
+      locale: await getLocale(),
       signupChannel: channelOf(src),
       utmSource: src.utmSource,
       utmMedium: src.utmMedium,

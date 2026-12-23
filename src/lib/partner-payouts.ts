@@ -65,12 +65,17 @@ export async function settlePayout(
       .where(and(eq(partnerCommissions.partnerId, partner.id), inArray(partnerCommissions.id, due.map((c) => c.id)), eq(partnerCommissions.status, "pending")));
   });
   const iban = partner.payoutIban?.replace(/\s+/g, "").slice(-4);
-  await partnerMail(partner, "Σας στείλαμε την πληρωμή σας", [
-    how.stripeTransferId
-      ? `Στείλαμε <strong>${eur(total)}</strong> στον λογαριασμό σας στο Stripe. Το Stripe τα μεταφέρει στην τράπεζά σας, συνήθως μέσα σε λίγες εργάσιμες.`
-      : `Στείλαμε <strong>${eur(total)}</strong> με τραπεζική μεταφορά${iban ? ` στον λογαριασμό που λήγει σε ${iban}` : ""}. Συνήθως φτάνει σε 1–2 εργάσιμες.`,
-    ...(how.reference && !how.stripeTransferId ? [`Αιτιολογία μεταφοράς: ${how.reference.replace(/[<>&]/g, "")}`] : []),
-  ]);
+  await partnerMail(partner, (t, eur) => ({
+    subject: t("Σας στείλαμε την πληρωμή σας"),
+    paragraphs: [
+      how.stripeTransferId
+        ? t("Στείλαμε {amount} στον λογαριασμό σας στο Stripe. Το Stripe τα μεταφέρει στην τράπεζά σας, συνήθως μέσα σε λίγες εργάσιμες.", { amount: `<strong>${eur(total)}</strong>` })
+        : iban
+          ? t("Στείλαμε {amount} με τραπεζική μεταφορά στον λογαριασμό που λήγει σε {iban}. Συνήθως φτάνει σε 1–2 εργάσιμες.", { amount: `<strong>${eur(total)}</strong>`, iban })
+          : t("Στείλαμε {amount} με τραπεζική μεταφορά. Συνήθως φτάνει σε 1–2 εργάσιμες.", { amount: `<strong>${eur(total)}</strong>` }),
+      ...(how.reference && !how.stripeTransferId ? [t("Αιτιολογία μεταφοράς: {ref}", { ref: how.reference.replace(/[<>&]/g, "") })] : []),
+    ],
+  }));
   return total;
 }
 

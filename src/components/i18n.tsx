@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { makeT, type Locale } from "@/lib/i18n";
+import { LOCALE_LABEL, LOCALES, makeT, type Locale } from "@/lib/i18n";
 import { setLocale } from "@/lib/i18n/actions";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,7 @@ export function LanguageSwitcher({ className, tone = "dark" }: { className?: str
       role="group"
       aria-label="Language"
     >
-      {(["el", "en"] as const).map((l) => (
+      {LOCALES.map((l) => (
         <button
           key={l}
           type="button"
@@ -57,7 +57,7 @@ export function LanguageSwitcher({ className, tone = "dark" }: { className?: str
                 : "text-zinc-500 hover:text-zinc-900",
           )}
         >
-          {l === "el" ? "ΕΛ" : "EN"}
+          {LOCALE_LABEL[l]}
         </button>
       ))}
     </div>

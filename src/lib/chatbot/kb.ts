@@ -1,3 +1,4 @@
+import { KB_RU } from "./kb.ru";
 /**
  * Knowledge base of the Syrvane help chatbot. Every answer describes what the platform really does.
  * `k` are search keywords (Greek, English or greeklish; accents and spelling variants don't matter).
@@ -5,8 +6,8 @@
 export type Entry = {
   id: string;
   topic: "start" | "editor" | "publish" | "billing" | "domain" | "forms" | "account" | "other";
-  q: { el: string; en: string };
-  a: { el: string; en: string };
+  q: { el: string; en: string; ru?: string };
+  a: { el: string; en: string; ru?: string };
   k: string[];
   related?: string[];
 };
@@ -105,8 +106,8 @@ export const KB: Entry[] = [
     topic: "start",
     q: { el: "Ποια templates υπάρχουν;", en: "Which templates are available?" },
     a: {
-      el: "Υπάρχουν έτοιμα templates για:\n- Εστιατόριο / ταβέρνα / καφετέρια\n- Επιχείρηση & υπηρεσίες\n- Portfolio φωτογράφου\n- Γυμναστήριο\n- Ιατρείο / κλινική\n- Δικηγορικό γραφείο\n\nΤο καθένα έχει 4 σελίδες. Δείτε τα όλα, και σε κινητό, στα [templates](/templates).",
-      en: "There are ready templates for:\n- Restaurant / taverna / café\n- E-shop & services\n- Photographer portfolio\n- Gym\n- Medical practice / clinic\n- Law firm\n\nEach has 4 pages. See them all, also on mobile, in [templates](/templates).",
+      el: "Υπάρχουν έτοιμα templates για κάθε κλάδο, μεταξύ άλλων:\n- Εστιατόριο, ταβέρνα, καφετέρια, ξενοδοχείο\n- Κομμωτήριο και ινστιτούτο ομορφιάς\n- Ιατρείο, γυμναστήριο, φροντιστήριο\n- Δικηγορικό, λογιστικό, ασφαλιστικό γραφείο, σύμβουλοι\n- Αρχιτέκτονες, κατασκευές, τεχνικοί, κτηματομεσίτες, IT\n- E-shop και portfolio φωτογράφου\n\nΤο καθένα έχει 6 έως 8 σελίδες. Δείτε τα όλα, και σε κινητό, στα [templates](/templates).",
+      en: "There are ready templates for every trade, including:\n- Restaurant, taverna, café, hotel\n- Hair and beauty salon\n- Medical practice, gym, tutoring\n- Law, accounting and insurance offices, consultants\n- Architects, construction, technicians, estate agents, IT\n- E-shop and photographer portfolio\n\nEach has 6 to 8 pages. See them all, also on mobile, in [templates](/templates).",
     },
     k: ["template", "templates", "θεμα", "θεματα", "σχεδιο", "σχεδια", "εστιατοριο", "γυμναστηριο", "ιατρειο", "δικηγορος", "φωτογραφος", "restaurant", "gym", "design", "theme"],
     related: ["change_template", "start"],
@@ -215,8 +216,8 @@ export const KB: Entry[] = [
     topic: "editor",
     q: { el: "Πώς προσθέτω ή διαγράφω σελίδα;", en: "How do I add or delete a page?" },
     a: {
-      el: "Στον editor πατήστε τον **τίτλο της σελίδας πάνω αριστερά**. Από εκεί:\n- **Νέα σελίδα**: κενή ή έτοιμη (Σχετικά, Υπηρεσίες, Γκαλερί, Επικοινωνία)\n- **Μετονομασία**\n- **Εμφάνιση στο μενού** ναι/όχι\n- **Διαγραφή** (η αρχική δεν διαγράφεται)\n\nΤο πλήθος των σελίδων εξαρτάται από το πακέτο (Παρουσία 5, Επιχείρηση 20, E-shop απεριόριστες).",
-      en: "In the editor click the **page title at the top left**. From there:\n- **New page**: blank or ready-made (About, Services, Gallery, Contact)\n- **Rename**\n- **Show in menu** yes/no\n- **Delete** (the home page can't be deleted)\n\nThe number of pages depends on your plan (Presence 5, Business 20, E-shop unlimited).",
+      el: "Στον editor πατήστε τον **τίτλο της σελίδας πάνω αριστερά**. Από εκεί:\n- **Νέα σελίδα**: κενή ή έτοιμη (Σχετικά, Υπηρεσίες, Γκαλερί, Επικοινωνία)\n- **Μετονομασία**\n- **Εμφάνιση στο μενού** ναι/όχι\n- **Διαγραφή** (η αρχική δεν διαγράφεται)\n\nΤο πλήθος των σελίδων εξαρτάται από το πακέτο (Παρουσία 5, Επιχείρηση 20, E-shop 100).",
+      en: "In the editor click the **page title at the top left**. From there:\n- **New page**: blank or ready-made (About, Services, Gallery, Contact)\n- **Rename**\n- **Show in menu** yes/no\n- **Delete** (the home page can't be deleted)\n\nThe number of pages depends on your plan (Presence 5, Business 20, E-shop 100).",
     },
     k: ["σελιδα", "σελιδες", "νεα σελιδα", "διαγραψω σελιδα", "μετονομασια", "page", "pages", "add page", "new page", "delete page", "rename"],
     related: ["menu", "plans_diff"],
@@ -325,8 +326,8 @@ export const KB: Entry[] = [
     topic: "forms",
     q: { el: "Πού βλέπω τα μηνύματα από τη φόρμα;", en: "Where do I see form messages?" },
     a: {
-      el: "Ό,τι στέλνουν οι επισκέπτες από τη φόρμα εμφανίζεται στη σελίδα διαχείρισης του site, στα **Μηνύματα από τη φόρμα** (με όνομα, email, τηλέφωνο και τα επιπλέον πεδία, π.χ. ημερομηνία κράτησης). Με το **E-shop** λαμβάνετε και **email** για κάθε νέο μήνυμα και μπορείτε να τα **εξάγετε σε Excel**.",
-      en: "Whatever visitors send through the form appears on the site's management page under **Form messages** (name, email, phone and extra fields such as booking date). With **E-shop** you also get an **email** for every new message and can **export them to Excel**.",
+      el: "Ό,τι στέλνουν οι επισκέπτες από τη φόρμα εμφανίζεται στη σελίδα διαχείρισης του site, στα **Μηνύματα από τη φόρμα** (με όνομα, email, τηλέφωνο και τα επιπλέον πεδία, π.χ. ημερομηνία κράτησης). Σε όλα τα πακέτα λαμβάνετε και **email** για κάθε νέο μήνυμα και μπορείτε να τα **εξάγετε σε Excel**.",
+      en: "Whatever visitors send through the form appears on the site's management page under **Form messages** (name, email, phone and extra fields such as booking date). On every plan you also get an **email** for every new message and can **export them to Excel**.",
     },
     k: ["μηνυματα", "μηνυμα", "φορμα", "επικοινωνια", "messages", "message", "form", "contact form", "inbox", "email ειδοποιηση", "notifications", "ειδοποιησεις"],
     related: ["booking_form", "email_notify"],
@@ -347,8 +348,8 @@ export const KB: Entry[] = [
     topic: "forms",
     q: { el: "Μπορώ να παίρνω email για κάθε μήνυμα;", en: "Can I get an email for every message?" },
     a: {
-      el: "Ναι, σε όλα τα πακέτα. Για κάθε νέο μήνυμα, αίτημα κράτησης, κράτηση ή παραγγελία λαμβάνετε email στο email του λογαριασμού σας, και στο dashboard βλέπετε μετρητή για ό,τι είναι νέο. Με το πακέτο **E-shop** μπορείτε να ορίσετε άλλο email για τις ειδοποιήσεις, στις **Ενσωματώσεις**.",
-      en: "Yes, on every plan. For every new message, booking request, booking or order you get an email at your account address, and the dashboard shows a counter for anything new. With **E-shop** you can send notifications to another email, under **Integrations**.",
+      el: "Ναι, σε όλα τα πακέτα. Για κάθε νέο μήνυμα, αίτημα κράτησης, κράτηση ή παραγγελία λαμβάνετε email στο email του λογαριασμού σας, και στο dashboard βλέπετε μετρητή για ό,τι είναι νέο. Αν θέλετε, ορίστε άλλο email για τις ειδοποιήσεις, στις **Ενσωματώσεις** → **Email της επιχείρησης**.",
+      en: "Yes, on every plan. For every new message, booking request, booking or order you get an email at your account address, and the dashboard shows a counter for anything new. If you like, send notifications to another email under **Integrations** → **Business email**.",
     },
     k: ["email καθε μηνυμα", "ειδοποιηση", "ειδοποιησεις", "notification", "notify", "email alert", "email για"],
     related: ["messages", "plans_diff"],
@@ -400,7 +401,7 @@ export const KB: Entry[] = [
   {
     id: "language",
     topic: "other",
-    q: { el: "Σε ποια γλώσσα θα είναι η σελίδα μου;", en: "What language will my site be in?" },
+    q: { el: "Μπορεί η σελίδα μου να είναι σε δύο γλώσσες;", en: "Can my site be in two languages?" },
     a: {
       el: "Ναι, στα πακέτα **Επιχείρηση** και **E-shop**. Στον editor, στο πάνελ **Σελίδα**, διαλέξτε **Δεύτερη γλώσσα**. Πάνω δεξιά από το όνομα της σελίδας εμφανίζεται διακόπτης **ΕΛ / EN**: γράφετε τα κείμενα κάθε γλώσσας χωριστά. Οι επισκέπτες αλλάζουν γλώσσα από το μενού, και η δεύτερη γλώσσα έχει δικές της διευθύνσεις (π.χ. /en/menu) για τη Google.",
       en: "Yes, on the **Business** and **E-shop** plans. In the editor, in the **Page** panel, choose a **Second language**. An **EL / EN** switch appears next to the page name: you write each language's texts separately. Visitors switch language from the menu, and the second language gets its own addresses (e.g. /en/menu) for Google.",
@@ -552,7 +553,7 @@ export const KB: Entry[] = [
     q: { el: "Βγαίνουν αποδείξεις με ΦΠΑ;", en: "Are there receipts with VAT?" },
     a: {
       el: "Ναι. Στο **E-shop**, στα **Στοιχεία επιχείρησης και ΦΠΑ**, γράψτε επωνυμία, ΑΦΜ, διεύθυνση και συντελεστή ΦΠΑ (π.χ. 19). Κάθε παραγγελία έχει απόδειξη που ο πελάτης ανοίγει από το email του και μπορεί να εκτυπώσει, με το ΦΠΑ που περιλαμβάνεται. Για επίσημα φορολογικά παραστατικά συμβουλευτείτε τον λογιστή σας.",
-      en: "Yes. In **E-shop**, under **E-shop details and VAT**, enter your legal name, VAT number, address and VAT rate (e.g. 19). Every order has a receipt the customer opens from their email and can print, showing the VAT included. For official tax documents, check with your accountant.",
+      en: "Yes. In **E-shop**, under **Business details and VAT**, enter your legal name, VAT number, address and VAT rate (e.g. 19). Every order has a receipt the customer opens from their email and can print, showing the VAT included. For official tax documents, check with your accountant.",
     },
     k: ["αποδειξη", "αποδειξεις", "φπα", "τιμολογιο", "αφμ", "receipt", "vat", "invoice", "tax", "fpa"],
   },
@@ -582,7 +583,7 @@ export const KB: Entry[] = [
     q: { el: "Από ποιο email λαμβάνουν οι πελάτες μου τα μηνύματα;", en: "Which email do my customers get messages from?" },
     a: {
       el: "Τα email προς τους πελάτες σας (επιβεβαιώσεις, παραγγελίες, υπενθυμίσεις) έχουν ως αποστολέα το **όνομα της επιχείρησής σας**. Όταν απαντούν, η απάντηση πάει στο **Email της επιχείρησης** που ορίζετε στις **Ενσωματώσεις** (ή στο email του λογαριασμού σας). Εκεί έρχονται και οι ειδοποιήσεις σας.",
-      en: "Emails to your customers (confirmations, orders, reminders) show **your business name** as the sender. When they reply, the reply goes to the **E-shop email** you set under **Integrations** (or your account email). Your notifications go there too.",
+      en: "Emails to your customers (confirmations, orders, reminders) show **your business name** as the sender. When they reply, the reply goes to the **Business email** you set under **Integrations** (or your account email). Your notifications go there too.",
     },
     k: ["email επιχειρησης", "αποστολεας", "απο ποιο email", "reply", "business email", "sender", "notify email", "ειδοποιησεις"],
   },
@@ -624,8 +625,8 @@ export const KB: Entry[] = [
     topic: "publish",
     q: { el: "Θα βγαίνω πρώτος στο Google;", en: "Will I rank first on Google?" },
     a: {
-      el: "Κανείς δεν μπορεί να το εγγυηθεί. Η σελίδα σας όμως είναι τεχνικά έτοιμη: sitemap, γρήγορη φόρτωση, κινητά, δομημένα στοιχεία για την επιχείρηση, προϊόντα και άρθρα, και αρχείο llms.txt για τις απαντήσεις των AI. Εσείς βοηθάτε γράφοντας καλές περιγραφές, συμπληρώνοντας διεύθυνση και τηλέφωνο, συνδέοντας το Google Search Console και φτιάχνοντας Google E-shop Profile. Δείτε τη λίστα **Google και αναζήτηση** στη σελίδα διαχείρισης.",
-      en: "Nobody can guarantee that. Your site is technically ready, though: sitemap, fast loading, mobile-friendly, structured data for your business, products and posts, and an llms.txt file for AI answers. You help by writing good descriptions, adding your address and phone, connecting Google Search Console and creating a Google E-shop Profile. See the **Google and search** checklist on your management page.",
+      el: "Κανείς δεν μπορεί να το εγγυηθεί. Η σελίδα σας όμως είναι τεχνικά έτοιμη: sitemap, γρήγορη φόρτωση, κινητά, δομημένα στοιχεία για την επιχείρηση, προϊόντα και άρθρα, και αρχείο llms.txt για τις απαντήσεις των AI. Εσείς βοηθάτε γράφοντας καλές περιγραφές, συμπληρώνοντας διεύθυνση και τηλέφωνο, συνδέοντας το Google Search Console και φτιάχνοντας Google Business Profile. Δείτε τη λίστα **Google και αναζήτηση** στη σελίδα διαχείρισης.",
+      en: "Nobody can guarantee that. Your site is technically ready, though: sitemap, fast loading, mobile-friendly, structured data for your business, products and posts, and an llms.txt file for AI answers. You help by writing good descriptions, adding your address and phone, connecting Google Search Console and creating a Google Business Profile. See the **Google and search** checklist on your management page.",
     },
     k: ["google", "πρωτος", "πρωτη θεση", "seo", "αναζητηση", "ranking", "search console", "ai", "chatgpt", "gkougl", "rank", "first page"],
     related: ["guides"],
@@ -672,3 +673,12 @@ export const KB: Entry[] = [
     k: ["εξαγωγη", "ολα τα δεδομενα", "backup", "αντιγραφο", "αλλος παροχος", "μεταφορα", "export", "download data", "move provider", "leave", "exagogi"],
   },
 ];
+
+// Russian questions and answers from ./kb.ru.ts.
+for (const e of KB) {
+  const r = KB_RU[e.id];
+  if (r) {
+    e.q.ru = r.q;
+    e.a.ru = r.a;
+  }
+}

@@ -30,7 +30,7 @@ function statusOf(s: SaleRow, today: string): { label: string; color: "green" | 
 }
 
 const niceDate = (d: string, lang: string) =>
-  d ? new Intl.DateTimeFormat(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short" }).format(new Date(`${d}T12:00:00`)) : "";
+  d ? new Intl.DateTimeFormat(lang === "el" ? "el-GR" : lang === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "short" }).format(new Date(`${d}T12:00:00`)) : "";
 
 /** The shop's sales: a percentage off everything, a category or chosen products, for as long as the owner wants. */
 export function SalesForm({ siteId, initial, categories, products, today, lang }: { siteId: string; initial: SaleRow[]; categories: string[]; products: ProductLite[]; today: string; lang: string }) {

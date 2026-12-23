@@ -9,6 +9,8 @@ import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { ownerEmail } from "@/lib/notify";
 import { planFor } from "@/lib/plans";
+import { intlLocale } from "@/lib/i18n";
+import { userT } from "@/lib/i18n/owner";
 import { clientIp, cors, preflight, publicSite, rateLimited, rateLimitedShared } from "@/lib/public-api";
 import { normalizeTheme } from "@/lib/theme";
 
@@ -123,16 +125,19 @@ export async function POST(req: Request, ctx: Ctx) {
       ),
     });
     if (owner) {
+      // The owner reads it in their own language; the customer got theirs in the site's language.
+      const { t: ot, locale } = await userT(site.userId);
+      const ownerWhen = `${new Date(`${d.date}T12:00:00Z`).toLocaleDateString(intlLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })} · ${toHHMM(start)}`;
       await sendEmail({
         to: owner,
         replyTo: d.email,
-        subject: `Νέα κράτηση: ${d.name} · ${when}`,
+        subject: ot("Νέα κράτηση: {name} · {when}", { name: d.name, when: ownerWhen }),
         html: emailLayout(
-          "Νέα κράτηση",
-          `<p><strong>${escapeHtml(service.name)}</strong> · ${escapeHtml(when)}</p>
-           <p>${escapeHtml(d.name)}<br>${escapeHtml(d.email)}${d.phone ? `<br>${escapeHtml(d.phone)}` : ""}<br>${people} άτομα</p>
+          ot("Νέα κράτηση"),
+          `<p><strong>${escapeHtml(service.name)}</strong> · ${escapeHtml(ownerWhen)}</p>
+           <p>${escapeHtml(d.name)}<br>${escapeHtml(d.email)}${d.phone ? `<br>${escapeHtml(d.phone)}` : ""}<br>${ot("{n} άτομα", { n: people })}</p>
            ${d.notes ? `<p>${escapeHtml(d.notes)}</p>` : ""}
-           ${emailButton(`${env.appUrl}/dashboard/sites/${site.id}/bookings`, "Άνοιγμα κρατήσεων")}`,
+           ${emailButton(`${env.appUrl}/dashboard/sites/${site.id}/bookings`, ot("Άνοιγμα κρατήσεων"))}`,
           site.name,
         ),
       });

@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { db, sites, supportTickets, users, type TicketMessage } from "@/lib/db";
+import { isLocale, makeT } from "@/lib/i18n";
 import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { env, teamInbox } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
@@ -75,15 +76,17 @@ export async function adminReplyTicket(ticketId: string, _prev: TicketState, for
     .where(eq(supportTickets.id, ticket.id));
   if (text.length >= 2) {
     after(async () => {
-      const owner = await db.query.users.findFirst({ where: eq(users.id, ticket.userId), columns: { email: true } });
+      const owner = await db.query.users.findFirst({ where: eq(users.id, ticket.userId), columns: { email: true, locale: true } });
+      // In the customer's language (the team's reply itself is as they wrote it).
+      const ot = makeT(owner && isLocale(owner.locale) ? owner.locale : "el");
       if (owner)
         await sendEmail({
           to: owner.email,
           replyTo: env.supportEmail,
-          subject: `Απάντηση: ${ticket.subject}`,
+          subject: ot("Απάντηση: {subject}", { subject: ticket.subject }),
           html: emailLayout(
-            "Η ομάδα της Syrvane σας απάντησε",
-            `<p style="white-space:pre-wrap">${escapeHtml(text)}</p>${emailButton(`${env.appUrl}/dashboard/support`, "Άνοιγμα συζήτησης")}`,
+            ot("Η ομάδα της Syrvane σας απάντησε"),
+            `<p style="white-space:pre-wrap">${escapeHtml(text)}</p>${emailButton(`${env.appUrl}/dashboard/support`, ot("Άνοιγμα συζήτησης"))}`,
           ),
         }).catch(() => null);
     });

@@ -17,8 +17,8 @@ export function normalizeShop(s: Partial<ShopSettings> | null | undefined): Shop
   return { ...DEFAULT_SHOP, ...s, shippingRates: s?.shippingRates ?? [], coupons: s?.coupons ?? [], sales: s?.sales ?? [], business: { ...DEFAULT_SHOP.business, ...s?.business } };
 }
 
-export function formatMoney(cents: number, currency = "EUR", lang: "el" | "en" = "el") {
-  return new Intl.NumberFormat(lang === "el" ? "el-GR" : "en-IE", { style: "currency", currency }).format(cents / 100);
+export function formatMoney(cents: number, currency = "EUR", lang: "el" | "en" | "ru" = "el") {
+  return new Intl.NumberFormat(lang === "el" ? "el-GR" : lang === "ru" ? "ru-RU" : "en-IE", { style: "currency", currency }).format(cents / 100);
 }
 
 /** "12,50" or "12.50" -> 1250 */

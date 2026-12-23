@@ -1,15 +1,17 @@
+import { addRussian } from "@/lib/i18n/content";
+import { GUIDES_RU } from "./guides.ru";
 /**
  * Step-by-step guides for site owners, shown at /help. Each guide describes what the platform really does.
  * Bold text uses **double asterisks**; nothing else is parsed.
  */
-export type L = { el: string; en: string };
+export type L = { el: string; en: string; ru?: string };
 export type Guide = {
   slug: string;
   group: "start" | "edit" | "sell" | "manage";
   title: L;
   summary: L;
-  steps: { el: string[]; en: string[] };
-  tips?: { el: string[]; en: string[] };
+  steps: { el: string[]; en: string[]; ru?: string[] };
+  tips?: { el: string[]; en: string[]; ru?: string[] };
   /** Where in the app this happens, for the "Open" button. `{site}` = the owner's first site. */
   open?: { href: string; label: L };
 };
@@ -376,3 +378,7 @@ export const GUIDES: Guide[] = [
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
+
+// Russian filled in from ./guides.ru.ts.
+addRussian(GROUPS, GUIDES_RU);
+addRussian(GUIDES, GUIDES_RU);

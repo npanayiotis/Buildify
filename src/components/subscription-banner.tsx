@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { AlertTriangle } from "lucide-react";
 import { getLocale, getT } from "@/lib/i18n/server";
 import type { SubscriptionNotice } from "@/lib/subscription-notices";
@@ -6,7 +7,7 @@ import type { SubscriptionNotice } from "@/lib/subscription-notices";
 export async function SubscriptionBanner({ notice, siteId, isOwner }: { notice: SubscriptionNotice | null; siteId: string; isOwner: boolean }) {
   if (!notice) return null;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const date = notice.kind === "ending" ? new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "long" }).format(notice.date) : "";
+  const date = notice.kind === "ending" ? new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" }).format(notice.date) : "";
   const text = {
     past_due: t("Η τελευταία πληρωμή της συνδρομής απέτυχε. Αν δεν ενημερωθεί η κάρτα, η σελίδα θα τεθεί εκτός λειτουργίας και οι πελάτες δεν θα μπορούν να κάνουν κρατήσεις ή παραγγελίες."),
     ending: t("Η συνδρομή έχει ακυρωθεί. Η σελίδα θα μείνει online μέχρι {date} και μετά θα τεθεί εκτός λειτουργίας. Κατεβάστε τα δεδομένα σας ή συνεχίστε τη συνδρομή.", { date }),

@@ -201,7 +201,7 @@ export function NotificationBell() {
 
   const ago = (iso: string) => {
     const mins = Math.round(((now || new Date(iso).getTime()) - new Date(iso).getTime()) / 60000);
-    const rtf = new Intl.RelativeTimeFormat(locale === "el" ? "el" : "en", { numeric: "auto" });
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
     if (mins < 60) return rtf.format(-Math.max(0, mins), "minute");
     if (mins < 1440) return rtf.format(-Math.round(mins / 60), "hour");
     return rtf.format(-Math.round(mins / 1440), "day");

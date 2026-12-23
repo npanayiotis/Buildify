@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t("Η πλατφόρμα για μικρές επιχειρήσεις: ιστοσελίδα χωρίς προγραμματιστή, online ραντεβού, e-shop με κάρτα, πελάτες και αναφορές σε ένα μέρος. Από {price} τον μήνα, χωρίς δέσμευση.", PRICE_VARS),
     metadataBase: new URL(env.appUrl),
     applicationName: "Syrvane",
-    openGraph: { siteName: "Syrvane", type: "website", locale: "el_GR", alternateLocale: ["en_GB"] },
+    openGraph: { siteName: "Syrvane", type: "website", locale: "el_GR", alternateLocale: ["en_GB", "ru_RU"] },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,

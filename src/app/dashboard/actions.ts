@@ -96,7 +96,7 @@ export async function startCheckout(siteId: string, planId: PlanId, interval: In
     billing_address_collection: "auto",
     customer_update: { address: "auto", name: "auto" },
     tax_id_collection: { enabled: true },
-    locale: (await getLocale()) === "el" ? "el" : "en",
+    locale: await getLocale(), // Stripe Checkout speaks el, en and ru
     allow_promotion_codes: true,
     success_url: `${env.appUrl}/dashboard/sites/${site.id}?checkout=success`,
     cancel_url: `${env.appUrl}/dashboard/sites/${site.id}?checkout=cancelled`,

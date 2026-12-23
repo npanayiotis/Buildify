@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, formSubmissions, sites, users } from "@/lib/db";
 import { sendFormNotification } from "@/lib/email";
 import { planFor } from "@/lib/plans";
+import { userLocale } from "@/lib/i18n/owner";
 import { clientIp, rateLimited, rateLimitedShared } from "@/lib/public-api";
 
 /** Public endpoint for the contact / booking forms on published sites (they live on other domains). */
@@ -82,7 +83,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
       const owner = await db.query.users.findFirst({ where: eq(users.id, site.userId), columns: { email: true } });
       const to = site.settings?.notifyEmail || owner?.email;
       if (to) {
-        await sendFormNotification({ to, siteName: site.name, siteId: site.id, name, email, phone, message, data, kind: kind ?? "message" }).catch((e) =>
+        await sendFormNotification({ to, siteName: site.name, siteId: site.id, name, email, phone, message, data, kind: kind ?? "message", locale: await userLocale(site.userId) }).catch((e) =>
           console.error("form notification failed", e),
         );
       }

@@ -8,7 +8,7 @@ const CRAWLER = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|linkedin
 
 /**
  * Cookie choice first. Crawlers and browsers that send no language get Greek (the default and what search engines
- * index). Otherwise the browser language decides: Greek browsers get Greek, other languages English.
+ * index). Otherwise the browser language decides: Greek and Russian browsers get their language, others English.
  */
 export const getLocale = cache(async (): Promise<Locale> => {
   const jar = await cookies();
@@ -17,7 +17,9 @@ export const getLocale = cache(async (): Promise<Locale> => {
   const h = await headers();
   const accept = (h.get("accept-language") ?? "").trim();
   if (!accept || accept === "*" || CRAWLER.test(h.get("user-agent") ?? "")) return "el";
-  return /^el\b|,\s*el\b/i.test(accept) || accept.toLowerCase().startsWith("el") ? "el" : "en";
+  // The first of Greek, Russian or English the browser lists wins (Russian browsers get Russian).
+  const first = accept.toLowerCase().split(",").map((x) => x.trim().slice(0, 2)).find((x) => x === "el" || x === "ru" || x === "en");
+  return first === "el" || first === "ru" ? first : "en";
 });
 
 export async function getT() {

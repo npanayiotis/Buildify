@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { Download, Mail, Phone, Search, Users } from "lucide-react";
 import { Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -16,7 +17,7 @@ export default async function CustomersPage({ params, searchParams }: { params: 
   const user = await requireUser(`/dashboard/sites/${id}/customers`);
   const site = await getOwnedSite(user.id, id, "manage");
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const loc = locale === "el" ? "el-GR" : "en-GB";
+  const loc = intlLocale(locale);
   const all = await siteCustomers(site.id);
   const list = q ? all.filter((c) => [c.name, c.email, c.phone].some((v) => v.toLowerCase().includes(q))) : all;
   const money = new Intl.NumberFormat(loc, { style: "currency", currency: "EUR" });

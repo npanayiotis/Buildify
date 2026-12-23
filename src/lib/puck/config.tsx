@@ -138,7 +138,7 @@ export const puckConfig: Config<BlockProps, RootProps> = {
       },
       secondLanguage: {
         type: "select",
-        label: "Δεύτερη γλώσσα (Pro+)",
+        label: "Δεύτερη γλώσσα (πακέτο Επιχείρηση και πάνω)",
         options: [
           { label: "Καμία", value: "" },
           { label: "English", value: "en" },
@@ -154,7 +154,7 @@ export const puckConfig: Config<BlockProps, RootProps> = {
           link: linkField("Σύνδεσμος (προαιρετικά)"),
         },
       },
-      whatsapp: { type: "text", label: "WhatsApp (αριθμός με κωδικό χώρας, Pro+)", placeholder: "35799123456" },
+      whatsapp: { type: "text", label: "WhatsApp (αριθμός με κωδικό χώρας, πακέτο Επιχείρηση και πάνω)", placeholder: "35799123456" },
       footer: {
         type: "object",
         label: "Υποσέλιδο (όλες οι σελίδες)",

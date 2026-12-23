@@ -5,6 +5,8 @@ import { db, orders, products, type Order, type Site } from "@/lib/db";
 import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { ownerEmail } from "@/lib/notify";
+import { makeT, type Locale } from "@/lib/i18n";
+import { userT } from "@/lib/i18n/owner";
 import { formatMoney } from "@/lib/shop";
 import { normalizeTheme } from "@/lib/theme";
 
@@ -39,20 +41,21 @@ export async function decrementStock(order: Order, sign: -1 | 1 = -1) {
 
 export const receiptUrl = (order: Pick<Order, "id" | "receiptToken">) => `${env.appUrl}/receipt/${order.receiptToken ?? order.id}`;
 
-function itemsTable(order: Order, lang: "el" | "en") {
+function itemsTable(order: Order, lang: Locale) {
+  const t = makeT(lang);
   const money = (c: number) => formatMoney(c, order.currency, lang);
   const rows = order.items
     .map((i) => `<tr><td style="padding:6px 0">${i.qty} × ${escapeHtml(i.name)}</td><td style="text-align:right">${money(i.qty * i.price)}</td></tr>`)
     .join("");
   const ship =
-    order.fulfilment === "pickup" ? (lang === "en" ? "Pickup" : "Παραλαβή από το κατάστημα") : order.shippingMethod || (lang === "en" ? "Delivery" : "Αποστολή");
+    order.fulfilment === "pickup" ? t("Παραλαβή από το κατάστημα") : order.shippingMethod || { el: "Αποστολή", en: "Delivery", ru: "Доставка" }[lang]; // "Αποστολή" alone means "Send" elsewhere
   const discount = order.discount
-    ? `<tr><td style="padding:6px 0;color:#16a34a">${lang === "en" ? "Discount" : "Έκπτωση"}${order.couponCode ? ` (${escapeHtml(order.couponCode)})` : ""}</td><td style="text-align:right;color:#16a34a">−${money(order.discount)}</td></tr>`
+    ? `<tr><td style="padding:6px 0;color:#16a34a">${t("Έκπτωση")}${order.couponCode ? ` (${escapeHtml(order.couponCode)})` : ""}</td><td style="text-align:right;color:#16a34a">−${money(order.discount)}</td></tr>`
     : "";
-  const vat = order.vat ? `<tr><td colspan="2" style="padding-top:4px;color:#71717a;font-size:13px">${lang === "en" ? "Includes VAT" : "Περιλαμβάνεται ΦΠΑ"} ${money(order.vat)}</td></tr>` : "";
+  const vat = order.vat ? `<tr><td colspan="2" style="padding-top:4px;color:#71717a;font-size:13px">${t("Περιλαμβάνεται ΦΠΑ")} ${money(order.vat)}</td></tr>` : "";
   return `<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}${discount}
     <tr><td style="padding:6px 0;color:#71717a">${escapeHtml(ship)}</td><td style="text-align:right;color:#71717a">${money(order.shipping)}</td></tr>
-    <tr><td style="padding:8px 0;border-top:1px solid #e4e4e7"><strong>${lang === "en" ? "Total" : "Σύνολο"}</strong></td><td style="text-align:right;border-top:1px solid #e4e4e7"><strong>${money(order.total)}</strong></td></tr>${vat}</table>`;
+    <tr><td style="padding:8px 0;border-top:1px solid #e4e4e7"><strong>${t("Σύνολο")}</strong></td><td style="text-align:right;border-top:1px solid #e4e4e7"><strong>${money(order.total)}</strong></td></tr>${vat}</table>`;
 }
 
 /** Emails the customer and the shop owner about a new (or newly paid) order. */
@@ -75,16 +78,19 @@ export async function sendOrderEmails(site: Site, order: Order) {
     ),
   });
   if (owner) {
+    // In the owner's own language (the customer's email above is in the shop's language).
+    const { t: ot, locale: ol } = await userT(site.userId);
     const addr = [c.address, c.city, c.postcode].filter(Boolean).map((x) => escapeHtml(String(x))).join(", ");
+    const ownerPayment = order.payment === "card" ? ot("Πληρώθηκε με κάρτα") : ot("Πληρωμή κατά την παράδοση / παραλαβή");
     await sendEmail({
       to: owner,
       replyTo: c.email,
-      subject: `Νέα παραγγελία #${order.number} · ${formatMoney(order.total, order.currency, "el")}`,
+      subject: ot("Νέα παραγγελία #{n} · {amount}", { n: order.number, amount: formatMoney(order.total, order.currency, ol) }),
       html: emailLayout(
-        `Νέα παραγγελία #${order.number}`,
+        ot("Νέα παραγγελία #{n}", { n: order.number }),
         `<p>${escapeHtml(c.name)}<br>${escapeHtml(c.email)}${c.phone ? `<br>${escapeHtml(c.phone)}` : ""}${addr ? `<br>${addr}` : ""}</p>
-         ${c.notes ? `<p>${escapeHtml(c.notes)}</p>` : ""}<p>${payment}</p>${itemsTable(order, "el")}
-         ${emailButton(`${env.appUrl}/dashboard/sites/${site.id}/shop`, "Άνοιγμα παραγγελιών")}`,
+         ${c.notes ? `<p>${escapeHtml(c.notes)}</p>` : ""}<p>${ownerPayment}</p>${itemsTable(order, ol)}
+         ${emailButton(`${env.appUrl}/dashboard/sites/${site.id}/shop`, ot("Άνοιγμα παραγγελιών"))}`,
         site.name,
       ),
     });

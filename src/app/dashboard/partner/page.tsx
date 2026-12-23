@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import { Handshake } from "lucide-react";
 import { Badge, Button, Card, Label } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -19,8 +20,8 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
   const back = (await searchParams).stripe;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const partner = await partnerOf(user.id);
-  const money = new Intl.NumberFormat(locale === "el" ? "el-GR" : "en-GB", { style: "currency", currency: "EUR" });
-  const date = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const money = new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "EUR" });
+  const date = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", year: "numeric" });
 
   if (!partner) {
     return (

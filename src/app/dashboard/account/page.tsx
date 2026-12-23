@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { UserRound } from "lucide-react";
@@ -25,7 +26,7 @@ export default async function AccountPage() {
   const partner = await partnerOf(user.id);
   const paying = owned.filter((s) => s.stripeSubscriptionId && s.subscriptionStatus !== "canceled").length;
   const live = owned.filter((s) => s.status === "live").length;
-  const date = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const date = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -81,7 +82,7 @@ export default async function AccountPage() {
           {isAdminEmail(user.email) ? (
             <p className="text-sm text-amber-200">{t("Ο λογαριασμός διαχειριστή της πλατφόρμας δεν κλείνει από εδώ.")}</p>
           ) : (
-            <CloseAccountForm word={CONFIRM_WORD[locale === "en" ? "en" : "el"]} />
+            <CloseAccountForm word={CONFIRM_WORD[locale]} />
           )}
         </div>
       </Card>

@@ -4,6 +4,7 @@ import { and, desc, eq, gt, inArray, like, lte, sql } from "drizzle-orm";
 import { db, partnerCommissions, partners, users, type Site } from "@/lib/db";
 import { emailButton, emailEnabled, emailLayout, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
+import { intlLocale, isLocale, makeT, type T } from "@/lib/i18n";
 import { randomSuffix, slugify } from "@/lib/utils";
 
 /** Commissions wait this long before they can be paid out, in case the customer is refunded or disputes the charge. */
@@ -71,23 +72,31 @@ export async function recordCommission(inv: Stripe.Invoice, owner: { id: string;
       .from(partnerCommissions)
       .where(and(eq(partnerCommissions.partnerId, partner.id), eq(partnerCommissions.referredUserId, owner.id), gt(partnerCommissions.amount, 0)));
     if (n === 1) {
-      await partnerMail(partner, "Νέος πελάτης από τον σύνδεσμό σας", [
-        `Ένας πελάτης που ήρθε από τον σύνδεσμό σας πλήρωσε τη συνδρομή του. Κερδίσατε <strong>${eur(row.amount)}</strong>.`,
-        `Θα κερδίζετε ${partner.rate}% από κάθε πληρωμή του, για όσο μένει συνδρομητής. Το ποσό γίνεται προς πληρωμή σε ${HOLD_DAYS} μέρες.`,
-      ]);
+      await partnerMail(partner, (t, eur) => ({
+        subject: t("Νέος πελάτης από τον σύνδεσμό σας"),
+        paragraphs: [
+          t("Ένας πελάτης που ήρθε από τον σύνδεσμό σας πλήρωσε τη συνδρομή του. Κερδίσατε {amount}.", { amount: `<strong>${eur(row.amount)}</strong>` }),
+          t("Θα κερδίζετε {rate}% από κάθε πληρωμή του, για όσο μένει συνδρομητής. Το ποσό γίνεται προς πληρωμή σε {days} μέρες.", { rate: partner.rate, days: HOLD_DAYS }),
+        ],
+      }));
     }
   }
   return row ?? null;
 }
 
-const eur = (cents: number) => new Intl.NumberFormat("el-GR", { style: "currency", currency: "EUR" }).format(cents / 100);
-
-/** A short email to the partner about their earnings. Money-related, so it goes out even if they turned off tips. */
-export async function partnerMail(partner: Pick<Partner, "userId">, subject: string, paragraphs: string[]) {
+/**
+ * A short email to the partner about their earnings, in the language of their account.
+ * Money-related, so it goes out even if they turned off tips.
+ */
+export async function partnerMail(partner: Pick<Partner, "userId">, build: (t: T, eur: (cents: number) => string) => { subject: string; paragraphs: string[] }) {
   if (!emailEnabled()) return false;
-  const user = await db.query.users.findFirst({ where: eq(users.id, partner.userId), columns: { email: true, archivedAt: true } });
+  const user = await db.query.users.findFirst({ where: eq(users.id, partner.userId), columns: { email: true, archivedAt: true, locale: true } });
   if (!user || user.archivedAt) return false;
-  const body = paragraphs.map((p) => `<p style="margin:0 0 14px">${p}</p>`).join("") + emailButton(`${env.appUrl}/dashboard/partner`, "Τα κέρδη μου");
+  const locale = isLocale(user.locale) ? user.locale : "el";
+  const t = makeT(locale);
+  const eur = (cents: number) => new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "EUR" }).format(cents / 100);
+  const { subject, paragraphs } = build(t, eur);
+  const body = paragraphs.map((p) => `<p style="margin:0 0 14px">${p}</p>`).join("") + emailButton(`${env.appUrl}/dashboard/partner`, t("Τα κέρδη μου"));
   return sendEmail({ to: user.email, subject, html: emailLayout(subject, body), replyTo: env.supportEmail }).catch((e) => {
     console.error("partner email failed", e);
     return false;
@@ -99,10 +108,13 @@ export async function notifyPartnerSignup(refCode: string | null | undefined, ne
   if (!refCode) return;
   const partner = await db.query.partners.findFirst({ where: eq(partners.code, refCode.trim().toLowerCase()) });
   if (!partner || partner.status !== "active" || partner.userId === newUserId) return;
-  await partnerMail(partner, "Κάποιος γράφτηκε από τον σύνδεσμό σας", [
-    "Ένας νέος χρήστης έφτιαξε λογαριασμό στη Syrvane από τον σύνδεσμό σας.",
-    `Μόλις πληρώσει συνδρομή, θα κερδίζετε ${partner.rate}% από κάθε πληρωμή του.`,
-  ]);
+  await partnerMail(partner, (t) => ({
+    subject: t("Κάποιος γράφτηκε από τον σύνδεσμό σας"),
+    paragraphs: [
+      t("Ένας νέος χρήστης έφτιαξε λογαριασμό στη Syrvane από τον σύνδεσμό σας."),
+      t("Μόλις πληρώσει συνδρομή, θα κερδίζετε {rate}% από κάθε πληρωμή του.", { rate: partner.rate }),
+    ],
+  }));
 }
 
 /**
@@ -127,9 +139,14 @@ export async function adjustCommissionForRefund(invoiceId: string, refundedShare
       .set(target === 0 ? { status: "void", amount: full } : { status: "pending", amount: target })
       .where(eq(partnerCommissions.id, original.id));
     if (partner && target < original.amount) {
-      await partnerMail(partner, target === 0 ? "Μια προμήθεια ακυρώθηκε" : "Μια προμήθεια μειώθηκε", [
-        `Ένας πελάτης σας πήρε πίσω ${target === 0 ? "τα χρήματα" : "μέρος των χρημάτων"} της πληρωμής του, οπότε το μερίδιό σας για αυτή την πληρωμή ${target === 0 ? "ακυρώθηκε" : `έγινε ${eur(target)}`}.`,
-      ]);
+      await partnerMail(partner, (t, eur) => ({
+        subject: target === 0 ? t("Μια προμήθεια ακυρώθηκε") : t("Μια προμήθεια μειώθηκε"),
+        paragraphs: [
+          target === 0
+            ? t("Ένας πελάτης σας πήρε πίσω τα χρήματα της πληρωμής του, οπότε το μερίδιό σας για αυτή την πληρωμή ακυρώθηκε.")
+            : t("Ένας πελάτης σας πήρε πίσω μέρος των χρημάτων της πληρωμής του, οπότε το μερίδιό σας για αυτή την πληρωμή έγινε {amount}.", { amount: eur(target) }),
+        ],
+      }));
     }
     return target;
   }
@@ -153,9 +170,10 @@ export async function adjustCommissionForRefund(invoiceId: string, refundedShare
     availableAt: new Date(),
   });
   if (partner && delta < 0) {
-    await partnerMail(partner, "Διόρθωση σε προμήθεια που πληρώθηκε", [
-      `Ένας πελάτης σας πήρε πίσω χρήματα από πληρωμή για την οποία σας έχουμε ήδη πληρώσει. Θα αφαιρεθούν <strong>${eur(-delta)}</strong> από την επόμενη πληρωμή σας.`,
-    ]);
+    await partnerMail(partner, (t, eur) => ({
+      subject: t("Διόρθωση σε προμήθεια που πληρώθηκε"),
+      paragraphs: [t("Ένας πελάτης σας πήρε πίσω χρήματα από πληρωμή για την οποία σας έχουμε ήδη πληρώσει. Θα αφαιρεθούν {amount} από την επόμενη πληρωμή σας.", { amount: `<strong>${eur(-delta)}</strong>` })],
+    }));
   }
   return target;
 }

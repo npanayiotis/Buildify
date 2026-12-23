@@ -1,3 +1,4 @@
+import { pick } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
@@ -13,9 +14,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }) {
   const d = legalDoc((await params).doc);
   if (!d) return {};
-  const lang = (await getLocale()) === "el" ? "el" : "en";
+  const lang = await getLocale();
   const info = companyInfo(lang);
-  return { title: d.title[lang], description: fillTokens(d.summary[lang], info), alternates: { canonical: `/legal/${d.slug}` } };
+  return { title: pick(d.title, lang), description: fillTokens(pick(d.summary, lang), info), alternates: { canonical: `/legal/${d.slug}` } };
 }
 
 /** **bold** and [links](/path) inside a line; everything else is plain text. */
@@ -75,7 +76,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
   const d = legalDoc((await params).doc);
   if (!d) notFound();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const lang = locale === "el" ? "el" : "en";
+  const lang = locale;
   const info = companyInfo(lang);
   const fill = (s: string) => fillTokens(s, info);
 
@@ -95,19 +96,24 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
                   : "rounded-full border border-white/15 px-3 py-1 text-white/75 hover:border-white/40 hover:text-white"
               }
             >
-              {x.title[lang]}
+              {pick(x.title, lang)}
             </Link>
           ))}
         </nav>
-        <h1 className="mt-8 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{d.title[lang]}</h1>
-        <p className="mt-4 text-lg text-white/75">{fill(d.summary[lang])}</p>
+        <h1 className="mt-8 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{pick(d.title, lang)}</h1>
+        <p className="mt-4 text-lg text-white/75">{fill(pick(d.summary, lang))}</p>
+        {lang === "ru" ? (
+          <p className="mt-4 rounded-lg border border-hair px-4 py-3 text-sm text-white/70">
+            Это перевод для удобства. Если версии различаются, действует текст на греческом языке.
+          </p>
+        ) : null}
         <div className="mt-10 space-y-10 text-[16.5px] leading-relaxed text-white/85">
           {d.sections.map((s, i) => (
             <section key={s.h.el} aria-labelledby={`s-${i}`}>
               <h2 id={`s-${i}`} className="mb-3 font-display text-xl font-bold text-white">
-                {s.h[lang]}
+                {pick(s.h, lang)}
               </h2>
-              <Body lines={s[lang].map(fill)} />
+              <Body lines={pick(s, lang).map(fill)} />
             </section>
           ))}
         </div>

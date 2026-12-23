@@ -6,10 +6,13 @@
  * When the wording changes in a way users must accept again, bump LEGAL_VERSION.
  */
 
+import { addRussian } from "@/lib/i18n/content";
+import { LEGAL_RU } from "./docs.ru";
+
 export const LEGAL_VERSION = "2026-12-23";
 
-type L = { el: string; en: string };
-export type LegalSection = { h: L; el: string[]; en: string[] };
+type L = { el: string; en: string; ru?: string };
+export type LegalSection = { h: L; el: string[]; en: string[]; ru?: string[] };
 export type LegalDoc = { slug: string; title: L; summary: L; sections: LegalSection[] };
 
 const terms: LegalDoc = {
@@ -583,6 +586,7 @@ const acceptableUse: LegalDoc = {
   ],
 };
 
-export const LEGAL_DOCS: LegalDoc[] = [terms, privacy, cookies, dpa, acceptableUse];
+// Russian (a convenience translation) filled in from ./docs.ru.ts.
+export const LEGAL_DOCS: LegalDoc[] = addRussian([terms, privacy, cookies, dpa, acceptableUse], LEGAL_RU);
 
 export const legalDoc = (slug: string) => LEGAL_DOCS.find((d) => d.slug === slug);
