@@ -2,6 +2,7 @@ import { createElement } from "react";
 import type { Data } from "@puckeditor/core";
 import type { BlogPost } from "@/lib/db";
 import { renderPageHtml } from "@/lib/render";
+import { LEGAL_PAGE_PATHS } from "@/lib/plans";
 import type { ProductSummary, PublicShop } from "@/lib/types";
 import { PostArticle } from "@/site/post";
 import { ProductDetail } from "@/site/product";
@@ -67,12 +68,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     theme: template.theme,
     data: page.data,
     pageTitle: title,
-    pages: template.pages.map((p) => ({ path: p.path, title: p.title })),
+    // Same menu and footer as a real site: legal pages (privacy, terms of sale) sit in the footer, not the menu.
+    pages: template.pages.filter((p) => p.showInNav !== false).map((p) => ({ path: p.path, title: p.title })),
     currentPath: current,
     basePath: base,
     seo: { noindex: true }, // demo content: the template's own page (/templates/<id>) is the one to index
     body,
     extra: {
+      legal: template.pages.filter((p) => LEGAL_PAGE_PATHS.includes(p.path)).map((p) => ({ path: p.path, title: p.title })),
       posts: samplePosts.map((p) => ({
         slug: p.slug,
         title: p.title,
