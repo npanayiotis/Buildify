@@ -418,7 +418,7 @@ export function PlanChooser(props: {
             type="button"
             aria-pressed={interval === i}
             onClick={() => setInterval(i)}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${interval === i ? "bg-white text-neutral-900" : "text-white/75 hover:text-white"}`}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${interval === i ? "bg-snow text-neutral-900" : "text-white/75 hover:text-white"}`}
           >
             {i === "month" ? t("Μηνιαία") : t("Ετήσια")}
             {i === "year" ? <span className={`ml-2 text-xs ${interval === i ? "text-emerald-700" : "text-emerald-300"}`}>{t("2 μήνες δώρο")}</span> : null}
@@ -442,7 +442,7 @@ export function PlanChooser(props: {
               key={p.id}
               className={
                 current || suggested
-                  ? "flex flex-col rounded-2xl bg-gradient-to-br from-blue-600/30 via-purple-600/30 to-pink-600/20 p-5 ring-2 ring-purple-400/70"
+                  ? "flex flex-col rounded-2xl bg-snow p-5 ring-2 ring-violet-brand shadow-[0_8px_24px_-12px_rgba(91,61,245,0.35)]"
                   : "flex flex-col rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10"
               }
             >

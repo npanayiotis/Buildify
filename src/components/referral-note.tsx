@@ -47,7 +47,7 @@ export function ReferralNote() {
   return (
     <aside
       aria-label={t("Σύσταση")}
-      className="fixed bottom-4 left-4 right-24 z-40 max-w-sm rounded-2xl border border-white/15 bg-[#1a1438]/95 p-4 pr-10 shadow-2xl shadow-black/40 backdrop-blur sm:right-auto"
+      className="fixed bottom-4 left-4 right-24 z-40 max-w-sm rounded-2xl border border-white/15 bg-snow p-4 pr-10 shadow-2xl shadow-black/40 backdrop-blur sm:right-auto"
     >
       <p className="text-sm text-white/70">{t("Σας το συστήνει")}</p>
       <p className="font-display text-base font-bold text-white">{name}</p>

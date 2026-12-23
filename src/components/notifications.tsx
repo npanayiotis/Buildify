@@ -222,14 +222,14 @@ export function NotificationBell() {
       >
         <Bell className={cn("h-5 w-5", unread ? "origin-top motion-safe:animate-[mn-ring_1.2s_ease-in-out_1]" : "")} aria-hidden />
         {unread ? (
-          <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-1 text-[11px] font-bold leading-5 text-white ring-2 ring-[#120d28]">
+          <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-1 text-[11px] font-bold leading-5 text-white ring-2 ring-paper">
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
       </button>
 
       {open ? (
-        <div role="dialog" aria-label={t("Ειδοποιήσεις")} className="fixed inset-x-3 top-16 z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[410px] rounded-2xl border border-white/15 bg-[#160f2e]/95 shadow-2xl shadow-black/60 backdrop-blur-xl">
+        <div role="dialog" aria-label={t("Ειδοποιήσεις")} className="fixed inset-x-3 top-16 z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[410px] rounded-2xl border border-white/15 bg-snow shadow-2xl shadow-black/60 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
             <span className="font-display font-bold">{t("Ειδοποιήσεις")}</span>
             <div className="flex items-center gap-1">
@@ -284,7 +284,7 @@ export function NotificationBell() {
       {/* Arrival card, bottom right. Announced politely to screen readers. */}
       <div aria-live="polite" className="pointer-events-none fixed bottom-24 right-4 z-50 sm:bottom-6 sm:right-24">
         {toast ? (
-          <div className="pointer-events-auto flex w-[min(92vw,360px)] items-start gap-3 rounded-2xl border border-white/15 bg-[#160f2e]/95 p-4 text-white shadow-2xl shadow-black/60 backdrop-blur-xl motion-safe:animate-[mn-toast_.35s_ease-out]">
+          <div className="pointer-events-auto flex w-[min(92vw,360px)] items-start gap-3 rounded-2xl border border-white/15 bg-snow p-4 text-white shadow-2xl shadow-black/60 backdrop-blur-xl motion-safe:animate-[mn-toast_.35s_ease-out]">
             <KindIcon kind={toast.kind} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{toast.title}</p>

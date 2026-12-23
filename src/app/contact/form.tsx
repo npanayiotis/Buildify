@@ -37,7 +37,7 @@ export function ContactForm({ topic, templates, plans }: { topic: string; templa
         <legend className="mb-3 text-sm font-semibold text-white/80">{t("Πώς μπορούμε να βοηθήσουμε;")}</legend>
         <div className="flex flex-wrap gap-2">
           {kinds.map((k) => (
-            <label key={k.id} className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${kind === k.id ? "bg-white text-neutral-900 ring-white" : "text-white/80 ring-white/20 hover:bg-white/10"}`}>
+            <label key={k.id} className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${kind === k.id ? "bg-snow text-neutral-900 ring-white" : "text-white/80 ring-white/20 hover:bg-white/10"}`}>
               <input type="radio" name="kind" value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} className="sr-only" />
               {k.label}
             </label>

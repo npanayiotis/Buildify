@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -39,14 +39,9 @@ export function Particles({ count = 24, className }: { count?: number; className
 
 /** Large blurred, floating orbs in the colors of the original 3D loader. */
 export function GlowOrbs({ className }: { className?: string }) {
-  return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}>
-      <div className="absolute -left-24 top-10 h-96 w-96 animate-float rounded-full bg-mn-blue/30 blur-3xl" />
-      <div className="absolute -right-20 top-40 h-[28rem] w-[28rem] animate-float-slow rounded-full bg-mn-purple/30 blur-3xl [animation-delay:-3s]" />
-      <div className="absolute bottom-0 left-1/3 h-72 w-72 animate-float rounded-full bg-mn-cyan/20 blur-3xl [animation-delay:-5s]" />
-      <div className="absolute bottom-20 right-1/4 h-56 w-56 animate-float-slow rounded-full bg-mn-emerald/15 blur-3xl [animation-delay:-7s]" />
-    </div>
-  );
+  // The light workspace has no floating light; kept so existing pages still render.
+  void className;
+  return null;
 }
 
 /** Fades and slides content in when it scrolls into view. */
@@ -88,18 +83,19 @@ export function PopIn({ children, delay = 0, className }: { children: ReactNode;
   );
 }
 
-/** The Syrvane mark: an "S" drawn in one stroke, like a signature, on the brand gradient. */
+/** The Syrvane mark: an "S" drawn in one stroke, like a signature, on the brand violet. */
 export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
+  const gid = `vq-mark-${useId().replace(/:/g, "")}`;
   return (
     <svg aria-hidden viewBox="0 0 64 64" width={size} height={size} className={cn("shrink-0", className)}>
       <defs>
-        <linearGradient id="vq-mark" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#2563eb" />
           <stop offset=".5" stopColor="#7c3aed" />
           <stop offset="1" stopColor="#db2777" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="18" fill="url(#vq-mark)" />
+      <rect width="64" height="64" rx="18" fill={`url(#${gid})`} />
       <path d="M44.5 20.5C42 17.2 37.6 15.5 32.6 15.5C25.4 15.5 20.5 19.2 20.5 24.6C20.5 36.6 44.5 31.6 44.5 41.8C44.5 47.2 39.4 50.5 32.2 50.5C26.6 50.5 21.9 48.4 19.5 44.8" fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" />
     </svg>
   );

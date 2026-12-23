@@ -27,7 +27,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
 
   return (
     <main lang={lang} className="min-h-screen bg-zinc-100 px-4 py-10 text-zinc-900 print:bg-white print:p-0">
-      <article className="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-zinc-200 print:shadow-none print:ring-0 sm:p-10">
+      <article className="mx-auto max-w-2xl rounded-2xl bg-snow p-8 shadow-sm ring-1 ring-zinc-200 print:shadow-none print:ring-0 sm:p-10">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-zinc-200 pb-6">
           <div>
             <h1 className="text-2xl font-bold">{biz.legalName || theme.siteName}</h1>

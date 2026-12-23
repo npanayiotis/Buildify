@@ -15,7 +15,7 @@ type Props = {
 };
 
 const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
+  "w-full rounded-md border border-zinc-300 bg-snow px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
 
 /** URL input plus upload button and thumbnail. */
 export function ImageInput({ value, onChange, readOnly, field }: Props) {
@@ -102,7 +102,7 @@ export function ColorInput({ value, onChange, readOnly, field }: Props) {
           value={value || "#000000"}
           disabled={readOnly}
           onChange={(e) => onChange(e.target.value)}
-          className="h-9 w-12 cursor-pointer rounded border border-zinc-300 bg-white p-0.5"
+          className="h-9 w-12 cursor-pointer rounded border border-zinc-300 bg-snow p-0.5"
         />
         <input className={inputClass} value={value ?? ""} readOnly={readOnly} onChange={(e) => onChange(e.target.value)} />
       </div>

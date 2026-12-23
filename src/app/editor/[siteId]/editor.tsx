@@ -240,7 +240,7 @@ export function Editor(props: {
   if (!page || !session) return <div className="p-10">{t("Δεν υπάρχουν σελίδες.")}</div>;
 
   return (
-    <div className="flex h-screen flex-col bg-white text-zinc-900">
+    <div className="flex h-screen flex-col bg-snow text-zinc-900">
       <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-3">
         <div className="flex min-w-0 items-center gap-2">
           <Link
@@ -270,7 +270,7 @@ export function Editor(props: {
                 <button
                   key={String(isAlt)}
                   onClick={() => void switchLang(isAlt)}
-                  className={cn("rounded-md px-2.5 py-1 transition", alt === isAlt ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800")}
+                  className={cn("rounded-md px-2.5 py-1 transition", alt === isAlt ? "bg-snow text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800")}
                 >
                   {(isAlt ? secondLang : siteLang).toUpperCase()}
                 </button>
@@ -502,7 +502,7 @@ function PageMenu(props: {
         <ChevronDown className="h-4 w-4 text-zinc-400" />
       </button>
       {open ? (
-        <div className="absolute left-0 top-11 z-50 w-80 rounded-xl border border-zinc-200 bg-white p-2 shadow-2xl">
+        <div className="absolute left-0 top-11 z-50 w-80 rounded-xl border border-zinc-200 bg-snow p-2 shadow-2xl">
           {mode === "list" ? (
             <>
               <div className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">{t("Σελίδες")} <span className="font-normal normal-case">({props.pages.filter((p) => countsTowardLimit(p.path)).length}/{props.maxPages})</span></div>
@@ -528,7 +528,7 @@ function PageMenu(props: {
                         disabled={i < 2}
                         aria-label={t("Μετακίνηση πάνω στο μενού: {title}", { title: p.title })}
                         title={t("Πάνω")}
-                        className="grid h-7 w-7 place-items-center rounded-md hover:bg-white disabled:opacity-30"
+                        className="grid h-7 w-7 place-items-center rounded-md hover:bg-snow disabled:opacity-30"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -537,7 +537,7 @@ function PageMenu(props: {
                         disabled={i === props.pages.length - 1}
                         aria-label={t("Μετακίνηση κάτω στο μενού: {title}", { title: p.title })}
                         title={t("Κάτω")}
-                        className="grid h-7 w-7 place-items-center rounded-md hover:bg-white disabled:opacity-30"
+                        className="grid h-7 w-7 place-items-center rounded-md hover:bg-snow disabled:opacity-30"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>

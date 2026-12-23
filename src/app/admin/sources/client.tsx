@@ -18,7 +18,7 @@ export function SpendForm({ channels, month }: { channels: { id: string; label: 
         <span className="mb-1 block text-white/70">Κανάλι</span>
         <select name="channel" required className={field} defaultValue={channels[0]?.id}>
           {channels.map((c) => (
-            <option key={c.id} value={c.id} className="bg-[#1b1236]">
+            <option key={c.id} value={c.id} className="bg-snow">
               {c.label}
             </option>
           ))}
@@ -32,7 +32,7 @@ export function SpendForm({ channels, month }: { channels: { id: string; label: 
         <span className="mb-1 block text-white/70">Σημείωση (προαιρετικά)</span>
         <input name="note" placeholder="π.χ. καμπάνια ταβέρνες" className={field} />
       </label>
-      <button disabled={pending} className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-white/90 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
+      <button disabled={pending} className="rounded-xl bg-snow px-4 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-white/90 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
         {pending ? "Αποθήκευση..." : "Προσθήκη"}
       </button>
       <p role="status" className={`text-sm sm:col-span-2 ${state?.error ? "text-red-300" : "text-emerald-300"}`}>
@@ -87,7 +87,7 @@ export function LinkBuilder({ appUrl, templates }: { appUrl: string; templates: 
           <span className="mb-1 block text-white/70">Πού θα μπει ο σύνδεσμος</span>
           <select value={preset} onChange={(e) => setPreset(e.target.value)} className={field}>
             {PRESETS.map((x) => (
-              <option key={x.id} value={x.id} className="bg-[#1b1236]">
+              <option key={x.id} value={x.id} className="bg-snow">
                 {x.label}
               </option>
             ))}
@@ -96,14 +96,14 @@ export function LinkBuilder({ appUrl, templates }: { appUrl: string; templates: 
         <label className="text-sm">
           <span className="mb-1 block text-white/70">Σελίδα προορισμού</span>
           <select value={page} onChange={(e) => setPage(e.target.value)} className={field}>
-            <option value="/" className="bg-[#1b1236]">
+            <option value="/" className="bg-snow">
               Αρχική
             </option>
-            <option value="/templates" className="bg-[#1b1236]">
+            <option value="/templates" className="bg-snow">
               Όλα τα templates
             </option>
             {templates.map((t) => (
-              <option key={t.id} value={`/templates/${t.id}`} className="bg-[#1b1236]">
+              <option key={t.id} value={`/templates/${t.id}`} className="bg-snow">
                 Template: {t.name}
               </option>
             ))}

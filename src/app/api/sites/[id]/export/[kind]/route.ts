@@ -1,3 +1,4 @@
+import { siteCustomers } from "@/lib/customers";
 import { asc, desc, eq } from "drizzle-orm";
 import { ownedSiteOrError } from "@/lib/api";
 import { toHHMM } from "@/lib/booking";
@@ -71,27 +72,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   if (kind === "customers") {
     // Everyone who ordered, booked or wrote, merged by email (or phone when there is no email).
-    const [o, b, m] = await Promise.all([
-      db.select().from(orders).where(eq(orders.siteId, site.id)),
-      db.select().from(bookings).where(eq(bookings.siteId, site.id)),
-      db.select().from(formSubmissions).where(eq(formSubmissions.siteId, site.id)),
-    ]);
-    type C = { name: string; email: string; phone: string; orders: number; spent: number; bookings: number; messages: number; last: Date };
-    const map = new Map<string, C>();
-    const touch = (name: string, email: string | null, phone: string | null, at: Date, f: (c: C) => void) => {
-      const key = (email || phone || "").trim().toLowerCase();
-      if (!key) return;
-      const c = map.get(key) ?? { name, email: email ?? "", phone: phone ?? "", orders: 0, spent: 0, bookings: 0, messages: 0, last: at };
-      if (!c.name) c.name = name;
-      if (!c.phone && phone) c.phone = phone;
-      if (at > c.last) c.last = at;
-      f(c);
-      map.set(key, c);
-    };
-    for (const x of o) touch(x.customer.name, x.customer.email, x.customer.phone ?? null, x.createdAt, (c) => { c.orders++; if (!["pending_payment", "cancelled"].includes(x.status)) c.spent += x.total - x.refunded; });
-    for (const x of b) touch(x.name, x.email, x.phone, x.createdAt, (c) => c.bookings++);
-    for (const x of m) touch(x.name ?? "", x.email, x.phone, x.createdAt, (c) => c.messages++);
-    const list = [...map.values()].sort((a, z) => +z.last - +a.last);
+    const list = await siteCustomers(site.id);
     return csvResponse(
       name("customers"),
       [t("Όνομα"), "Email", t("Τηλέφωνο"), t("Παραγγελίες"), t("Αγορές"), t("Κρατήσεις"), t("Μηνύματα"), t("Τελευταία επαφή")],

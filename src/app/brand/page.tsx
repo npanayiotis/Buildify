@@ -18,12 +18,12 @@ function contrast(a: string, b: string) {
 }
 
 const COLORS = [
-  { name: "Night", hex: "#0f172a", use: "Βάση των φόντων", text: "#ffffff" },
-  { name: "Plum", hex: "#3b0764", use: "Βάθος στο φόντο, στη μέση της διαβάθμισης", text: "#ffffff" },
-  { name: "Violet", hex: "#7c3aed", use: "Κύριο χρώμα: κουμπιά, ενεργά στοιχεία", text: "#ffffff" },
-  { name: "Blue", hex: "#2563eb", use: "Αρχή της διαβάθμισης, σύνδεσμοι", text: "#ffffff" },
-  { name: "Rose", hex: "#db2777", use: "Τέλος της διαβάθμισης, μόνο σε μικρές δόσεις", text: "#ffffff" },
-  { name: "Mint", hex: "#10b981", use: "Μόνο για επιτυχία: online, επιβεβαιώθηκε", text: "#0f172a" },
+  { name: "Paper", hex: "#e8eaef", use: "Φόντο της πλατφόρμας", text: "#0f1730" },
+  { name: "Snow", hex: "#ffffff", use: "Επιφάνειες: κάρτες, πίνακες, πεδία", text: "#0f1730" },
+  { name: "Navy", hex: "#0f1730", use: "Κείμενο, και φόντο για ό,τι πρέπει να ξεχωρίσει", text: "#ffffff" },
+  { name: "Slate", hex: "#566079", use: "Δευτερεύον κείμενο και ετικέτες", text: "#ffffff" },
+  { name: "Violet", hex: "#5b3df5", use: "Ενεργή επιλογή, σύνδεσμοι, εστίαση", text: "#ffffff" },
+  { name: "Sea", hex: "#077268", use: "Μόνο για «online» και επιβεβαιωμένα", text: "#ffffff" },
 ];
 
 export default async function BrandPage() {
@@ -35,7 +35,7 @@ export default async function BrandPage() {
         <header className="max-w-2xl">
           <h1 className="font-display text-5xl font-bold tracking-[-0.04em]">{t("Το brand της Syrvane")}</h1>
           <p className="mt-4 text-lg leading-relaxed text-white/80">
-            {t("Η Syrvane φτιάχνει ιστοσελίδες που δουλεύουν για μικρές επιχειρήσεις. Το brand μας είναι φωτεινό, καθαρό και φιλικό, με το βάθος ενός νυχτερινού ουρανού και μια διαβάθμιση από μπλε σε ροζ.")}
+            {t("Η Syrvane είναι η πλατφόρμα της μικρής επιχείρησης. Το ύφος μας είναι ήρεμο και καθαρό, σαν καλά οργανωμένο γραφείο: φωτεινό χαρτί και σκούρο μπλε κείμενο. Η διαβάθμιση από μπλε σε ροζ και ο νυχτερινός ουρανός μένουν για τις στιγμές που μετράνε: το σήμα, τα κύρια κουμπιά, τους τίτλους.")}
           </p>
         </header>
 
@@ -43,14 +43,14 @@ export default async function BrandPage() {
           <h2 id="logo-title" className="font-display text-2xl font-bold">{t("Λογότυπο")}</h2>
           <p className="mt-2 max-w-2xl text-white/75">{t("Το σήμα είναι ένα «S» σε μία κίνηση, σαν υπογραφή: κομψό και προσωπικό, όπως κάθε σελίδα που φτιάχνεται εδώ. Αφήστε γύρω του κενό ίσο με το μισό ύψος του σήματος.")}</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/15 bg-[#0f172a] p-10">
+            <div className="syr-keep-colors flex flex-col items-center justify-center gap-4 rounded-2xl bg-[#0f1730] p-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/syrvane-logo.svg" alt={t("Λογότυπο Syrvane για σκούρο φόντο")} className="h-12 w-auto" />
-              <a href="/brand/syrvane-logo.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15 hover:bg-white/15">
+              <a href="/brand/syrvane-logo.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff1a] px-3 py-1.5 text-xs font-semibold text-[#ffffff] ring-1 ring-[#ffffff33] hover:bg-[#ffffff26]">
                 <Download className="h-3.5 w-3.5" aria-hidden /> {t("Κατέβασμα SVG (σκούρο φόντο)")}
               </a>
             </div>
-            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-white p-10 text-neutral-900">
+            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-snow p-10 text-neutral-900">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/syrvane-logo-light.svg" alt={t("Λογότυπο Syrvane για ανοιχτό φόντο")} className="h-12 w-auto" />
               <a href="/brand/syrvane-logo-light.svg" download className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-semibold ring-1 ring-neutral-300 hover:bg-neutral-200">
@@ -86,7 +86,14 @@ export default async function BrandPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 h-16 rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600" role="img" aria-label={t("Η διαβάθμιση της Syrvane: μπλε, βιολετί, ροζ")} />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="flex h-24 items-end rounded-2xl syr-grad p-4 font-display text-lg font-bold text-snow" role="img" aria-label={t("Η διαβάθμιση της Syrvane: μπλε, βιολετί, ροζ")}>
+              {t("Διαβάθμιση")} <span className="ml-2 font-mono text-xs font-medium opacity-80">#2563eb → #7c3aed → #db2777</span>
+            </div>
+            <div className="flex h-24 items-end rounded-2xl syr-night p-4 font-display text-lg font-bold text-snow" role="img" aria-label={t("Νυχτερινός ουρανός: σκούρο μωβ με μπλε και ροζ φως")}>
+              {t("Νύχτα")} <span className="ml-2 font-mono text-xs font-medium opacity-80">#0f0b22 → #1a0b3a</span>
+            </div>
+          </div>
         </section>
 
         <section aria-labelledby="type-title">
@@ -97,8 +104,8 @@ export default async function BrandPage() {
               <p className="mt-3 font-display text-4xl font-bold tracking-[-0.04em]">Αα Ββ Γγ 123</p>
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
-              <p className="text-sm text-white/60">{t("Κείμενο")}: Inter</p>
-              <p className="mt-3 text-lg leading-relaxed">{t("Διαλέξτε template, αλλάξτε ό,τι θέλετε και βγείτε online.")}</p>
+              <p className="text-sm text-white/60">{t("Κείμενο")}: Commissioner Regular</p>
+              <p className="mt-3 text-lg leading-relaxed">{t("Κάθε πρωί ανοίγετε τη Syrvane και ξέρετε τι έχει η μέρα σας.")}</p>
             </div>
           </div>
         </section>
@@ -109,7 +116,7 @@ export default async function BrandPage() {
             {[
               [t("Απλά"), t("Γράφουμε όπως μιλάει ο πελάτης μας. «Κρατήσεις», όχι «booking engine».")],
               [t("Συγκεκριμένα"), t("Λέμε τι ακριβώς θα γίνει: «Δημοσίευση», «Αποστολή αιτήματος», «Νέα κράτηση».")],
-              [t("Χωρίς πίεση"), t("Χωρίς υπερβολές και ψεύτικη βιασύνη. Η σελίδα φτιάχνεται δωρεάν και πληρώνεται όταν βγει online.")],
+              [t("Χωρίς πίεση"), t("Χωρίς υπερβολές και ψεύτικη βιασύνη. Ξεκινάτε δωρεάν και πληρώνετε όταν βγείτε online.")],
             ].map(([h, p]) => (
               <li key={h} className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
                 <h3 className="font-display text-lg font-bold">{h}</h3>

@@ -39,8 +39,8 @@ export default async function SiteLayout({ children, params }: { children: React
   const deleteOn = site.trialEndsAt ? new Date(site.trialEndsAt.getTime() + TRIAL_KEEP_DAYS * 86_400_000) : null;
   return (
     <div className="space-y-6">
-      <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
-        <ArrowLeft className="h-4 w-4" /> {t("Οι σελίδες μου")}
+      <Link href="/dashboard/sites" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-ink hover:text-navy">
+        <ArrowLeft className="h-4 w-4" aria-hidden /> {t("Οι επιχειρήσεις μου")}
       </Link>
       <SubscriptionBanner notice={subscriptionNotice(site)} siteId={site.id} isOwner={role === "owner"} />
       {trialOn && canManage ? (
@@ -60,7 +60,7 @@ export default async function SiteLayout({ children, params }: { children: React
       ) : null}
 
       {/* The site's control bar: same on every section. */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 md:flex-row md:items-center md:justify-between">
+      <div className="mn-glass flex flex-col gap-4 rounded-2xl p-5 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="truncate font-display text-2xl font-bold tracking-[-0.04em] sm:text-3xl">{site.name}</h1>
@@ -68,22 +68,22 @@ export default async function SiteLayout({ children, params }: { children: React
             <Badge color="blue">{t(plan.name)}</Badge>
           </div>
           {live ? (
-            <a href={site.liveUrl!} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-purple-200 hover:underline">
+            <a href={site.liveUrl!} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-violet-deep hover:underline">
               {site.liveUrl!.replace(/^https?:\/\//, "")} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
               <span className="sr-only">{t("(ανοίγει σε νέα καρτέλα)")}</span>
             </a>
           ) : (
-            <p className="mt-1 text-sm text-white/60">{t("Η σελίδα δεν είναι ακόμα online.")}</p>
+            <p className="mt-1 text-sm text-slate-ink">{t("Η ιστοσελίδα δεν είναι ακόμα online.")}</p>
           )}
           {unpublished ? <p className="mt-1 text-sm font-medium text-amber-300">{t("Υπάρχουν αλλαγές που δεν έχουν δημοσιευτεί.")}</p> : null}
         </div>
         {canManage ? (
           <div className="flex flex-wrap items-center gap-2">
             <ButtonLink href={live ? site.liveUrl! : `/preview/${site.id}`} target="_blank" variant="secondary">
-              <Eye className="h-4 w-4" aria-hidden /> {live ? t("Δείτε τη σελίδα") : t("Προεπισκόπηση")}
+              <Eye className="h-4 w-4" aria-hidden /> {live ? t("Δείτε την ιστοσελίδα") : t("Προεπισκόπηση")}
             </ButtonLink>
             <ButtonLink href={`/editor/${site.id}`} variant={unpublished || !site.lastPublishedAt ? "secondary" : "primary"}>
-              <Pencil className="h-4 w-4" aria-hidden /> {t("Επεξεργασία")}
+              <Pencil className="h-4 w-4" aria-hidden /> {t("Επεξεργασία ιστοσελίδας")}
             </ButtonLink>
             {canPublish(site) && (unpublished || !site.lastPublishedAt || site.status === "failed") ? (
               <PublishButton siteId={site.id} label={site.lastPublishedAt ? t("Δημοσίευση αλλαγών") : t("Δημοσίευση")} />

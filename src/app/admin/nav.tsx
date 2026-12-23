@@ -36,7 +36,7 @@ export function AdminNav({ pending = 0 }: { pending?: number }) {
           >
             <t.icon className="h-4 w-4" aria-hidden /> {t.label}
             {t.href === "/admin/pending" && pending ? (
-              <span className="rounded-full bg-amber-300 px-1.5 py-0.5 text-[11px] font-bold leading-none text-neutral-900">
+              <span className="rounded-full bg-violet-brand px-1.5 py-0.5 text-[11px] font-bold leading-none text-snow">
                 {pending}
                 <span className="sr-only"> εκκρεμότητες</span>
               </span>
