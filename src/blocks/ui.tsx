@@ -1,3 +1,4 @@
+import { proxyImage } from "@/lib/img-proxy";
 import type { ReactNode } from "react";
 import {
   Activity, Aperture, ArrowRight, Award, Baby, Bike, Briefcase, Building2, CakeSlice, Calendar,
@@ -186,7 +187,7 @@ export function Img({ src, alt, className, hideEmpty }: { src?: string; alt?: st
     );
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt ?? ""} loading="lazy" className={cn("bf-img object-cover", className)} />;
+  return <img src={proxyImage(src)} alt={alt ?? ""} loading="lazy" className={cn("bf-img object-cover", className)} />;
 }
 
 export { ArrowRight, Calendar, Check, Clock, Mail, MapPin, Phone };

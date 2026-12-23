@@ -28,6 +28,8 @@ type OrderView = {
   refundable: string; // amount still refundable, "12.50"
   platformFee: string | null; // Syrvane's 1% on a card payment
   receiptUrl: string;
+  /** The buyer withdrew from the order through the site's withdrawal function. */
+  withdrawal: { date: string; note: string } | null;
 };
 
 const STATUSES = ["new", "paid", "shipped", "completed", "cancelled"] as const;
@@ -58,9 +60,17 @@ export function OrderRow({ siteId, order, canRefund }: { siteId: string; order: 
           </span>
         </span>
         <span className="font-semibold">{order.total}</span>
+        {order.withdrawal ? <Badge color="red">{t("Υπαναχώρηση")}</Badge> : null}
         <Badge color={color}>{label[order.status] ?? order.status}</Badge>
         <ChevronDown className={cn("h-4 w-4 text-white/40 transition", open && "rotate-180")} />
       </button>
+      {open && order.withdrawal ? (
+        <p className="mt-3 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-100 ring-1 ring-red-400/25">
+          {t("Ο πελάτης υπαναχώρησε από την παραγγελία στις {date}.", { date: order.withdrawal.date })}
+          {order.withdrawal.note ? ` ${t("Σημείωση: {note}", { note: order.withdrawal.note })}` : ""}{" "}
+          {t("Επιστρέψτε τα χρήματα μέσα σε 14 ημέρες, αφού πάρετε πίσω τα προϊόντα ή απόδειξη ότι στάλθηκαν.")}
+        </p>
+      ) : null}
       {open ? (
         <div className="mt-3 grid gap-4 rounded-xl bg-white/[0.03] p-4 text-sm sm:grid-cols-2">
           <div className="space-y-1">
@@ -106,7 +116,7 @@ export function OrderRow({ siteId, order, canRefund }: { siteId: string; order: 
                 <span>−{order.platformFee}</span>
               </div>
             ) : null}
-            <a href={order.receiptUrl} target="_blank" rel="noopener" className="inline-block pt-2 text-xs font-semibold text-purple-200 hover:underline">
+            <a href={order.receiptUrl} target="_blank" rel="noopener" className="inline-block pt-2 text-xs font-semibold text-violet-deep hover:underline">
               {t("Απόδειξη")} ↗
             </a>
           </div>
@@ -324,7 +334,7 @@ export function ShopExtrasForm({ siteId, initial, currency }: { siteId: string; 
         <button
           type="button"
           onClick={() => setRates([...rates, { id: `r${Date.now().toString(36)}`, name: "", price: "0.00", freeOver: "0" }])}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-purple-200 ring-1 ring-white/15 hover:bg-white/5"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-violet-deep ring-1 ring-white/15 hover:bg-white/5"
         >
           <Plus className="h-4 w-4" /> {t("Προσθήκη τρόπου αποστολής")}
         </button>
@@ -378,7 +388,7 @@ export function ShopExtrasForm({ siteId, initial, currency }: { siteId: string; 
         <button
           type="button"
           onClick={() => setCoupons([...coupons, { code: "", type: "percent", value: "10", minSubtotal: "", expires: "", maxUses: "", active: true, used: 0 }])}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-purple-200 ring-1 ring-white/15 hover:bg-white/5"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-violet-deep ring-1 ring-white/15 hover:bg-white/5"
         >
           <Plus className="h-4 w-4" /> {t("Νέο κουπόνι")}
         </button>

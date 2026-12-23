@@ -28,7 +28,7 @@ function Inline({ text }: { text: string }) {
         const link = p.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         if (link) {
           return (
-            <Link key={i} href={link[2]} className="font-medium text-purple-300 underline underline-offset-2 hover:text-purple-200">
+            <Link key={i} href={link[2]} className="font-medium text-violet-brand underline underline-offset-2 hover:text-violet-deep">
               {link[1]}
             </Link>
           );

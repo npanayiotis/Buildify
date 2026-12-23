@@ -6,7 +6,7 @@
  * When the wording changes in a way users must accept again, bump LEGAL_VERSION.
  */
 
-export const LEGAL_VERSION = "2026-12-22";
+export const LEGAL_VERSION = "2026-12-23";
 
 type L = { el: string; en: string };
 export type LegalSection = { h: L; el: string[]; en: string[] };
@@ -25,10 +25,12 @@ const terms: LegalDoc = {
       el: [
         "Την υπηρεσία {brand} παρέχει: **{company}**, {address}{ids} («εμείς»). Επικοινωνία: {email}.",
         "Οι όροι αυτοί ισχύουν για κάθε χρήση της πλατφόρμας {app} και των sites που φτιάχνονται με αυτήν. Με τη δημιουργία λογαριασμού τους αποδέχεστε.",
+        "Η υπηρεσία απευθύνεται κυρίως σε επιχειρήσεις και επαγγελματίες. Αν τη χρησιμοποιείτε ως καταναλωτής, έχετε επιπλέον όλα τα δικαιώματα που σας δίνει υποχρεωτικά ο νόμος, και τίποτα σε αυτούς τους όρους δεν τα περιορίζει.",
       ],
       en: [
         "{brand} is provided by **{company}**, {address}{ids} (\"we\"). Contact: {email}.",
         "These terms apply to any use of the {app} platform and the websites made with it. By creating an account you accept them.",
+        "The service is mainly for businesses and professionals. If you use it as a consumer, you also have every right the law gives you, and nothing in these terms limits them.",
       ],
     },
     {
@@ -36,18 +38,18 @@ const terms: LegalDoc = {
       el: [
         "Σας παρέχουμε έτοιμα templates, εργαλεία επεξεργασίας και φιλοξενία για να έχετε τη δική σας ιστοσελίδα, με κρατήσεις και e-shop ανάλογα με το πακέτο.",
         "Ουσιαστικά «νοικιάζετε» ένα έτοιμο site με μηνιαία ή ετήσια συνδρομή. Εσείς το διαχειρίζεστε πλήρως: το περιεχόμενο, οι πελάτες, οι πωλήσεις και τα έσοδα είναι δικά σας.",
-        "Πρέπει να είστε τουλάχιστον 18 ετών και να μας δίνετε αληθινά στοιχεία. Είστε υπεύθυνοι για την ασφάλεια του κωδικού σας και για ό,τι γίνεται από τον λογαριασμό σας, και από τα μέλη της ομάδας σας.",
+        "Πρέπει να είστε τουλάχιστον 18 ετών και να μας δίνετε αληθινά στοιχεία. Μπορείτε να συνδέεστε με email και κωδικό ή με τον λογαριασμό σας Google. Είστε υπεύθυνοι για την ασφάλεια του κωδικού σας και για ό,τι γίνεται από τον λογαριασμό σας, και από τα μέλη της ομάδας σας.",
       ],
       en: [
         "We provide ready-made templates, editing tools and hosting so you can have your own website, with bookings and an online shop depending on your plan.",
         "In short, you \"rent\" a ready-made website for a monthly or yearly subscription. You run it fully: the content, customers, sales and income are yours.",
-        "You must be at least 18 and give us accurate details. You are responsible for keeping your password safe and for everything done from your account, including by your team members.",
+        "You must be at least 18 and give us accurate details. You can sign in with an email and password or with your Google account. You are responsible for keeping your password safe and for everything done from your account, including by your team members.",
       ],
     },
     {
       h: { el: "3. Συνδρομές και πληρωμές", en: "3. Subscriptions and payments" },
       el: [
-        "- Οι τιμές των πακέτων φαίνονται στη σελίδα τιμών και περιλαμβάνουν ΦΠΑ.",
+        "- Οι τιμές των πακέτων φαίνονται στη σελίδα τιμών και είναι τελικές: περιλαμβάνουν ΦΠΑ όπου οφείλεται.",
         "- Η συνδρομή χρεώνεται προκαταβολικά, κάθε μήνα ή κάθε χρόνο, και **ανανεώνεται αυτόματα** μέχρι να την ακυρώσετε.",
         "- Οι πληρωμές γίνονται μέσω Stripe. Δεν βλέπουμε ούτε αποθηκεύουμε τα στοιχεία της κάρτας σας.",
         "- Μπορείτε να αλλάξετε πακέτο ή να ακυρώσετε οποιαδήποτε στιγμή από το dashboard. Η ακύρωση ισχύει στο τέλος της περιόδου που έχετε πληρώσει.",
@@ -58,7 +60,7 @@ const terms: LegalDoc = {
         "- **Δωρεάν εβδομάδα:** μία φορά ανά λογαριασμό, μπορείτε να βγάλετε μία σελίδα online για 7 ημέρες χωρίς πληρωμή. Αν δεν διαλέξετε πακέτο μέχρι τότε, η σελίδα βγαίνει offline. Το περιεχόμενό της κρατιέται για άλλες 30 ημέρες, ώστε να μπορείτε ακόμα να διαλέξετε πακέτο και να την επαναφέρετε. Μετά διαγράφεται οριστικά. Σας ενημερώνουμε με email πριν λήξει η εβδομάδα, όταν η σελίδα βγει offline, και 3 ημέρες πριν από τη διαγραφή.",
       ],
       en: [
-        "- Plan prices are shown on the pricing page and include VAT.",
+        "- Plan prices are shown on the pricing page and are final: they include VAT where it is due.",
         "- Subscriptions are charged in advance, monthly or yearly, and **renew automatically** until you cancel.",
         "- Payments are handled by Stripe. We never see or store your card details.",
         "- You can change plan or cancel at any time from your dashboard. Cancellation takes effect at the end of the period you have paid for.",
@@ -72,12 +74,20 @@ const terms: LegalDoc = {
     {
       h: { el: "4. Δικαίωμα υπαναχώρησης και επιστροφές", en: "4. Right of withdrawal and refunds" },
       el: [
-        "Μέσα σε **14 ημέρες** από την πρώτη πληρωμή μιας νέας συνδρομής μπορείτε να την ακυρώσετε χωρίς να δώσετε λόγο και να πάρετε **πίσω όλο το ποσό**. Γράψτε μας στο {email} ή μέσω της φόρμας επικοινωνίας.",
-        "Μετά τις 14 ημέρες, η ακύρωση σταματά τις επόμενες χρεώσεις, αλλά δεν επιστρέφουμε το ποσό της τρέχουσας περιόδου, εκτός αν το προβλέπει ο νόμος.",
+        "Μέσα σε **14 ημέρες** από την πρώτη πληρωμή μιας νέας συνδρομής μπορείτε να υπαναχωρήσετε χωρίς να δώσετε λόγο και να πάρετε **πίσω όλο το ποσό**. Δεν σας χρεώνουμε τις ημέρες που χρησιμοποιήσατε την υπηρεσία.",
+        "**Πώς:** στις Ρυθμίσεις της σελίδας, στην ενότητα του πακέτου, πατήστε **«Υπαναχώρηση από τη σύμβαση εδώ»** και μετά **«Επιβεβαίωση υπαναχώρησης»**. Ο σύνδεσμος υπάρχει σε όλη τη διάρκεια των 14 ημερών. Η συνδρομή σταματά αμέσως και σας στέλνουμε αμέσως email με τη δήλωσή σας, την ημερομηνία και την ώρα που την κάνατε.",
+        "Μπορείτε επίσης να μας στείλετε οποιαδήποτε σαφή δήλωση στο {email}, για παράδειγμα με αυτό το υπόδειγμα: «Προς {company}, {address}, {email}: Δηλώνω ότι υπαναχωρώ από τη σύμβαση για τη συνδρομή [πακέτο] της σελίδας [όνομα σελίδας], που ξεκίνησε στις [ημερομηνία]. Ονοματεπώνυμο: […]. Email λογαριασμού: […]. Ημερομηνία: […].»",
+        "Επιστρέφουμε τα χρήματα μέσα σε 14 ημέρες από τη δήλωσή σας, με τον ίδιο τρόπο πληρωμής και χωρίς καμία χρέωση. Η σελίδα βγαίνει offline, αλλά το περιεχόμενό της κρατιέται όπως ορίζει η ενότητα 5, αν αλλάξετε γνώμη.",
+        "Για την υπηρεσία «Με εκπρόσωπο»: αν μας ζητήσετε να ξεκινήσουμε μέσα στις 14 ημέρες και υπαναχωρήσετε, πληρώνετε μόνο το μέρος της δουλειάς που έγινε ως τότε. Αν η δουλειά ολοκληρωθεί πλήρως μέσα στις 14 ημέρες, με δική σας ρητή συγκατάθεση, το δικαίωμα υπαναχώρησης για αυτήν παύει.",
+        "Μετά τις 14 ημέρες, η ακύρωση σταματά τις επόμενες χρεώσεις, αλλά δεν επιστρέφουμε το ποσό της τρέχουσας περιόδου, εκτός αν το προβλέπει ο νόμος. Η δωρεάν εβδομάδα δεν χρεώνεται, οπότε δεν χρειάζεται υπαναχώρηση.",
       ],
       en: [
-        "Within **14 days** of the first payment for a new subscription you can cancel without giving a reason and get a **full refund**. Write to {email} or use the contact form.",
-        "After 14 days, cancelling stops future charges, but we do not refund the current period unless the law requires it.",
+        "Within **14 days** of the first payment for a new subscription you can withdraw without giving a reason and get a **full refund**. We don't charge for the days you used the service.",
+        "**How:** in your website's Settings, in the plan section, press **\"Withdraw from contract here\"** and then **\"Confirm withdrawal\"**. The link is there for the whole 14 days. The subscription stops at once and we immediately email you your statement with the date and time you made it.",
+        "You can also send any clear statement to {email}, for example using this model: \"To {company}, {address}, {email}: I hereby give notice that I withdraw from the contract for the [plan] subscription of the website [website name], started on [date]. Full name: […]. Account email: […]. Date: […].\"",
+        "We refund you within 14 days of your statement, by the same payment method and without any charge. The website goes offline, but its content is kept as section 5 sets out, in case you change your mind.",
+        "For the \"With a representative\" service: if you ask us to start within the 14 days and then withdraw, you pay only for the part of the work done until then. If the work is fully completed within the 14 days, with your express consent, the right of withdrawal for it ends.",
+        "After 14 days, cancelling stops future charges, but we do not refund the current period unless the law requires it. The free week is not charged, so no withdrawal is needed.",
       ],
     },
     {
@@ -102,6 +112,11 @@ const terms: LegalDoc = {
         "- να έχετε δική σας πολιτική απορρήτου για τους επισκέπτες και τους πελάτες σας (σας δίνουμε έτοιμο πρότυπο)",
         "- να τηρείτε τη νομοθεσία για τους καταναλωτές στο e-shop σας: τιμές, ΦΠΑ, όροι πώλησης, δικαίωμα επιστροφής 14 ημερών, αποδείξεις",
         "- να απαντάτε στους πελάτες σας για τις κρατήσεις, τις παραγγελίες και τις επιστροφές τους",
+        "- να δέχεστε τις υπαναχωρήσεις των αγοραστών σας: η πλατφόρμα βάζει μόνη της σε κάθε e-shop τον σύνδεσμο «Υπαναχώρηση από τη σύμβαση εδώ», στέλνει στον αγοραστή την επιβεβαίωση και σας ειδοποιεί, αλλά την επιστροφή των χρημάτων την κάνετε εσείς",
+        "- στις εκπτώσεις, η διαγραμμένη τιμή να είναι η χαμηλότερη τιμή των 30 ημερών πριν από την έκπτωση (στις «Προσφορές» το κάνει μόνη της η πλατφόρμα)",
+        "- να δείχνετε στους αγοραστές την εναρμονισμένη ειδοποίηση της ΕΕ για τη νόμιμη εγγύηση, όταν πουλάτε προϊόντα",
+        "- να τηρείτε τις φορολογικές σας υποχρεώσεις (ΦΠΑ, αποδείξεις, τιμολόγια)",
+        "Τα εργαλεία και τα πρότυπα κείμενα της πλατφόρμας σάς βοηθούν, αλλά δεν αντικαθιστούν νομική συμβουλή για τη δική σας επιχείρηση.",
         "Τα templates, ο κώδικας, το design και το όνομα {brand} ανήκουν σε εμάς. Δεν επιτρέπεται να τα αντιγράψετε ή να τα μεταπωλήσετε.",
       ],
       en: [
@@ -111,6 +126,11 @@ const terms: LegalDoc = {
         "- you need your own privacy policy for your visitors and customers (we give you a ready-made template)",
         "- you must follow consumer law in your online shop: prices, VAT, terms of sale, the 14-day right of return, receipts",
         "- you answer your own customers about their bookings, orders and returns",
+        "- you accept your buyers' withdrawals: the platform adds the \"Withdraw from contract here\" link to every online shop by itself, sends the buyer the acknowledgement and notifies you, but you make the refund",
+        "- in price reductions, the crossed-out price must be the lowest price of the 30 days before the reduction (in \"Sales\" the platform does this for you)",
+        "- you show buyers the EU harmonised notice on the legal guarantee when you sell goods",
+        "- you meet your tax obligations (VAT, receipts, invoices)",
+        "The platform's tools and model texts help you, but they don't replace legal advice for your own business.",
         "The templates, code, design and the {brand} name belong to us. You may not copy or resell them.",
       ],
     },
@@ -120,11 +140,13 @@ const terms: LegalDoc = {
         "Απαγορεύεται η χρήση της {brand} για παράνομο περιεχόμενο ή δραστηριότητα. Οι αναλυτικοί κανόνες είναι στη σελίδα [Κανόνες χρήσης και αναφορά περιεχομένου](/legal/acceptable-use).",
         "Δεν ελέγχουμε από πριν τι δημοσιεύετε. Αν μας αναφερθεί ή μάθουμε ότι κάτι είναι παράνομο ή παραβιάζει αυτούς τους όρους, μπορεί να το αφαιρέσουμε ή να περιορίσουμε το site. Θα σας εξηγήσουμε γραπτώς τον λόγο και μπορείτε να ζητήσετε επανεξέταση.",
         "Σε σοβαρές ή επαναλαμβανόμενες παραβάσεις μπορούμε να κλείσουμε τον λογαριασμό. Αν η παράβαση δεν είναι δική σας ευθύνη, επιστρέφουμε το ποσό για την περίοδο που δεν χρησιμοποιήσατε.",
+        "Κάθε απόφαση την παίρνει άνθρωπος: δεν χρησιμοποιούμε αυτόματα συστήματα για να ελέγχουμε ή να αφαιρούμε περιεχόμενο. Μπορείτε να ζητήσετε επανεξέταση μέσα σε 6 μήνες από την απόφαση, γράφοντας στο {email}, και έχετε πάντα το δικαίωμα να προσφύγετε στα δικαστήρια.",
       ],
       en: [
         "You may not use {brand} for illegal content or activity. The detailed rules are on the [Acceptable use and content reports](/legal/acceptable-use) page.",
         "We do not check what you publish in advance. If something is reported to us, or we learn that it is illegal or breaks these terms, we may remove it or restrict the website. We will explain the reason in writing and you can ask us to review the decision.",
         "For serious or repeated breaches we may close the account. If the breach is not your fault, we refund the period you did not use.",
+        "Every decision is made by a person: we don't use automated systems to review or remove content. You can ask for a review within 6 months of a decision by writing to {email}, and you can always go to court.",
       ],
     },
     {
@@ -142,11 +164,11 @@ const terms: LegalDoc = {
       h: { el: "9. Διαθεσιμότητα και υποστήριξη", en: "9. Availability and support" },
       el: [
         "Προσπαθούμε η υπηρεσία να λειτουργεί συνεχώς, αλλά μπορεί να υπάρξουν σύντομες διακοπές για συντήρηση ή λόγω τρίτων παρόχων. Για προγραμματισμένες διακοπές σας ειδοποιούμε από πριν όπου είναι δυνατό.",
-        "Υποστήριξη παρέχουμε μέσω της σελίδας Επικοινωνία, με email και με τον βοηθό μέσα στην πλατφόρμα.",
+        "Υποστήριξη παρέχουμε μέσω της σελίδας Επικοινωνία, με email και με τον βοηθό μέσα στην πλατφόρμα. Ο βοηθός είναι αυτόματος: απαντά με έτοιμες απαντήσεις από τους οδηγούς μας και δεν είναι άνθρωπος. Για να μιλήσετε με άνθρωπο, γράψτε στην Υποστήριξη.",
       ],
       en: [
         "We aim to keep the service running at all times, but there may be short interruptions for maintenance or because of third-party providers. We announce planned interruptions in advance where possible.",
-        "Support is available through the Contact page, by email and through the assistant in the platform.",
+        "Support is available through the Contact page, by email and through the assistant in the platform. The assistant is automated: it answers with ready-made answers from our guides and is not a person. To reach a person, write to Support.",
       ],
     },
     {
@@ -161,7 +183,28 @@ const terms: LegalDoc = {
       ],
     },
     {
-      h: { el: "11. Αλλαγές στους όρους και λήξη", en: "11. Changes and termination" },
+      h: { el: "11. Αλλαγή παρόχου και εξαγωγή δεδομένων", en: "11. Switching provider and exporting your data" },
+      el: [
+        "Μπορείτε οποιαδήποτε στιγμή να σταματήσετε τη συνδρομή και να πάτε σε άλλον πάροχο. Δεν υπάρχει ελάχιστη διάρκεια ούτε περίοδος προειδοποίησης: η ακύρωση ισχύει στο τέλος της περιόδου που έχετε πληρώσει, ή αμέσως αν κλείσετε τον λογαριασμό.",
+        "Από τις Ρυθμίσεις κάθε σελίδας, στην ενότητα «Τα δεδομένα σας», κατεβάζετε όποτε θέλετε, δωρεάν:",
+        "- **όλα τα δεδομένα της σελίδας σε ένα αρχείο JSON:** σελίδες και κείμενα, εμφάνιση, ρυθμίσεις, προϊόντα, άρθρα, παραγγελίες, κρατήσεις, μηνύματα και τις διευθύνσεις όλων των φωτογραφιών, ώστε να τις κατεβάσετε κι αυτές",
+        "- **πελάτες, παραγγελίες, κρατήσεις και μηνύματα σε αρχεία CSV**, που ανοίγουν στο Excel",
+        "Δεν χρεώνουμε τίποτα για την αλλαγή παρόχου ή την εξαγωγή. Αν το ζητήσετε, σας βοηθάμε στη μεταφορά και συνεργαζόμαστε καλόπιστα με τον νέο πάροχο, ενώ η σελίδα σας συνεχίζει να λειτουργεί κανονικά μέχρι το τέλος της πληρωμένης περιόδου.",
+        "Μετά τη λήξη της συνδρομής ή το κλείσιμο του λογαριασμού, τα δεδομένα σας μένουν διαθέσιμα για εξαγωγή τουλάχιστον 90 ημέρες (30 ημέρες για σελίδες που ήταν online μόνο στη δωρεάν εβδομάδα). Για κλειστό λογαριασμό, γράψτε μας και σας τα δίνουμε ή τον επαναφέρουμε. Μετά διαγράφονται οριστικά, και σας ενημερώνουμε πριν.",
+        "Δεν μεταφέρονται τα templates, ο κώδικας και το design της πλατφόρμας, που ανήκουν σε εμάς (ενότητα 6). Το domain σας είναι δικό σας και το συνδέετε όπου θέλετε.",
+      ],
+      en: [
+        "You can stop your subscription and move to another provider at any time. There is no minimum term and no notice period: cancelling takes effect at the end of the period you have paid for, or at once if you close your account.",
+        "From each website's Settings, in the \"Your data\" section, you can download at any time, free of charge:",
+        "- **all of the website's data in one JSON file:** pages and texts, design, settings, products, articles, orders, bookings, messages and the addresses of every photo, so you can download them too",
+        "- **customers, orders, bookings and messages as CSV files**, which open in Excel",
+        "We charge nothing for switching provider or exporting. If you ask, we help with the move and cooperate in good faith with the new provider, while your website keeps working normally until the end of the paid period.",
+        "After the subscription ends or the account is closed, your data stays available for export for at least 90 days (30 days for websites that were online only during the free week). For a closed account, write to us and we give it to you or restore the account. After that it is deleted for good, and we tell you beforehand.",
+        "The platform's templates, code and design, which belong to us (section 6), are not transferred. Your domain is yours to connect wherever you like.",
+      ],
+    },
+    {
+      h: { el: "12. Αλλαγές στους όρους και λήξη", en: "12. Changes and termination" },
       el: [
         "Αν αλλάξουμε ουσιαστικά τους όρους, θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν ισχύσουν. Αν δεν συμφωνείτε, μπορείτε να ακυρώσετε πριν από αυτή την ημερομηνία.",
         "Μπορείτε να κλείσετε τον λογαριασμό σας οποιαδήποτε στιγμή, από τη σελίδα «Λογαριασμός» με το κουμπί «Κλείσιμο λογαριασμού». Με το κλείσιμο ακυρώνονται αμέσως οι συνδρομές (δεν υπάρχει άλλη χρέωση), οι σελίδες βγαίνουν offline, τα μέλη της ομάδας σας χάνουν την πρόσβαση και ο λογαριασμός μπαίνει σε αρχείο για 90 ημέρες. Ως τότε μπορείτε να τον επαναφέρετε γράφοντας στην Υποστήριξη ή στο {email}. Μετά, οι σελίδες και τα προσωπικά σας δεδομένα διαγράφονται οριστικά. Πριν το κλείσιμο μπορείτε να κατεβάσετε τα μηνύματα, τις παραγγελίες, τις κρατήσεις και τους πελάτες σας σε αρχεία CSV, που ανοίγουν και στο Excel.",
@@ -172,14 +215,16 @@ const terms: LegalDoc = {
       ],
     },
     {
-      h: { el: "12. Δίκαιο και επικοινωνία", en: "12. Law and contact" },
+      h: { el: "13. Δίκαιο και επικοινωνία", en: "13. Law and contact" },
       el: [
         "Οι όροι διέπονται από το δίκαιο της Κυπριακής Δημοκρατίας. Αρμόδια είναι τα δικαστήρια της Κύπρου, χωρίς να περιορίζεται το δικαίωμα ενός καταναλωτή να προσφύγει στα δικαστήρια της χώρας του.",
+        "Αν είστε καταναλωτής και δεν βρούμε λύση μαζί, μπορείτε να απευθυνθείτε στην Υπηρεσία Προστασίας του Καταναλωτή του Υπουργείου Ενέργειας, Εμπορίου και Βιομηχανίας ή σε φορέα εναλλακτικής επίλυσης καταναλωτικών διαφορών στην Κύπρο.",
         "Για οποιοδήποτε θέμα, και ως ενιαίο σημείο επικοινωνίας για χρήστες και αρχές βάσει της Πράξης για τις Ψηφιακές Υπηρεσίες (DSA), γράψτε μας στο {email}, στα ελληνικά ή στα αγγλικά.",
         "Ισχύουν από {date}.",
       ],
       en: [
         "These terms are governed by the law of the Republic of Cyprus. The courts of Cyprus have jurisdiction, without limiting a consumer's right to go to the courts of their own country.",
+        "If you are a consumer and we can't find a solution together, you can turn to the Consumer Protection Service of the Ministry of Energy, Commerce and Industry or to an alternative consumer dispute resolution body in Cyprus.",
         "For any matter, and as the single point of contact for users and authorities under the Digital Services Act (DSA), write to {email}, in Greek or English.",
         "Effective from {date}.",
       ],
@@ -210,7 +255,8 @@ const privacy: LegalDoc = {
       h: { el: "2. Τι δεδομένα συλλέγουμε", en: "2. What data we collect" },
       el: [
         "- **Λογαριασμός:** όνομα, email, κωδικός (αποθηκεύεται μόνο κρυπτογραφημένος), γλώσσα, μέλη ομάδας που προσκαλείτε.",
-        "- **Χρέωση:** πακέτο, ιστορικό συνδρομής, στοιχεία τιμολόγησης. Τα στοιχεία κάρτας τα έχει μόνο το Stripe.",
+        "- **Σύνδεση με Google:** αν τη διαλέξετε, η Google μάς δίνει μόνο το όνομα, το email σας, ότι το email είναι επιβεβαιωμένο και έναν αριθμό λογαριασμού. Δεν παίρνουμε τον κωδικό σας ούτε πρόσβαση σε άλλα δεδομένα σας στη Google.",
+        "- **Χρέωση:** πακέτο, ιστορικό συνδρομής, στοιχεία τιμολόγησης, και η δήλωσή σας αν υπαναχωρήσετε από συνδρομή. Τα στοιχεία κάρτας τα έχει μόνο το Stripe.",
         "- **Περιεχόμενο:** ό,τι βάζετε στα sites σας (κείμενα, φωτογραφίες, προϊόντα, άρθρα).",
         "- **Επικοινωνία:** μηνύματα υποστήριξης και αιτήματα που μας στέλνετε.",
         "- **Τεχνικά:** διεύθυνση IP, τύπος συσκευής και αρχεία καταγραφής του server, για ασφάλεια και εντοπισμό σφαλμάτων.",
@@ -221,7 +267,8 @@ const privacy: LegalDoc = {
       ],
       en: [
         "- **Account:** name, email, password (stored only in encrypted form), language, team members you invite.",
-        "- **Billing:** plan, subscription history, invoicing details. Only Stripe holds card details.",
+        "- **Sign-in with Google:** if you choose it, Google gives us only your name, your email, that the email is verified and an account number. We don't get your password or access to any other data of yours at Google.",
+        "- **Billing:** plan, subscription history, invoicing details, and your statement if you withdraw from a subscription. Only Stripe holds card details.",
         "- **Content:** what you put on your websites (text, photos, products, articles).",
         "- **Communication:** support messages and requests you send us.",
         "- **Technical:** IP address, device type and server logs, for security and troubleshooting.",
@@ -238,12 +285,14 @@ const privacy: LegalDoc = {
         "- **Νομική υποχρέωση:** για τιμολόγηση, φορολογικά αρχεία και αιτήματα αρχών.",
         "- **Έννομο συμφέρον:** για την ασφάλεια (π.χ. κλείδωμα μετά από πολλές λάθος συνδέσεις), την πρόληψη απάτης, τη βελτίωση της υπηρεσίας, τη μέτρηση των προωθήσεων, και για χρήσιμα email για τις σελίδες σας (υπενθύμιση για σελίδα που δεν τελειώσατε, μηνιαία αναφορά). Τα email αυτά τα σταματάτε με ένα κλικ από τον σύνδεσμο στο κάτω μέρος τους.",
         "- **Συγκατάθεση:** για ό,τι προαιρετικό, όπως ενημερωτικά email. Μπορείτε να την ανακαλέσετε οποιαδήποτε στιγμή.",
+        "Δεν παίρνουμε αποφάσεις για εσάς μόνο με αυτόματα μέσα, που να έχουν νομικές ή παρόμοια σημαντικές συνέπειες.",
       ],
       en: [
         "- **Performance of a contract:** to run your account and websites, charge your subscription and support you.",
         "- **Legal obligation:** for invoicing, tax records and requests from authorities.",
         "- **Legitimate interest:** for security (e.g. locking sign-in after many wrong attempts), fraud prevention, improving the service, measuring promotions, and for useful emails about your websites (a reminder about a site you didn't finish, a monthly report). You can stop these emails with one click from the link at their bottom.",
         "- **Consent:** for anything optional, such as newsletters. You can withdraw it at any time.",
+        "We don't make decisions about you by automated means alone that have legal or similarly significant effects.",
       ],
     },
     {
@@ -255,6 +304,9 @@ const privacy: LegalDoc = {
         "- **Stripe:** πληρωμές συνδρομών και e-shop.",
         "- **Resend:** αποστολή email (επιβεβαιώσεις, ειδοποιήσεις, επαναφορά κωδικού).",
         "- **Bunny Fonts (BunnyWay d.o.o., Σλοβενία, ΕΕ):** γραμματοσειρές για την πλατφόρμα και τα sites, χωρίς cookies και χωρίς καταγραφή επισκεπτών.",
+        "- **Namecheap, Inc. (Private Email):** η θυρίδα email της υποστήριξης. Τα email που μας στέλνετε αποθηκεύονται εκεί.",
+        "- **Google Ireland Ltd:** μόνο αν συνδεθείτε με Google. Για τον λογαριασμό σας Google η Google είναι ξεχωριστός υπεύθυνος επεξεργασίας, με τη δική της πολιτική απορρήτου.",
+        "Οι φωτογραφίες των templates (από το Unsplash) φορτώνουν μέσα από τους δικούς μας servers, οπότε ο browser σας δεν επικοινωνεί με το Unsplash.",
         "Όπου δεδομένα μεταφέρονται εκτός ΕΟΧ (π.χ. σε εταιρείες με έδρα τις ΗΠΑ), προστατεύονται από το Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ ή από Τυποποιημένες Συμβατικές Ρήτρες της Ευρωπαϊκής Επιτροπής.",
         "Δίνουμε δεδομένα σε αρχές μόνο όταν το απαιτεί ο νόμος.",
       ],
@@ -265,6 +317,9 @@ const privacy: LegalDoc = {
         "- **Stripe:** subscription and online shop payments.",
         "- **Resend:** sending email (confirmations, notifications, password resets).",
         "- **Bunny Fonts (BunnyWay d.o.o., Slovenia, EU):** web fonts for the platform and websites, without cookies and without logging visitors.",
+        "- **Namecheap, Inc. (Private Email):** the support mailbox. Emails you send us are stored there.",
+        "- **Google Ireland Ltd:** only if you sign in with Google. For your Google account, Google is a separate controller with its own privacy policy.",
+        "Template photos (from Unsplash) load through our own servers, so your browser never contacts Unsplash.",
         "Where data is transferred outside the EEA (e.g. to companies based in the US), it is protected by the EU-US Data Privacy Framework or the European Commission's Standard Contractual Clauses.",
         "We give data to authorities only when the law requires it.",
       ],
@@ -274,13 +329,13 @@ const privacy: LegalDoc = {
       el: [
         "- Τα δεδομένα του λογαριασμού και των sites, για όσο είναι ενεργός ο λογαριασμός. Μετά το κλείσιμο μένουν σε αρχείο για 90 ημέρες, ώστε να μπορείτε να επαναφέρετε τον λογαριασμό, και μετά διαγράφονται. Οι εγγραφές πληρωμών μένουν χωρίς τα προσωπικά σας στοιχεία, για τα λογιστικά. Οι σελίδες της δωρεάν εβδομάδας χωρίς πακέτο διαγράφονται 30 ημέρες μετά τη λήξη της.",
         "- Η πηγή από την οποία ήρθατε (cookie syr_src) κρατιέται στον browser σας έως 90 ημέρες. Τα στοιχεία των προμηθειών συνεργατών, για όσο απαιτεί η φορολογική νομοθεσία.",
-        "- Τα στοιχεία χρέωσης και τιμολόγησης, για όσο απαιτεί η φορολογική νομοθεσία.",
+        "- Τα στοιχεία χρέωσης και τιμολόγησης, οι δηλώσεις υπαναχώρησης και οι επιστροφές χρημάτων, για όσο απαιτεί η φορολογική και η καταναλωτική νομοθεσία.",
         "- Τα αρχεία καταγραφής ασφαλείας, έως 12 μήνες. Οι αποτυχημένες συνδέσεις, έως 24 ώρες.",
       ],
       en: [
         "- Account and website data, for as long as the account is active. After closing, it stays in an archive for 90 days so you can restore the account, and is then deleted. Payment records stay, without your personal details, for the accounts. Free-week websites without a plan are deleted 30 days after the week ends.",
         "- Where you came from (cookie syr_src) stays in your browser for up to 90 days. Partner commission records, for as long as tax law requires.",
-        "- Billing and invoicing records, for as long as tax law requires.",
+        "- Billing and invoicing records, withdrawal statements and refunds, for as long as tax and consumer law require.",
         "- Security logs, up to 12 months. Failed sign-in attempts, up to 24 hours.",
       ],
     },
@@ -336,6 +391,7 @@ const cookies: LegalDoc = {
         "Στο {app} χρησιμοποιούμε μόνο cookies απαραίτητα για τη λειτουργία, γι' αυτό δεν χρειάζεται συγκατάθεση:",
         "- **bf_session:** σας κρατά συνδεδεμένους. Διαρκεί έως 30 ημέρες ή μέχρι την αποσύνδεση.",
         "- **mn-lang:** θυμάται τη γλώσσα που διαλέξατε. Διαρκεί 1 χρόνο.",
+        "- **syr_google:** μπαίνει μόνο όταν πατήσετε «Συνέχεια με Google», για να ολοκληρωθεί η σύνδεση με ασφάλεια. Σβήνεται μόλις τελειώσει, το αργότερο σε 10 λεπτά.",
         "- **syr_src:** μπαίνει μόνο αν φτάσετε από σύνδεσμο με ετικέτες καμπάνιας, από σύνδεσμο συνεργάτη ή από άλλο site. Κρατά την πηγή, ώστε αν φτιάξετε λογαριασμό να πληρωθεί ο συνεργάτης που σας πρότεινε. Δεν το μοιραζόμαστε με κανέναν και δεν σας ακολουθεί σε άλλα sites. Διαρκεί 90 ημέρες.",
         "Χρησιμοποιούμε επίσης την προσωρινή μνήμη του browser (sessionStorage) για μικρές ρυθμίσεις, όπως το ιστορικό του βοηθού, που σβήνονται όταν κλείσετε την καρτέλα, και τη μόνιμη μνήμη του browser (localStorage) για να θυμάται αν θέλετε ήχο στις ειδοποιήσεις.",
         "Δεν χρησιμοποιούμε cookies διαφήμισης ή εργαλεία στατιστικών τρίτων (όπως Google Analytics) στην πλατφόρμα. Οι γραμματοσειρές φορτώνουν από το Bunny Fonts στην ΕΕ, χωρίς cookies.",
@@ -344,6 +400,7 @@ const cookies: LegalDoc = {
         "On {app} we use only cookies that are essential for the service to work, so no consent is needed:",
         "- **bf_session:** keeps you signed in. Lasts up to 30 days or until you sign out.",
         "- **mn-lang:** remembers the language you chose. Lasts 1 year.",
+        "- **syr_google:** set only when you press \"Continue with Google\", so the sign-in completes safely. Removed as soon as it's done, at the latest after 10 minutes.",
         "- **syr_src:** set only if you arrive from a link with campaign tags, a partner's link or another website. It keeps the source so that, if you create an account, the partner who recommended us gets paid. We don't share it and it doesn't follow you to other websites. Lasts 90 days.",
         "We also use the browser's temporary storage (sessionStorage) for small settings, such as the assistant's history, which are cleared when you close the tab, and its permanent storage (localStorage) to remember whether you want sound for notifications.",
         "We don't use advertising cookies or third-party analytics tools (such as Google Analytics) on the platform. Fonts load from Bunny Fonts in the EU, without cookies.",
@@ -352,13 +409,13 @@ const cookies: LegalDoc = {
     {
       h: { el: "2. Cookies στα sites των πελατών μας", en: "2. Cookies on our customers' websites" },
       el: [
-        "Τα sites που φτιάχνονται με τη {brand} δεν βάζουν cookies από μόνα τους. Το καλάθι του e-shop αποθηκεύεται μόνο στον browser του επισκέπτη (localStorage) για να μη χαθούν τα προϊόντα, και εκεί κρατιέται και η επιλογή του στο μήνυμα για τα cookies. Οι γραμματοσειρές φορτώνουν από το Bunny Fonts στην ΕΕ, χωρίς cookies και χωρίς καταγραφή.",
+        "Τα sites που φτιάχνονται με τη {brand} δεν βάζουν cookies από μόνα τους. Το καλάθι του e-shop αποθηκεύεται μόνο στον browser του επισκέπτη (localStorage) για να μη χαθούν τα προϊόντα, και εκεί κρατιέται και η επιλογή του στο μήνυμα για τα cookies. Οι γραμματοσειρές φορτώνουν από το Bunny Fonts στην ΕΕ, χωρίς cookies και χωρίς καταγραφή, και οι φωτογραφίες των templates από τους δικούς μας servers.",
         "Για να βλέπει ο ιδιοκτήτης πόσες φορές ανοίχτηκαν οι σελίδες του, κάθε άνοιγμα σελίδας προσθέτει ένα στον μετρητή της ημέρας. Δεν χρησιμοποιείται cookie και δεν κρατάμε διεύθυνση IP ή άλλο στοιχείο του επισκέπτη.",
         "Αν ο ιδιοκτήτης ενός site ενεργοποιήσει Google Analytics ή Meta Pixel, το site **εμφανίζει μήνυμα συγκατάθεσης** και φορτώνει αυτά τα εργαλεία **μόνο αν ο επισκέπτης πατήσει «Αποδοχή»**. Η «Απόρριψη» έχει την ίδια θέση και το ίδιο μέγεθος, και ο επισκέπτης μπορεί να αλλάξει γνώμη από τον σύνδεσμο «Cookies» στο κάτω μέρος κάθε σελίδας.",
         "Για αυτά τα cookies υπεύθυνος είναι ο ιδιοκτήτης του site και ισχύουν και οι πολιτικές της Google και της Meta.",
       ],
       en: [
-        "Websites made with {brand} do not set cookies on their own. The online shop cart is stored only in the visitor's browser (localStorage) so the products are not lost, and the visitor's answer to the cookie message is kept there too. Fonts load from Bunny Fonts in the EU, without cookies or logging.",
+        "Websites made with {brand} do not set cookies on their own. The online shop cart is stored only in the visitor's browser (localStorage) so the products are not lost, and the visitor's answer to the cookie message is kept there too. Fonts load from Bunny Fonts in the EU, without cookies or logging, and template photos from our own servers.",
         "So owners can see how often their pages are opened, each page view adds one to that day's counter. No cookie is used and we keep no IP address or other detail about the visitor.",
         "If a website owner turns on Google Analytics or Meta Pixel, the website **shows a consent message** and loads those tools **only if the visitor clicks \"Accept\"**. \"Reject\" has the same place and size, and visitors can change their mind from the \"Cookies\" link at the bottom of every page.",
         "The website owner is responsible for those cookies, and Google's and Meta's policies also apply.",
@@ -388,12 +445,12 @@ const dpa: LegalDoc = {
       h: { el: "1. Ρόλοι", en: "1. Roles" },
       el: [
         "Η σύμβαση αυτή είναι μέρος των [Όρων χρήσης](/legal/terms) και ισχύει αυτόματα για κάθε ιδιοκτήτη site («Υπεύθυνος επεξεργασίας»). Ο πάροχος της υπηρεσίας, **{company}**, είναι ο «Εκτελών την επεξεργασία».",
-        "Αφορά τα προσωπικά δεδομένα που συλλέγει το site σας: μηνύματα φορμών, κρατήσεις, παραγγελίες, στοιχεία αποστολής, λίστες πελατών και email που στέλνονται στους πελάτες σας.",
+        "Αφορά τα προσωπικά δεδομένα που συλλέγει το site σας: μηνύματα φορμών, κρατήσεις, παραγγελίες, στοιχεία αποστολής, δηλώσεις υπαναχώρησης των αγοραστών σας, λίστες πελατών και email που στέλνονται στους πελάτες σας.",
         "Υποκείμενα των δεδομένων είναι οι επισκέπτες και οι πελάτες σας. Κατηγορίες δεδομένων: όνομα, email, τηλέφωνο, διεύθυνση, μηνύματα, στοιχεία κράτησης και παραγγελίας. Τα στοιχεία κάρτας τα επεξεργάζεται μόνο το Stripe. Για τις επισκέψεις μετράμε μόνο πόσες φορές ανοίχτηκε κάθε σελίδα, χωρίς προσωπικά δεδομένα.",
       ],
       en: [
         "This agreement is part of the [Terms of service](/legal/terms) and applies automatically to every website owner (\"Controller\"). **{company}** is the \"Processor\".",
-        "It covers the personal data your website collects: form messages, bookings, orders, delivery details, customer lists and emails sent to your customers.",
+        "It covers the personal data your website collects: form messages, bookings, orders, delivery details, your buyers' withdrawal statements, customer lists and emails sent to your customers.",
         "The data subjects are your visitors and customers. Categories of data: name, email, phone, address, messages, booking and order details. Only Stripe processes card details. For visits we only count how many times each page was opened, with no personal data.",
       ],
     },
@@ -427,6 +484,7 @@ const dpa: LegalDoc = {
         "- **Stripe:** πληρωμές με κάρτα",
         "- **Resend:** αποστολή email",
         "- **Bunny Fonts (BunnyWay d.o.o., ΕΕ):** γραμματοσειρές για τα sites, χωρίς cookies και χωρίς καταγραφή επισκεπτών",
+        "- **Namecheap, Inc. (Private Email):** η θυρίδα της υποστήριξης, μόνο αν μας στείλετε δεδομένα πελατών σας σε μήνυμα",
         "Θα σας ενημερώσουμε με email τουλάχιστον 30 ημέρες πριν προσθέσουμε ή αλλάξουμε υπεκτελούντα. Μπορείτε να διαφωνήσετε για εύλογο λόγο και, αν δεν βρεθεί λύση, να ακυρώσετε με επιστροφή χρημάτων για την περίοδο που δεν χρησιμοποιήσατε.",
         "Μεταφορές εκτός ΕΟΧ γίνονται μόνο με το Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ ή με Τυποποιημένες Συμβατικές Ρήτρες.",
       ],
@@ -437,6 +495,7 @@ const dpa: LegalDoc = {
         "- **Stripe:** card payments",
         "- **Resend:** sending email",
         "- **Bunny Fonts (BunnyWay d.o.o., EU):** web fonts for websites, without cookies or logging of visitors",
+        "- **Namecheap, Inc. (Private Email):** the support mailbox, only if you send us your customers' data in a message",
         "We will email you at least 30 days before adding or replacing a sub-processor. You may object on reasonable grounds and, if no solution is found, cancel with a refund for the unused period.",
         "Transfers outside the EEA take place only under the EU-US Data Privacy Framework or Standard Contractual Clauses.",
       ],
@@ -505,12 +564,14 @@ const acceptableUse: LegalDoc = {
       h: { el: "3. Πώς αποφασίζουμε", en: "3. How we decide" },
       el: [
         "Εξετάζουμε κάθε αναφορά έγκαιρα, αντικειμενικά και με ανθρώπινο έλεγχο. Αν κρίνουμε ότι κάτι είναι παράνομο ή παραβιάζει τους όρους, μπορεί να το αφαιρέσουμε, να περιορίσουμε το site ή, σε σοβαρές περιπτώσεις, να κλείσουμε τον λογαριασμό.",
-        "Ο ιδιοκτήτης του site λαμβάνει γραπτή αιτιολόγηση: τι έγινε, γιατί, σε ποια βάση και πώς μπορεί να ζητήσει επανεξέταση. Μπορεί να απαντήσει στο {email} και θα εξετάσουμε ξανά την απόφαση.",
+        "Ο ιδιοκτήτης του site λαμβάνει γραπτή αιτιολόγηση: τι έγινε, γιατί, σε ποια βάση και πώς μπορεί να ζητήσει επανεξέταση. Μπορεί να απαντήσει στο {email} μέσα σε 6 μήνες και θα εξετάσουμε ξανά την απόφαση, με άλλο άτομο από αυτό που την πήρε όπου είναι δυνατό. Όποιος έκανε την αναφορά μπορεί επίσης να ζητήσει επανεξέταση.",
+        "Δεν χρησιμοποιούμε αυτόματα συστήματα για να εντοπίζουμε ή να αφαιρούμε περιεχόμενο: κάθε απόφαση την παίρνει άνθρωπος.",
         "Αν υποψιαστούμε αδίκημα που απειλεί τη ζωή ή την ασφάλεια ανθρώπων, ενημερώνουμε τις αρμόδιες αρχές. Δεν ελέγχουμε γενικά από πριν τα sites, σύμφωνα με την Πράξη για τις Ψηφιακές Υπηρεσίες (DSA).",
       ],
       en: [
         "We review every report promptly, objectively and with human review. If we find that something is illegal or breaks our terms, we may remove it, restrict the website or, in serious cases, close the account.",
-        "The website owner receives a written statement of reasons: what was done, why, on what basis and how to ask for a review. They can reply to {email} and we will reconsider the decision.",
+        "The website owner receives a written statement of reasons: what was done, why, on what basis and how to ask for a review. They can reply to {email} within 6 months and we will reconsider the decision, by a different person from the one who made it where possible. Whoever made the report can also ask for a review.",
+        "We don't use automated systems to detect or remove content: every decision is made by a person.",
         "If we suspect a criminal offence that threatens people's life or safety, we inform the competent authorities. In line with the Digital Services Act (DSA), we do not generally monitor websites in advance.",
       ],
     },

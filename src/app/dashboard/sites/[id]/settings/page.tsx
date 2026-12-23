@@ -15,6 +15,8 @@ import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, openBillingPortal } from "../../../actions";
 import { CopyValue, DomainForm, DomainHelp, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm, TrialButton } from "../client";
 import { TeamManager } from "../team";
+import { WithdrawSubscription } from "../withdraw";
+import { subscriptionWithdrawalUntil } from "@/lib/subscription-withdrawal";
 
 export async function generateMetadata() {
   return { title: (await getT())("Ρυθμίσεις") };
@@ -47,10 +49,10 @@ export default async function SiteSettingsPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ plan?: string }>;
+  searchParams: Promise<{ plan?: string; withdrawn?: string }>;
 }) {
   const { id } = await params;
-  const { plan: changedTo } = await searchParams;
+  const { plan: changedTo, withdrawn } = await searchParams;
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const dateFmt = new Intl.DateTimeFormat(locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const user = await requireUser(`/dashboard/sites/${id}/settings`);
@@ -58,6 +60,7 @@ export default async function SiteSettingsPage({
   const role = (await getSiteRole(user.id, id))!.role;
   const isOwner = role === "owner";
   const canManage = can(role, "manage");
+  const withdrawUntil = isOwner ? await subscriptionWithdrawalUntil(site) : null;
   const members = isOwner ? await db.select().from(siteMembers).where(eq(siteMembers.siteId, site.id)).orderBy(siteMembers.createdAt) : [];
   const pageList = await listPages(site.id);
 
@@ -151,6 +154,20 @@ export default async function SiteSettingsPage({
             </form>
           </div>
         ) : null}
+        {withdrawn ? (
+          <p role="status" className="mt-4 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100 ring-1 ring-emerald-400/25">
+            {withdrawn === "refunded"
+              ? t("Η υπαναχώρηση καταχωρίστηκε. Η συνδρομή σταμάτησε και τα χρήματα επιστράφηκαν στην κάρτα σας. Σας στείλαμε επιβεβαίωση με email.")
+              : t("Η υπαναχώρηση καταχωρίστηκε. Η συνδρομή σταμάτησε και θα σας επιστρέψουμε τα χρήματα μέσα σε 14 ημέρες. Σας στείλαμε επιβεβαίωση με email.")}
+          </p>
+        ) : null}
+        {isOwner && withdrawUntil ? (
+          <WithdrawSubscription
+            siteId={site.id}
+            until={dateFmt.format(withdrawUntil)}
+            contract={t("Συνδρομή {plan} για τη σελίδα «{site}»", { plan: t(plan.name), site: site.name })}
+          />
+        ) : null}
       </Section>
 
       {/* Domain */}
@@ -158,7 +175,7 @@ export default async function SiteSettingsPage({
         {!plan.customDomain ? (
           <p className="text-sm text-white/70">
             {t("Το δικό σας domain (π.χ. www.epixeirisi.com) είναι διαθέσιμο σε όλα τα πακέτα.")}{" "}
-            <a href="#plan" className="font-semibold text-purple-300 hover:underline">
+            <a href="#plan" className="font-semibold text-violet-brand hover:underline">
               {t("Δείτε τα πακέτα")}
             </a>
           </p>
@@ -279,11 +296,11 @@ export default async function SiteSettingsPage({
           </ul>
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
             {site.status === "live" && site.liveUrl ? (
-              <a href={`${site.liveUrl.replace(/\/$/, "")}/sitemap.xml`} target="_blank" rel="noreferrer" className="font-semibold text-purple-300 hover:underline">
+              <a href={`${site.liveUrl.replace(/\/$/, "")}/sitemap.xml`} target="_blank" rel="noreferrer" className="font-semibold text-violet-brand hover:underline">
                 sitemap.xml
               </a>
             ) : null}
-            <Link href="/help/google" className="font-semibold text-purple-300 hover:underline">
+            <Link href="/help/google" className="font-semibold text-violet-brand hover:underline">
               {t("Οδηγός: να σας βρίσκουν στο Google")}
             </Link>
           </div>
@@ -308,7 +325,18 @@ export default async function SiteSettingsPage({
               <Download className="h-4 w-4" /> {label} (CSV)
             </a>
           ))}
+          {canManage ? (
+            <a
+              href={`/api/sites/${site.id}/export/all`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/15"
+            >
+              <Download className="h-4 w-4" /> {t("Όλα τα δεδομένα της σελίδας")} (JSON)
+            </a>
+          ) : null}
         </div>
+        <p className="mt-3 text-xs text-white/50">
+          {t("Το αρχείο JSON έχει όλες τις σελίδες, τα κείμενα, τα προϊόντα, τα άρθρα, τις παραγγελίες, τις κρατήσεις, τα μηνύματα και τις διευθύνσεις των φωτογραφιών. Χρησιμεύει για αντίγραφο ή για μεταφορά σε άλλον πάροχο, χωρίς χρέωση.")}
+        </p>
       </Section>
 
       {canManage ? (

@@ -149,7 +149,15 @@ export type Sale = {
   starts?: string; // YYYY-MM-DD, empty = from now
   ends?: string; // YYYY-MM-DD (inclusive), empty = until turned off
   active: boolean;
+  /** When the owner switched the sale on (YYYY-MM-DD); the reduction counts from here when no start date is set. */
+  since?: string;
 };
+
+/** A change of a product's selling price: from day `d` (YYYY-MM-DD, Cyprus time) the buyer paid `p` cents. */
+export type PricePoint = { d: string; p: number };
+
+/** A buyer's withdrawal from an order through the site's withdrawal function (EU consumer law, Art. 11a CRD). */
+export type OrderWithdrawal = { at: string; name: string; email: string; note?: string };
 
 export type ShippingRate = { id: string; name: string; price: number; freeOver: number };
 export type Coupon = {
@@ -343,6 +351,8 @@ export const products = pgTable(
     stock: integer("stock"), // null = unlimited (products without variants)
     options: jsonb("options").$type<ProductOption[]>().notNull().default([]),
     variants: jsonb("variants").$type<ProductVariant[]>().notNull().default([]),
+    /** Selling-price history for the last ~60 days, so a sale can show the lowest price of the 30 days before it. */
+    priceLog: jsonb("price_log").$type<PricePoint[]>().notNull().default([]),
     active: boolean("active").notNull().default(true),
     position: integer("position").notNull().default(0),
     createdAt: createdAt(),
@@ -382,6 +392,8 @@ export const orders = pgTable(
     payment: text("payment").notNull(), // card | cod
     status: orderStatus("status").notNull().default("new"),
     stripeSessionId: text("stripe_session_id"),
+    /** Set when the buyer used the withdrawal function on the site. */
+    withdrawal: jsonb("withdrawal").$type<OrderWithdrawal>(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("orders_site_number_idx").on(t.siteId, t.number)],

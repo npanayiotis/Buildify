@@ -1,5 +1,7 @@
 "use client";
 
+import { proxyImage } from "@/lib/img-proxy";
+
 import { shrinkImage } from "@/lib/shrink-image";
 import { useRef, useState } from "react";
 import { createUsePuck, FieldLabel } from "@puckeditor/core";
@@ -46,7 +48,7 @@ export function ImageInput({ value, onChange, readOnly, field }: Props) {
       <div className="space-y-2">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="" className="h-28 w-full rounded-md border border-zinc-200 object-cover" />
+          <img src={proxyImage(value)} alt="" className="h-28 w-full rounded-md border border-zinc-200 object-cover" />
         ) : null}
         <input
           className={inputClass}
@@ -60,7 +62,7 @@ export function ImageInput({ value, onChange, readOnly, field }: Props) {
             type="button"
             disabled={readOnly || busy}
             onClick={() => fileRef.current?.click()}
-            className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+            className="syr-grad rounded-md px-3 py-1.5 text-xs font-medium text-white hover:brightness-110 disabled:opacity-50"
           >
             {busy ? t("Ανέβασμα...") : t("Ανέβασμα εικόνας")}
           </button>

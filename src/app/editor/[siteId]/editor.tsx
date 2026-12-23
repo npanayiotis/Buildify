@@ -241,7 +241,7 @@ export function Editor(props: {
   if (!page || !session) return <div className="p-10">{t("Δεν υπάρχουν σελίδες.")}</div>;
 
   return (
-    <div className="syr-paper flex h-screen flex-col bg-snow text-zinc-900">
+    <div className="syr-editor flex h-screen flex-col bg-snow text-zinc-900">
       <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-3">
         <div className="flex min-w-0 items-center gap-2">
           <Link
@@ -305,7 +305,7 @@ export function Editor(props: {
           <button
             onClick={doPublish}
             disabled={publishing}
-            className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-purple-500/30 transition hover:shadow-purple-500/50 disabled:opacity-60"
+            className="flex items-center gap-1.5 rounded-full syr-grad px-4 py-2 text-sm font-semibold text-white shadow-md shadow-purple-500/30 transition hover:shadow-purple-500/50 disabled:opacity-60"
           >
             {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
             {site.canPublish ? t("Δημοσίευση") : t("Δημοσίευση...")}
@@ -448,7 +448,7 @@ function DrawerItem({ children, name }: { children: React.ReactNode; name: strin
         onClick={add}
         aria-label={t("Προσθήκη ενότητας: {name}", { name: String(label) })}
         title={t("Προσθήκη στη σελίδα")}
-        className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md bg-indigo-600 text-white opacity-80 shadow-sm transition hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100"
+        className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center syr-grad rounded-md text-white opacity-80 shadow-sm transition hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100"
       >
         <Plus className="h-4 w-4" />
       </button>
@@ -621,7 +621,7 @@ function PageMenu(props: {
                 <button type="button" onClick={() => setMode("list")} className="rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100">
                   {t("Άκυρο")}
                 </button>
-                <button disabled={busy} className="rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                <button disabled={busy} className="syr-grad rounded-lg px-3 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50">
                   {busy ? "..." : mode === "add" ? t("Δημιουργία") : t("Αποθήκευση")}
                 </button>
               </div>

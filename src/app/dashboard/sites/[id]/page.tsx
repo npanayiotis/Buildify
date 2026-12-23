@@ -36,7 +36,7 @@ function Panel({ title, href, linkLabel, children }: { title: string; href: stri
     <Card className="p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-display text-lg font-bold">{title}</h2>
-        <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-purple-200 hover:underline">
+        <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-violet-deep hover:underline">
           {linkLabel} <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
@@ -169,7 +169,7 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
         {site.status === "live" ? (
           <Stat icon={Eye} label={t("Επισκέψεις (30 μέρες)")} value={String(visits.n)} hint={t("Σελίδες που άνοιξαν οι επισκέπτες")} href={base} tone="bg-sky-500/15 text-sky-200" />
         ) : null}
-        <Stat icon={Inbox} label={t("Νέα μηνύματα")} value={String(msgs.unread)} hint={t("{n} συνολικά", { n: msgs.total })} href={`${base}/messages`} tone="bg-purple-500/15 text-purple-200" />
+        <Stat icon={Inbox} label={t("Νέα μηνύματα")} value={String(msgs.unread)} hint={t("{n} συνολικά", { n: msgs.total })} href={`${base}/messages`} tone="bg-purple-500/15 text-violet-deep" />
         {plan.booking ? (
           <>
             <Stat icon={CalendarDays} label={t("Κρατήσεις σήμερα")} value={String(bk.today)} hint={t("{n} επόμενες", { n: bk.upcoming })} href={`${base}/bookings`} tone="bg-blue-500/15 text-blue-200" />

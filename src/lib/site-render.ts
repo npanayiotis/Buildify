@@ -15,7 +15,7 @@ import type { NavPage, PostSummary, ProductSummary, PublicShop, SiteTheme } from
 import { PostArticle } from "@/site/post";
 import { ProductDetail } from "@/site/product";
 import { hasVariants, isSoldOut, variantLabel, variantPrice } from "@/lib/product";
-import { discounted, salePercent, shopToday } from "@/lib/sales";
+import { discounted, shopToday, shownPrice } from "@/lib/sales";
 
 type Lang = "el" | "en";
 export type RenderMode = "published" | "preview";
@@ -88,15 +88,17 @@ export async function loadSiteContext(site: Site, mode: RenderMode): Promise<Sit
     pages,
     posts,
     products: productRows.map((p) => {
-      // A running sale lowers the price everywhere it shows; the price before the sale shows crossed out.
-      const off = salePercent(shopSettings, p, today);
+      // A running sale lowers the price everywhere it shows. The crossed-out price is the lowest of the 30 days
+      // before the reduction (EU price-indication rule), and shows only when it really is higher.
       const base = hasVariants(p) ? Math.min(...p.variants.map((v) => variantPrice(p, v))) : p.price;
+      const shown = shownPrice(shopSettings, p, base, today);
+      const off = shown.percent;
       return {
       id: p.id,
       name: p.name,
       description: p.description,
-      price: discounted(base, off),
-      comparePrice: off ? Math.max(base, p.comparePrice ?? 0) : p.comparePrice,
+      price: shown.price,
+      comparePrice: shown.comparePrice,
       image: p.images[0] ?? null,
       images: p.images,
       category: p.category,

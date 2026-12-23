@@ -20,7 +20,7 @@ export default async function HelpIndex() {
     <div className="mn-bg relative min-h-screen">
       <MarketingHeader />
       <main id="content" tabIndex={-1} className="mx-auto max-w-5xl px-6 py-16 outline-none md:py-24">
-        <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
+        <p className="inline-flex items-center gap-2 text-sm font-semibold text-violet-deep">
           <BookOpen className="h-4 w-4" aria-hidden /> {t("Κέντρο βοήθειας")}
         </p>
         <h1 className="mt-3 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Οδηγοί βοήθειας")}</h1>
@@ -53,7 +53,7 @@ export default async function HelpIndex() {
         </div>
 
         <div className="mt-16 flex flex-wrap items-center gap-4 rounded-2xl border border-white/12 bg-white/[0.05] p-6">
-          <LifeBuoy className="h-6 w-6 text-purple-200" aria-hidden />
+          <LifeBuoy className="h-6 w-6 text-violet-deep" aria-hidden />
           <p className="min-w-0 flex-1 text-white/80">{t("Δεν βρήκατε αυτό που ψάχνετε; Ρωτήστε τον βοηθό κάτω δεξιά ή στείλτε μας μήνυμα.")}</p>
           <Link href="/dashboard/support" className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/15">
             {t("Υποστήριξη")}

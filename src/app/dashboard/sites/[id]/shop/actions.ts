@@ -17,7 +17,8 @@ import { getOwnedSite } from "@/lib/sites";
 import { stripe } from "@/lib/stripe";
 import { decrementStock, sendOrderStatusEmail, sendRefundEmail } from "@/lib/orders";
 import type { Coupon, Sale, ShippingRate } from "@/lib/db/schema";
-import { MAX_SALE_PERCENT } from "@/lib/sales";
+import { recordPrices } from "@/lib/price-log";
+import { MAX_SALE_PERCENT, shopToday } from "@/lib/sales";
 
 async function shopSite(siteId: string, need: "owner" | "manage" | "operate" = "manage") {
   const user = await requireUser();
@@ -159,11 +160,13 @@ export async function saveProduct(siteId: string, productId: string | null, _pre
     active: form.get("active") === "on",
   };
   if (productId) {
+    await recordPrices(site.id, undefined, { before: true });
     await db.update(products).set(values).where(and(eq(products.id, productId), eq(products.siteId, site.id)));
   } else {
     const [max] = await db.select({ n: sql<number | null>`max(${products.position})` }).from(products).where(eq(products.siteId, site.id));
     await db.insert(products).values({ ...values, siteId: site.id, position: Number(max?.n ?? 0) + 1 });
   }
+  await recordPrices(site.id);
   done(site.id);
   redirect(`/dashboard/sites/${site.id}/shop?saved=1`);
 }
@@ -320,7 +323,16 @@ export async function saveSales(siteId: string, _prev: FormState, form: FormData
     if (s.scope === "products" && !s.productIds?.length) return { error: t("Διαλέξτε τουλάχιστον ένα προϊόν για την προσφορά «{name}».", { name: s.name || "—" }) };
     if (s.starts && s.ends && s.ends < s.starts) return { error: t("Η προσφορά «{name}» λήγει πριν ξεκινήσει.", { name: s.name || "—" }) };
   }
-  await db.update(sites).set({ shop: { ...current, sales } }).where(eq(sites.id, site.id));
+  // The reduction of a sale counts from the day it was switched on (or its start date), for the 30-day price rule.
+  const today = shopToday();
+  for (const s of sales) {
+    const before = current.sales?.find((o) => o.id === s.id);
+    s.since = before && before.active && s.active && before.percent === s.percent && before.since ? before.since : today;
+  }
+  await recordPrices(site.id, current, { before: true });
+  const next = { ...current, sales };
+  await db.update(sites).set({ shop: next }).where(eq(sites.id, site.id));
+  await recordPrices(site.id, next);
   done(site.id);
   return { ok: true };
 }
@@ -348,6 +360,7 @@ export async function changePrices(siteId: string, _prev: PriceChangeState, form
     .select()
     .from(products)
     .where(category ? and(eq(products.siteId, site.id), eq(products.category, category)) : eq(products.siteId, site.id));
+  await recordPrices(site.id, undefined, { before: true });
   for (const p of rows) {
     await db
       .update(products)
@@ -358,6 +371,7 @@ export async function changePrices(siteId: string, _prev: PriceChangeState, form
       })
       .where(eq(products.id, p.id));
   }
+  await recordPrices(site.id);
   done(site.id);
   return { ok: true, changed: rows.length };
 }

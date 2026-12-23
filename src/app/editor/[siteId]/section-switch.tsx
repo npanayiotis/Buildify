@@ -146,7 +146,7 @@ export function SectionSwitch() {
           type="button"
           onClick={apply}
           disabled={!to}
-          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+          className="syr-grad rounded-md px-3 py-1.5 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-40"
         >
           {t("Αλλαγή")}
         </button>

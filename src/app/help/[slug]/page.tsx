@@ -78,7 +78,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8">
           {g.open ? <ButtonLink href={g.open.href}>{g.open.label[lang]}</ButtonLink> : <span />}
           {next ? (
-            <Link href={`/help/${next.slug}`} className="inline-flex items-center gap-1.5 font-semibold text-purple-200 hover:text-white">
+            <Link href={`/help/${next.slug}`} className="inline-flex items-center gap-1.5 font-semibold text-violet-deep hover:text-white">
               {next.title[lang]} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           ) : null}

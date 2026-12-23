@@ -34,7 +34,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       <main id="content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-14 outline-none md:py-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <p className="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-violet-deep">
               <Sparkles className="h-4 w-4" aria-hidden /> {t("Είμαστε εδώ για εσάς")}
             </p>
             <h1 className="mt-3 font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Άνθρωποι που απαντούν, στη γλώσσα σας.")}</h1>
@@ -72,7 +72,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             </ul>
             <p className="mt-6 text-sm text-white/60">
               {t("Έχετε ήδη λογαριασμό;")}{" "}
-              <Link href="/dashboard/support" className="font-semibold text-purple-200 hover:underline">
+              <Link href="/dashboard/support" className="font-semibold text-violet-deep hover:underline">
                 {t("Ανοίξτε αίτημα υποστήριξης από τον πίνακά σας")}
               </Link>
             </p>

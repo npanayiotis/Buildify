@@ -27,13 +27,13 @@ function inline(text: string, keyBase: string): ReactNode[] {
       const href = m[2];
       if (href.startsWith("/") && !href.startsWith("//")) {
         out.push(
-          <Link key={key} href={href} className="font-semibold text-purple-300 underline decoration-purple-400/50 underline-offset-2 hover:text-white">
+          <Link key={key} href={href} className="font-semibold text-violet-brand underline decoration-purple-400/50 underline-offset-2 hover:text-white">
             {m[1]}
           </Link>,
         );
       } else if (/^(https?:|mailto:|tel:)/.test(href)) {
         out.push(
-          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-300 underline underline-offset-2 hover:text-white">
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet-brand underline underline-offset-2 hover:text-white">
             {m[1]}
           </a>,
         );
@@ -55,7 +55,7 @@ function Markdown({ text }: { text: string }) {
     if (!list) return;
     const Tag = list.ordered ? "ol" : "ul";
     blocks.push(
-      <Tag key={`l${blocks.length}`} className={cn("space-y-1 pl-5", list.ordered ? "list-decimal" : "list-disc", "marker:text-purple-300")}>
+      <Tag key={`l${blocks.length}`} className={cn("space-y-1 pl-5", list.ordered ? "list-decimal" : "list-disc", "marker:text-violet-brand")}>
         {list.items.map((it, i) => (
           <li key={i}>{inline(it, `li${blocks.length}-${i}`)}</li>
         ))}

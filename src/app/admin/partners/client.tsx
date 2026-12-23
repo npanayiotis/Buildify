@@ -29,7 +29,7 @@ export function StripePayButton({ partnerId, amount }: { partnerId: string; amou
         onClick={(e) => {
           if (!confirm(`Να σταλούν ${amount} μέσω Stripe;`)) e.preventDefault();
         }}
-        className="rounded-lg bg-purple-500/25 px-3 py-1.5 text-xs font-semibold text-purple-100 ring-1 ring-purple-400/40 hover:bg-purple-500/35 disabled:opacity-60"
+        className="rounded-lg bg-purple-500/25 px-3 py-1.5 text-xs font-semibold text-violet-deep ring-1 ring-purple-400/40 hover:bg-purple-500/35 disabled:opacity-60"
       >
         {pending ? "Αποστολή..." : `Πλήρωσε ${amount} μέσω Stripe`}
       </button>

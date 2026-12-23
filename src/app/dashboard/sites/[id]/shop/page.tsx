@@ -1,3 +1,4 @@
+import { proxyImage } from "@/lib/img-proxy";
 import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { CreditCard, Download, ExternalLink, Package, Plus } from "lucide-react";
@@ -14,7 +15,7 @@ import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { openStripeDashboard, refreshStripeStatus } from "./actions";
 import { ConnectStripeButton, OrderRow, ShopExtrasForm, ShopSettingsForm } from "./client";
 import { PriceChangeForm, SalesForm } from "./sales-client";
-import { discounted, salePercent, shopToday } from "@/lib/sales";
+import { shopToday, shownPrice } from "@/lib/sales";
 
 export async function generateMetadata() {
   return { title: "E-shop" };
@@ -117,6 +118,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
                   refunded: o.refunded ? money(o.refunded) : null,
                   refundable: ((o.total - o.refunded) / 100).toFixed(2),
                   receiptUrl: receiptUrl(o),
+                  withdrawal: o.withdrawal ? { date: dateFmt.format(new Date(o.withdrawal.at)), note: o.withdrawal.note ?? "" } : null,
                   platformFee: o.platformFee ? money(Math.round((o.platformFee * (o.total - o.refunded)) / (o.total || 1))) : null,
                 }}
               />
@@ -137,7 +139,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
               <Link key={p.id} href={`/dashboard/sites/${site.id}/shop/products/${p.id}`} className="flex items-center gap-4 py-3 transition hover:bg-white/[0.03]">
                 {p.images[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.images[0]} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                  <img src={proxyImage(p.images[0])} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                 ) : (
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-white/5">
                     <Package className="h-5 w-5 text-white/30" />
@@ -154,14 +156,17 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
                         : t("Απόθεμα: {n}", { n: p.stock })}
                   </p>
                 </div>
-                {salePercent(shop, p, today) ? (
-                  <span className="text-right">
-                    <span className="block text-xs text-white/50 line-through">{money(p.price)}</span>
-                    <span className="font-semibold text-sea">{money(discounted(p.price, salePercent(shop, p, today)))}</span>
-                  </span>
-                ) : (
-                  <span className="font-semibold">{money(p.price)}</span>
-                )}
+                {(() => {
+                  const shown = shownPrice(shop, p, p.price, today);
+                  return shown.percent ? (
+                    <span className="text-right">
+                      {shown.comparePrice ? <span className="block text-xs text-white/50 line-through">{money(shown.comparePrice)}</span> : null}
+                      <span className="font-semibold text-sea">{money(shown.price)}</span>
+                    </span>
+                  ) : (
+                    <span className="font-semibold">{money(p.price)}</span>
+                  );
+                })()}
                 {!p.active ? <Badge color="gray">{t("Κρυφό")}</Badge> : p.stock === 0 ? <Badge color="red">{t("Εξαντλήθηκε")}</Badge> : null}
               </Link>
             ))}

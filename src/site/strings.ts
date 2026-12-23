@@ -8,6 +8,7 @@ const STRINGS = {
   contact: { el: "Επικοινωνία", en: "Contact" },
   menu: { el: "Μενού", en: "Menu" },
   madeWith: { el: "Φτιαγμένο με Syrvane", en: "Made with Syrvane" },
+  withdraw: { el: "Υπαναχώρηση από τη σύμβαση εδώ", en: "Withdraw from contract here" },
   sent: { el: "Ευχαριστούμε! Το μήνυμά σας στάλθηκε.", en: "Thank you! Your message has been sent." },
   failed: { el: "Κάτι πήγε στραβά. Δοκιμάστε ξανά ή καλέστε μας.", en: "Something went wrong. Please try again or call us." },
   notFound: { el: "Η σελίδα δεν βρέθηκε.", en: "Page not found." },

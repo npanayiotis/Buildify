@@ -85,7 +85,7 @@ export function NewSiteForm({ templates, initialTemplate, plan, interval, accoun
               <PagePreview src={`/templates/${t.id}/view`} />
               <div className="p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-purple-300">{t.category}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-violet-brand">{t.category}</span>
                   {t.plan ? <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/70">{t.plan}</span> : null}
                 </div>
                 <div className="mt-0.5 font-semibold">{t.name}</div>
@@ -115,7 +115,7 @@ export function NewSiteForm({ templates, initialTemplate, plan, interval, accoun
               <PagePreview src={`/templates/${chosen.id}/view`} />
             </div>
             <p className="mt-3 text-sm font-semibold">{chosen.name}</p>
-            <button type="button" onClick={() => setStep(1)} className="mt-1 inline-flex items-center gap-1 text-sm text-purple-300 hover:underline">
+            <button type="button" onClick={() => setStep(1)} className="mt-1 inline-flex items-center gap-1 text-sm text-violet-brand hover:underline">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {tr("Αλλαγή template")}
             </button>
           </div>

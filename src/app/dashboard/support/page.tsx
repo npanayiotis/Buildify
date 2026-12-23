@@ -25,7 +25,7 @@ export default async function SupportPage() {
     <div className="space-y-8">
       <div>
         <h1 className="flex items-center gap-3 font-display text-3xl font-bold tracking-[-0.04em]">
-          <LifeBuoy className="h-7 w-7 text-purple-300" aria-hidden /> {t("Υποστήριξη")}
+          <LifeBuoy className="h-7 w-7 text-violet-brand" aria-hidden /> {t("Υποστήριξη")}
         </h1>
         <p className="mt-1 text-white/60">{t("Γράψτε μας για οτιδήποτε χρειάζεστε. Απαντάμε συνήθως μέσα σε μία εργάσιμη μέρα, εδώ και με email.")}</p>
       </div>

@@ -1,3 +1,4 @@
+import { proxyImagesInHtml } from "@/lib/img-proxy";
 import { seoHead, type SeoInput } from "@/lib/seo";
 import "server-only";
 import type { Data } from "@puckeditor/core";
@@ -173,7 +174,7 @@ export async function renderPageHtml(input: RenderInput) {
     ? `<div style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;font:600 13px system-ui;padding:8px 14px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.3)">${escapeHtml(input.banner)}</div>`
     : "";
 
-  return `<!doctype html>
+  return proxyImagesInHtml(`<!doctype html>
 <html lang="${pageLang}">
 <head>
 <meta charset="utf-8">
@@ -198,7 +199,7 @@ ${input.countVisit && input.siteId ? `<script>try{navigator.sendBeacon&&navigato
 ${body.includes("data-bf-booking") ? `<script>${BOOKING_SCRIPT}</script>` : ""}
 ${body.includes('id="bf-shop"') ? `<script>${CART_SCRIPT}</script>` : ""}
 </body>
-</html>`;
+</html>`, env.appUrl);
 }
 
 /** Simple page used when a site's subscription has ended. */

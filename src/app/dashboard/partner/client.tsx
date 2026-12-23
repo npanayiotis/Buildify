@@ -21,7 +21,7 @@ export function JoinForm() {
         <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 accent-purple-500" />
         <span>
           {t("Αποδέχομαι τους")}{" "}
-          <a href="/partners#terms" target="_blank" className="font-semibold text-purple-200 underline underline-offset-2">
+          <a href="/partners#terms" target="_blank" className="font-semibold text-violet-deep underline underline-offset-2">
             {t("όρους του προγράμματος συνεργατών")}
           </a>
           .
@@ -129,7 +129,7 @@ export function ShareText({ title, text, subject, channel }: { title: string; te
           {done ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} {done ? t("Αντιγράφηκε") : t("Αντιγραφή")}
         </Button>
         {send ? (
-          <a href={send.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-purple-200 ring-1 ring-white/15 hover:bg-white/5">
+          <a href={send.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold text-violet-deep ring-1 ring-white/15 hover:bg-white/5">
             {send.label}
           </a>
         ) : null}

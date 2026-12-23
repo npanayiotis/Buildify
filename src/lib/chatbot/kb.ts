@@ -500,8 +500,8 @@ export const KB: Entry[] = [
     topic: "other",
     q: { el: "Πώς κάνω προσφορά ή έκπτωση σε προϊόντα;", en: "How do I put products on sale?" },
     a: {
-      el: "Στο **E-shop**, στην ενότητα **Προσφορές**, πατήστε **Νέα προσφορά**. Γράψτε το ποσοστό (π.χ. 20%) και διαλέξτε **Όλα τα προϊόντα**, **Μία κατηγορία** ή **Επιλεγμένα προϊόντα**. Αν θέλετε, βάλτε από ποια μέρα έως ποια ισχύει. Οι πελάτες βλέπουν την παλιά τιμή διαγραμμένη και το «−20%», και όταν λήξει οι τιμές γυρίζουν μόνες τους. Για μόνιμη αλλαγή τιμών χρησιμοποιήστε την **Αλλαγή τιμών μαζικά**.",
-      en: "In **E-shop**, under **Sales**, press **New sale**. Enter the percentage (e.g. 20%) and choose **All products**, **One category** or **Chosen products**. Optionally set the days it runs. Customers see the old price crossed out and the \"−20%\", and when it ends prices go back by themselves. For a lasting price change use **Change prices in bulk**.",
+      el: "Στο **E-shop**, στην ενότητα **Προσφορές**, πατήστε **Νέα προσφορά**. Γράψτε το ποσοστό (π.χ. 20%) και διαλέξτε **Όλα τα προϊόντα**, **Μία κατηγορία** ή **Επιλεγμένα προϊόντα**. Αν θέλετε, βάλτε από ποια μέρα έως ποια ισχύει. Οι πελάτες βλέπουν τη νέα τιμή και, διαγραμμένη, τη χαμηλότερη τιμή των τελευταίων 30 ημερών, όπως ζητά ο νόμος (η σελίδα τη βρίσκει μόνη της). Όταν λήξει, οι τιμές γυρίζουν μόνες τους. Για μόνιμη αλλαγή τιμών χρησιμοποιήστε την **Αλλαγή τιμών μαζικά**.",
+      en: "In **E-shop**, under **Sales**, press **New sale**. Enter the percentage (e.g. 20%) and choose **All products**, **One category** or **Chosen products**. Optionally set the days it runs. Customers see the new price and, crossed out, the lowest price of the last 30 days, as the law requires (the website works it out by itself). When it ends, prices go back by themselves. For a lasting price change use **Change prices in bulk**.",
     },
     k: ["προσφορα", "προσφορες", "εκπτωσεις", "εκπτωση ποσοστο", "black friday", "sale", "sales", "price drop", "allagi timon", "αλλαγη τιμων", "τιμες", "prosfora"],
     related: ["coupons"],
@@ -649,5 +649,26 @@ export const KB: Entry[] = [
       en: "Yes. In the editor click the section and, at the top on the right, choose **Change this section to** and press **Change**. The title, text, photo and button come along, and Ctrl+Z turns it back. If you remove a photo or empty a text, no gap is left on your site: in \"Text + photo\" the text spreads across.",
     },
     k: ["αλλαγη ενοτητας", "αλλαξω ενοτητα", "αντικατασταση", "εικονα στη θεση", "σβησω εικονα", "αφαιρεση εικονας", "κενο", "replace section", "change section", "swap", "remove image", "allagi enotitas"],
+  },
+  {
+    id: "withdrawal",
+    topic: "account",
+    q: { el: "Τι είναι το «Υπαναχώρηση από τη σύμβαση εδώ»;", en: "What is \"Withdraw from contract here\"?" },
+    a: {
+      el: "Ο νόμος της ΕΕ ζητά από κάθε e-shop ένα κουμπί για να υπαναχωρούν οι αγοραστές μέσα σε 14 ημέρες. Η πλατφόρμα το βάζει μόνη της στο κάτω μέρος κάθε σελίδας με e-shop. Ο αγοραστής γράφει όνομα, email και αριθμό παραγγελίας, παίρνει αμέσως επιβεβαίωση με email, κι εσείς ειδοποίηση. Η παραγγελία δείχνει «Υπαναχώρηση» στο **E-shop**: επιστρέψτε τα χρήματα μέσα σε 14 ημέρες, αφού πάρετε πίσω τα προϊόντα. Για τη δική σας συνδρομή, το ίδιο κουμπί είναι στις **Ρυθμίσεις** της σελίδας, για 14 ημέρες από την πρώτη πληρωμή.",
+      en: "EU law requires every online shop to have a button so buyers can withdraw within 14 days. The platform adds it by itself at the bottom of every page of a shop. The buyer enters their name, email and order number, gets a confirmation email at once, and you get a notification. The order shows \"Withdrawal\" in **E-shop**: refund within 14 days, once you get the products back. For your own subscription, the same button is in the website's **Settings**, for 14 days after the first payment.",
+    },
+    k: ["υπαναχωρηση", "υπαναχωρησεις", "επιστροφη προιοντος", "ακυρωση αγορας", "14 ημερες", "withdrawal", "withdraw", "cancel order", "return", "ypanaxorisi"],
+    related: ["sales"],
+  },
+  {
+    id: "export_all",
+    topic: "account",
+    q: { el: "Μπορώ να πάρω όλα τα δεδομένα μου ή να πάω σε άλλον πάροχο;", en: "Can I take all my data or move to another provider?" },
+    a: {
+      el: "Ναι, όποτε θέλετε και δωρεάν. Στις **Ρυθμίσεις** της σελίδας, στο **Τα δεδομένα σας**, πατήστε **Όλα τα δεδομένα της σελίδας (JSON)**: έχει σελίδες, κείμενα, προϊόντα, άρθρα, παραγγελίες, κρατήσεις, μηνύματα και τις διευθύνσεις των φωτογραφιών. Υπάρχουν και αρχεία CSV για το Excel. Δεν υπάρχει ελάχιστη διάρκεια συνδρομής και το domain σας είναι δικό σας.",
+      en: "Yes, at any time and free. In the website's **Settings**, under **Your data**, press **All of the website's data (JSON)**: it has pages, texts, products, articles, orders, bookings, messages and the photo addresses. There are also CSV files for Excel. There is no minimum subscription term and your domain is yours.",
+    },
+    k: ["εξαγωγη", "ολα τα δεδομενα", "backup", "αντιγραφο", "αλλος παροχος", "μεταφορα", "export", "download data", "move provider", "leave", "exagogi"],
   },
 ];

@@ -74,7 +74,7 @@ export function BookingSettingsForm({ siteId, initial }: { siteId: string; initi
               </button>
             </div>
           ))}
-          <button type="button" onClick={() => set("services", [...s.services, { id: `s${Date.now().toString(36)}`, name: "", duration: 30, price: "" }])} className="flex items-center gap-1.5 text-sm font-semibold text-purple-300 hover:text-purple-200">
+          <button type="button" onClick={() => set("services", [...s.services, { id: `s${Date.now().toString(36)}`, name: "", duration: 30, price: "" }])} className="flex items-center gap-1.5 text-sm font-semibold text-violet-brand hover:text-violet-deep">
             <Plus className="h-4 w-4" /> {t("Προσθήκη υπηρεσίας")}
           </button>
         </div>
@@ -100,7 +100,7 @@ export function BookingSettingsForm({ siteId, initial }: { siteId: string; initi
                   </span>
                 ))}
                 {ranges.length < 3 ? (
-                  <button type="button" onClick={() => set("hours", { ...s.hours, [d]: [...ranges, ["09:00", "17:00"]] })} className="text-xs font-semibold text-purple-300 hover:text-purple-200">
+                  <button type="button" onClick={() => set("hours", { ...s.hours, [d]: [...ranges, ["09:00", "17:00"]] })} className="text-xs font-semibold text-violet-brand hover:text-violet-deep">
                     + {t("ώρες")}
                   </button>
                 ) : null}
@@ -130,7 +130,7 @@ export function BookingSettingsForm({ siteId, initial }: { siteId: string; initi
               const today = new Date().toISOString().slice(0, 10);
               set("closures", [...(s.closures ?? []), { from: today, to: today, label: "" }]);
             }}
-            className="flex items-center gap-1.5 text-sm font-semibold text-purple-300 hover:text-purple-200"
+            className="flex items-center gap-1.5 text-sm font-semibold text-violet-brand hover:text-violet-deep"
           >
             <Plus className="h-4 w-4" /> {t("Προσθήκη κλειστών ημερών")}
           </button>

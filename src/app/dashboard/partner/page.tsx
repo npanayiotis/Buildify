@@ -27,7 +27,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
       <div className="max-w-3xl space-y-6">
         <div>
           <h1 className="flex items-center gap-2 font-display text-3xl font-bold tracking-[-0.04em]">
-            <Handshake className="h-7 w-7 text-purple-300" aria-hidden /> {t("Πρόγραμμα συνεργατών")}
+            <Handshake className="h-7 w-7 text-violet-brand" aria-hidden /> {t("Πρόγραμμα συνεργατών")}
           </h1>
           <p className="mt-2 text-white/70">{t("Προτείνετε τη Syrvane σε πελάτες και γνωστούς σας και κερδίστε 20% από κάθε μηνιαία ή ετήσια πληρωμή τους, για όσο μένουν συνδρομητές.")}</p>
         </div>
@@ -60,7 +60,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 font-display text-3xl font-bold tracking-[-0.04em]">
-            <Handshake className="h-7 w-7 text-purple-300" aria-hidden /> {t("Πρόγραμμα συνεργατών")}
+            <Handshake className="h-7 w-7 text-violet-brand" aria-hidden /> {t("Πρόγραμμα συνεργατών")}
           </h1>
           <p className="mt-1 text-white/60">{t("Κερδίζετε {rate}% από κάθε πληρωμή των πελατών που φέρνετε.", { rate: partner.rate })}</p>
         </div>

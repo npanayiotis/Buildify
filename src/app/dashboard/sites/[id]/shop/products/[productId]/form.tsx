@@ -54,9 +54,12 @@ export function ProductForm({ siteId, product, currency }: { siteId: string; pro
             </div>
             <div>
               <Label htmlFor="comparePrice">{t("Αρχική τιμή")}</Label>
-              <input id="comparePrice" name="comparePrice" inputMode="decimal" defaultValue={product?.comparePrice} placeholder={t("προαιρετικό")} className={fieldClass} />
+              <input id="comparePrice" name="comparePrice" inputMode="decimal" defaultValue={product?.comparePrice} placeholder={t("προαιρετικό")} aria-describedby="comparePrice-help" className={fieldClass} />
             </div>
           </div>
+          <p id="comparePrice-help" className="-mt-2 text-xs text-white/45">
+            {t("Η αρχική τιμή φαίνεται διαγραμμένη μόνο αν είναι πραγματική: ο νόμος ζητά να μην είναι πάνω από τη χαμηλότερη τιμή των τελευταίων 30 ημερών, και η σελίδα το ελέγχει μόνη της.")}
+          </p>
           <div>
             <Label htmlFor="stock">{t("Απόθεμα")}</Label>
             <input id="stock" name="stock" type="number" min={0} defaultValue={product?.stock} placeholder={t("κενό = χωρίς όριο")} className={fieldClass} />

@@ -1,3 +1,4 @@
+import { proxyImage } from "@/lib/img-proxy";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { FilePlus2, Newspaper } from "lucide-react";
@@ -52,7 +53,7 @@ export default async function BlogPage({ params }: { params: Promise<{ id: strin
             <Link key={p.id} href={`/dashboard/sites/${site.id}/blog/${p.id}`} className="flex items-center gap-4 p-4 transition hover:bg-white/[0.03]">
               {p.coverImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.coverImage} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+                <img src={proxyImage(p.coverImage)} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
               ) : (
                 <span className="grid h-14 w-20 shrink-0 place-items-center rounded-lg bg-white/5">
                   <Newspaper className="h-5 w-5 text-white/30" />

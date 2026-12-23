@@ -147,7 +147,7 @@ export function DomainHelp({ siteId, domain }: { siteId: string; domain: string 
     );
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 text-sm font-medium text-purple-300 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 text-sm font-medium text-violet-brand hover:underline">
         <LifeBuoy className="h-4 w-4" aria-hidden /> {t("Χρειάζεστε βοήθεια; Το κάνουμε μαζί σας")}
       </button>
     );
@@ -242,10 +242,10 @@ export function SharePreview({ siteId, initialUrl, siteName }: { siteId: string;
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-4 text-sm">
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-purple-300 hover:underline">
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-violet-brand hover:underline">
           <Share2 className="h-4 w-4" aria-hidden /> {t("Αποστολή με WhatsApp")}
         </a>
-        <a href={url} target="_blank" rel="noopener noreferrer" className="font-medium text-purple-300 hover:underline">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="font-medium text-violet-brand hover:underline">
           {t("Άνοιγμα")}
         </a>
         <button
@@ -278,7 +278,7 @@ export function CopyValue({ value }: { value: string }) {
         setDone(true);
         setTimeout(() => setDone(false), 1500);
       }}
-      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-sans font-medium text-purple-300 hover:bg-white/10"
+      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-sans font-medium text-violet-brand hover:bg-white/10"
       aria-label={`${t("Αντιγραφή")} ${value}`}
     >
       {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
@@ -360,7 +360,7 @@ export function IntegrationsForm(props: {
           <Input id="googleVerification" name="googleVerification" defaultValue={props.googleVerification} placeholder={t("Κωδικός επιβεβαίωσης (ετικέτα HTML)")} />
           <p className="mt-1 text-xs text-white/45">
             {t("Για να εμφανίζεται η σελίδα σας στο Google πιο γρήγορα και να βλέπετε τι ψάχνουν οι πελάτες σας.")}{" "}
-            <a href="/help/google" target="_blank" className="font-semibold text-purple-300 hover:underline">
+            <a href="/help/google" target="_blank" className="font-semibold text-violet-brand hover:underline">
               {t("Οδηγός")}
             </a>
           </p>

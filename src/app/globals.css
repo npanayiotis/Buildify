@@ -107,6 +107,86 @@
   color: var(--syr-faint, var(--color-slate-ink));
 }
 
+/*
+  The editor uses the same dark graphite as the rest of the platform. Puck's own colours and the zinc scale that
+  the editor's panels use are mapped onto the platform tokens. The canvas is an iframe with the customer's site,
+  so it keeps the site's own colours.
+*/
+.syr-light .syr-editor {
+  color-scheme: dark;
+  --color-zinc-50: #1d2026; --color-zinc-100: #2a2e36; --color-zinc-200: #33373f; --color-zinc-300: #3d424c;
+  --color-zinc-400: #7d8494; --color-zinc-500: #a3aab8; --color-zinc-600: #b9bfcb; --color-zinc-700: #cfd4dd;
+  --color-zinc-800: #e2e5eb; --color-zinc-900: #eef0f4; --color-zinc-950: #f7f8fa;
+  --puck-font-family: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+  --puck-color-white: #23262d; --puck-color-black: #eef0f4;
+  --puck-color-grey-01: #f7f8fa; --puck-color-grey-02: #eef0f4; --puck-color-grey-03: #cfd4dd; --puck-color-grey-04: #b9bfcb;
+  --puck-color-grey-05: #a3aab8; --puck-color-grey-06: #8a91a0; --puck-color-grey-07: #6c7383; --puck-color-grey-08: #4a4f5a;
+  --puck-color-grey-09: #3a3e47; --puck-color-grey-10: #2f333b; --puck-color-grey-11: #2a2d34; --puck-color-grey-12: #1f2228;
+  --puck-color-azure-01: #f1eeff; --puck-color-azure-02: #ddd6ff; --puck-color-azure-03: #c9bfff; --puck-color-azure-04: #9d8cff;
+  --puck-color-azure-05: #9d8cff; --puck-color-azure-06: #8574f0; --puck-color-azure-07: #6f5fdc; --puck-color-azure-08: #5d4fc4;
+  --puck-color-azure-09: #3d3668; --puck-color-azure-10: #302c4d; --puck-color-azure-11: #29263d; --puck-color-azure-12: #2d2a44;
+  background: var(--color-snow);
+  color: var(--color-navy);
+}
+/* Puck's derived tokens, declared again here so they pick up the dark palette above (they are computed where declared). */
+.syr-light .syr-editor {
+  --puck-color-surface: var(--puck-color-white);
+  --puck-color-surface-muted: var(--puck-color-grey-11);
+  --puck-color-surface-subtle: var(--puck-color-grey-12);
+  --puck-color-surface-inverse: var(--puck-color-grey-01);
+  --puck-color-border: var(--puck-color-grey-09);
+  --puck-color-border-hover: var(--puck-color-grey-05);
+  --puck-color-border-muted: var(--puck-color-grey-10);
+  --puck-color-border-inverse: var(--puck-color-grey-05);
+  --puck-color-text: var(--puck-color-black);
+  --puck-color-text-secondary: var(--puck-color-grey-04);
+  --puck-color-text-muted: var(--puck-color-grey-05);
+  --puck-color-text-subtle: var(--puck-color-grey-07);
+  --puck-color-text-inverse: var(--puck-color-white);
+  --puck-color-interactive: var(--puck-color-azure-04);
+  --puck-color-interactive-hover: var(--puck-color-azure-03);
+  --puck-color-interactive-active: var(--puck-color-azure-02);
+  --puck-color-interactive-subtle: var(--puck-color-azure-10);
+  --puck-color-interactive-soft: var(--puck-color-azure-11);
+  --puck-color-interactive-soft-hover: var(--puck-color-azure-12);
+  --puck-color-interactive-neutral-hover: var(--puck-color-grey-10);
+  --puck-color-interactive-inverse-hover: var(--puck-color-azure-06);
+  --puck-color-interactive-inverse-active: var(--puck-color-azure-07);
+  --puck-color-focus-ring: var(--puck-color-azure-05);
+  --puck-color-selection-bg: color-mix( in srgb, var(--puck-color-azure-09) 30%, transparent );
+  --puck-color-selection-border: var(--puck-color-azure-08);
+  --puck-color-line-placeholder: var(--puck-color-azure-06);
+  --puck-color-highlight: var(--puck-color-rose-07);
+  --puck-color-bg-disabled: var(--puck-color-grey-07);
+  --puck-color-text-disabled: var(--puck-color-grey-03);
+  --puck-color-overlay-backdrop: color-mix( in srgb, var(--puck-color-black) 75%, transparent );
+  --puck-space-chrome-gutter: var(--puck-space-4);
+  --puck-user-sidebar-left-width: var(--puck-sidebar-width);
+  --puck-user-sidebar-right-width: var(--puck-sidebar-width);
+  --puck-font-size-xxxs: calc( 1rem * var(--puck-font-size-xxxs-unitless) / 16 );
+  --puck-font-size-xxs: calc(1rem * var(--puck-font-size-xxs-unitless) / 16);
+  --puck-font-size-xs: calc(1rem * var(--puck-font-size-xs-unitless) / 16);
+  --puck-font-size-s: calc(1rem * var(--puck-font-size-s-unitless) / 16);
+  --puck-font-size-m: calc(1rem * var(--puck-font-size-m-unitless) / 16);
+  --puck-font-size-l: calc(1rem * var(--puck-font-size-l-unitless) / 16);
+  --puck-font-size-xl: calc(1rem * var(--puck-font-size-xl-unitless) / 16);
+  --puck-font-size-xxl: calc(1rem * var(--puck-font-size-xxl-unitless) / 16);
+  --puck-font-size-xxxl: calc( 1rem * var(--puck-font-size-xxxl-unitless) / 16 );
+  --puck-font-size-xxxxl: calc( 1rem * var(--puck-font-size-xxxxl-unitless) / 16 );
+  --puck-font-size-base: var(--puck-font-size-xs);
+  --puck-line-height-xs: calc( var(--puck-space-m-unitless) / var(--puck-font-size-m-unitless) );
+  --puck-line-height-s: calc( var(--puck-space-m-unitless) / var(--puck-font-size-s-unitless) );
+  --puck-line-height-m: calc( var(--puck-space-m-unitless) / var(--puck-font-size-xs-unitless) );
+  --puck-line-height-l: calc( var(--puck-space-m-unitless) / var(--puck-font-size-xxs-unitless) );
+  --puck-line-height-xl: calc( var(--puck-space-m-unitless) / var(--puck-font-size-scale-base-unitless) );
+  --puck-line-height-base: var(--puck-line-height-m);
+  --puck-font-family: Inter, var(--puck-fallback-font-stack);
+}
+/* Dark buttons of the light editor (zinc-900 fills) become light ink pills with dark text. */
+.syr-light .syr-editor :is(.bg-zinc-900, .bg-zinc-800, .bg-zinc-700) {
+  --color-white: #17191e;
+}
+
 @layer base {
   h1, h2, h3, .font-display {
     font-feature-settings: "ss01", "cv01";

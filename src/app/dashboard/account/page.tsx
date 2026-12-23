@@ -30,7 +30,7 @@ export default async function AccountPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <h1 className="flex items-center gap-2 font-display text-3xl font-bold tracking-[-0.04em]">
-        <UserRound className="h-7 w-7 text-purple-300" aria-hidden /> {t("Ο λογαριασμός μου")}
+        <UserRound className="h-7 w-7 text-violet-brand" aria-hidden /> {t("Ο λογαριασμός μου")}
       </h1>
 
       <Card className="p-6">
@@ -46,7 +46,7 @@ export default async function AccountPage() {
         </dl>
         <p className="mt-4 text-sm text-white/60">
           {t("Για αλλαγή κωδικού, χρησιμοποιήστε το")}{" "}
-          <Link href="/forgot-password" className="font-semibold text-purple-200 underline underline-offset-2">
+          <Link href="/forgot-password" className="font-semibold text-violet-deep underline underline-offset-2">
             {t("«Ξεχάσατε τον κωδικό;»")}
           </Link>
           .
@@ -69,7 +69,7 @@ export default async function AccountPage() {
             {owned.map((s, i) => (
               <span key={s.id}>
                 {i ? ", " : ""}
-                <Link href={`/dashboard/sites/${s.id}/settings`} className="font-semibold text-purple-200 underline underline-offset-2">
+                <Link href={`/dashboard/sites/${s.id}/settings`} className="font-semibold text-violet-deep underline underline-offset-2">
                   {s.name}
                 </Link>
               </span>

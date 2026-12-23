@@ -48,7 +48,7 @@ export function ForgotForm() {
         </Button>
       </form>
       <p className="mt-6 text-center text-sm">
-        <Link href="/login" className="font-semibold text-purple-300 hover:underline">
+        <Link href="/login" className="font-semibold text-violet-brand hover:underline">
           {t("Πίσω στη σύνδεση")}
         </Link>
       </p>

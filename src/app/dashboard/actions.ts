@@ -13,6 +13,7 @@ import { canPublish, hasActiveSubscription, publishSite, republishIfLive, TRIAL_
 import { domainRegistered, pairOf, registrable } from "@/lib/domains";
 import { createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, priceFor, stripe } from "@/lib/stripe";
+import { subscriptionWithdrawalUntil, withdrawSubscription } from "@/lib/subscription-withdrawal";
 import * as vercel from "@/lib/vercel";
 import { isTemplateSellable } from "@/lib/platform";
 import { getTemplate } from "@/templates";
@@ -346,4 +347,22 @@ export async function markSubmissionRead(siteId: string, submissionId: string) {
     .set({ read: true })
     .where(and(eq(formSubmissions.id, submissionId), eq(formSubmissions.siteId, siteId)));
   revalidatePath(`/dashboard/sites/${siteId}`);
+}
+
+/** «Επιβεβαίωση υπαναχώρησης»: withdrawal from a new subscription within 14 days, with a full refund. */
+export async function withdrawFromSubscription(siteId: string): Promise<ActionState> {
+  const t = await getT();
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId, "owner");
+  if (!(await subscriptionWithdrawalUntil(site))) return { error: t("Οι 14 ημέρες για υπαναχώρηση έχουν περάσει. Μπορείτε ακόμα να ακυρώσετε τη συνδρομή για να μη χρεωθείτε ξανά.") };
+  let refunded = false;
+  try {
+    ({ refunded } = await withdrawSubscription(site, user));
+  } catch (e) {
+    console.error("withdrawal failed", e);
+    return { error: t("Κάτι πήγε στραβά. Δοκιμάστε ξανά ή γράψτε μας από την Υποστήριξη.") };
+  }
+  revalidatePath(`/dashboard/sites/${siteId}`, "layout");
+  // The settings page shows the confirmation (the withdrawal button itself is gone once the subscription ended).
+  redirect(`/dashboard/sites/${siteId}/settings?withdrawn=${refunded ? "refunded" : "pending"}`);
 }

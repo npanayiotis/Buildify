@@ -1,5 +1,7 @@
 "use client";
 
+import { proxyImage } from "@/lib/img-proxy";
+
 import { shrinkImage } from "@/lib/shrink-image";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -12,7 +14,7 @@ export function PlanLock({ siteId, title, text }: { siteId: string; title: strin
   const t = useT();
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
-      <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-purple-500/15 text-purple-300">
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-purple-500/15 text-violet-brand">
         <Lock className="h-5 w-5" />
       </span>
       <h2 className="mt-4 font-display text-xl font-bold">{title}</h2>
@@ -51,7 +53,7 @@ export function ImageField({ name, defaultValue, className }: { name: string; de
       {url ? (
         <div className="relative overflow-hidden rounded-xl ring-1 ring-white/10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt="" className="aspect-[16/9] w-full object-cover" />
+          <img src={proxyImage(url)} alt="" className="aspect-[16/9] w-full object-cover" />
           <button
             type="button"
             onClick={() => setUrl("")}
@@ -105,7 +107,7 @@ export function ImagesField({ name, defaultValue }: { name: string; defaultValue
         {urls.map((u, i) => (
           <div key={u + i} className="relative overflow-hidden rounded-lg ring-1 ring-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={u} alt="" className="aspect-square w-full object-cover" />
+            <img src={proxyImage(u)} alt="" className="aspect-square w-full object-cover" />
             <button
               type="button"
               onClick={() => setUrls(urls.filter((_, j) => j !== i))}

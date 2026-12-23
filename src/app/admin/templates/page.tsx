@@ -26,7 +26,7 @@ export default async function AdminTemplates() {
             <li key={t.id} className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-purple-300">{t.category}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-violet-brand">{t.category}</p>
                   <h2 className="mt-0.5 font-display text-lg font-bold">{t.name}</h2>
                 </div>
                 <TemplateToggle id={t.id} name={t.name} on={on} />
@@ -36,7 +36,7 @@ export default async function AdminTemplates() {
                 <span>{t.pages.length} σελίδες</span>
                 <span>Πακέτο από {PLANS[t.plan ?? "basic"].name}</span>
                 <span>{used[t.id] ?? 0} sites</span>
-                <a href={`/templates/${t.id}`} className="font-semibold text-purple-300 hover:underline">Προεπισκόπηση</a>
+                <a href={`/templates/${t.id}`} className="font-semibold text-violet-brand hover:underline">Προεπισκόπηση</a>
               </div>
             </li>
           );

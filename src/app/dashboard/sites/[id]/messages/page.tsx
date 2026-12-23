@@ -97,7 +97,7 @@ export default async function SiteMessagesPage({ params }: { params: Promise<{ i
                     {dateFmt.format(s.createdAt)}
                     {!s.read ? (
                       <form action={markSubmissionRead.bind(null, site.id, s.id)}>
-                        <button className="font-medium text-purple-300 hover:underline">{t("Σήμανση ως αναγνωσμένο")}</button>
+                        <button className="font-medium text-violet-brand hover:underline">{t("Σήμανση ως αναγνωσμένο")}</button>
                       </form>
                     ) : null}
                   </div>

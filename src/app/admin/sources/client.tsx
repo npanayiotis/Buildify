@@ -115,7 +115,7 @@ export function LinkBuilder({ appUrl, templates }: { appUrl: string; templates: 
         </label>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <code className="min-w-0 flex-1 break-all rounded-xl bg-black/30 px-3 py-2.5 text-sm text-purple-100 ring-1 ring-white/10">{link}</code>
+        <code className="min-w-0 flex-1 break-all rounded-xl bg-black/30 px-3 py-2.5 text-sm text-violet-deep ring-1 ring-white/10">{link}</code>
         <button
           type="button"
           onClick={async () => {

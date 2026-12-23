@@ -72,7 +72,7 @@ export function VariantsEditor({ initialOptions, initialVariants }: { initialOpt
         </div>
       ))}
       {options.length < 3 ? (
-        <button type="button" onClick={() => setOptions([...options, { name: "", values: "" }])} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-purple-200 ring-1 ring-white/15 hover:bg-white/5">
+        <button type="button" onClick={() => setOptions([...options, { name: "", values: "" }])} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-violet-deep ring-1 ring-white/15 hover:bg-white/5">
           <Plus className="h-4 w-4" /> {t("Προσθήκη επιλογής")}
         </button>
       ) : null}

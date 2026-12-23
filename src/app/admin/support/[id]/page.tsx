@@ -41,7 +41,7 @@ export default async function AdminTicket({ params }: { params: Promise<{ id: st
           <p>
             {owner?.name || "—"}
             <br />
-            <a href={`mailto:${owner?.email}`} className="text-purple-300 hover:underline">{owner?.email}</a>
+            <a href={`mailto:${owner?.email}`} className="text-violet-brand hover:underline">{owner?.email}</a>
           </p>
           {site ? (
             <>
@@ -53,7 +53,7 @@ export default async function AdminTicket({ params }: { params: Promise<{ id: st
                 {site.liveUrl ? (
                   <>
                     <br />
-                    <a href={site.liveUrl} target="_blank" rel="noreferrer" className="text-purple-300 hover:underline">{site.liveUrl.replace(/^https?:\/\//, "")}</a>
+                    <a href={site.liveUrl} target="_blank" rel="noreferrer" className="text-violet-brand hover:underline">{site.liveUrl.replace(/^https?:\/\//, "")}</a>
                   </>
                 ) : null}
               </p>

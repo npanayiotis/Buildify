@@ -116,7 +116,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
                 [t("Βγαίνετε online"), t("Διαλέγετε πακέτο και η σελίδα ανεβαίνει, με δικό σας domain αν θέλετε.")],
               ].map(([title, text], i) => (
                 <li key={title} className="rounded-2xl border border-white/12 bg-white/[0.04] p-6">
-                  <span className="font-display text-sm font-bold text-purple-200">{t("Βήμα {n}", { n: i + 1 })}</span>
+                  <span className="font-display text-sm font-bold text-violet-deep">{t("Βήμα {n}", { n: i + 1 })}</span>
                   <h3 className="mt-2 font-display text-lg font-bold">{title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-white/75">{text}</p>
                 </li>
@@ -141,7 +141,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
             <ButtonLink href={start}>
               {t("Φτιάξτε τη σελίδα σας")} <ArrowRight className="h-4 w-4" aria-hidden />
             </ButtonLink>
-            <Link href="/contact?topic=setup" className="text-sm font-semibold text-purple-200 hover:underline">
+            <Link href="/contact?topic=setup" className="text-sm font-semibold text-violet-deep hover:underline">
               {t("Ή αφήστε την σε εμάς")}
             </Link>
           </div>

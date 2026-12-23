@@ -220,6 +220,12 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
                   {p.title}
                 </a>
               ))}
+              {meta.shop && meta.siteId && meta.apiBase ? (
+                // The withdrawal function EU law requires on every online shop (Art. 11a CRD), always available.
+                <a href={meta.editing ? "#" : `${meta.apiBase}/withdraw/${meta.siteId}?lang=${lang}`} className="hover:underline">
+                  {siteText(lang, "withdraw")}
+                </a>
+              ) : null}
             </span>
             {meta.features?.badge ? (
               <a href={meta.features.badgeUrl ?? "#"} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:underline">

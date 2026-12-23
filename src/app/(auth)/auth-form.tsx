@@ -83,7 +83,7 @@ export function AuthForm({ mode, next, google, error }: { mode: "login" | "signu
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">{t("Κωδικός")}</Label>
                 {!isSignup ? (
-                  <Link href="/forgot-password" className="mb-1.5 text-xs font-medium text-purple-300 hover:underline">
+                  <Link href="/forgot-password" className="mb-1.5 text-xs font-medium text-violet-brand hover:underline">
                     {t("Ξεχάσατε τον κωδικό;")}
                   </Link>
                 ) : null}
@@ -102,11 +102,11 @@ export function AuthForm({ mode, next, google, error }: { mode: "login" | "signu
                 <input type="checkbox" name="terms" required checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-purple-500" />
                 <span>
                   {t("Αποδέχομαι τους")}{" "}
-                  <Link href="/legal/terms" target="_blank" className="font-semibold text-purple-300 underline underline-offset-2">
+                  <Link href="/legal/terms" target="_blank" className="font-semibold text-violet-brand underline underline-offset-2">
                     {t("Όρους χρήσης")}
                   </Link>{" "}
                   {t("και έχω διαβάσει την")}{" "}
-                  <Link href="/legal/privacy" target="_blank" className="font-semibold text-purple-300 underline underline-offset-2">
+                  <Link href="/legal/privacy" target="_blank" className="font-semibold text-violet-brand underline underline-offset-2">
                     {t("Πολιτική απορρήτου")}
                   </Link>
                   .
@@ -121,7 +121,7 @@ export function AuthForm({ mode, next, google, error }: { mode: "login" | "signu
         </Card>
         <p className="mt-6 text-center text-sm text-white/70">
           {isSignup ? t("Έχετε ήδη λογαριασμό;") : t("Δεν έχετε λογαριασμό;")}{" "}
-          <Link href={`${isSignup ? "/login" : "/signup"}${nextQuery}`} className="font-semibold text-purple-300 hover:underline">
+          <Link href={`${isSignup ? "/login" : "/signup"}${nextQuery}`} className="font-semibold text-violet-brand hover:underline">
             {isSignup ? t("Σύνδεση") : t("Δημιουργήστε έναν")}
           </Link>
         </p>

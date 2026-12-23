@@ -1,3 +1,4 @@
+import { recordPrices } from "@/lib/price-log";
 import { emailEnabled } from "@/lib/email";
 import { runGrowthEmails } from "@/lib/growth-emails";
 import { runTrials } from "@/lib/trials";
@@ -12,6 +13,8 @@ async function refreshSalePrices() {
   const rows = await db.select({ id: sites.id, shop: sites.shop }).from(sites).where(isNotNull(sites.shop));
   let n = 0;
   for (const r of rows) {
+    // Every shop's price log gets today's prices, so a later sale knows the lowest price of the 30 days before it.
+    await recordPrices(r.id).catch((e) => console.error("price log failed", r.id, e));
     if (!saleChangesToday(r.shop)) continue;
     await republishIfLive(r.id);
     n++;

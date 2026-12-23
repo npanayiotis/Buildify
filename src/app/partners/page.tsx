@@ -59,9 +59,9 @@ export default async function PartnersPage() {
           <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="rounded-2xl border border-white/12 bg-white/[0.05] p-6">
-                <span className="font-display text-sm font-bold text-purple-200">{t("Βήμα {n}", { n: i + 1 })}</span>
+                <span className="font-display text-sm font-bold text-violet-deep">{t("Βήμα {n}", { n: i + 1 })}</span>
                 <h3 className="mt-2 flex items-center gap-2 font-display text-lg font-bold">
-                  <s.icon className="h-5 w-5 text-purple-200" aria-hidden /> {s.title}
+                  <s.icon className="h-5 w-5 text-violet-deep" aria-hidden /> {s.title}
                 </h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-white/75">{s.text}</p>
               </li>

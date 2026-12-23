@@ -139,7 +139,7 @@ export function PostForm({
           {state?.error ? <p className="text-sm text-red-300">{state.error}</p> : null}
           {saved ? <p className="text-sm text-emerald-300">{t("Αποθηκεύτηκε. Αν η σελίδα είναι online, ενημερώνεται αυτόματα.")}</p> : null}
           {previewHref ? (
-            <a href={previewHref} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 text-sm text-purple-300 hover:underline">
+            <a href={previewHref} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 text-sm text-violet-brand hover:underline">
               <Eye className="h-4 w-4" /> {t("Προεπισκόπηση")}
             </a>
           ) : null}

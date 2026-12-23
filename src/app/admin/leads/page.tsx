@@ -30,8 +30,8 @@ export default async function AdminLeads() {
                   {l.business ? <span className="text-white/60"> · {l.business}</span> : null}
                 </p>
                 <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
-                  <a href={`mailto:${l.email}`} className="text-purple-200 hover:underline">{l.email}</a>
-                  {l.phone ? <a href={`tel:${l.phone}`} className="text-purple-200 hover:underline">{l.phone}</a> : null}
+                  <a href={`mailto:${l.email}`} className="text-violet-deep hover:underline">{l.email}</a>
+                  {l.phone ? <a href={`tel:${l.phone}`} className="text-violet-deep hover:underline">{l.phone}</a> : null}
                   {l.phone ? <a href={`https://wa.me/${l.phone.replace(/\D/g, "")}`} className="text-emerald-300 hover:underline">WhatsApp</a> : null}
                 </p>
                 {l.templateId || l.plan ? (

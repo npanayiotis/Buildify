@@ -78,7 +78,7 @@ export function playChime() {
 
 function KindIcon({ kind }: { kind: string }) {
   const Icon = kind === "order" ? ShoppingBag : kind === "booking" ? CalendarDays : Inbox;
-  const tint = kind === "order" ? "bg-pink-500/15 text-pink-200" : kind === "booking" ? "bg-blue-500/15 text-blue-200" : "bg-purple-500/15 text-purple-200";
+  const tint = kind === "order" ? "bg-pink-500/15 text-pink-200" : kind === "booking" ? "bg-blue-500/15 text-blue-200" : "bg-purple-500/15 text-violet-deep";
   return (
     <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", tint)}>
       <Icon className="h-4 w-4" aria-hidden />
@@ -243,7 +243,7 @@ export function NotificationBell() {
                 {sound ? t("Ήχος ανοιχτός") : t("Χωρίς ήχο")}
               </button>
               {unread ? (
-                <button type="button" onClick={() => void markRead()} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold text-purple-200 hover:bg-white/10">
+                <button type="button" onClick={() => void markRead()} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold text-violet-deep hover:bg-white/10">
                   <Check className="h-3.5 w-3.5" aria-hidden /> {t("Όλα διαβάστηκαν")}
                 </button>
               ) : null}
@@ -295,7 +295,7 @@ export function NotificationBell() {
                   void markRead(toast.id);
                   setToast(null);
                 }}
-                className="mt-2 inline-block text-sm font-semibold text-purple-200 underline-offset-4 hover:underline"
+                className="mt-2 inline-block text-sm font-semibold text-violet-deep underline-offset-4 hover:underline"
               >
                 {t("Άνοιγμα")}
               </Link>

@@ -127,6 +127,13 @@
       "when": 1797948580677,
       "tag": "0017_partner_display",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798035729702,
+      "tag": "0018_legal_withdrawal_prices",
+      "breakpoints": true
     }
   ]
 }
