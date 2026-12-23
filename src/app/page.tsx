@@ -303,7 +303,7 @@ export default async function Home() {
         </section>
 
         {/* The platform, part by part */}
-        <section id="platform" aria-labelledby="platform-title" className="scroll-mt-20 border-t border-hair bg-snow py-24">
+        <section id="platform" aria-labelledby="platform-title" className="scroll-mt-20 border-t border-hair syr-wash-soft py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="platform-title" title={t("Ό,τι χρειάζεται μια μικρή επιχείρηση για να δουλεύει online")} text={t("Κάθε κομμάτι μιλάει με τα υπόλοιπα: ένα ραντεβού από την ιστοσελίδα εμφανίζεται στη «Σήμερα», ο πελάτης μπαίνει στους πελάτες σας και η αναφορά του μήνα το μετράει.")} />
             <ul className="mt-14 grid gap-x-12 border-t border-hair md:grid-cols-2">
@@ -351,7 +351,7 @@ export default async function Home() {
         </section>
 
         {/* Who it's for */}
-        <section aria-labelledby="for-title" className="border-t border-hair bg-snow py-24">
+        <section aria-labelledby="for-title" className="border-t border-hair syr-wash-soft py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="for-title" title={t("Στημένη για τον δικό σας κλάδο")} text={t("Κάθε κλάδος ξεκινά με τις σελίδες, τις υπηρεσίες και τα εργαλεία που χρειάζεται.")}>
               <Link href="/for" className="font-semibold text-violet-deep underline-offset-4 hover:underline">
@@ -365,7 +365,7 @@ export default async function Home() {
                   <li key={a.title}>
                     <Link
                       href={professionForTemplate(a.template) ? `/for/${professionForTemplate(a.template)!.slug}` : `/templates/${a.template}`}
-                      className="mn-glass-hover flex h-full items-start gap-3 rounded-2xl border border-hair bg-paper p-4"
+                      className="mn-glass-hover flex h-full items-start gap-3 rounded-2xl border border-hair bg-snow p-4"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-snow text-violet-brand ring-1 ring-hair">
                         <a.icon className="h-5 w-5" aria-hidden />
@@ -412,14 +412,14 @@ export default async function Home() {
         </section>
 
         {/* Comparison */}
-        <section aria-labelledby="compare-title" className="border-t border-hair bg-snow py-24">
+        <section aria-labelledby="compare-title" className="border-t border-hair syr-wash-soft py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="compare-title" title={t("Ένα μέρος αντί για τρία")} text={t("Συγκρίνετε με τους συνηθισμένους τρόπους να αποκτήσετε ιστοσελίδα, ραντεβού και e-shop.")} />
             <div className="mt-12 grid gap-4 lg:grid-cols-3">
               {compareCols.map((col) => (
                 <div
                   key={col.name}
-                  className={col.highlight ? "rounded-2xl syr-night p-6 text-snow lg:order-first" : "rounded-2xl border border-hair bg-paper p-6"}
+                  className={col.highlight ? "rounded-2xl syr-night p-6 text-snow lg:order-first" : "rounded-2xl border border-hair bg-snow p-6"}
                 >
                   <h3 className="font-display text-xl font-bold">{col.highlight ? "Syrvane" : t(col.name)}</h3>
                   <dl className="mt-5 space-y-4">
@@ -466,7 +466,7 @@ export default async function Home() {
         </section>
 
         {/* Support: people behind the product */}
-        <section aria-labelledby="support-title" className="border-t border-hair bg-snow py-24">
+        <section aria-labelledby="support-title" className="border-t border-hair syr-wash-soft py-24">
           <div className="mx-auto grid max-w-6xl items-start gap-12 px-6 lg:grid-cols-2">
             <div>
               <h2 id="support-title" className="font-display text-3xl font-bold tracking-[-0.035em] md:text-[2.6rem] md:leading-[1.1]">
@@ -484,7 +484,7 @@ export default async function Home() {
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
               {supportPoints.map((p) => (
-                <li key={p.title} className="rounded-2xl border border-hair bg-paper p-5">
+                <li key={p.title} className="rounded-2xl border border-hair bg-snow p-5">
                   <p.icon className="h-5 w-5 text-violet-brand" aria-hidden />
                   <h3 className="mt-3 font-semibold">{t(p.title)}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate-ink">{t(p.text)}</p>

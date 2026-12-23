@@ -18,12 +18,12 @@ function contrast(a: string, b: string) {
 }
 
 const COLORS = [
-  { name: "Paper", hex: "#f5f3fc", use: "Φόντο της πλατφόρμας", text: "#0f1730" },
+  { name: "Paper", hex: "#e8eaef", use: "Φόντο της πλατφόρμας", text: "#0f1730" },
   { name: "Snow", hex: "#ffffff", use: "Επιφάνειες: κάρτες, πίνακες, πεδία", text: "#0f1730" },
   { name: "Navy", hex: "#0f1730", use: "Κείμενο, και φόντο για ό,τι πρέπει να ξεχωρίσει", text: "#ffffff" },
   { name: "Slate", hex: "#566079", use: "Δευτερεύον κείμενο και ετικέτες", text: "#ffffff" },
   { name: "Violet", hex: "#5b3df5", use: "Ενεργή επιλογή, σύνδεσμοι, εστίαση", text: "#ffffff" },
-  { name: "Sea", hex: "#087a70", use: "Μόνο για «online» και επιβεβαιωμένα", text: "#ffffff" },
+  { name: "Sea", hex: "#077268", use: "Μόνο για «online» και επιβεβαιωμένα", text: "#ffffff" },
 ];
 
 export default async function BrandPage() {

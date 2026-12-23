@@ -13,14 +13,14 @@
   --font-display: "Commissioner", ui-sans-serif, system-ui, sans-serif;
 
   /* Platform tokens */
-  --color-paper: #f5f3fc;
+  --color-paper: #e8eaef;
   --color-snow: #ffffff;
   --color-navy: #0f1730;
   --color-slate-ink: #566079;
-  --color-hair: #e3dff0;
+  --color-hair: #d5d9e2;
   --color-violet-brand: #5b3df5;
   --color-violet-deep: #4a2fe0;
-  --color-sea: #087a70;
+  --color-sea: #077268;
 
   --color-mn-blue: #3b82f6;
   --color-mn-purple: #8b5cf6;
@@ -69,7 +69,7 @@
 .syr-light {
   color-scheme: light;
   --color-white: #0f1730;
-  --color-purple-100: #3b22c4; --color-purple-200: #4a2fe0; --color-purple-300: #5b3df5; --color-purple-400: #5b3df5;
+  --color-purple-100: #3b22c4; --color-purple-200: #4a2fe0; --color-purple-300: #4a2fe0; --color-purple-400: #4a2fe0;
   --color-purple-500: #5b3df5; --color-purple-600: #4a2fe0;
   --color-emerald-100: #05664f; --color-emerald-200: #05664f; --color-emerald-300: #0b7a5a; --color-emerald-400: #0b8a7e;
   --color-amber-100: #7a3a06; --color-amber-200: #8a4a07; --color-amber-300: #a15c07;
@@ -107,7 +107,7 @@
   background-color: var(--color-snow);
 }
 /* Faint navy text (white/30–55 under the light theme) is raised to slate ink so it stays readable (WCAG AA); on solid fills it stays light. */
-.syr-light :is(.text-white\/30, .text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50, .text-white\/55):not(.bf-site *):not(.syr-keep-colors *) {
+.syr-light :is(.text-white\/30, .text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50, .text-white\/55, .text-white\/60, .text-white\/65):not(.bf-site *):not(.syr-keep-colors *) {
   color: var(--syr-faint, var(--color-slate-ink));
 }
 
@@ -136,20 +136,21 @@
       radial-gradient(60% 320px at 50% 0%, rgb(124 58 237 / 0.07), transparent 70%),
       var(--color-paper);
   }
-  /* Whole-page canvas: lavender paper with the brand's blue light at the top left and rose at the bottom right. */
+  /* Whole-page canvas: cool grey paper with the brand's blue light at the top left and rose at the bottom right. */
   .syr-canvas {
     background:
-      radial-gradient(900px 600px at 0% 0%, rgb(37 99 235 / 0.07), transparent 70%),
-      radial-gradient(900px 700px at 100% 100%, rgb(219 39 119 / 0.06), transparent 70%),
+      radial-gradient(900px 600px at 0% 0%, rgb(37 99 235 / 0.05), transparent 70%),
+      radial-gradient(900px 700px at 100% 100%, rgb(219 39 119 / 0.04), transparent 70%),
       var(--color-paper);
     background-attachment: fixed;
   }
   /* Section washes taken from the gradient, one per stop, so the page moves from blue through violet to rose as you scroll. */
-  .syr-wash-blue { background: linear-gradient(180deg, #eef2ff 0%, #f3f0ff 100%); }
-  .syr-wash-violet { background: linear-gradient(180deg, #f3f0ff 0%, #f7efff 100%); }
-  .syr-wash-rose { background: linear-gradient(180deg, #f7efff 0%, #fdf0f7 100%); }
+  .syr-wash-soft { background: #f0f1f4; }
+  .syr-wash-blue { background: linear-gradient(180deg, #e4e7ee 0%, #e8eaef 100%); }
+  .syr-wash-violet { background: linear-gradient(180deg, #e8eaef 0%, #e7e7ee 100%); }
+  .syr-wash-rose { background: linear-gradient(180deg, #e7e7ee 0%, #ebe8ee 100%); }
   /* The side rail of the workspace: a soft vertical blend of the three stops. */
-  .syr-rail { background: linear-gradient(180deg, #eef1ff 0%, #f4efff 50%, #fcf0f7 100%); }
+  .syr-rail { background: linear-gradient(180deg, #e2e5ec 0%, #e5e6ec 50%, #e9e6eb 100%); }
   /* Text and lines on the night sky: ink becomes white, quiet text becomes lilac. */
   .syr-on-night {
     --color-navy: #ffffff;
