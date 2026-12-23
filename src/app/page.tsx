@@ -326,7 +326,7 @@ export default async function Home() {
         </section>
 
         {/* How you start: a real sequence, so it is numbered */}
-        <section aria-labelledby="steps-title" className="py-24">
+        <section aria-labelledby="steps-title" className="syr-wash-blue py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="steps-title" title={t("Στήνετε την επιχείρησή σας σε ένα απόγευμα")} />
             <ol className="mt-12 grid gap-8 md:grid-cols-3">
@@ -382,7 +382,7 @@ export default async function Home() {
         </section>
 
         {/* The website part: templates */}
-        <section aria-labelledby="templates-title" className="py-24">
+        <section aria-labelledby="templates-title" className="syr-wash-violet py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="templates-title" title={t("Η ιστοσελίδα σας ξεκινά από έτοιμο σχέδιο")} text={t("{n} σχέδια με πολλές σελίδες, αληθινά κείμενα και έτοιμα δείγματα, ώστε να δουλεύει από την πρώτη μέρα.", { n: TEMPLATES.length })}>
               <ButtonLink href="/templates" variant="secondary">
@@ -437,7 +437,7 @@ export default async function Home() {
         </section>
 
         {/* Pricing */}
-        <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-20 py-24">
+        <section id="pricing" aria-labelledby="pricing-title" className="syr-wash-rose scroll-mt-20 py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="pricing-title" title={t("Πακέτα ανάλογα με το τι χρειάζεται η επιχείρησή σας")} text={t("Όλα έχουν ιστοσελίδα, πελάτες, μηνύματα και αναφορές. Τα μεγαλύτερα προσθέτουν ραντεβού και e-shop.")} />
             <PricingCards

@@ -13,11 +13,11 @@
   --font-display: "Commissioner", ui-sans-serif, system-ui, sans-serif;
 
   /* Platform tokens */
-  --color-paper: #f3f5f9;
+  --color-paper: #f5f3fc;
   --color-snow: #ffffff;
   --color-navy: #0f1730;
   --color-slate-ink: #566079;
-  --color-hair: #dde2ec;
+  --color-hair: #e3dff0;
   --color-violet-brand: #5b3df5;
   --color-violet-deep: #4a2fe0;
   --color-sea: #087a70;
@@ -135,6 +135,26 @@
       radial-gradient(40% 340px at 78% 0%, rgb(219 39 119 / 0.08), transparent 70%),
       radial-gradient(60% 320px at 50% 0%, rgb(124 58 237 / 0.07), transparent 70%),
       var(--color-paper);
+  }
+  /* Whole-page canvas: lavender paper with the brand's blue light at the top left and rose at the bottom right. */
+  .syr-canvas {
+    background:
+      radial-gradient(900px 600px at 0% 0%, rgb(37 99 235 / 0.07), transparent 70%),
+      radial-gradient(900px 700px at 100% 100%, rgb(219 39 119 / 0.06), transparent 70%),
+      var(--color-paper);
+    background-attachment: fixed;
+  }
+  /* Section washes taken from the gradient, one per stop, so the page moves from blue through violet to rose as you scroll. */
+  .syr-wash-blue { background: linear-gradient(180deg, #eef2ff 0%, #f3f0ff 100%); }
+  .syr-wash-violet { background: linear-gradient(180deg, #f3f0ff 0%, #f7efff 100%); }
+  .syr-wash-rose { background: linear-gradient(180deg, #f7efff 0%, #fdf0f7 100%); }
+  /* The side rail of the workspace: a soft vertical blend of the three stops. */
+  .syr-rail { background: linear-gradient(180deg, #eef1ff 0%, #f4efff 50%, #fcf0f7 100%); }
+  /* Text and lines on the night sky: ink becomes white, quiet text becomes lilac. */
+  .syr-on-night {
+    --color-navy: #ffffff;
+    --color-slate-ink: #cdc6ea;
+    --color-hair: rgb(255 255 255 / 0.12);
   }
   /* The signature Syrvane gradient (blue, violet, rose), used sparingly for the moments that matter. */
   .syr-grad { background-image: linear-gradient(100deg, #2563eb 0%, #7c3aed 50%, #db2777 100%); }

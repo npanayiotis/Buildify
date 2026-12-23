@@ -132,7 +132,7 @@ export async function MarketingFooter() {
     },
   ];
   return (
-    <footer className="relative mt-8 border-t border-hair bg-snow">
+    <footer className="syr-night syr-on-night relative mt-8">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />

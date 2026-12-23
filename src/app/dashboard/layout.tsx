@@ -49,13 +49,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
   );
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen">
       <a href="#content" className="sr-only z-50 rounded-lg bg-snow px-4 py-2 font-semibold text-navy ring-2 ring-violet-brand focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t("Μετάβαση στο περιεχόμενο")}
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-hair bg-paper px-4 py-5 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-hair syr-rail px-4 py-5 lg:flex">
         <div className="flex items-center justify-between px-1">
           <Logo />
           <NotificationBell />

@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#f3f5f9", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#f5f3fc", colorScheme: "light" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href={fontsUrl(["Commissioner:wght@400;500;600;700;800"])}
         />
       </head>
-      <body className="syr-light bg-paper font-sans text-navy antialiased">
+      <body className="syr-light syr-canvas font-sans text-navy antialiased">
         <I18nProvider locale={locale}>
           {children}
           <Chatbot supportEmail={env.supportEmail} />

@@ -17,7 +17,7 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: 80,
           color: "#0f1730",
-          background: "#f3f5f9",
+          background: "#f5f3fc",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
