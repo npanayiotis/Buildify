@@ -248,10 +248,22 @@ export default async function Home() {
           __html: JSON.stringify([
             {
               "@context": "https://schema.org",
+              "@type": "WebSite",
+              // Google shows this as the site's name above the result (like "Shopify").
+              name: "Syrvane",
+              alternateName: ["syrvane.com", "Syrvane Cyprus"],
+              url: `${env.appUrl}/`,
+              inLanguage: ["el", "en", "ru"],
+            },
+            {
+              "@context": "https://schema.org",
               "@type": "Organization",
               name: "Syrvane",
               url: env.appUrl,
-              logo: `${env.appUrl}/brand/syrvane-icon.svg`,
+              // Google needs a raster logo (PNG/JPG, at least 112×112) for the logo in results.
+              logo: `${env.appUrl}/apple-icon.png`,
+              ...(env.supportEmail ? { contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: env.supportEmail, availableLanguage: ["Greek", "English"] } } : {}),
+              areaServed: "CY",
               description: t("Η πλατφόρμα για τη μικρή επιχείρηση: ιστοσελίδα, ραντεβού, πωλήσεις και πελάτες σε ένα μέρος."),
             },
             {

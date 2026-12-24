@@ -13,6 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/templates`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/pricing`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
     ...templates.map((t) => ({ url: `${base}/templates/${t.id}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: `${base}/for`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     ...PROFESSIONS.filter((p) => templates.some((t) => t.id === p.template)).map((p) => ({ url: `${base}/for/${p.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
