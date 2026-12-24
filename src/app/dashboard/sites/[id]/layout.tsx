@@ -4,7 +4,6 @@ import { ArrowLeft, ExternalLink, Eye, Pencil } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, ButtonLink } from "@/components/ui";
 import { canPublish, hasActiveSubscription, inTrial, TRIAL_KEEP_DAYS } from "@/lib/publish";
-import { billingEnabled } from "@/lib/env";
 import { db, users } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { PublishButton, TrialButton } from "./client";
@@ -33,7 +32,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const live = site.status === "live" && site.liveUrl;
   // Free week: offered once per account to the owner of a site that has never been paid for.
   const account = role === "owner" ? await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true } }) : null;
-  const trialAvailable = billingEnabled() && role === "owner" && !account?.trialUsedAt && !hasActiveSubscription(site) && !site.trialEndsAt;
+  const trialAvailable = role === "owner" && !account?.trialUsedAt && !hasActiveSubscription(site) && !site.trialEndsAt;
   const trialOn = inTrial(site);
   const trialOver = Boolean(site.trialEndsAt) && !trialOn && !hasActiveSubscription(site) && !site.stripeSubscriptionId;
   const day = new Intl.DateTimeFormat(intlLocale(await getLocale()), { day: "numeric", month: "long" });

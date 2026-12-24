@@ -2,7 +2,7 @@ import { robotsTxt } from "@/lib/seo";
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db, pages, sites, type Site } from "@/lib/db";
-import { billingEnabled, env, vercelEnabled } from "@/lib/env";
+import { env, vercelEnabled } from "@/lib/env";
 import { suspendedHtml } from "@/lib/render";
 import { loadSiteContext, renderSitePath, siteLlmsTxt, sitePaths } from "@/lib/site-render";
 import { listPages, siteTheme, sitemapXml } from "@/lib/sites";
@@ -23,9 +23,17 @@ export function inTrial(site: Pick<Site, "trialEndsAt" | "subscriptionStatus">, 
   return Boolean(site.trialEndsAt && site.trialEndsAt > now) && !hasActiveSubscription(site as Site);
 }
 
-/** Without Stripe configured (local development) every site may publish. */
+/**
+ * Online only with a paid subscription (or a free site from the admin), or during the one free week.
+ * Without Stripe set up nobody can pay yet, so only the free week is open.
+ */
 export function canPublish(site: Site) {
-  return !billingEnabled() || hasActiveSubscription(site) || inTrial(site);
+  return hasActiveSubscription(site) || inTrial(site) || env.allowFreePublish;
+}
+
+/** Your own domain is for paying customers: during the free week the site stays on the Syrvane address. */
+export function canUseCustomDomain(site: Site) {
+  return hasActiveSubscription(site);
 }
 
 export function builtinUrl(site: Pick<Site, "slug">) {

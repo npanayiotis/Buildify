@@ -16,6 +16,11 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY,
   emailFrom: process.env.EMAIL_FROM ?? "Syrvane <notifications@syrvane.com>",
   supportEmail: process.env.SUPPORT_EMAIL,
+  /**
+   * Local testing only: lets every site publish without a subscription or trial. Never on in Vercel production,
+   * whatever the variable says: there nobody goes online without paying (or the free week).
+   */
+  allowFreePublish: process.env.ALLOW_FREE_PUBLISH === "1" && process.env.VERCEL_ENV !== "production",
   /** "Sign in with Google": an OAuth client (Web application) from Google Cloud. Both must be set for the button to show. */
   googleClientId: process.env.GOOGLE_CLIENT_ID,
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,

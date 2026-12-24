@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, sites } from "@/lib/db";
 import { env } from "@/lib/env";
 import { suspendedHtml } from "@/lib/render";
+import { canPublish } from "@/lib/publish";
 import { loadSiteContext, renderSitePath, siteLlmsTxt, sitePaths, themeOf } from "@/lib/site-render";
 import { robotsTxt } from "@/lib/seo";
 import { sitemapXml } from "@/lib/sites";
@@ -18,7 +19,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const site = await db.query.sites.findFirst({ where: eq(sites.slug, slug) });
   if (!site || site.status === "draft") return new Response("Not found", { status: 404 });
   const theme = themeOf(site, "published");
-  if (site.status === "suspended") return html(suspendedHtml(theme.siteName, theme.language), 503);
+  // Online only while paid or in the free week (also covers sites put online before payments were required).
+  if (site.status === "suspended" || !canPublish(site)) return html(suspendedHtml(theme.siteName, theme.language), 503);
 
   const current = path?.length ? `/${path.map(decodeURIComponent).join("/")}` : "/";
   const base = `${env.appUrl}/s/${site.slug}`;

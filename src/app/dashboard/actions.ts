@@ -9,7 +9,7 @@ import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import { db, formSubmissions, pages, sites, users } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
-import { canPublish, hasActiveSubscription, publishSite, republishIfLive, TRIAL_DAYS } from "@/lib/publish";
+import { canPublish, canUseCustomDomain, hasActiveSubscription, publishSite, republishIfLive, TRIAL_DAYS } from "@/lib/publish";
 import { domainRegistered, pairOf, registrable } from "@/lib/domains";
 import { canDiscard, createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, priceFor, stripe } from "@/lib/stripe";
@@ -220,6 +220,7 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
   const parsed = domainSchema.safeParse(form.get("domain"));
   if (!parsed.success) return { error: t(parsed.error.issues[0]?.message ?? "Μη έγκυρο domain") };
   if (!planFor(site.plan).customDomain) return { error: t("Το δικό σας domain είναι διαθέσιμο σε όλα τα πακέτα.") };
+  if (!canUseCustomDomain(site)) return { error: t("Το δικό σας domain συνδέεται μόλις ενεργοποιήσετε τη συνδρομή. Στη δωρεάν εβδομάδα η σελίδα μένει στη διεύθυνση της Syrvane.") };
   if (!vercelEnabled()) return { error: t("Τα δικά σας domains χρειάζονται ρύθμιση Vercel στον server.") };
   if (!site.vercelProjectId) return { error: t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε domain.") };
   const domain = parsed.data;
@@ -276,7 +277,7 @@ export async function startTrial(siteId: string): Promise<ActionState> {
   const t = await getT();
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId, "owner");
-  if (!billingEnabled() || hasActiveSubscription(site)) return publish(siteId);
+  if (hasActiveSubscription(site) || env.allowFreePublish) return publish(siteId);
   const account = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true } });
   if (account?.trialUsedAt) return { error: t("Έχετε ήδη χρησιμοποιήσει τη δωρεάν εβδομάδα. Διαλέξτε πακέτο για να βγει online.") };
   const ends = new Date();

@@ -87,7 +87,7 @@ export default async function SiteSettingsPage({
   // During the free week there is no subscription yet, so choosing a plan still goes through checkout.
   const needsCheckout = billing ? !subscribed : !canPublish(site);
   const account = isOwner ? await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true } }) : null;
-  const trialAvailable = billing && isOwner && !subscribed && !account?.trialUsedAt && !site.trialEndsAt;
+  const trialAvailable = isOwner && !subscribed && !account?.trialUsedAt && !site.trialEndsAt;
 
   return (
     <div className="space-y-6">
@@ -185,6 +185,15 @@ export default async function SiteSettingsPage({
               {t("Δείτε τα πακέτα")}
             </a>
           </p>
+        ) : !subscribed && !site.customDomain ? (
+          <div className="space-y-4">
+            <p className="text-sm text-white/70">
+              {t("Το δικό σας domain συνδέεται μόλις ενεργοποιήσετε τη συνδρομή. Στη δωρεάν εβδομάδα η σελίδα μένει στη διεύθυνση της Syrvane.")}{" "}
+              <a href="#plan" className="font-semibold text-violet-brand hover:underline">
+                {t("Δείτε τα πακέτα")}
+              </a>
+            </p>
+          </div>
         ) : site.status === "draft" ? (
           <div className="space-y-4">
             <p className="text-sm text-white/60">{t("Δημοσιεύστε πρώτα τη σελίδα και μετά συνδέστε το domain σας.")}</p>
