@@ -34,7 +34,7 @@ export default async function EditorPage({
       shop={ctx.shop ?? (plan.shop ? { currency: "EUR", shippingFee: 0, freeShippingOver: 0, delivery: true, pickup: true, cod: true, card: false } : null)}
       features={siteExtras(site, false).features}
       theme={siteTheme(site)}
-      pages={pages.map((p) => ({ id: p.id, path: p.path, title: p.title, titleAlt: p.titleAlt, showInNav: p.showInNav, draft: p.draft, draftAlt: p.draftAlt }))}
+      pages={pages.map((p) => ({ id: p.id, path: p.path, title: p.title, titleAlt: p.titleAlt, showInNav: p.showInNav, draft: p.draft, draftAlt: p.draftAlt, updatedAt: p.updatedAt.toISOString() }))}
       initialPageId={pages.find((p) => p.path === page)?.id ?? pages[0]?.id}
     />
   );

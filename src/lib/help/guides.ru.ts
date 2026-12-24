@@ -58,7 +58,7 @@ export const GUIDES_RU: Record<string, string> = {
   "Your own domain": "Собственный домен",
   "e.g. www.yourbusiness.com, on every plan.": "Например, www.vashbiznes.com, в каждом тарифе.",
   "Buy the domain from a provider (e.g. Namecheap, GoDaddy). It usually costs €10–20 a year, paid directly to the provider. Syrvane doesn't sell domains and never needs your passwords.": "Купите домен у регистратора (например, Namecheap, GoDaddy). Обычно это стоит €10–20 в год и оплачивается напрямую регистратору. Syrvane не продаёт домены, и нам никогда не нужны ваши пароли.",
-  "Publish your site first.": "Сначала опубликуйте сайт.",
+  "Publish your site and activate your subscription first. During the free week the site stays on its Syrvane address.": "Сначала опубликуйте сайт и активируйте подписку. В течение бесплатной недели сайт остаётся на адресе Syrvane.",
   "In your business's **Settings**, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.": "В **Настройках** вашей компании, в разделе **Собственный домен**, введите его и нажмите **Подключить домен**. Мы проверим, что он существует и не используется другим сайтом.",
   "At your provider, in the DNS settings, add the records we show you (usually `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com`).": "У регистратора в настройках DNS добавьте записи, которые мы покажем (обычно `A @ → 76.76.21.21` и `CNAME www → cname.vercel-dns.com`).",
   "Within a while (up to 24 hours) it shows **Connected**. https is set up automatically, and both www and the bare domain work.": "Через некоторое время (до 24 часов) появится **Подключён**. https настраивается автоматически, работают и адрес с www, и без него.",

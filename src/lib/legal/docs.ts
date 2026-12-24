@@ -9,7 +9,7 @@
 import { addRussian } from "@/lib/i18n/content";
 import { LEGAL_RU } from "./docs.ru";
 
-export const LEGAL_VERSION = "2026-12-23";
+export const LEGAL_VERSION = "2026-12-24";
 
 type L = { el: string; en: string; ru?: string };
 export type LegalSection = { h: L; el: string[]; en: string[]; ru?: string[] };
@@ -60,7 +60,7 @@ const terms: LegalDoc = {
         "- Για πληρωμές με κάρτα στο e-shop σας κρατάμε προμήθεια {fee}% ανά πληρωμή, που αφαιρείται αυτόματα από το Stripe. Σε επιστροφή χρημάτων επιστρέφεται και η προμήθεια.",
         "- Η υπηρεσία **«Με εκπρόσωπο»** (στήνουμε εμείς τη σελίδα σας) χρεώνεται εφάπαξ, με βάση την προσφορά που αποδέχεστε πριν ξεκινήσουμε, και δεν αντικαθιστά τη συνδρομή. Τη στήνουμε με τα ίδια templates και εργαλεία που έχει η πλατφόρμα. Δεν περιλαμβάνει προγραμματισμό ή λειτουργίες κατά παραγγελία.",
         "- Για το **πρόγραμμα συνεργατών** (προμήθεια για πελάτες που φέρνετε) ισχύουν επιπλέον οι όροι στη σελίδα [Πρόγραμμα συνεργατών](/partners#terms).",
-        "- **Δωρεάν εβδομάδα:** μία φορά ανά λογαριασμό, μπορείτε να βγάλετε μία σελίδα online για 7 ημέρες χωρίς πληρωμή. Αν δεν διαλέξετε πακέτο μέχρι τότε, η σελίδα βγαίνει offline. Το περιεχόμενό της κρατιέται για άλλες 30 ημέρες, ώστε να μπορείτε ακόμα να διαλέξετε πακέτο και να την επαναφέρετε. Μετά διαγράφεται οριστικά. Σας ενημερώνουμε με email πριν λήξει η εβδομάδα, όταν η σελίδα βγει offline, και 3 ημέρες πριν από τη διαγραφή.",
+        "- **Δωρεάν εβδομάδα:** μία φορά ανά λογαριασμό, μπορείτε να βγάλετε μία σελίδα online για 7 ημέρες χωρίς πληρωμή. Αν δεν διαλέξετε πακέτο μέχρι τότε, η σελίδα βγαίνει offline. Το περιεχόμενό της κρατιέται για άλλες 30 ημέρες, ώστε να μπορείτε ακόμα να διαλέξετε πακέτο και να την επαναφέρετε. Μετά διαγράφεται οριστικά. Σας ενημερώνουμε με email πριν λήξει η εβδομάδα, όταν η σελίδα βγει offline, και 3 ημέρες πριν από τη διαγραφή. Στη δωρεάν εβδομάδα η σελίδα λειτουργεί μόνο στη διεύθυνση της Syrvane. Δικό σας domain συνδέεται μόνο με πληρωμένη συνδρομή.",
       ],
       en: [
         "- Plan prices are shown on the pricing page and are final: they include VAT where it is due.",
@@ -71,7 +71,7 @@ const terms: LegalDoc = {
         "- For card payments in your online shop we keep a {fee}% fee per payment, deducted automatically by Stripe. If you refund a payment, the fee is refunded too.",
         "- The **\"With a representative\"** service (we set up your website for you) is charged once, based on the quote you accept before we start, and does not replace the subscription. We build it with the same templates and tools the platform offers. It does not include custom programming or custom features.",
         "- The **partner programme** (a share for customers you bring) is also governed by the terms on the [Partner programme](/partners#terms) page.",
-        "- **Free week:** once per account, you can put one website online for 7 days without paying. If you don't choose a plan by then, the website goes offline. Its content is kept for 30 more days so you can still choose a plan and bring it back; after that it is deleted for good. We email you before the week ends, when it goes offline, and 3 days before deletion.",
+        "- **Free week:** once per account, you can put one website online for 7 days without paying. If you don't choose a plan by then, the website goes offline. Its content is kept for 30 more days so you can still choose a plan and bring it back; after that it is deleted for good. We email you before the week ends, when it goes offline, and 3 days before deletion. During the free week the website works only on its Syrvane address. Your own domain can be connected only with a paid subscription.",
       ],
     },
     {

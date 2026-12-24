@@ -19,7 +19,9 @@ import { DiscardSite } from "@/components/discard-site";
 import { PUCK_EL } from "@/lib/puck/dictionary-el";
 import { PUCK_RU } from "@/lib/puck/dictionary-ru";
 
-type EditorPage = { id: string; path: string; title: string; titleAlt: string | null; showInNav: boolean; draft: Data; draftAlt: Data | null };
+type EditorPage = { id: string; path: string; title: string; titleAlt: string | null; showInNav: boolean; draft: Data; draftAlt: Data | null; updatedAt?: string };
+/** Unsaved edits are also kept in this browser until the server has them, so closing the tab can't lose them. */
+const unsavedKey = (siteId: string, key: string) => `syr-unsaved:${siteId}:${key}`;
 type Lang = "el" | "en";
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
@@ -44,11 +46,12 @@ export function Editor(props: {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [publishing, startPublish] = useTransition();
   const [publishMsg, setPublishMsg] = useState<{ ok?: string; error?: string } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Latest values kept in refs so the save logic never sees stale state.
   const themeRef = useRef(props.theme);
   // Unsaved changes, one entry per page (and language), so switching pages quickly never drops the previous page's edit.
-  const pendingRef = useRef(new Map<string, { pageId: string; data: Data; alt: boolean }>());
+  const pendingRef = useRef(new Map<string, { pageId: string; data: Data; alt: boolean; at: number }>());
   const inFlightRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Drafts per page and language: "<pageId>" for the main language, "<pageId>:alt" for the second.
@@ -100,6 +103,11 @@ export function Editor(props: {
           keepalive: body.length < 60_000,
         });
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? t("Η αποθήκευση απέτυχε"));
+        try {
+          const k = unsavedKey(site.id, entry[0]);
+          const kept = JSON.parse(localStorage.getItem(k) ?? "null") as { at?: number } | null;
+          if (!kept || (kept.at ?? 0) <= pending.at) localStorage.removeItem(k);
+        } catch {}
         failed = null;
       }
       setSaveState(pendingRef.current.size ? "dirty" : "saved");
@@ -131,13 +139,78 @@ export function Editor(props: {
       setSecondLang(theme.secondLanguage || undefined);
       draftsRef.current.set(alt ? `${page.id}:alt` : page.id, pageData);
       setHeroOverlay(startsWithImageHero(data));
-      pendingRef.current.set(`${page.id}:${alt ? "alt" : "main"}`, { pageId: page.id, data, alt });
+      const key = `${page.id}:${alt ? "alt" : "main"}`;
+      const at = Date.now();
+      pendingRef.current.set(key, { pageId: page.id, data, alt, at });
+      try {
+        localStorage.setItem(unsavedKey(site.id, key), JSON.stringify({ at, pageId: page.id, alt, data }));
+      } catch {}
       setSaveState("dirty");
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(flush, 1200);
     },
-    [page, flush, alt],
+    [page, flush, alt, site.id],
   );
+
+  // Leaving the editor (another page, closing or hiding the tab): send what's waiting right away.
+  useEffect(() => {
+    const leave = () => {
+      if (pendingRef.current.size) void flush();
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") leave();
+    };
+    window.addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      document.removeEventListener("visibilitychange", hidden);
+      leave();
+    };
+  }, [flush]);
+
+  // Edits that never reached the server last time (tab closed mid-save) are saved now, unless the page was
+  // changed since (for example on another device): then the newer server copy wins.
+  useEffect(() => {
+    let restored = 0;
+    const work: Promise<unknown>[] = [];
+    try {
+      const prefix = unsavedKey(site.id, "");
+      for (const k of Object.keys(localStorage)) {
+        if (!k.startsWith(prefix)) continue;
+        const item = JSON.parse(localStorage.getItem(k) ?? "null") as { at: number; pageId: string; alt: boolean; data: Data } | null;
+        const pg = item && props.pages.find((p) => p.id === item.pageId);
+        if (!item || !pg || (pg.updatedAt && Date.parse(pg.updatedAt) >= item.at)) {
+          localStorage.removeItem(k);
+          continue;
+        }
+        restored += 1;
+        work.push(
+          fetch(`/api/sites/${site.id}/pages/${item.pageId}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: item.data, alt: item.alt }) }).then((r) => {
+            if (r.ok) localStorage.removeItem(k);
+          }),
+        );
+      }
+    } catch {}
+    if (restored) {
+      void Promise.allSettled(work).then(() => {
+        try {
+          sessionStorage.setItem("syr-restored", "1");
+        } catch {}
+        window.location.reload();
+      });
+    } else {
+      try {
+        if (sessionStorage.getItem("syr-restored")) {
+          sessionStorage.removeItem("syr-restored");
+          const msg = t("Ανακτήσαμε αλλαγές που δεν είχαν προλάβει να αποθηκευτούν.");
+          setTimeout(() => setNotice(msg), 0);
+        }
+      } catch {}
+    }
+    // Once, when the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
@@ -270,7 +343,12 @@ export function Editor(props: {
         <div className="flex min-w-0 items-center gap-2">
           <Link
             href={`/dashboard/sites/${site.id}`}
-            onClick={() => void flush()}
+            onClick={async (e) => {
+              if (!pendingRef.current.size && !inFlightRef.current) return;
+              e.preventDefault();
+              await flush();
+              router.push(`/dashboard/sites/${site.id}`);
+            }}
             className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -337,6 +415,15 @@ export function Editor(props: {
           </button>
         </div>
       </div>
+
+      {notice ? (
+        <div role="status" className="flex items-center justify-between gap-3 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="font-semibold" aria-label={t("Κλείσιμο")}>
+            ✕
+          </button>
+        </div>
+      ) : null}
 
       {publishMsg ? (
         <div

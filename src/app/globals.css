@@ -426,3 +426,10 @@
     overflow-x: clip;
   }
 }
+
+/* The editor's styles are bundled (no-external.css). Puck checks this marker to decide whether to add its own
+   copy, which @imports a font from cdn.puck.run; on an in-app navigation the check can run before the bundled
+   stylesheet has applied, so the marker is set here from the first paint. */
+:root {
+  --_puck-styles-loaded: "true";
+}

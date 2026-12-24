@@ -1798,4 +1798,5 @@ export const EN: Record<string, string> = {
   "Ναι, απόρριψη": "Yes, discard",
   "Η σελίδα απορρίφθηκε. Διαλέξτε ένα άλλο template.": "The site was discarded. Choose another template.",
   "Το δικό σας domain συνδέεται μόλις ενεργοποιήσετε τη συνδρομή. Στη δωρεάν εβδομάδα η σελίδα μένει στη διεύθυνση της Syrvane.": "You can connect your own domain once your subscription is active. During the free week the site stays on its Syrvane address.",
+  "Ανακτήσαμε αλλαγές που δεν είχαν προλάβει να αποθηκευτούν.": "We recovered changes that hadn't been saved yet.",
 };

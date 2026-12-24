@@ -195,14 +195,14 @@ export const GUIDES: Guide[] = [
     steps: {
       el: [
         "Αγοράστε το domain από έναν πάροχο (π.χ. Papaki, GoDaddy, Namecheap, ή για .com.cy έναν πάροχο στην Κύπρο). Κοστίζει συνήθως €10–20 τον χρόνο και το πληρώνετε απευθείας στον πάροχο. Η Syrvane δεν πουλάει domains και δεν χρειάζεται τους κωδικούς σας.",
-        "Δημοσιεύστε πρώτα τη σελίδα σας.",
+        "Δημοσιεύστε πρώτα τη σελίδα σας και ενεργοποιήστε τη συνδρομή. Στη δωρεάν εβδομάδα η σελίδα μένει στη διεύθυνση της Syrvane.",
         "Στις **Ρυθμίσεις** της επιχείρησής σας, στο **Δικό σας domain**, γράψτε το domain και πατήστε **Σύνδεση domain**. Ελέγχουμε ότι υπάρχει και ότι δεν το χρησιμοποιεί άλλη σελίδα.",
         "Στον πάροχό σας, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που σας δείχνουμε (συνήθως `A @ → 76.76.21.21` και `CNAME www → cname.vercel-dns.com`).",
         "Μέσα σε λίγη ώρα (έως 24 ώρες) εμφανίζεται **Συνδεδεμένο**. Το https ενεργοποιείται μόνο του, και το www και το σκέτο domain δουλεύουν και τα δύο.",
       ],
       en: [
         "Buy the domain from a provider (e.g. Namecheap, GoDaddy). It usually costs €10–20 a year, paid directly to the provider. Syrvane doesn't sell domains and never needs your passwords.",
-        "Publish your site first.",
+        "Publish your site and activate your subscription first. During the free week the site stays on its Syrvane address.",
         "In your business's **Settings**, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.",
         "At your provider, in the DNS settings, add the records we show you (usually `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com`).",
         "Within a while (up to 24 hours) it shows **Connected**. https is set up automatically, and both www and the bare domain work.",
