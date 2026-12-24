@@ -9,13 +9,18 @@ export async function generateMetadata() {
   return { title: (await getT())("Νέα σελίδα") };
 }
 
-export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ template?: string; plan?: string; interval?: string }> }) {
-  const { template, plan, interval } = await searchParams;
+export default async function NewSitePage({ searchParams }: { searchParams: Promise<{ template?: string; plan?: string; interval?: string; discarded?: string }> }) {
+  const { template, plan, interval, discarded } = await searchParams;
   const t = await getT();
   const user = await requireUser("/dashboard/new");
   const TEMPLATES = await sellableTemplates();
   return (
     <div>
+      {discarded ? (
+        <p role="status" className="mb-4 rounded-lg bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-200 ring-1 ring-emerald-400/30">
+          {t("Η σελίδα απορρίφθηκε. Διαλέξτε ένα άλλο template.")}
+        </p>
+      ) : null}
       <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">{t("Νέα σελίδα")}</h1>
       <p className="mt-1 text-white/60">{t("Διαλέξτε template και πείτε μας δυο λόγια για την επιχείρησή σας. Θα μπορείτε να αλλάξετε τα πάντα στον editor.")}</p>
       {isPlanId(plan) ? (

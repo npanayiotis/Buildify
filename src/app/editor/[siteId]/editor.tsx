@@ -15,6 +15,7 @@ import { PAGE_PRESETS } from "@/templates/page-presets";
 import { countsTowardLimit } from "@/lib/plans";
 import { useLocale, useT } from "@/components/i18n";
 import { localizeConfig } from "@/lib/puck/localize";
+import { DiscardSite } from "@/components/discard-site";
 import { PUCK_EL } from "@/lib/puck/dictionary-el";
 import { PUCK_RU } from "@/lib/puck/dictionary-ru";
 
@@ -23,7 +24,7 @@ type Lang = "el" | "en";
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 export function Editor(props: {
-  site: { id: string; name: string; status: string; liveUrl: string | null; canPublish: boolean; maxPages: number; bilingual: boolean };
+  site: { id: string; name: string; status: string; liveUrl: string | null; canPublish: boolean; maxPages: number; bilingual: boolean; canDiscard?: boolean };
   posts: SiteMetadata["posts"];
   products: SiteMetadata["products"];
   shop: SiteMetadata["shop"];
@@ -305,6 +306,7 @@ export function Editor(props: {
 
         <div className="flex items-center gap-2">
           <SaveIndicator state={saveState} error={saveError} onRetry={flush} />
+          {site.canDiscard ? <DiscardSite siteId={site.id} tone="light" /> : null}
           <a
             href="/help/edit-text"
             target="_blank"

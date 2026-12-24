@@ -1790,4 +1790,11 @@ export const EN: Record<string, string> = {
   "Επιστρέψαμε {amount} στην κάρτα σας· φαίνεται στον λογαριασμό σας σε 5 έως 10 ημέρες.": "We've refunded {amount} to your card; it shows on your statement within 5 to 10 days.",
   "Θα σας επιστρέψουμε {amount} στην κάρτα σας μέσα σε 14 ημέρες.": "We'll refund {amount} to your card within 14 days.",
   "Η σελίδα σας βγαίνει offline, αλλά το περιεχόμενό της κρατιέται. Αν αλλάξετε γνώμη, ενεργοποιήστε ξανά ένα πακέτο από τις Ρυθμίσεις.": "Your site goes offline, but its content is kept. If you change your mind, choose a plan again from Settings.",
+  "Αυτή η σελίδα έχει δημοσιευτεί ή πληρωθεί. Τη διαγράφετε από τις Ρυθμίσεις.": "This site has been published or paid for. You can delete it in Settings.",
+  "Απόρριψη: δεν θέλω αυτό το template": "Discard: I don't want this template",
+  "Απόρριψη": "Discard",
+  "Απόρριψη αυτής της σελίδας;": "Discard this site?",
+  "Να σβηστεί αυτή η σελίδα και ό,τι γράψατε;": "Delete this site and everything you wrote?",
+  "Ναι, απόρριψη": "Yes, discard",
+  "Η σελίδα απορρίφθηκε. Διαλέξτε ένα άλλο template.": "The site was discarded. Choose another template.",
 };

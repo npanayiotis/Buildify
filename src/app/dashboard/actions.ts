@@ -11,7 +11,7 @@ import { db, formSubmissions, pages, sites, users } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
 import { canPublish, hasActiveSubscription, publishSite, republishIfLive, TRIAL_DAYS } from "@/lib/publish";
 import { domainRegistered, pairOf, registrable } from "@/lib/domains";
-import { createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
+import { canDiscard, createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, priceFor, stripe } from "@/lib/stripe";
 import { subscriptionWithdrawalUntil, withdrawSubscription } from "@/lib/subscription-withdrawal";
 import * as vercel from "@/lib/vercel";
@@ -339,6 +339,18 @@ export async function deleteSite(siteId: string, form: FormData) {
   if (site.vercelProjectId && vercelEnabled()) await vercel.deleteProject(site.vercelProjectId);
   await db.delete(sites).where(eq(sites.id, site.id));
   redirect("/dashboard");
+}
+
+/** «Απόρριψη»: throw away a business that was only tried out, then pick another template. */
+export async function discardSite(siteId: string): Promise<ActionState | void> {
+  const t = await getT();
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId, "owner");
+  if (!canDiscard(site)) return { error: t("Αυτή η σελίδα έχει δημοσιευτεί ή πληρωθεί. Τη διαγράφετε από τις Ρυθμίσεις.") };
+  if (site.vercelProjectId && vercelEnabled()) await vercel.deleteProject(site.vercelProjectId).catch(() => undefined);
+  await db.delete(sites).where(eq(sites.id, site.id));
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/new?discarded=1");
 }
 
 export async function markSubmissionRead(siteId: string, submissionId: string) {

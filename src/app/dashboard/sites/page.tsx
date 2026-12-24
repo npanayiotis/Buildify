@@ -8,6 +8,8 @@ import { planFor } from "@/lib/plans";
 import { subscriptionNotice } from "@/lib/subscription-notices";
 import { siteActivity } from "@/lib/activity";
 import { workspaceSites } from "@/lib/today";
+import { canDiscard } from "@/lib/sites";
+import { DiscardSite } from "@/components/discard-site";
 
 export async function generateMetadata() {
   return { title: (await getT())("Οι επιχειρήσεις μου") };
@@ -80,7 +82,7 @@ export default async function BusinessesPage() {
                   );
                 })()}
                 <ActivityRow siteId={site.id} a={activity[site.id]} t={t} />
-                <div className="mt-5 flex gap-2">
+                <div className="mt-5 flex flex-wrap gap-2">
                   <ButtonLink href={`/dashboard/sites/${site.id}`} className="flex-1">
                     <LayoutDashboard className="h-4 w-4" aria-hidden /> {t("Άνοιγμα")}
                   </ButtonLink>
@@ -89,6 +91,7 @@ export default async function BusinessesPage() {
                       <Pencil className="h-4 w-4" aria-hidden />
                     </ButtonLink>
                   )}
+                  {site.role === "owner" && canDiscard(site) ? <DiscardSite siteId={site.id} compact /> : null}
                 </div>
               </div>
             </Card>

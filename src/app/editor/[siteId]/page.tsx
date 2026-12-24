@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { canPublish } from "@/lib/publish";
-import { getOwnedSite, listPages, siteExtras, siteTheme } from "@/lib/sites";
+import { canDiscard, getOwnedSite, listPages, siteExtras, siteTheme } from "@/lib/sites";
 import { getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
 import { loadSiteContext } from "@/lib/site-render";
@@ -27,7 +27,7 @@ export default async function EditorPage({
 
   return (
     <Editor
-      site={{ id: site.id, name: site.name, status: site.status, liveUrl: site.liveUrl, canPublish: canPublish(site), maxPages: plan.maxPages, bilingual: plan.bilingual }}
+      site={{ id: site.id, name: site.name, status: site.status, liveUrl: site.liveUrl, canPublish: canPublish(site), maxPages: plan.maxPages, bilingual: plan.bilingual, canDiscard: site.userId === user.id && canDiscard(site) }}
       posts={ctx.posts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, coverImage: p.coverImage, category: p.category, publishedAt: (p.publishedAt ?? p.createdAt).toISOString(), lang: p.lang as "el" | "en" }))}
       products={ctx.products}
       bookingEnabled={ctx.bookingEnabled}

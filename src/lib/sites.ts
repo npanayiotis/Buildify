@@ -47,6 +47,15 @@ export async function listPages(siteId: string): Promise<Page[]> {
 }
 
 /** Menu entries: every page the customer hasn't hidden from the menu. */
+/**
+ * A business that was only tried out (never published, never paid, no Stripe subscription) can be thrown away in
+ * one click, e.g. when the owner started a template and changed their mind. Anything paid or once online goes
+ * through the full delete in Settings instead.
+ */
+export function canDiscard(site: Pick<Site, "status" | "stripeSubscriptionId" | "subscriptionStatus" | "liveUrl">) {
+  return site.status === "draft" && !site.stripeSubscriptionId && !site.liveUrl && (site.subscriptionStatus === "none" || site.subscriptionStatus === "trialing");
+}
+
 export function navFrom(list: Pick<Page, "path" | "title" | "showInNav">[]): NavPage[] {
   return list.filter((p) => p.showInNav !== false).map((p) => ({ path: p.path, title: p.title }));
 }
