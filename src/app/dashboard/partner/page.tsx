@@ -87,7 +87,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
           <h2 className="font-display text-lg font-bold">{t("Υλικό για να το μοιραστείτε")}</h2>
           <p className="mt-1 text-sm text-white/60">{t("Έτοιμα κείμενα με τον σύνδεσμό σας ήδη μέσα, και QR code για να το τυπώσετε.")}</p>
         </div>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="space-y-3">
             <ShareText channel="email" title={t("Email στους πελάτες σας")} subject={t("Ιστοσελίδα για την επιχείρησή σας, από {price} τον μήνα", { price })} text={t("Καλησπέρα,\n\nΓια όσους δεν έχετε ακόμα ιστοσελίδα, σας προτείνω τη Syrvane. Διαλέγετε έτοιμο σχέδιο για τον κλάδο σας, γράφετε τα στοιχεία σας και η σελίδα είναι έτοιμη σε λίγα λεπτά, χωρίς προγραμματιστή. Τα πακέτα ξεκινούν από {price} τον μήνα, με κρατήσεις και e-shop αν τα χρειάζεστε, και τη δοκιμάζετε δωρεάν για 7 μέρες.\n\nΞεκινήστε εδώ: {link}\n\nΜε εκτίμηση,\n{name}", { price, link: home, name: shownName ?? "" })} />
             <ShareText channel="post" title={t("Post για Facebook, Instagram ή LinkedIn")} text={t("Η επιχείρησή σας δεν έχει ακόμα ιστοσελίδα; Με τη Syrvane φτιάχνετε μόνοι σας επαγγελματική σελίδα σε λίγα λεπτά, από {price} τον μήνα. Δοκιμάστε τη δωρεάν για 7 μέρες: {link}", { price, link: home })} />
@@ -105,7 +105,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
         </div>
       </Card>
 
-      <section aria-label={t("Σύνοψη")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section aria-label={t("Σύνοψη")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
           [t("Εγγραφές"), String(s.signups)],
           [t("Πελάτες που πληρώνουν"), String(s.paying)],

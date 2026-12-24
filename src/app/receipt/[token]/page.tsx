@@ -42,7 +42,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
           </div>
         </header>
 
-        <section className="grid gap-6 border-b border-zinc-200 py-6 text-sm sm:grid-cols-2">
+        <section className="grid grid-cols-1 gap-6 border-b border-zinc-200 py-6 text-sm sm:grid-cols-2">
           <div>
             <h2 className="font-semibold text-zinc-500">{L("Πελάτης", "Customer")}</h2>
             <p className="mt-1">

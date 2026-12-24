@@ -70,7 +70,7 @@ export function NewSiteForm({ templates, initialTemplate, plan, interval, accoun
       </ol>
 
       <div hidden={step !== 1}>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {templates.map((t) => (
             <button
               type="button"
@@ -109,7 +109,7 @@ export function NewSiteForm({ templates, initialTemplate, plan, interval, accoun
       </div>
 
       <div hidden={step !== 2}>
-        <Card className="grid gap-8 p-6 lg:grid-cols-[280px_1fr]">
+        <Card className="grid grid-cols-1 gap-8 p-6 lg:grid-cols-[280px_1fr]">
           <div className="hidden lg:block">
             <div className="overflow-hidden rounded-xl ring-1 ring-white/15">
               <PagePreview src={`/templates/${chosen.id}/view`} />
@@ -130,7 +130,7 @@ export function NewSiteForm({ templates, initialTemplate, plan, interval, accoun
               <Label htmlFor="name">{tr("Όνομα επιχείρησης")}</Label>
               <Input id="name" name="name" required minLength={2} maxLength={80} placeholder={tr("π.χ. Καφέ Λεμόνι")} autoComplete="organization" />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="phone">{tr("Τηλέφωνο")}</Label>
                 <Input id="phone" name="phone" type="tel" inputMode="tel" maxLength={40} placeholder="+357 99 123456" autoComplete="tel" />

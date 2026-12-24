@@ -72,7 +72,7 @@ export function OrderRow({ siteId, order, canRefund }: { siteId: string; order: 
         </p>
       ) : null}
       {open ? (
-        <div className="mt-3 grid gap-4 rounded-xl bg-white/[0.03] p-4 text-sm sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-4 rounded-xl bg-white/[0.03] p-4 text-sm sm:grid-cols-2">
           <div className="space-y-1">
             {order.items.map((i, k) => (
               <div key={k} className="flex justify-between gap-3">
@@ -241,7 +241,7 @@ export function ShopSettingsForm({ siteId, initial }: { siteId: string; initial:
     <Card className="p-6">
       <h2 className="mb-4 font-display text-lg font-bold">{t("Ρυθμίσεις καταστήματος")}</h2>
       <form action={action} className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <Label htmlFor="currency">{t("Νόμισμα")}</Label>
             <select id="currency" name="currency" defaultValue={initial.currency} className={fieldClass}>
@@ -261,7 +261,7 @@ export function ShopSettingsForm({ siteId, initial }: { siteId: string; initial:
             <input id="freeShippingOver" name="freeShippingOver" inputMode="decimal" defaultValue={initial.freeShippingOver} className={fieldClass} />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-white/80">{t("Παράδοση")}</p>
             {check("delivery", t("Αποστολή στη διεύθυνση του πελάτη"), initial.delivery)}
@@ -345,7 +345,7 @@ export function ShopExtrasForm({ siteId, initial, currency }: { siteId: string; 
         <p className="mb-4 mt-1 text-sm text-white/60">{t("Ο πελάτης γράφει τον κωδικό στο καλάθι. Η έκπτωση ισχύει στα προϊόντα, όχι στα μεταφορικά.")}</p>
         <div className="space-y-3">
           {coupons.map((c, i) => (
-            <div key={i} className="grid gap-2 rounded-xl bg-white/[0.03] p-3 sm:grid-cols-6 sm:items-end">
+            <div key={i} className="grid grid-cols-1 gap-2 rounded-xl bg-white/[0.03] p-3 sm:grid-cols-6 sm:items-end">
               <label className="text-xs text-white/55 sm:col-span-2">
                 {t("Κωδικός κουπονιού")}
                 <input value={c.code} onChange={(e) => setCoupon(i, { code: e.target.value.toUpperCase() })} placeholder="SUMMER10" className={small + " font-mono"} />
@@ -397,7 +397,7 @@ export function ShopExtrasForm({ siteId, initial, currency }: { siteId: string; 
       <Card className="p-6">
         <h2 className="font-display text-lg font-bold">{t("Στοιχεία επιχείρησης και ΦΠΑ")}</h2>
         <p className="mb-4 mt-1 text-sm text-white/60">{t("Εμφανίζονται στις αποδείξεις που λαμβάνουν οι πελάτες σας. Οι τιμές σας θεωρούνται με ΦΠΑ.")}</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="legalName">{t("Επωνυμία")}</Label>
             <input id="legalName" name="legalName" defaultValue={initial.legalName} className={fieldClass} />

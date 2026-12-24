@@ -37,7 +37,7 @@ export default async function CustomersPage({ params, searchParams }: { params: 
         </a>
       </div>
 
-      <dl className="grid gap-px overflow-hidden rounded-2xl border border-hair bg-hair sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-hair bg-hair sm:grid-cols-3">
         {[
           { l: t("Πελάτες"), v: String(all.length) },
           { l: t("Ξαναήρθαν"), v: String(returning) },

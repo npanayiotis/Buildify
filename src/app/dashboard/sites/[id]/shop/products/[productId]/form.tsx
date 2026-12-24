@@ -27,7 +27,7 @@ export function ProductForm({ siteId, product, currency }: { siteId: string; pro
   const t = useT();
   const [state, action, pending] = useActionState(saveProduct.bind(null, siteId, product?.id ?? null), undefined);
   return (
-    <form action={action} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <form action={action} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
       <Card className="space-y-4 p-6">
         <div>
           <Label htmlFor="name">{t("Όνομα")}</Label>

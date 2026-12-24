@@ -54,7 +54,7 @@ export default async function AdminPending() {
         <h1 className="font-display text-3xl font-bold tracking-[-0.04em]">Εκκρεμότητες</h1>
         <p className="mt-2 text-white/65">{p.total ? `${p.total} πράγματα περιμένουν κάποια ενέργεια.` : "Όλα είναι εντάξει."}</p>
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Group id="g-overdue" icon={CreditCard} title="Καθυστερημένες συνδρομές" hint="Η κάρτα απορρίφθηκε. Το Stripe ξαναδοκιμάζει και ο ιδιοκτήτης έχει ειδοποιηθεί. Αν δεν πληρωθεί, το site κλείνει." count={p.overdue.length}>
           {p.overdue.map(({ site, email, name }) => (
             <Row

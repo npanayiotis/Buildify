@@ -59,7 +59,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-hair syr-rail px-4 py-5 lg:flex">
         <div className="flex items-center justify-between px-1">
           <Logo />
-          <NotificationBell />
+          <NotificationBell align="start" />
         </div>
         <div className="mt-8 flex-1 overflow-y-auto">
           <WorkspaceNav attention={attention} />

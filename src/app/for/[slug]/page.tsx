@@ -60,7 +60,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([faqLd, crumbsLd]).replace(/</g, "\\u003c") }} />
       <MarketingHeader />
       <main id="content" tabIndex={-1} className="outline-none">
-        <section aria-labelledby="pro-title" className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
+        <section aria-labelledby="pro-title" className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <nav aria-label={t("Διαδρομή")} className="text-sm text-white/60">
               <Link href="/for" className="hover:text-white">
@@ -93,7 +93,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
           <h2 id="pro-points" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">
             {t("Τι κάνει η σελίδα για εσάς")}
           </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {p.points.map((pt) => (
               <li key={pt.title.el} className="rounded-2xl border border-white/12 bg-white/[0.05] p-6">
                 <h3 className="flex items-start gap-2 font-display text-lg font-bold">
@@ -110,7 +110,7 @@ export default async function ProfessionPage({ params }: { params: Promise<{ slu
             <h2 id="pro-how" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">
               {t("Έτοιμη σε τρία βήματα")}
             </h2>
-            <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            <ol className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
               {[
                 [t("Γράφετε τα στοιχεία σας"), t("Όνομα, τηλέφωνο, διεύθυνση και ωράριο. Μπαίνουν αυτόματα σε όλη τη σελίδα.")],
                 [t("Αλλάζετε ό,τι θέλετε"), t("Κείμενα, φωτογραφίες και χρώματα με κλικ, από τον υπολογιστή ή το κινητό.")],

@@ -9,7 +9,7 @@ const field = "w-full rounded-xl bg-white/[0.06] px-3 py-2.5 text-sm text-white 
 export function SpendForm({ channels, month }: { channels: { id: string; label: string }[]; month: string }) {
   const [state, action, pending] = useActionState(addAdSpend, null);
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-2 sm:items-end">
+    <form action={action} className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end">
       <label className="text-sm">
         <span className="mb-1 block text-white/70">Μήνας</span>
         <input type="month" name="month" defaultValue={month} required className={field} />
@@ -82,7 +82,7 @@ export function LinkBuilder({ appUrl, templates }: { appUrl: string; templates: 
   }, [appUrl, page, p, slug]);
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="text-sm">
           <span className="mb-1 block text-white/70">Πού θα μπει ο σύνδεσμος</span>
           <select value={preset} onChange={(e) => setPreset(e.target.value)} className={field}>

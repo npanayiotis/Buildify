@@ -35,7 +35,7 @@ export default async function AccountPage() {
       </h1>
 
       <Card className="p-6">
-        <dl className="grid gap-3 text-sm sm:grid-cols-[10rem_1fr]">
+        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-[10rem_1fr]">
           <dt className="text-white/60">{t("Όνομα")}</dt>
           <dd>{user.name ?? "—"}</dd>
           <dt className="text-white/60">Email</dt>

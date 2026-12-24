@@ -79,13 +79,13 @@ export default async function SiteMessagesPage({ params }: { params: Promise<{ i
             {submissions.map((s) => (
               <li key={s.id} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-semibold [overflow-wrap:anywhere]">
                     {!s.read ? <span className="h-2 w-2 rounded-full bg-purple-400" aria-label={t("Νέο")} /> : null}
                     {s.name || t("Χωρίς όνομα")}
                     {s.kind === "booking" ? (
                       <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[11px] font-bold text-blue-200 ring-1 ring-blue-400/30">{t("Αίτημα κράτησης")}</span>
                     ) : null}
-                    <span className="text-sm font-normal text-white/60">
+                    <span className="min-w-0 break-words text-sm font-normal text-white/60 [overflow-wrap:anywhere]">
                       {s.email ? (
                         <a href={`mailto:${s.email}`} className="hover:underline">
                           {s.email}

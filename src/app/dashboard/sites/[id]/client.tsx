@@ -155,7 +155,7 @@ export function DomainHelp({ siteId, domain }: { siteId: string; domain: string 
     <form action={action} className="space-y-3 rounded-xl bg-white/5 p-4 ring-1 ring-white/15">
       <p className="text-sm font-semibold">{t("Βοήθεια με το domain σας")}</p>
       <p className="text-xs text-white/60">{t("Το domain μένει δικό σας. Σας καθοδηγούμε βήμα-βήμα στο τηλέφωνο ή με μήνυμα. Δεν θα σας ζητήσουμε ποτέ κωδικούς.")}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <Label htmlFor="help-domain">{t("Το domain σας (αν το έχετε)")}</Label>
           <Input id="help-domain" name="domain" defaultValue={domain ?? ""} placeholder="www.epixeirisi.com" autoCapitalize="none" spellCheck={false} />
@@ -340,7 +340,7 @@ export function IntegrationsForm(props: {
   );
   return (
     <form action={action} className="space-y-5">
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div>
           <Label htmlFor="gaId">
             Google Analytics (Measurement ID){!props.analytics ? locked(t("Επιχείρηση")) : null}
@@ -433,7 +433,7 @@ export function PlanChooser(props: {
           </span>
         </p>
       ) : null}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {props.plans.map((p) => {
           const current = p.id === props.current && interval === props.currentInterval;
           const suggested = !props.current && p.id === props.suggested;

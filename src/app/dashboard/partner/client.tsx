@@ -62,7 +62,7 @@ export function PayoutForm({ name, iban }: { name: string; iban: string }) {
   const [state, action, pending] = useActionState<PartnerState, FormData>(savePayoutDetails, undefined);
   return (
     <form action={action} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <Label htmlFor="payoutName">{t("Δικαιούχος λογαριασμού")}</Label>
           <Input id="payoutName" name="payoutName" defaultValue={name} required maxLength={120} autoComplete="name" />

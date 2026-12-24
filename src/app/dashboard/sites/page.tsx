@@ -47,7 +47,7 @@ export default async function BusinessesPage() {
           </ButtonLink>
         </Card>
       ) : (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((site) => (
             <Card key={site.id} className="overflow-hidden">
               <Link href={`/dashboard/sites/${site.id}`} tabIndex={-1} aria-hidden>

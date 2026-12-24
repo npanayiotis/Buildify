@@ -25,7 +25,7 @@ export async function MarketingHeader() {
           <Logo />
           <nav aria-label={t("Κύριο μενού")} className="flex items-center gap-1 sm:gap-2">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-ink transition-colors hover:bg-navy/[0.05] hover:text-navy md:block">
+              <Link key={l.href} href={l.href} className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-ink transition-colors hover:bg-navy/[0.05] hover:text-navy lg:block whitespace-nowrap">
                 {l.label}
               </Link>
             ))}
@@ -49,8 +49,8 @@ export async function MarketingHeader() {
                 </span>
               </>
             )}
-            {/* Phones and tablets: everything behind one menu button (works without JavaScript). */}
-            <details className="group relative md:hidden">
+            {/* Phones and tablets (below 1024px): the page links behind one menu button (works without JavaScript). */}
+            <details className="group relative lg:hidden">
               <summary className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg bg-snow text-navy ring-1 ring-hair hover:bg-paper [&::-webkit-details-marker]:hidden">
                 <Menu className="h-5 w-5" aria-hidden />
                 <span className="sr-only">{t("Μενού")}</span>
@@ -133,7 +133,7 @@ export async function MarketingFooter() {
   ];
   return (
     <footer className="syr-night syr-on-night relative mt-8">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-ink">

@@ -26,7 +26,7 @@ export default async function ProfessionsIndex() {
       <main id="content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-16 outline-none md:py-24">
         <h1 className="font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl">{t("Ιστοσελίδα για κάθε επάγγελμα")}</h1>
         <p className="mt-4 max-w-2xl text-lg text-white/75">{t("Διαλέξτε τη δουλειά σας και δείτε τι μπορεί να κάνει μια σελίδα για εσάς, με το template που φτιάξαμε για αυτήν.")}</p>
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((p) => (
             <li key={p.slug}>
               <Link href={`/for/${p.slug}`} className="group block overflow-hidden rounded-2xl bg-white/[0.05] ring-1 ring-white/12 transition hover:ring-white/30">

@@ -48,10 +48,10 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
             <a href="/admin/users?show=archived" aria-current={archive ? "page" : undefined} className={`rounded-full px-3 py-1 ring-1 ring-white/15 ${archive ? "bg-white/10 font-semibold" : "text-white/60 hover:bg-white/5"}`}>Αρχείο (κλειστοί)</a>
           </nav>
         </div>
-        <form role="search" className="flex gap-2">
+        <form role="search" className="flex w-full gap-2 sm:w-auto">
           {archive ? <input type="hidden" name="show" value="archived" /> : null}
           <label htmlFor="q" className="sr-only">Αναζήτηση χρήστη</label>
-          <input id="q" name="q" defaultValue={q} placeholder="Email ή όνομα" className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm outline-none focus:border-amber-300/60" />
+          <input id="q" name="q" defaultValue={q} placeholder="Email ή όνομα" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm outline-none focus:border-amber-300/60 sm:w-64 sm:flex-none" />
           <button className="rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/15">Αναζήτηση</button>
         </form>
       </div>

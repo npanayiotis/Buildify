@@ -68,7 +68,7 @@ export function SalesForm({ siteId, initial, categories, products, today, lang }
                     <Trash2 className="h-3.5 w-3.5" aria-hidden /> {t("Αφαίρεση")}
                   </button>
                 </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_8rem]">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
                   <label className="text-xs text-white/60">
                     {t("Όνομα (για εσάς)")}
                     <input value={s.name} onChange={(e) => set(i, { name: e.target.value })} placeholder={t("π.χ. Χριστουγεννιάτικες προσφορές")} className={small} />
@@ -137,7 +137,7 @@ export function SalesForm({ siteId, initial, categories, products, today, lang }
                   ) : null}
                 </div>
 
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="text-xs text-white/60">
                     {t("Από (προαιρετικό)")}
                     <input type="date" value={s.starts} onChange={(e) => set(i, { starts: e.target.value })} className={small} />
@@ -205,7 +205,7 @@ export function PriceChangeForm({ siteId, categories, products, money }: { siteI
           <Tags className="h-5 w-5 text-violet-brand" aria-hidden /> {t("Αλλαγή τιμών μαζικά")}
         </h2>
         <p className="mb-4 mt-1 text-sm text-white/60">{t("Για μόνιμη αλλαγή, π.χ. όταν ανεβαίνει το κόστος. Για προσωρινή έκπτωση χρησιμοποιήστε τις «Προσφορές» πιο πάνω.")}</p>
-        <div className="grid gap-3 sm:grid-cols-[auto_7rem_1fr] sm:items-end">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_7rem_1fr] sm:items-end">
           <div role="radiogroup" aria-label={t("Αύξηση ή μείωση")} className="flex gap-1 rounded-full bg-white/5 p-1 ring-1 ring-white/10">
             {(
               [

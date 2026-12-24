@@ -33,7 +33,7 @@ export default async function HelpIndex() {
           {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
             <section key={g} aria-labelledby={`g-${g}`}>
               <h2 id={`g-${g}`} className="font-display text-2xl font-bold">{pick(GROUPS[g], lang)}</h2>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {GUIDES.filter((x) => x.group === g).map((x) => (
                   <li key={x.slug}>
                     <Link

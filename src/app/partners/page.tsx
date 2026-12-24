@@ -56,7 +56,7 @@ export default async function PartnersPage() {
 
         <section aria-labelledby="how-title" className="mx-auto max-w-6xl px-6 pb-20">
           <h2 id="how-title" className="font-display text-3xl font-bold tracking-[-0.04em] md:text-4xl">{t("Πώς δουλεύει")}</h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="rounded-2xl border border-white/12 bg-white/[0.05] p-6">
                 <span className="font-display text-sm font-bold text-violet-deep">{t("Βήμα {n}", { n: i + 1 })}</span>

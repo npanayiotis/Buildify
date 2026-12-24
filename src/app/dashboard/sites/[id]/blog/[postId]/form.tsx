@@ -96,7 +96,7 @@ export function PostForm({
   const previewHref = post ? `${previewBase}${lang !== primaryLang ? `/${lang}` : ""}/blog/${post.slug}` : null;
 
   return (
-    <form action={action} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <form action={action} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
       <input type="hidden" name="content" value={content} />
       <div className="space-y-4">
         <div>

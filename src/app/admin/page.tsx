@@ -124,7 +124,7 @@ export default async function AdminHome() {
       ) : (
         <p className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-100">Καμία εκκρεμότητα. Όλα είναι εντάξει.</p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => {
           const inner = (
             <Card className="h-full p-5">
@@ -145,7 +145,7 @@ export default async function AdminHome() {
 
       <section aria-labelledby="analytics-title" className="space-y-4">
         <h2 id="analytics-title" className="font-display text-xl font-bold">Στατιστικά</h2>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card className="p-5">
             <ColumnChart title="Νέοι χρήστες ανά εβδομάδα" data={signups} />
           </Card>
@@ -156,7 +156,7 @@ export default async function AdminHome() {
             <ColumnChart title="Έσοδα συνδρομών ανά μήνα" data={revenue} format={eur} />
           </Card>
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card className="p-6">
             <h3 className="mb-4 font-display text-base font-bold">Από την εγγραφή στην πληρωμή</h3>
             <ol className="space-y-3">
@@ -199,10 +199,10 @@ export default async function AdminHome() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="mb-4 font-display text-lg font-bold">Sites ανά πακέτο</h2>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="text-left text-white/50">
               <tr>
                 <th scope="col" className="pb-2 font-medium">Πακέτο</th>
@@ -224,7 +224,7 @@ export default async function AdminHome() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Card>
         <Card className="p-6">
           <h2 className="mb-4 font-display text-lg font-bold">Νέοι χρήστες</h2>

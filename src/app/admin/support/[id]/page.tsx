@@ -24,7 +24,7 @@ export default async function AdminTicket({ params }: { params: Promise<{ id: st
       <Link href="/admin/support" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-white">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Όλα τα αιτήματα
       </Link>
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-4">
           <h1 className="font-display text-2xl font-bold tracking-[-0.04em]">{ticket.subject}</h1>
           <ol className="space-y-3">

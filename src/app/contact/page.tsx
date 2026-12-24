@@ -32,7 +32,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
     <div className="mn-bg relative min-h-screen overflow-x-clip">
       <MarketingHeader />
       <main id="content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-14 outline-none md:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-violet-deep">
               <Sparkles className="h-4 w-4" aria-hidden /> {t("Είμαστε εδώ για εσάς")}

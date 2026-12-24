@@ -175,7 +175,7 @@ function TodayBoard({ t }: { t: T }) {
             </div>
           ))}
         </div>
-        <div className="grid sm:grid-cols-[1.35fr_1fr]">
+        <div className="grid grid-cols-1 sm:grid-cols-[1.35fr_1fr]">
           <ul className="divide-y divide-hair">
             {appts.map((a) => (
               <li key={a.time} className="flex items-center gap-3 px-5 py-3">
@@ -288,7 +288,7 @@ export default async function Home() {
         <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
           {/* The turning cube sits behind everything in the hero, faded toward the edges. */}
           <HeroCube className="pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(65%_75%_at_55%_45%,#000_35%,transparent_80%)]" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-14 md:pt-20 lg:grid-cols-[1fr_1.08fr]">
+          <div className="relative mx-auto grid grid-cols-1 max-w-6xl items-center gap-14 px-6 pb-24 pt-14 md:pt-20 lg:grid-cols-[1fr_1.08fr]">
             <div>
               <h1 id="hero-title" className="font-display text-[2.5rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3.4rem] lg:text-[3.9rem]">
                 {t("Όλη η επιχείρησή σας,")} <span className="syr-grad-text">{t("σε μία πλατφόρμα.")}</span>
@@ -321,7 +321,7 @@ export default async function Home() {
         <section id="platform" aria-labelledby="platform-title" className="scroll-mt-20 border-t border-hair syr-wash-soft py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="platform-title" title={t("Ό,τι χρειάζεται μια μικρή επιχείρηση για να δουλεύει online")} text={t("Κάθε κομμάτι μιλάει με τα υπόλοιπα: ένα ραντεβού από την ιστοσελίδα εμφανίζεται στη «Σήμερα», ο πελάτης μπαίνει στους πελάτες σας και η αναφορά του μήνα το μετράει.")} />
-            <ul className="mt-14 grid gap-x-12 border-t border-hair md:grid-cols-2">
+            <ul className="mt-14 grid grid-cols-1 gap-x-12 border-t border-hair md:grid-cols-2">
               {modules.map((m) => (
                 <li key={m.name} className="flex gap-4 border-b border-hair py-7">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-brand/10 text-violet-brand">
@@ -344,7 +344,7 @@ export default async function Home() {
         <section aria-labelledby="steps-title" className="syr-wash-blue py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="steps-title" title={t("Στήνετε την επιχείρησή σας σε ένα απόγευμα")} />
-            <ol className="mt-12 grid gap-8 md:grid-cols-3">
+            <ol className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
               {steps.map((s, i) => (
                 <li key={s.title} className="rounded-2xl border border-hair bg-snow p-6">
                   <span className="tabular grid h-8 w-8 place-items-center rounded-full syr-grad text-sm font-bold text-snow">{i + 1}</span>
@@ -353,7 +353,7 @@ export default async function Home() {
                 </li>
               ))}
             </ol>
-            <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-hair bg-hair sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-hair bg-hair sm:grid-cols-2 lg:grid-cols-4">
               {promises.map((p) => (
                 <li key={p.title} className="bg-snow p-6">
                   <p.icon className="h-5 w-5 text-violet-brand" aria-hidden />
@@ -373,7 +373,7 @@ export default async function Home() {
                 {t("Δείτε όλα τα επαγγέλματα")}
               </Link>
             </SectionHead>
-            <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {audiences
                 .filter((a) => TEMPLATES.some((x) => x.id === a.template))
                 .map((a) => (
@@ -404,7 +404,7 @@ export default async function Home() {
                 {t("Όλα τα templates")}
               </ButtonLink>
             </SectionHead>
-            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {TEMPLATES.slice(0, 6).map((tp) => (
                 <li key={tp.id}>
                   <Link href={`/templates/${tp.id}`} className="mn-glass mn-glass-hover group block overflow-hidden rounded-2xl">
@@ -430,7 +430,7 @@ export default async function Home() {
         <section aria-labelledby="compare-title" className="border-t border-hair syr-wash-soft py-24">
           <div className="mx-auto max-w-6xl px-6">
             <SectionHead id="compare-title" title={t("Ένα μέρος αντί για τρία")} text={t("Συγκρίνετε με τους συνηθισμένους τρόπους να αποκτήσετε ιστοσελίδα, ραντεβού και e-shop.")} />
-            <div className="mt-12 grid gap-4 lg:grid-cols-3">
+            <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
               {compareCols.map((col) => (
                 <div
                   key={col.name}
@@ -468,7 +468,7 @@ export default async function Home() {
               }))}
             />
             <h3 className="mt-16 font-display text-xl font-bold">{t("Πώς λειτουργεί η συνδρομή")}</h3>
-            <ol className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
               {billingSteps.map((b) => (
                 <li key={b.title} className="rounded-2xl border border-hair bg-snow p-5">
                   <b.icon className="h-5 w-5 text-violet-brand" aria-hidden />
@@ -482,7 +482,7 @@ export default async function Home() {
 
         {/* Support: people behind the product */}
         <section aria-labelledby="support-title" className="border-t border-hair syr-wash-soft py-24">
-          <div className="mx-auto grid max-w-6xl items-start gap-12 px-6 lg:grid-cols-2">
+          <div className="mx-auto grid grid-cols-1 max-w-6xl items-start gap-12 px-6 lg:grid-cols-2">
             <div>
               <h2 id="support-title" className="font-display text-3xl font-bold tracking-[-0.035em] md:text-[2.6rem] md:leading-[1.1]">
                 {t("Πίσω από την πλατφόρμα υπάρχουν άνθρωποι.")}
@@ -497,7 +497,7 @@ export default async function Home() {
                 </ButtonLink>
               </div>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {supportPoints.map((p) => (
                 <li key={p.title} className="rounded-2xl border border-hair bg-snow p-5">
                   <p.icon className="h-5 w-5 text-violet-brand" aria-hidden />

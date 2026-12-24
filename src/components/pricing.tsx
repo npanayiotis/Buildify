@@ -32,7 +32,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
         </div>
       </div>
 
-      <div className="mt-8 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
         {plans.map((plan) => {
           const featured = plan.id === "pro";
           const card = (

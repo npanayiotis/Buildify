@@ -43,7 +43,7 @@ export function VariantsEditor({ initialOptions, initialVariants }: { initialOpt
         <p className="text-sm text-white/55">{t("Για προϊόντα με μέγεθος, χρώμα κ.λπ. Κάθε συνδυασμός έχει δικό του απόθεμα και, αν θέλετε, δική του τιμή.")}</p>
       </div>
       {options.map((o, i) => (
-        <div key={i} className="grid gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
+        <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
           <div>
             <Label htmlFor={`opt-name-${i}`}>{t("Επιλογή")}</Label>
             <input

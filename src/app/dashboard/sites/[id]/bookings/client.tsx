@@ -138,7 +138,7 @@ export function BookingSettingsForm({ siteId, initial }: { siteId: string; initi
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <Label>{t("Κάθε πόσα λεπτά ξεκινά ραντεβού")}</Label>
           <input type="number" min={5} step={5} value={s.interval} onChange={(e) => set("interval", Number(e.target.value))} className={fieldClass} />
@@ -221,7 +221,7 @@ export function ManualBooking({ siteId, services }: { siteId: string; services: 
         </button>
       </div>
       <p className="text-sm text-white/60">{t("Για κρατήσεις από τηλέφωνο ή από κοντά. Η ώρα κλείνει και στο site.")}</p>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <div className="sm:col-span-2">
           <Label htmlFor="mb-service">{t("Υπηρεσία")}</Label>
           <select id="mb-service" value={v.serviceId} onChange={(e) => setV({ ...v, serviceId: e.target.value })} className={fieldClass}>

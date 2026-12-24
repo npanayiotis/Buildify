@@ -45,7 +45,7 @@ export function ContactForm({ topic, templates, plans }: { topic: string; templa
         </div>
       </fieldset>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-white/80">
           {t("Ονοματεπώνυμο")}
           <input name="name" required autoComplete="name" className={`mt-1.5 ${field}`} />

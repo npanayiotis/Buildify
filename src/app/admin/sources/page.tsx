@@ -97,7 +97,7 @@ export default async function AdminSources({ searchParams }: { searchParams: Pro
         </nav>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { l: "Εγγραφές", v: String(total.signups) },
           { l: "Έγιναν πελάτες", v: String(total.paying), h: `${pct(total.paying, total.signups)} των εγγραφών` },
@@ -179,7 +179,7 @@ export default async function AdminSources({ searchParams }: { searchParams: Pro
         </Card>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="font-display text-lg font-bold">Σύνδεσμος για διαφήμιση ή συνεργάτη</h2>
           <p className="mb-4 mt-1 text-sm text-white/65">Βάλτε αυτόν τον σύνδεσμο στη διαφήμιση ή δώστε τον στον συνεργάτη, ώστε οι εγγραφές να μετρηθούν στη σωστή πηγή.</p>

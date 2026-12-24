@@ -21,7 +21,7 @@ export default async function AdminTemplates() {
           Διαλέξτε ποια templates πωλούνται. Ένα κρυφό template δεν εμφανίζεται στους πελάτες και δεν μπορεί να χρησιμοποιηθεί για νέα σελίδα. Τα sites που το χρησιμοποιούν ήδη συνεχίζουν κανονικά.
         </p>
       </div>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map((t) => {
           const on = enabled[t.id] !== false;
           return (

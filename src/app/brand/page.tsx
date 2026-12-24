@@ -42,7 +42,7 @@ export default async function BrandPage() {
         <section aria-labelledby="logo-title">
           <h2 id="logo-title" className="font-display text-2xl font-bold">{t("Λογότυπο")}</h2>
           <p className="mt-2 max-w-2xl text-white/75">{t("Το σήμα είναι τρία επίπεδα που σχηματίζουν ένα «S»: ιστοσελίδα, ραντεβού και e-shop σε μία πλατφόρμα. Αφήστε γύρω του κενό ίσο με το μισό ύψος του σήματος.")}</p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="syr-keep-colors flex flex-col items-center justify-center gap-4 rounded-2xl bg-[#17191e] p-10 ring-1 ring-[#ffffff1f]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/syrvane-logo.svg" alt={t("Λογότυπο Syrvane για σκούρο φόντο")} className="h-12 w-auto" />
@@ -72,7 +72,7 @@ export default async function BrandPage() {
         <section aria-labelledby="color-title">
           <h2 id="color-title" className="font-display text-2xl font-bold">{t("Χρώματα")}</h2>
           <p className="mt-2 max-w-2xl text-white/75">{t("Η αντίθεση κειμένου πάνω σε κάθε χρώμα πληροί το επίπεδο AA του WCAG (τουλάχιστον 4,5 προς 1).")}</p>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {COLORS.map((c) => (
               <li key={c.name} className="overflow-hidden rounded-2xl border border-white/15">
                 <div className="flex h-28 items-end p-4 font-display text-lg font-bold" style={{ background: c.hex, color: c.text }}>
@@ -86,7 +86,7 @@ export default async function BrandPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex h-24 items-end rounded-2xl syr-grad p-4 font-display text-lg font-bold text-snow" role="img" aria-label={t("Η διαβάθμιση της Syrvane: μπλε, βιολετί, ροζ")}>
               {t("Διαβάθμιση")} <span className="ml-2 font-mono text-xs font-medium opacity-80">#2563eb → #7c3aed → #db2777</span>
             </div>
@@ -98,7 +98,7 @@ export default async function BrandPage() {
 
         <section aria-labelledby="type-title">
           <h2 id="type-title" className="font-display text-2xl font-bold">{t("Γραμματοσειρές")}</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
               <p className="text-sm text-white/60">{t("Τίτλοι")}: Commissioner Bold</p>
               <p className="mt-3 font-display text-4xl font-bold tracking-[-0.04em]">Αα Ββ Γγ 123</p>
@@ -112,7 +112,7 @@ export default async function BrandPage() {
 
         <section aria-labelledby="voice-title">
           <h2 id="voice-title" className="font-display text-2xl font-bold">{t("Πώς μιλάμε")}</h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[
               [t("Απλά"), t("Γράφουμε όπως μιλάει ο πελάτης μας. «Κρατήσεις», όχι «booking engine».")],
               [t("Συγκεκριμένα"), t("Λέμε τι ακριβώς θα γίνει: «Δημοσίευση», «Αποστολή αιτήματος», «Νέα κράτηση».")],

@@ -87,7 +87,7 @@ function KindIcon({ kind }: { kind: string }) {
 }
 
 /** Bell in the dashboard header: shows what's new, checks every 20 seconds and chimes when something arrives. */
-export function NotificationBell() {
+export function NotificationBell({ align = "end" }: { align?: "start" | "end" }) {
   const t = useT();
   const locale = useLocale();
   const [items, setItems] = useState<Item[]>([]);
@@ -229,7 +229,7 @@ export function NotificationBell() {
       </button>
 
       {open ? (
-        <div role="dialog" aria-label={t("Ειδοποιήσεις")} className="fixed inset-x-3 top-16 z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[410px] rounded-2xl border border-white/15 bg-snow shadow-2xl shadow-black/60 backdrop-blur-xl">
+        <div role="dialog" aria-label={t("Ειδοποιήσεις")} className={`fixed inset-x-3 top-16 z-50 overflow-hidden sm:absolute sm:inset-x-auto ${align === "start" ? "sm:left-0" : "sm:right-0"} sm:top-12 sm:w-[min(410px,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-snow shadow-2xl shadow-black/60 backdrop-blur-xl`}>
           <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
             <span className="font-display font-bold">{t("Ειδοποιήσεις")}</span>
             <div className="flex items-center gap-1">

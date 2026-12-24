@@ -142,7 +142,7 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
           <div className="mt-3 h-1.5 rounded-full bg-white/10" aria-hidden>
             <div className="h-1.5 rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
           </div>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+          <ol className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {steps.map((s) => (
               <li key={s.label}>
                 <Link href={s.href} className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm ring-1 transition ${s.done ? "text-white/55 ring-white/5" : "font-semibold ring-white/15 hover:bg-white/[0.06]"}`}>
@@ -166,7 +166,7 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
         </Card>
       ) : null}
 
-      <section aria-label={t("Με μια ματιά")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label={t("Με μια ματιά")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {site.status === "live" ? (
           <Stat icon={Eye} label={t("Επισκέψεις (30 μέρες)")} value={String(visits.n)} hint={t("Σελίδες που άνοιξαν οι επισκέπτες")} href={base} tone="bg-sky-500/15 text-sky-200" />
         ) : null}
@@ -185,7 +185,7 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
         ) : null}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {plan.booking ? (
           <Panel title={t("Επόμενες κρατήσεις")} href={`${base}/bookings`} linkLabel={t("Όλες")}>
             {nextBookings.length ? (

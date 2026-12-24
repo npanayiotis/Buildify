@@ -45,7 +45,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
         <ImportPayments />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="p-5">
           <p className="text-sm text-white/60">Συνδρομές, 30 μέρες</p>
           <p className="mt-2 font-display text-3xl font-bold tracking-[-0.03em]">{eur(sub30.total)}</p>

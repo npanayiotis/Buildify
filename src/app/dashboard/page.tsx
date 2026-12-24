@@ -99,7 +99,7 @@ export default async function TodayPage() {
       {list.length ? (
         <>
           {/* The day in numbers */}
-          <section aria-label={t("Η μέρα σε αριθμούς")} className="grid gap-px overflow-hidden rounded-2xl border border-hair bg-hair sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label={t("Η μέρα σε αριθμούς")} className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-hair bg-hair sm:grid-cols-2 lg:grid-cols-4">
             <Kpi href={to("/bookings")} icon={CalendarDays} value={k.bookingsToday} label={t("Ραντεβού σήμερα")} note={k.pending ? t("{n} προς έγκριση", { n: k.pending }) : undefined} />
             <Kpi href={to("/shop")} icon={ShoppingBag} value={k.newOrders} label={t("Νέες παραγγελίες")} />
             <Kpi href={to("/messages")} icon={Inbox} value={k.unread} label={t("Αδιάβαστα μηνύματα")} />
@@ -123,7 +123,7 @@ export default async function TodayPage() {
             </div>
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.25fr_1fr]">
             {/* Today's schedule */}
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-hair px-5 py-4">

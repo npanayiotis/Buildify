@@ -18,7 +18,7 @@ export function NewTicketForm({ sites }: { sites: { id: string; name: string }[]
     <Card className="p-6">
       <h2 className="mb-4 font-display text-lg font-bold">{t("Νέο αίτημα")}</h2>
       <form ref={form} action={action} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <Label htmlFor="subject">{t("Θέμα")}</Label>
             <input id="subject" name="subject" required minLength={3} maxLength={140} className={fieldClass} placeholder={t("π.χ. Θέλω να συνδέσω το domain μου")} />
