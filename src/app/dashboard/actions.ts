@@ -9,18 +9,21 @@ import { randomBytes } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import { db, formSubmissions, pages, sites, users } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
-import { canPublish, canUseCustomDomain, hasActiveSubscription, publishSite, republishIfLive, TRIAL_DAYS } from "@/lib/publish";
+import { canPublish, canUseCustomDomain, hasActiveSubscription, publishSite, republishIfLive, TRIAL_DAYS, trialNeedsVerifiedEmail } from "@/lib/publish";
 import { domainRegistered, pairOf, registrable } from "@/lib/domains";
 import { canDiscard, createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, priceFor, stripe } from "@/lib/stripe";
 import { subscriptionWithdrawalUntil, withdrawSubscription } from "@/lib/subscription-withdrawal";
 import * as vercel from "@/lib/vercel";
+import { purgeSiteCache } from "@/lib/site-cache";
+import { deleteUploads, safeUploadsOnlyIn } from "@/lib/site-uploads";
 import { isAdminUser, isTemplateSellable } from "@/lib/platform";
 import { getTemplate } from "@/templates";
 import { countsTowardLimit, isPlanId, PLANS, planFor, type Interval, type PlanId } from "@/lib/plans";
 import { getLocale, getT } from "@/lib/i18n/server";
 
-export type ActionState = { error?: string; ok?: string } | undefined;
+/** `verify`: the action needs a confirmed email first (the UI offers to send the link again). */
+export type ActionState = { error?: string; ok?: string; verify?: boolean } | undefined;
 
 const digitsOnly = (v: string) => v.replace(/\D/g, "");
 
@@ -278,8 +281,14 @@ export async function startTrial(siteId: string): Promise<ActionState> {
   const user = await requireUser();
   const site = await getOwnedSite(user.id, siteId, "owner");
   if (hasActiveSubscription(site) || env.allowFreePublish) return publish(siteId);
-  const account = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true } });
+  const account = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { trialUsedAt: true, emailVerifiedAt: true, email: true } });
   if (account?.trialUsedAt) return { error: t("Έχετε ήδη χρησιμοποιήσει τη δωρεάν εβδομάδα. Διαλέξτε πακέτο για να βγει online.") };
+  if (trialNeedsVerifiedEmail() && !account?.emailVerifiedAt) {
+    return {
+      verify: true,
+      error: t("Για τη δωρεάν εβδομάδα επιβεβαιώστε πρώτα το email σας: πατήστε τον σύνδεσμο που σας στείλαμε στο {email}.", { email: account?.email ?? user.email }),
+    };
+  }
   const ends = new Date();
   ends.setDate(ends.getDate() + TRIAL_DAYS);
   // Claim the trial first, so two clicks can't start two trials.
@@ -338,7 +347,10 @@ export async function deleteSite(siteId: string, form: FormData) {
     await stripe().subscriptions.cancel(site.stripeSubscriptionId).catch(() => undefined);
   }
   if (site.vercelProjectId && vercelEnabled()) await vercel.deleteProject(site.vercelProjectId);
+  const uploads = await safeUploadsOnlyIn(site.id);
   await db.delete(sites).where(eq(sites.id, site.id));
+  await purgeSiteCache(site.id);
+  after(() => deleteUploads(uploads));
   redirect("/dashboard");
 }
 
@@ -349,7 +361,9 @@ export async function discardSite(siteId: string): Promise<ActionState | void> {
   const site = await getOwnedSite(user.id, siteId, "owner");
   if (!canDiscard(site)) return { error: t("Αυτή η σελίδα έχει δημοσιευτεί ή πληρωθεί. Τη διαγράφετε από τις Ρυθμίσεις.") };
   if (site.vercelProjectId && vercelEnabled()) await vercel.deleteProject(site.vercelProjectId).catch(() => undefined);
+  const uploads = await safeUploadsOnlyIn(site.id);
   await db.delete(sites).where(eq(sites.id, site.id));
+  after(() => deleteUploads(uploads));
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/new?discarded=1");
 }

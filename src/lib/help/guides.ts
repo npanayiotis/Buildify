@@ -174,13 +174,13 @@ export const GUIDES: Guide[] = [
     summary: { el: "Πώς βγαίνει online και πώς ενημερώνεται.", en: "How it goes online and how it stays up to date." },
     steps: {
       el: [
-        "Πατήστε **Δημοσίευση** πάνω δεξιά στον editor. Την πρώτη φορά διαλέγετε πακέτο και πληρώνετε, ή πατάτε **Online δωρεάν για 7 μέρες** για να τη δοκιμάσετε πρώτα (μία φορά ανά λογαριασμό).",
+        "Πατήστε **Δημοσίευση** πάνω δεξιά στον editor. Την πρώτη φορά διαλέγετε πακέτο και πληρώνετε, ή πατάτε **Online δωρεάν για 7 μέρες** για να τη δοκιμάσετε πρώτα (μία φορά ανά λογαριασμό, αφού επιβεβαιώσετε το email σας).",
         "Σε λίγα δευτερόλεπτα η σελίδα είναι online σε μια δωρεάν διεύθυνση με https. Τη βλέπετε στην Επισκόπηση της επιχείρησής σας.",
         "Μπορείτε να αλλάζετε ό,τι θέλετε όσες φορές θέλετε, χωρίς χρέωση. Μετά από κάθε αλλαγή στον editor πατήστε ξανά **Δημοσίευση**.",
         "Προϊόντα, άρθρα blog και ρυθμίσεις κρατήσεων ενημερώνουν τη σελίδα αυτόματα, χωρίς να πατήσετε τίποτα.",
       ],
       en: [
-        "Press **Publish** at the top right of the editor. The first time you choose a plan and pay, or press **Online free for 7 days** to try it first (once per account).",
+        "Press **Publish** at the top right of the editor. The first time you choose a plan and pay, or press **Online free for 7 days** to try it first (once per account, after you confirm your email).",
         "Within seconds the site is online at a free https address, shown on its overview page.",
         "Change anything as often as you like, at no extra cost. After each change in the editor press **Publish** again.",
         "Products, blog posts and booking settings update the live site automatically.",

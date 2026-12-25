@@ -8,6 +8,7 @@ import { loadSiteContext, renderSitePath, siteLlmsTxt, sitePaths } from "@/lib/s
 import { listPages, siteTheme, sitemapXml } from "@/lib/sites";
 import { SITE_CSS } from "@/site/site-css";
 import { deployFiles, ensureProject, projectNameFor, type DeployFile } from "@/lib/vercel";
+import { purgeSiteCache } from "@/lib/site-cache";
 
 export function hasActiveSubscription(site: Site) {
   if (site.settings?.complimentary) return true; // free site from the platform admin
@@ -18,6 +19,12 @@ export function hasActiveSubscription(site: Site) {
 export const TRIAL_DAYS = 7;
 /** After the trial ends without payment the site is offline; its content is kept this long, then deleted. */
 export const TRIAL_KEEP_DAYS = 30;
+
+/**
+ * The free week needs a confirmed email address, so nobody gets endless free weeks with made-up addresses.
+ * Always on in production; elsewhere only when email can actually be sent (otherwise nobody could confirm).
+ */
+export const trialNeedsVerifiedEmail = () => Boolean(env.resendApiKey) || process.env.VERCEL_ENV === "production";
 
 export function inTrial(site: Pick<Site, "trialEndsAt" | "subscriptionStatus">, now = new Date()) {
   return Boolean(site.trialEndsAt && site.trialEndsAt > now) && !hasActiveSubscription(site as Site);
@@ -59,6 +66,7 @@ export async function publishSite(siteId: string) {
 
     if (!vercelEnabled()) {
       await db.update(sites).set({ status: "live", liveUrl: builtinUrl(site), lastPublishedAt: new Date() }).where(eq(sites.id, siteId));
+      await purgeSiteCache(siteId);
       return { url: builtinUrl(site) };
     }
 
@@ -85,10 +93,12 @@ export async function publishSite(siteId: string) {
       .update(sites)
       .set({ status: "live", vercelProjectId: project.id, vercelDeploymentId: deployment.id, liveUrl, lastPublishedAt: new Date() })
       .where(eq(sites.id, siteId));
+    await purgeSiteCache(siteId);
     return { url: liveUrl };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Άγνωστο σφάλμα";
     await db.update(sites).set({ status: "failed", lastDeployError: message }).where(eq(sites.id, siteId));
+    await purgeSiteCache(siteId);
     throw error;
   }
 }
@@ -114,4 +124,5 @@ export async function suspendSite(siteId: string) {
     );
   }
   await db.update(sites).set({ status: "suspended" }).where(eq(sites.id, siteId));
+  await purgeSiteCache(siteId);
 }

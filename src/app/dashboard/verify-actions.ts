@@ -13,6 +13,10 @@ export async function resendVerification(_prev: VerifyState): Promise<VerifyStat
   const user = await requireUser();
   if (user.emailVerifiedAt) return { ok: t("Το email σας είναι ήδη επιβεβαιωμένο.") };
   if (await rateLimitedShared(`verify:${user.id}`, 3, 3600_000)) return { error: t("Στείλαμε ήδη αρκετά email. Δοκιμάστε ξανά σε μία ώρα.") };
-  const sent = await sendVerifyEmail(user, t);
+  const sent = await sendVerifyEmail(user, t).catch((e) => {
+    console.error("verify email failed", e);
+    return null;
+  });
+  if (sent === null) return { error: t("Η αποστολή του email απέτυχε. Δοκιμάστε ξανά σε λίγο.") };
   return sent ? { ok: t("Σας στείλαμε νέο σύνδεσμο στο {email}.", { email: user.email }) } : { error: t("Η αποστολή email δεν είναι ρυθμισμένη. Επικοινωνήστε με την υποστήριξη.") };
 }

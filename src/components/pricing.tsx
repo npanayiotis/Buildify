@@ -50,7 +50,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
                 <span className="tabular font-display text-5xl font-bold tracking-[-0.04em]">{interval === "year" ? plan.yearlyPerMonth : plan.monthly}</span>
                 <span className="text-slate-ink">{t("/ μήνα")}</span>
               </p>
-              <p className="mt-1 h-5 text-xs text-slate-ink">{interval === "year" ? t("{amount} τον χρόνο, με ΦΠΑ", { amount: plan.yearly }) : t("με ΦΠΑ")}</p>
+              <p className="mt-1 h-5 text-xs text-slate-ink">{interval === "year" ? t("{amount} τον χρόνο, τελική τιμή", { amount: plan.yearly }) : t("τελική τιμή")}</p>
               <ul className="mt-6 flex-1 space-y-3">
                 {plan.features.map((x) => (
                   <li key={x} className="flex gap-3 text-[15px]">
@@ -101,7 +101,7 @@ export function PricingCards({ plans, setupFrom }: { plans: PricingPlan[]; setup
         </div>
       </div>
       <p className="mt-8 text-sm text-slate-ink">
-        {t("Οι τιμές είναι ανά επιχείρηση (μία ιστοσελίδα με όλα τα εργαλεία της) και περιλαμβάνουν ΦΠΑ. Ξεκινάτε δωρεάν και πληρώνετε όταν βγείτε online. Αλλάζετε πακέτο ή ακυρώνετε όποτε θέλετε.")}{" "}
+        {t("Οι τιμές είναι ανά επιχείρηση (μία ιστοσελίδα με όλα τα εργαλεία της) και είναι τελικές, χωρίς επιπλέον χρεώσεις. Ξεκινάτε δωρεάν και πληρώνετε όταν βγείτε online. Αλλάζετε πακέτο ή ακυρώνετε όποτε θέλετε.")}{" "}
         <Link href="/contact?topic=multisite" className="font-semibold text-violet-deep hover:underline">
           {t("Έχετε πολλές επιχειρήσεις ή καταστήματα;")}
         </Link>

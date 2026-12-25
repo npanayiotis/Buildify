@@ -14,7 +14,7 @@ export async function GET() {
     "",
     "> Website builder for small businesses, professionals and individuals. Pick a ready-made template, change text and photos yourself, and publish. Includes online bookings, an e-shop with card payments straight to the owner's Stripe account, a blog, two languages, contact forms and email notifications. Interface in Greek and English.",
     "",
-    "## Plans (per website, VAT included, no commitment; Syrvane keeps 1% of e-shop card payments)",
+    "## Plans (per website, final prices, no commitment; Syrvane keeps 1% of e-shop card payments)",
     ...PLAN_IDS.map((id) => `- ${EN_NAME[id]} ${PLANS[id].price}/month or ${formatEuro(PLANS[id].yearly)}/year: ${PLAN_FEATURES[id].join("; ")}`),
     "",
     "## Templates",

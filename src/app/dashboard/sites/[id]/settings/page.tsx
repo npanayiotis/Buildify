@@ -9,7 +9,7 @@ import { db, siteMembers, users } from "@/lib/db";
 import { billingEnabled, vercelEnabled } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { formatEuro, monthlyEquivalent, PLAN_FEATURES, PLAN_IDS, PLANS, planFor } from "@/lib/plans";
-import { canPublish, hasActiveSubscription } from "@/lib/publish";
+import { canPublish, hasActiveSubscription, trialNeedsVerifiedEmail } from "@/lib/publish";
 import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
@@ -111,9 +111,9 @@ export default async function SiteSettingsPage({
           <div className="mb-6 flex flex-col gap-4 rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/15 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">{t("Δεν είστε σίγουροι ακόμα; Βγείτε online δωρεάν για 7 μέρες.")}</p>
-              <p className="mt-1 text-sm text-white/65">{t("Χωρίς κάρτα. Αν δεν διαλέξετε πακέτο, η σελίδα βγαίνει offline μετά από 7 μέρες και διαγράφεται 30 μέρες αργότερα. Μία φορά ανά λογαριασμό.")}</p>
+              <p className="mt-1 text-sm text-white/65">{t("Χωρίς κάρτα. Αν δεν διαλέξετε πακέτο, η σελίδα βγαίνει offline μετά από 7 μέρες και διαγράφεται 30 μέρες αργότερα. Μία φορά ανά λογαριασμό, με επιβεβαιωμένο email.")}</p>
             </div>
-            <TrialButton siteId={site.id} variant="secondary" />
+            <TrialButton siteId={site.id} variant="secondary" needsEmail={trialNeedsVerifiedEmail() && !user.emailVerifiedAt} />
           </div>
         ) : null}
         <PlanChooser

@@ -8,6 +8,7 @@ import { hasActiveSubscription, suspendSite, TRIAL_KEEP_DAYS } from "@/lib/publi
 import { intlLocale } from "@/lib/i18n";
 import { userT } from "@/lib/i18n/owner";
 import * as vercel from "@/lib/vercel";
+import { deleteUploads, safeUploadsOnlyIn } from "@/lib/site-uploads";
 
 const DAY = 86_400_000;
 const p = (s: string) => `<p>${s}</p>`;
@@ -83,7 +84,9 @@ export async function runTrials(now = new Date()) {
       const warnedAt = log.trialDeleteWarn ? new Date(log.trialDeleteWarn) : null;
       if (warnedAt && now >= deleteOn && now.getTime() - warnedAt.getTime() >= 3 * DAY) {
         if (vercelEnabled() && site.vercelProjectId) await vercel.deleteProject(site.vercelProjectId).catch((e) => console.error("delete trial project failed", e));
+        const uploads = await safeUploadsOnlyIn(site.id);
         await db.delete(sites).where(eq(sites.id, site.id));
+        await deleteUploads(uploads);
         done.deleted++;
       }
     } catch (e) {

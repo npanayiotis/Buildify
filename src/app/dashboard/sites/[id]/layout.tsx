@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink, Eye, Pencil } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, ButtonLink } from "@/components/ui";
-import { canPublish, hasActiveSubscription, inTrial, TRIAL_KEEP_DAYS } from "@/lib/publish";
+import { canPublish, hasActiveSubscription, inTrial, TRIAL_KEEP_DAYS, trialNeedsVerifiedEmail } from "@/lib/publish";
 import { db, users } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { PublishButton, TrialButton } from "./client";
@@ -89,7 +89,7 @@ export default async function SiteLayout({ children, params }: { children: React
               <PublishButton siteId={site.id} label={site.lastPublishedAt ? t("Δημοσίευση αλλαγών") : t("Δημοσίευση")} />
             ) : !canPublish(site) ? (
               trialAvailable ? (
-                <TrialButton siteId={site.id} />
+                <TrialButton siteId={site.id} needsEmail={trialNeedsVerifiedEmail() && !user.emailVerifiedAt} />
               ) : (
                 <ButtonLink href={`/dashboard/sites/${site.id}/settings#plan`}>{t("Βγείτε online")}</ButtonLink>
               )

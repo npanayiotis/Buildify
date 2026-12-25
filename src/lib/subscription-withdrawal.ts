@@ -4,6 +4,7 @@ import { db, payments, sites, type Site, type User } from "@/lib/db";
 import { emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { billingEnabled, teamInbox } from "@/lib/env";
 import { planFor } from "@/lib/plans";
+import { purgeSiteCache } from "@/lib/site-cache";
 import { intlLocale } from "@/lib/i18n";
 import { userT } from "@/lib/i18n/owner";
 import { stripe } from "@/lib/stripe";
@@ -57,6 +58,7 @@ export async function withdrawSubscription(site: Site, user: Pick<User, "email" 
     console.error("withdrawal refund failed", e);
   }
   await db.update(sites).set({ subscriptionStatus: "canceled", cancelAtPeriodEnd: false }).where(eq(sites.id, site.id));
+  await purgeSiteCache(site.id);
 
   const plan = planFor(site.plan);
   const amount = first ? new Intl.NumberFormat("el-GR", { style: "currency", currency: first.currency }).format(first.amount / 100) : "";

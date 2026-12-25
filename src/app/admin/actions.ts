@@ -6,6 +6,7 @@ import { getTemplate } from "@/templates";
 import { and, eq } from "drizzle-orm";
 import { db, partnerCommissions, partners } from "@/lib/db";
 import { payableCommissions } from "@/lib/partners";
+import { purgeSiteCache } from "@/lib/site-cache";
 
 export async function setTemplateEnabled(id: string, enabled: boolean) {
   await requireAdmin();
@@ -122,6 +123,7 @@ export async function setComplimentary(siteId: string, on: boolean) {
   const site = await d.query.sites.findFirst({ where: eq(sites.id, siteId) });
   if (!site) return;
   await d.update(sites).set({ settings: { ...(site.settings ?? {}), complimentary: on || undefined } }).where(eq(sites.id, siteId));
+  await purgeSiteCache(siteId);
   if (!on) {
     const { hasActiveSubscription, suspendSite } = await import("@/lib/publish");
     const fresh = await d.query.sites.findFirst({ where: eq(sites.id, siteId) });

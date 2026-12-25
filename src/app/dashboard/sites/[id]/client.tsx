@@ -2,12 +2,13 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, CreditCard, LifeBuoy, Link2, Lock, RefreshCw, Rocket, Share2 } from "lucide-react";
+import { Check, Copy, CreditCard, LifeBuoy, Link2, Lock, MailCheck, RefreshCw, Rocket, Share2 } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { Button, Input, Label } from "@/components/ui";
 import type { PlanId } from "@/lib/plans";
 import { changePlan, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, startCheckout, startTrial, type ActionState } from "../../actions";
 import { createTicket, type TicketState } from "@/lib/support";
+import { resendVerification } from "../../verify-actions";
 
 function Result({ state }: { state: ActionState }) {
   if (state?.ok && !state.ok.startsWith("http")) return <p className="text-sm text-emerald-300">{state.ok}</p>;
@@ -15,14 +16,31 @@ function Result({ state }: { state: ActionState }) {
   return null;
 }
 
-/** Puts the site online for a free week, once per account. */
-export function TrialButton({ siteId, label, variant = "primary" }: { siteId: string; label?: string; variant?: "primary" | "secondary" }) {
+/** Sends the email confirmation link again, next to the free-week button. */
+function ResendLink() {
+  const t = useT();
+  const [state, action, pending] = useActionState(resendVerification, undefined);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <button disabled={pending} className="rounded-lg border border-hair px-3 py-1.5 text-sm font-semibold hover:bg-white/5 disabled:opacity-60">
+        <MailCheck className="mr-1.5 inline h-4 w-4 align-[-3px]" aria-hidden />
+        {pending ? t("Αποστολή...") : t("Στείλτε ξανά το email")}
+      </button>
+      {state?.ok ? <span className="text-sm text-emerald-300">{state.ok}</span> : null}
+      {state?.error ? <span className="text-sm text-red-300">{state.error}</span> : null}
+    </form>
+  );
+}
+
+/** Puts the site online for a free week, once per account, after the owner has confirmed their email. */
+export function TrialButton({ siteId, label, variant = "primary", needsEmail = false }: { siteId: string; label?: string; variant?: "primary" | "secondary"; needsEmail?: boolean }) {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<ActionState>();
+  const showResend = result?.verify || (needsEmail && !result);
   return (
-    <div className="flex flex-col items-start gap-1.5">
+    <div className="flex max-w-md flex-col items-start gap-1.5">
       <Button
         type="button"
         variant={variant}
@@ -38,6 +56,8 @@ export function TrialButton({ siteId, label, variant = "primary" }: { siteId: st
         <Rocket className="h-4 w-4" aria-hidden /> {pending ? t("Δημοσίευση...") : (label ?? t("Online δωρεάν για 7 μέρες"))}
       </Button>
       {result?.error ? <p className="text-sm text-red-300">{result.error}</p> : null}
+      {needsEmail && !result ? <p className="text-sm text-white/65">{t("Πρώτα επιβεβαιώστε το email σας από τον σύνδεσμο που σας στείλαμε.")}</p> : null}
+      {showResend ? <ResendLink /> : null}
     </div>
   );
 }
@@ -481,7 +501,7 @@ export function PlanChooser(props: {
         })}
       </div>
       <p className="mt-4 text-xs text-white/50">
-        {t("Τιμές με ΦΠΑ. Η πληρωμή γίνεται με ασφάλεια μέσω Stripe και η κάρτα χρεώνεται αυτόματα κάθε μήνα (ή χρόνο). Το τιμολόγιο έρχεται στο email σας. Αλλαγή ή ακύρωση όποτε θέλετε.")}{" "}
+        {t("Τελικές τιμές, χωρίς επιπλέον χρεώσεις. Η πληρωμή γίνεται με ασφάλεια μέσω Stripe και η κάρτα χρεώνεται αυτόματα κάθε μήνα (ή χρόνο). Το τιμολόγιο έρχεται στο email σας. Αλλαγή ή ακύρωση όποτε θέλετε.")}{" "}
         {t("Με την πληρωμή αποδέχεστε τους")}{" "}
         <a href="/legal/terms" target="_blank" className="underline underline-offset-2 hover:text-white">
           {t("Όρους χρήσης")}

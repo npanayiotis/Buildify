@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, sites, users } from "@/lib/db";
 import { env } from "@/lib/env";
+import { purgeSiteCache } from "@/lib/site-cache";
 import { lookupKey, PLANS, planByPrice, type Interval, type PlanId } from "@/lib/plans";
 
 let client: Stripe | null = null;
@@ -60,6 +61,8 @@ export async function syncSubscription(sub: Stripe.Subscription) {
       cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end || sub.cancel_at),
     })
     .where(eq(sites.id, siteId));
+  // Paid, unpaid or cancelled changes whether the site may be online: the CDN copy must follow at once.
+  await purgeSiteCache(siteId);
   return { siteId, status };
 }
 

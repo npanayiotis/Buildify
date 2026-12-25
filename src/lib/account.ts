@@ -9,6 +9,7 @@ import { hashPassword } from "@/lib/auth";
 import { suspendSite } from "@/lib/publish";
 import { stripe } from "@/lib/stripe";
 import * as vercel from "@/lib/vercel";
+import { deleteUploads, safeUploadsOnlyIn } from "@/lib/site-uploads";
 
 /** How long a closed account stays in the archive (restorable through Support) before it is erased. */
 export const ACCOUNT_KEEP_DAYS = 90;
@@ -98,7 +99,9 @@ export async function purgeArchivedAccounts(now = new Date()) {
       if (vercelEnabled() && site.vercelProjectId) {
         await vercel.deleteProject(site.vercelProjectId).catch((e) => console.error("purge: delete project failed", site.id, e));
       }
+      const uploads = await safeUploadsOnlyIn(site.id);
       await db.delete(sites).where(eq(sites.id, site.id));
+      await deleteUploads(uploads);
     }
     const partner = await db.query.partners.findFirst({ where: eq(partners.userId, id), columns: { id: true } });
     if (partner) {
