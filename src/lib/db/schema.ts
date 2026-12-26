@@ -201,6 +201,8 @@ export const sites = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    /** The name in a comparable form (see nameKey), so two sites can't have the same name. Empty for sites that had a duplicate before the rule. */
+    nameKey: text("name_key").unique(),
     // Used for the Vercel project name and the built-in hosting URL
     slug: text("slug").notNull().unique(),
     templateId: text("template_id").notNull(),
@@ -226,6 +228,10 @@ export const sites = pgTable(
     vercelDeploymentId: text("vercel_deployment_id"),
     liveUrl: text("live_url"),
     customDomain: text("custom_domain").unique(),
+    /** When the domain was connected; if its DNS doesn't point here within a few days it is released (see domain-claim.ts). */
+    domainAddedAt: timestamp("domain_added_at", { withTimezone: true }),
+    /** First time the DNS was seen pointing here. */
+    domainVerifiedAt: timestamp("domain_verified_at", { withTimezone: true }),
     lastPublishedAt: timestamp("last_published_at", { withTimezone: true }),
     lastDeployError: text("last_deploy_error"),
 

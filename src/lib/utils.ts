@@ -3,7 +3,12 @@ export function cn(...classes: Array<string | false | null | undefined>) {
 }
 
 /** "Taverna Στο Λιμάνι" -> "taverna-sto-limani" */
-export function slugify(input: string) {
+/** A site name in a form for comparing: "Έλενα Beauty", "ELENA  beauty!" and "Elena Beauty" are the same name. Keep in sync with scripts/migrate.mjs. */
+export function nameKey(input: string) {
+  return slugify(input, 200);
+}
+
+export function slugify(input: string, max = 40) {
   const greek: Record<string, string> = {
     α: "a", β: "v", γ: "g", δ: "d", ε: "e", ζ: "z", η: "i", θ: "th", ι: "i", κ: "k",
     λ: "l", μ: "m", ν: "n", ξ: "x", ο: "o", π: "p", ρ: "r", σ: "s", ς: "s", τ: "t",
@@ -19,7 +24,7 @@ export function slugify(input: string) {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
+    .slice(0, max);
 }
 
 export function randomSuffix(length = 5) {

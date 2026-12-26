@@ -199,6 +199,8 @@ export const GUIDES: Guide[] = [
         "Στις **Ρυθμίσεις** της επιχείρησής σας, στο **Δικό σας domain**, γράψτε το domain και πατήστε **Σύνδεση domain**. Ελέγχουμε ότι υπάρχει και ότι δεν το χρησιμοποιεί άλλη σελίδα.",
         "Στον πάροχό σας, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που σας δείχνουμε (συνήθως `A @ → 76.76.21.21` και `CNAME www → cname.vercel-dns.com`).",
         "Μέσα σε λίγη ώρα (έως 24 ώρες) εμφανίζεται **Συνδεδεμένο**. Το https ενεργοποιείται μόνο του, και το www και το σκέτο domain δουλεύουν και τα δύο.",
+        "Βάλτε τις εγγραφές DNS μέσα σε 3 μέρες. Αλλιώς το domain αποσυνδέεται αυτόματα, ώστε κανείς να μη δεσμεύει ένα domain που δεν του ανήκει. Μπορείτε να το συνδέσετε ξανά όποτε θέλετε.",
+        "Αν δείτε ότι το domain σας είναι ήδη συνδεδεμένο σε άλλη σελίδα, θα σας δείξουμε μια εγγραφή **TXT**. Προσθέστε τη στα DNS σας και πατήστε **Την πρόσθεσα, ελέγξτε**: αφού μόνο εσείς ελέγχετε τα DNS, το domain περνά σε εσάς.",
       ],
       en: [
         "First buy a domain from a registrar of your choice (see the guide \"Finding and buying a domain\"). Syrvane doesn't sell domains and never needs your passwords.",
@@ -206,6 +208,8 @@ export const GUIDES: Guide[] = [
         "In your business's **Settings**, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.",
         "At your provider, in the DNS settings, add the records we show you (usually `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com`).",
         "Within a while (up to 24 hours) it shows **Connected**. https is set up automatically, and both www and the bare domain work.",
+        "Add the DNS records within 3 days. Otherwise the domain is disconnected automatically, so nobody can hold a domain that isn't theirs. You can connect it again whenever you like.",
+        "If you see that your domain is already connected to another site, we show you a **TXT** record. Add it to your DNS and press **I've added it, check now**: since only you control the DNS, the domain moves to you.",
       ],
     },
   },

@@ -11,6 +11,8 @@ import { db, formSubmissions, pages, sites, users } from "@/lib/db";
 import { billingEnabled, env, vercelEnabled } from "@/lib/env";
 import { canPublish, canUseCustomDomain, hasActiveSubscription, publishSite, republishIfLive, TRIAL_DAYS, trialNeedsVerifiedEmail } from "@/lib/publish";
 import { domainRegistered, pairOf, registrable } from "@/lib/domains";
+import { claimRecord, hasClaimRecord, holdersOf, releaseAndTell } from "@/lib/domain-claim";
+import { nameKey } from "@/lib/utils";
 import { canDiscard, createSiteFromTemplate, getOwnedSite } from "@/lib/sites";
 import { customerFor, priceFor, stripe } from "@/lib/stripe";
 import { subscriptionWithdrawalUntil, withdrawSubscription } from "@/lib/subscription-withdrawal";
@@ -24,7 +26,9 @@ import { countsTowardLimit, isPlanId, PLANS, planFor, type Interval, type PlanId
 import { getLocale, getT } from "@/lib/i18n/server";
 
 /** `verify`: the action needs a confirmed email first (the UI offers to send the link again). */
-export type ActionState = { error?: string; ok?: string; verify?: boolean; warn?: string[] } | undefined;
+export type ActionState =
+  | { error?: string; ok?: string; verify?: boolean; warn?: string[]; claim?: { domain: string; host: string; name: string; value: string } }
+  | undefined;
 
 /** After publishing: sample reviews, team names or numbers from the template that would read as false claims. */
 async function sampleWarnings(site: { id: string; templateId: string }, t: (s: string) => string) {
@@ -34,12 +38,28 @@ async function sampleWarnings(site: { id: string; templateId: string }, t: (s: s
 
 const digitsOnly = (v: string) => v.replace(/\D/g, "");
 
+const NAME_TAKEN = "Υπάρχει ήδη σελίδα με αυτό το όνομα. Προσθέστε κάτι που σας ξεχωρίζει, π.χ. την πόλη ή το είδος της επιχείρησης (Elena Beauty Λεμεσός).";
+
+/** Two sites can't share a name: "Έλενα Beauty" and "elena beauty" count as the same. */
+async function nameTaken(name: string, exceptSiteId?: string) {
+  const key = nameKey(name);
+  if (!key) return false;
+  const row = await db.query.sites.findFirst({ where: eq(sites.nameKey, key), columns: { id: true } });
+  return Boolean(row && row.id !== exceptSiteId);
+}
+
+function isUniqueViolation(e: unknown, constraint: string) {
+  const err = (e as { cause?: { code?: string; constraint?: string } })?.cause ?? (e as { code?: string; constraint?: string });
+  return err?.code === "23505" && err.constraint === constraint;
+}
+
 export async function createSite(_: ActionState, form: FormData): Promise<ActionState> {
   const t = await getT();
   const user = await requireUser();
   const name = String(form.get("name") ?? "").trim();
   const templateId = String(form.get("templateId") ?? "");
   if (name.length < 2) return { error: t("Γράψτε ένα όνομα για τη σελίδα (π.χ. το όνομα της επιχείρησης).") };
+  if (await nameTaken(name.slice(0, 80))) return { error: t(NAME_TAKEN) };
   if (!getTemplate(templateId) || !(await isTemplateSellable(templateId))) return { error: t("Επιλέξτε ένα template.") };
   const plan = String(form.get("plan") ?? "");
   const interval = form.get("interval") === "year" ? "year" : "month";
@@ -61,7 +81,14 @@ export async function createSite(_: ActionState, form: FormData): Promise<Action
   };
   // The platform admin makes sites without paying: they work like a subscription, on the plan chosen (E-shop if none).
   const admin = isAdminUser(user);
-  const site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80), { plan: isPlanId(plan) ? plan : admin ? "business" : null, interval }, info);
+  let site: Awaited<ReturnType<typeof createSiteFromTemplate>>;
+  try {
+    site = await createSiteFromTemplate(user.id, templateId, name.slice(0, 80), { plan: isPlanId(plan) ? plan : admin ? "business" : null, interval }, info);
+  } catch (e) {
+    // Two people creating the same name at the same moment: the database lets only one through.
+    if (isUniqueViolation(e, "sites_name_key_unique")) return { error: t(NAME_TAKEN) };
+    throw e;
+  }
   if (admin) await db.update(sites).set({ settings: { ...(site.settings ?? {}), complimentary: true } }).where(eq(sites.id, site.id));
   redirect(`/editor/${site.id}`);
 }
@@ -261,8 +288,13 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
   const domain = parsed.data;
   if (/(^|\.)(vercel\.app|syrvane\.[a-z]+)$/.test(domain)) return { error: t("Γράψτε ένα domain που σας ανήκει, π.χ. www.epixeirisi.com.") };
   const pair = pairOf(domain);
-  const taken = await db.query.sites.findFirst({ where: inArray(sites.customDomain, [domain, ...(pair ? [pair] : [])]), columns: { id: true } });
-  if (taken && taken.id !== site.id) return { error: t("Αυτό το domain χρησιμοποιείται ήδη από άλλη σελίδα.") };
+  if ((await holdersOf(domain, site.id)).length) {
+    // Maybe it's theirs and someone else typed it in first: the DNS decides.
+    return {
+      error: t("Αυτό το domain είναι ήδη συνδεδεμένο σε άλλη σελίδα της Syrvane. Αν είναι δικό σας, αποδείξτε το με μια εγγραφή DNS και θα περάσει σε εσάς."),
+      claim: { domain, ...claimRecord(site.id, domain) },
+    };
+  }
   // The domain must exist (be bought) before it can point to the site.
   if ((await domainRegistered(domain)) === "missing") {
     return { error: t("Το {domain} δεν είναι κατοχυρωμένο ακόμα. Αγοράστε το πρώτα από έναν καταχωρητή domain της επιλογής σας και μετά συνδέστε το εδώ. Ο οδηγός «Πώς βρίσκω και αγοράζω domain» δείχνει πώς.", { domain: registrable(domain) }) };
@@ -281,11 +313,37 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
     if (/already in use|owned by another/i.test(msg)) return { error: t("Αυτό το domain είναι ήδη συνδεδεμένο σε άλλη υπηρεσία. Αφαιρέστε το από εκεί ή επιβεβαιώστε ότι σας ανήκει με την εγγραφή TXT που θα σας δείξουμε.") };
     return { error: msg || t("Δεν ήταν δυνατή η σύνδεση του domain.") };
   }
-  await db.update(sites).set({ customDomain: domain, liveUrl: `https://${domain}` }).where(eq(sites.id, site.id));
+  await db.update(sites).set({ customDomain: domain, liveUrl: `https://${domain}`, domainAddedAt: new Date(), domainVerifiedAt: null }).where(eq(sites.id, site.id));
   // Links, sitemap and Google tags must use the new address.
   after(() => republishIfLive(site.id));
   revalidatePath(`/dashboard/sites/${siteId}`);
-  return { ok: t("Το domain προστέθηκε. Ρυθμίστε τα DNS όπως φαίνεται παρακάτω.") };
+  return { ok: t("Το domain προστέθηκε. Ρυθμίστε τα DNS όπως φαίνεται παρακάτω, μέσα σε {days} μέρες.", { days: "3" }) };
+}
+
+/**
+ * The owner proves with a TXT record that a domain held by another Syrvane site is theirs.
+ * Only whoever controls the domain's DNS can add it, so the domain moves to them and the other owner is told.
+ */
+export async function claimDomain(siteId: string, domain: string): Promise<ActionState> {
+  const t = await getT();
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId, "owner");
+  const parsed = domainSchema.safeParse(domain);
+  if (!parsed.success) return { error: t("Μη έγκυρο domain") };
+  const record = { domain: parsed.data, ...claimRecord(site.id, parsed.data) };
+  if (!(await hasClaimRecord(site.id, parsed.data))) {
+    return {
+      error: t("Δεν βλέπουμε ακόμα την εγγραφή TXT. Ελέγξτε ότι την προσθέσατε ακριβώς όπως φαίνεται και δοκιμάστε ξανά σε λίγα λεπτά."),
+      claim: record,
+    };
+  }
+  for (const other of await holdersOf(parsed.data, site.id)) await releaseAndTell(other, "claimed");
+  const form = new FormData();
+  form.set("domain", parsed.data);
+  const res = await connectDomain(siteId, undefined, form);
+  // The TXT record already proved the domain is theirs, so it isn't released after the pending days.
+  if (res?.ok) await db.update(sites).set({ domainVerifiedAt: new Date() }).where(eq(sites.id, site.id));
+  return res;
 }
 
 export async function disconnectDomain(siteId: string) {
@@ -299,7 +357,7 @@ export async function disconnectDomain(siteId: string) {
   }
   await db
     .update(sites)
-    .set({ customDomain: null, liveUrl: site.vercelProjectId ? `https://${vercel.projectNameFor(site.slug)}.vercel.app` : site.liveUrl })
+    .set({ customDomain: null, domainAddedAt: null, domainVerifiedAt: null, liveUrl: site.vercelProjectId ? `https://${vercel.projectNameFor(site.slug)}.vercel.app` : site.liveUrl })
     .where(eq(sites.id, site.id));
   revalidatePath(`/dashboard/sites/${siteId}`);
 }
@@ -366,7 +424,13 @@ export async function renameSite(siteId: string, _: ActionState, form: FormData)
   await getOwnedSite(user.id, siteId);
   const name = String(form.get("name") ?? "").trim().slice(0, 80);
   if (name.length < 2) return { error: t("Το όνομα είναι πολύ μικρό.") };
-  await db.update(sites).set({ name }).where(eq(sites.id, siteId));
+  if (await nameTaken(name, siteId)) return { error: t(NAME_TAKEN) };
+  try {
+    await db.update(sites).set({ name, nameKey: nameKey(name) || null }).where(eq(sites.id, siteId));
+  } catch (e) {
+    if (isUniqueViolation(e, "sites_name_key_unique")) return { error: t(NAME_TAKEN) };
+    throw e;
+  }
   revalidatePath(`/dashboard/sites/${siteId}`);
   return { ok: t("Αποθηκεύτηκε.") };
 }

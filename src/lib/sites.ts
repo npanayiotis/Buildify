@@ -7,7 +7,7 @@ import { blogPosts, db, pages, products, siteMembers, sites, type Page, type Sit
 import { normalizeBooking } from "@/lib/booking";
 import { normalizeTheme } from "@/lib/theme";
 import type { NavPage, SiteTheme } from "@/lib/types";
-import { randomSuffix, slugify } from "@/lib/utils";
+import { nameKey, randomSuffix, slugify } from "@/lib/utils";
 import { getTemplate } from "@/templates";
 import { env } from "@/lib/env";
 import { planFor } from "@/lib/plans";
@@ -154,6 +154,7 @@ export async function createSiteFromTemplate(
       .values({
         userId,
         name,
+        nameKey: nameKey(name) || null,
         slug,
         templateId,
         theme,

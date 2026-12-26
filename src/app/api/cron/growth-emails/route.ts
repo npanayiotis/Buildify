@@ -7,6 +7,7 @@ import { isNotNull } from "drizzle-orm";
 import { db, sites } from "@/lib/db";
 import { republishIfLive } from "@/lib/publish";
 import { saleChangesToday } from "@/lib/sales";
+import { releaseStaleDomains } from "@/lib/domain-claim";
 
 /** Shops whose sale starts today or ended yesterday get their published pages refreshed with the new prices. */
 async function refreshSalePrices() {
@@ -34,6 +35,8 @@ export async function GET(req: Request) {
   // Closed accounts whose archive period is over are erased (the closing email already gave the date).
   const purged = await purgeArchivedAccounts();
   const salesRefreshed = await refreshSalePrices().catch((e) => (console.error("sale refresh failed", e), 0));
-  if (!emailEnabled()) return Response.json({ trials, purged, salesRefreshed, sent: 0, reason: "email not configured" });
-  return Response.json({ trials, purged, salesRefreshed, ...(await runGrowthEmails()) });
+  // Domains whose DNS never pointed here are released, so a domain can't be held by someone it doesn't belong to.
+  const domains = await releaseStaleDomains().catch((e) => (console.error("domain release failed", e), null));
+  if (!emailEnabled()) return Response.json({ trials, purged, salesRefreshed, domains, sent: 0, reason: "email not configured" });
+  return Response.json({ trials, purged, salesRefreshed, domains, ...(await runGrowthEmails()) });
 }

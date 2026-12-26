@@ -6,7 +6,7 @@ import { Check, Copy, CreditCard, LifeBuoy, Link2, Lock, MailCheck, RefreshCw, R
 import { useT } from "@/components/i18n";
 import { Button, Input, Label } from "@/components/ui";
 import type { PlanId } from "@/lib/plans";
-import { changePlan, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, saveReviews, startCheckout, startTrial, type ActionState } from "../../actions";
+import { changePlan, claimDomain, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, saveReviews, startCheckout, startTrial, type ActionState } from "../../actions";
 import { createTicket, type TicketState } from "@/lib/support";
 import { resendVerification } from "../../verify-actions";
 
@@ -131,8 +131,50 @@ export function DomainForm({ siteId, current }: { siteId: string; current: strin
           {pending ? t("Σύνδεση...") : current ? t("Αλλαγή") : t("Σύνδεση domain")}
         </Button>
       </div>
-      <Result state={state} />
+      {state?.claim ? null : <Result state={state} />}
+      {state?.claim ? <ClaimDomain key={state.claim.value} siteId={siteId} first={state} /> : null}
     </form>
+  );
+}
+
+/** The domain is on another Syrvane site: a TXT record that only the domain's controller can add moves it here. */
+function ClaimDomain({ siteId, first }: { siteId: string; first: NonNullable<ActionState> }) {
+  const t = useT();
+  const [state, setState] = useState<ActionState>(first);
+  const [pending, start] = useTransition();
+  const claim = state?.claim ?? first.claim!;
+  if (state?.ok) return <Result state={state} />;
+  return (
+    <div className="space-y-3 rounded-xl bg-white/5 p-4 text-sm ring-1 ring-amber-300/40">
+      <p className="text-amber-100">{state?.error}</p>
+      <p className="text-white/75">
+        {t("Εκεί που αγοράσατε το {domain}, στις ρυθμίσεις DNS, προσθέστε αυτή την εγγραφή. Δεν αλλάζει τίποτα στη σελίδα σας, απλώς δείχνει ότι το domain το ελέγχετε εσείς.", { domain: claim.domain })}
+      </p>
+      <table className="w-full text-left font-mono text-xs">
+        <thead className="text-white/60">
+          <tr>
+            <th className="py-1">{t("Τύπος")}</th>
+            <th className="py-1">{t("Όνομα")}</th>
+            <th className="py-1">{t("Τιμή")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className="py-1">TXT</td>
+            <td className="py-1">
+              {claim.name} <CopyValue value={claim.name} />
+            </td>
+            <td className="break-all py-1">
+              {claim.value} <CopyValue value={claim.value} />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="text-xs text-white/60">{t("Μόλις το επιβεβαιώσουμε, το domain περνά στη σελίδα σας και ενημερώνουμε την άλλη σελίδα. Μετά μπορείτε να σβήσετε την εγγραφή.")}</p>
+      <Button type="button" variant="secondary" disabled={pending} onClick={() => start(async () => setState(await claimDomain(siteId, claim.domain)))}>
+        {pending ? t("Έλεγχος...") : t("Την πρόσθεσα, ελέγξτε")}
+      </Button>
+    </div>
   );
 }
 

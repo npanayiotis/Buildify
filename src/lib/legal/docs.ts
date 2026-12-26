@@ -9,7 +9,7 @@
 import { addRussian } from "@/lib/i18n/content";
 import { LEGAL_RU } from "./docs.ru";
 
-export const LEGAL_VERSION = "2026-12-24";
+export const LEGAL_VERSION = "2026-12-26";
 
 type L = { el: string; en: string; ru?: string };
 export type LegalSection = { h: L; el: string[]; en: string[]; ru?: string[] };
@@ -156,10 +156,12 @@ const terms: LegalDoc = {
       h: { el: "8. Domains και άλλες υπηρεσίες", en: "8. Domains and other services" },
       el: [
         "Το δικό σας domain (π.χ. www.epixeirisi.com) το αγοράζετε και το κατέχετε εσείς, από όποιον πάροχο θέλετε. Εμείς απλώς το συνδέουμε με το site σας και, αν το ζητήσετε, σας καθοδηγούμε, χωρίς να μας δώσετε ποτέ τους κωδικούς σας.",
+        "Συνδέετε μόνο domain που σας ανήκει. Αν οι ρυθμίσεις DNS δεν δείχνουν στη σελίδα σας μέσα σε 3 ημέρες, το domain αποσυνδέεται αυτόματα. Αν ο κάτοχος ενός domain αποδείξει με εγγραφή DNS ότι του ανήκει, το domain περνά στη δική του σελίδα και σας ενημερώνουμε με email. Η σελίδα σας συνεχίζει να λειτουργεί στη διεύθυνση της Syrvane.",
         "Κάποιες λειτουργίες βασίζονται σε άλλες εταιρείες, όπως το Stripe για πληρωμές και τα Google Analytics και Meta Pixel αν τα ενεργοποιήσετε. Για αυτές ισχύουν και οι δικοί τους όροι.",
       ],
       en: [
         "You buy and own your own domain (e.g. www.yourbusiness.com) from any provider you like. We only connect it to your website and, if you ask, guide you through it, without you ever giving us your passwords.",
+        "Connect only a domain that belongs to you. If its DNS settings don't point to your website within 3 days, the domain is disconnected automatically. If the owner of a domain proves with a DNS record that it is theirs, the domain moves to their website and we tell you by email. Your website keeps working on its Syrvane address.",
         "Some features rely on other companies, such as Stripe for payments, and Google Analytics and Meta Pixel if you turn them on. Their own terms also apply to those.",
       ],
     },

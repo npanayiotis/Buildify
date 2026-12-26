@@ -13,6 +13,7 @@ import { canPublish, hasActiveSubscription, trialNeedsVerifiedEmail } from "@/li
 import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
+import { markVerified, PENDING_DAYS } from "@/lib/domain-claim";
 import { deleteSite, disconnectDomain, openBillingPortal } from "../../../actions";
 import { CopyValue, DomainForm, DomainHelp, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm, ReviewsForm, TrialButton } from "../client";
 import { TeamManager } from "../team";
@@ -68,7 +69,13 @@ export default async function SiteSettingsPage({
   let dns: DomainStatus | null = null;
   if (site.customDomain && site.vercelProjectId && vercelEnabled()) {
     dns = await domainStatus(site.vercelProjectId, site.customDomain).catch(() => null);
+    if (dns?.verified && !dns.misconfigured && !site.domainVerifiedAt) await markVerified(site.id);
   }
+  // A domain whose DNS never points here is released after a few days, so nobody can hold a domain that isn't theirs.
+  const releaseOn =
+    site.customDomain && !site.domainVerifiedAt && site.domainAddedAt && !(dns?.verified && !dns.misconfigured)
+      ? new Date(site.domainAddedAt.getTime() + (PENDING_DAYS + 1) * 86400_000)
+      : null;
 
   const billing = billingEnabled();
   const subscribed = hasActiveSubscription(site);
@@ -266,6 +273,13 @@ export default async function SiteSettingsPage({
                       </tbody>
                     </table>
                     <p className="mt-3 text-xs text-white/60">{t("Οι αλλαγές DNS μπορεί να χρειαστούν έως και 24 ώρες. Το SSL ενεργοποιείται αυτόματα.")}</p>
+                    {releaseOn ? (
+                      <p className="mt-1 text-xs text-amber-200">
+                        {t("Αν τα DNS δεν δείχνουν εδώ ως τις {day}, το domain αποσυνδέεται αυτόματα, ώστε να μη μένει δεσμευμένο ένα domain που ίσως δεν σας ανήκει. Μπορείτε να το συνδέσετε ξανά όποτε θέλετε.", {
+                          day: releaseOn.toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long" }),
+                        })}
+                      </p>
+                    ) : null}
                     <p className="mt-1 text-xs text-white/60">{t("Αν ο πάροχος έχει ήδη εγγραφή A για το @ ή CNAME για το www, αλλάξτε την τιμή της αντί να προσθέσετε δεύτερη.")}</p>
                     <div className="mt-3">
                       <RecheckDomain />
