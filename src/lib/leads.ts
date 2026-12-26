@@ -18,6 +18,8 @@ export type LeadState = { error?: string; ok?: boolean } | undefined;
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 const KINDS = ["setup", "contact", "multisite", "report"] as const;
 const inbox = teamInbox;
+/** Names and business names never contain web addresses; spam bots put links there. */
+const LINK = /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|ru|io|xyz|info|top|site|online|biz|cy|gr|eu)\b/i;
 
 /**
  * Someone asks a Syrvane representative to build their site (or asks a sales question).
@@ -37,6 +39,9 @@ export async function submitLead(_prev: LeadState, form: FormData): Promise<Lead
   const templateId = clean(form.get("template"), 40);
   const plan = clean(form.get("plan"), 20);
   const message = clean(form.get("message"), 4000);
+  // Spam: links in the name, or sent less than 3 seconds after the form appeared. It looks sent, but nothing is saved or emailed.
+  const started = Number(clean(form.get("started"), 20));
+  if (LINK.test(name) || LINK.test(business) || !started || Date.now() - started < 3000) return { ok: true };
   if (name.length < 2) return { error: t("Γράψτε το όνομά σας.") };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: t("Γράψτε ένα σωστό email.") };
   if (kind === "setup" && phone.replace(/\D/g, "").length < 8) return { error: t("Γράψτε ένα τηλέφωνο για να σας καλέσουμε.") };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { Button } from "@/components/ui";
@@ -13,6 +13,11 @@ export function ContactForm({ topic, templates, plans }: { topic: string; templa
   const t = useT();
   const [kind, setKind] = useState(["setup", "multisite", "contact", "report"].includes(topic) ? topic : "setup");
   const [state, action, pending] = useActionState(submitLead, undefined);
+  // When the form appeared: bots send it within a second, people take longer.
+  const startedRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (startedRef.current) startedRef.current.value = String(Date.now());
+  }, []);
   if (state?.ok)
     return (
       <div role="status" className="rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-8 text-center">
@@ -45,6 +50,7 @@ export function ContactForm({ topic, templates, plans }: { topic: string; templa
         </div>
       </fieldset>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+      <input ref={startedRef} type="hidden" name="started" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-white/80">
           {t("Ονοματεπώνυμο")}
