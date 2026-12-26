@@ -72,7 +72,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
         <h2 className="font-display text-lg font-bold">{t("Ο σύνδεσμός σας")}</h2>
         <CopyLink value={home} label={t("Ο σύνδεσμός σας")} />
         <p className="text-sm text-white/60">
-          {t("Μπορείτε να βάλετε τον κωδικό σας σε οποιαδήποτε σελίδα μας, π.χ. {example}. Μετράει για 90 μέρες από την πρώτη επίσκεψη.", { example: `${env.appUrl}/for/kommotiria?ref=${partner.code}` })}
+          {t("Μπορείτε να βάλετε τον κωδικό σας σε οποιαδήποτε σελίδα μας, π.χ. {example}. Μετράει στην ίδια επίσκεψη, και για 90 μέρες αν ο επισκέπτης επιτρέψει να το θυμόμαστε.", { example: `${env.appUrl}/for/kommotiria?ref=${partner.code}` })}
         </p>
         <div className="border-t border-white/10 pt-4">
           <p className="mb-3 text-sm text-white/70">

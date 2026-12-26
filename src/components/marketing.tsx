@@ -153,6 +153,7 @@ export async function MarketingFooter() {
         { href: "/legal/terms", label: t("Όροι χρήσης") },
         { href: "/legal/privacy", label: t("Πολιτική απορρήτου") },
         { href: "/legal/cookies", label: t("Πολιτική cookies") },
+        { href: "/legal/cookies#cookie-settings", label: t("Ρυθμίσεις cookies") },
         { href: "/legal/dpa", label: t("Σύμβαση επεξεργασίας δεδομένων") },
         { href: "/legal/acceptable-use", label: t("Αναφορά περιεχομένου") },
       ],

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { visitSourceValue } from "@/components/attribution";
 import { GlowOrbs, Particles } from "@/components/effects";
 import { Button, Card, Input, Label, Logo } from "@/components/ui";
 import { login, signup, type AuthState } from "./actions";
@@ -31,6 +32,11 @@ export function AuthForm({ mode, next, google, error }: { mode: "login" | "signu
   const t = useT();
   const isSignup = mode === "signup";
   const [terms, setTerms] = useState(false);
+  // Where this visit came from, kept only in memory: lets a sign-up count for the partner without any cookie.
+  const srcRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (srcRef.current) srcRef.current.value = visitSourceValue();
+  }, []);
   const googleError = error && GOOGLE_ERRORS[error] ? t(GOOGLE_ERRORS[error]) : null;
   const googleHref = `/api/auth/google?mode=${mode}${next ? `&next=${encodeURIComponent(next)}` : ""}${isSignup && terms ? "&terms=1" : ""}`;
   const nextQuery = next ? `?next=${encodeURIComponent(next)}` : "";
@@ -69,6 +75,7 @@ export function AuthForm({ mode, next, google, error }: { mode: "login" | "signu
           ) : null}
           <form action={action} className={google ? "mt-5 space-y-4" : "mt-6 space-y-4"}>
             <input type="hidden" name="next" value={next ?? ""} />
+            {isSignup ? <input ref={srcRef} type="hidden" name="src" /> : null}
             {isSignup ? (
               <div>
                 <Label htmlFor="name">{t("Ονοματεπώνυμο")}</Label>

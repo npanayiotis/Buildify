@@ -43,7 +43,9 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim();
   if (ip && (rateLimited(`signup:${ip}`, 20, 60 * 60_000) || (await rateLimitedShared(`signup:${ip}`, 20, 60 * 60_000)))) return { error: t("Πάρα πολλές εγγραφές από αυτό το δίκτυο. Δοκιμάστε ξανά σε λίγο.") };
 
-  const src = parseAttribution((await cookies()).get(ATTRIBUTION_COOKIE)?.value);
+  // The 90-day cookie (kept only with the visitor's consent) first, else the source of this visit sent by the form.
+  const fromCookie = parseAttribution((await cookies()).get(ATTRIBUTION_COOKIE)?.value);
+  const src = Object.values(fromCookie).some(Boolean) ? fromCookie : parseAttribution(String(form.get("src") ?? "").slice(0, 2000));
   const [user] = await db
     .insert(users)
     .values({

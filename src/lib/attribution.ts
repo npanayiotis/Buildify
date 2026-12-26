@@ -3,6 +3,8 @@
  * in a cookie; sign-up copies them onto the user, and the admin panel groups users by channel.
  */
 export const ATTRIBUTION_COOKIE = "syr_src";
+/** The visitor's answer ("yes" / "no") to keeping `syr_src`. It only records that choice. */
+export const CONSENT_COOKIE = "syr_consent";
 
 export type Attribution = {
   utmSource?: string;

@@ -1,3 +1,4 @@
+import { CookieSettings } from "@/components/attribution";
 import { pick } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -106,6 +107,11 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
           <p className="mt-4 rounded-lg border border-hair px-4 py-3 text-sm text-white/70">
             Это перевод для удобства. Если версии различаются, действует текст на греческом языке.
           </p>
+        ) : null}
+        {d.slug === "cookies" ? (
+          <div className="mt-8">
+            <CookieSettings />
+          </div>
         ) : null}
         <div className="mt-10 space-y-10 text-[16.5px] leading-relaxed text-white/85">
           {d.sections.map((s, i) => (
