@@ -4,17 +4,24 @@ import { alignField, anchorField, backgroundField, columnsField, imageField, lin
 import {
   ArrowRight, Background, Button, Check, Clock, Container, Img, Section, SectionHeading, meta, siteHref,
 } from "./ui";
-import { siteText } from "@/site/strings";
+import { SITE_DAYS, siteText } from "@/site/strings";
+import { parseHoursRows } from "@/lib/hours";
 
 /* ------------------------------------------------------------------ */
 
-type MenuItem = { name: string; description: string; price: string; tag: string };
+type Diet = "" | "vegan" | "vegetarian" | "glutenfree" | "spicy" | "chef";
+type MenuItem = { name: string; description: string; price: string; tag: string; diet?: Diet };
+
+/** Dietary marks next to a dish, in the site's language, with a small icon (shown to everyone, read by screen readers). */
+const DIET_ICON: Record<Exclude<Diet, "">, string> = { vegan: "🌱", vegetarian: "🥕", glutenfree: "🌾", spicy: "🌶️", chef: "⭐" };
 export type MenuProps = {
   eyebrow: string;
   title: string;
   subtitle: string;
   layout: "two" | "one";
   categories: { name: string; items: MenuItem[] }[];
+  /** A line under the menu, e.g. about allergens (EU rules ask restaurants to inform about them). */
+  note?: string;
   background: Background;
   anchor: string;
 };
@@ -45,21 +52,35 @@ export const Menu: ComponentConfig<MenuProps> = {
             name: { type: "text", label: "Όνομα" },
             description: { type: "textarea", label: "Περιγραφή" },
             price: { type: "text", label: "Τιμή" },
-            tag: { type: "text", label: "Ετικέτα (π.χ. Νέο, Vegan)" },
+            tag: { type: "text", label: "Ετικέτα (π.χ. Νέο)" },
+            diet: {
+              type: "select",
+              label: "Διατροφική ένδειξη",
+              options: [
+                { label: "Καμία", value: "" },
+                { label: "🌱 Vegan", value: "vegan" },
+                { label: "🥕 Χορτοφαγικό", value: "vegetarian" },
+                { label: "🌾 Χωρίς γλουτένη", value: "glutenfree" },
+                { label: "🌶️ Πικάντικο", value: "spicy" },
+                { label: "⭐ Σπεσιαλιτέ", value: "chef" },
+              ],
+            },
           },
           getItemSummary: (item) => `${item.name || "Πιάτο"} ${item.price ? "· " + item.price : ""}`,
-          defaultItemProps: { name: "Νέο πιάτο", description: "", price: "€0", tag: "" },
+          defaultItemProps: { name: "Νέο πιάτο", description: "", price: "€0", tag: "", diet: "" },
         },
       },
       getItemSummary: (item) => item.name || "Κατηγορία",
       defaultItemProps: { name: "Νέα κατηγορία", items: [] },
     },
+    note: textarea("Σημείωση κάτω από το μενού (π.χ. αλλεργιογόνα)", true),
     background: backgroundField,
     anchor: anchorField,
   },
   defaultProps: {
     eyebrow: "",
     title: "Το μενού μας",
+    note: "",
     subtitle: "",
     layout: "two",
     categories: [
@@ -74,7 +95,9 @@ export const Menu: ComponentConfig<MenuProps> = {
     background: "default",
     anchor: "",
   },
-  render: ({ eyebrow, title, subtitle, layout, categories, background, anchor }) => (
+  render: ({ eyebrow, title, subtitle, layout, categories, note, background, anchor, puck }) => {
+    const lang = meta(puck).lang === "en" ? "en" : "el";
+    return (
     <Section id={anchor} background={background}>
       <Container>
         <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
@@ -88,6 +111,12 @@ export const Menu: ComponentConfig<MenuProps> = {
                     <div className="flex items-baseline gap-3">
                       <span className="font-semibold">{item.name}</span>
                       {item.tag ? <span className="bf-chip rounded-full px-2 py-0.5 text-xs font-semibold">{item.tag}</span> : null}
+                      {item.diet ? (
+                        <span className="bf-chip whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold">
+                          <span aria-hidden>{DIET_ICON[item.diet]} </span>
+                          {siteText(lang, item.diet)}
+                        </span>
+                      ) : null}
                       <span className="bf-dots mx-1 flex-1 translate-y-[-4px] border-b border-dotted border-line" />
                       <span className="bf-price font-semibold">{item.price}</span>
                     </div>
@@ -98,9 +127,11 @@ export const Menu: ComponentConfig<MenuProps> = {
             </div>
           ))}
         </div>
+        {note ? <p className="bf-muted mt-12 text-center text-sm">{note}</p> : null}
       </Container>
     </Section>
-  ),
+    );
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -187,6 +218,10 @@ export type TestimonialsProps = {
   eyebrow: string;
   title: string;
   items: { quote: string; name: string; role: string; avatar: string; rating: number }[];
+  /** e.g. "4,9 ★ · 120 κριτικές στο Google" — only what the owner writes, never invented. */
+  summary?: string;
+  /** "Leave us a Google review" button, when the review link is set in the site's settings. */
+  reviewButton?: "show" | "hide";
   background: Background;
   anchor: string;
 };
@@ -209,6 +244,15 @@ export const Testimonials: ComponentConfig<TestimonialsProps> = {
       getItemSummary: (item) => item.name || "Κριτική",
       defaultItemProps: { quote: "Εξαιρετική εμπειρία!", name: "Όνομα", role: "", avatar: "", rating: 5 },
     },
+    summary: text("Βαθμολογία (π.χ. 4,9 ★ · 120 κριτικές στο Google)", true),
+    reviewButton: {
+      type: "radio",
+      label: "Κουμπί «Αφήστε μας κριτική στο Google» (ο σύνδεσμος μπαίνει στις Ρυθμίσεις)",
+      options: [
+        { label: "Ναι", value: "show" },
+        { label: "Όχι", value: "hide" },
+      ],
+    },
     background: backgroundField,
     anchor: anchorField,
   },
@@ -223,10 +267,15 @@ export const Testimonials: ComponentConfig<TestimonialsProps> = {
     background: "surface",
     anchor: "",
   },
-  render: ({ eyebrow, title, items, background, anchor }) => (
+  render: ({ eyebrow, title, items, summary, reviewButton, background, anchor, puck }) => {
+    const m = meta(puck);
+    const lang = m.lang === "en" ? "en" : "el";
+    const reviewUrl = reviewButton !== "hide" ? m.reviewUrl : undefined;
+    return (
     <Section id={anchor} background={background}>
       <Container>
         <SectionHeading eyebrow={eyebrow} title={title} />
+        {summary ? <p className="-mt-6 mb-10 text-center text-lg font-semibold">{summary}</p> : null}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items?.map((t, i) => (
             <figure key={i} className="bf-card flex flex-col rounded-site p-7">
@@ -246,9 +295,17 @@ export const Testimonials: ComponentConfig<TestimonialsProps> = {
             </figure>
           ))}
         </div>
+        {reviewUrl ? (
+          <div className="mt-10 text-center">
+            <a href={reviewUrl} target="_blank" rel="noopener noreferrer" className="bf-btn-primary inline-flex items-center gap-2 rounded-site px-6 py-3 font-semibold transition">
+              <span aria-hidden>★</span> {siteText(lang, "leaveReview")}
+            </a>
+          </div>
+        ) : null}
       </Container>
     </Section>
-  ),
+    );
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -574,6 +631,8 @@ export type HoursProps = {
   title: string;
   note: string;
   rows: { day: string; hours: string }[];
+  /** Live "Open now · closes at 21:00" badge (Cyprus time), when the rows can be read. */
+  openNow?: "show" | "hide";
   image: string;
   background: Background;
   anchor: string;
@@ -591,12 +650,21 @@ export const Hours: ComponentConfig<HoursProps> = {
       getItemSummary: (item) => `${item.day}: ${item.hours}`,
       defaultItemProps: { day: "Ημέρα", hours: "09:00 - 17:00" },
     },
+    openNow: {
+      type: "radio",
+      label: "Ένδειξη «Ανοιχτά τώρα»",
+      options: [
+        { label: "Ναι", value: "show" },
+        { label: "Όχι", value: "hide" },
+      ],
+    },
     image: imageField("Εικόνα (προαιρετικά)"),
     background: backgroundField,
     anchor: anchorField,
   },
   defaultProps: {
     title: "Ωράριο",
+    openNow: "show",
     note: "",
     rows: [
       { day: "Δευτέρα - Παρασκευή", hours: "09:00 - 21:00" },
@@ -607,7 +675,10 @@ export const Hours: ComponentConfig<HoursProps> = {
     background: "surface",
     anchor: "",
   },
-  render: ({ title, note, rows, image, background, anchor }) => (
+  render: ({ title, note, rows, openNow, image, background, anchor, puck }) => {
+    const lang = meta(puck).lang === "en" ? "en" : "el";
+    const week = openNow === "hide" ? null : parseHoursRows(rows);
+    return (
     <Section id={anchor} background={background}>
       <Container className={cn("grid items-center gap-12", image && "md:grid-cols-2")}>
         <div className={cn(!image && "mx-auto w-full max-w-xl")}>
@@ -617,6 +688,25 @@ export const Hours: ComponentConfig<HoursProps> = {
             </span>
             <h2 className="font-heading text-3xl font-bold tracking-tight">{title}</h2>
           </div>
+          {week ? (
+            // Filled in the visitor's browser (the page itself may be cached): see OPEN_NOW_SCRIPT.
+            <p
+              data-bf-hours={JSON.stringify(week)}
+              data-open={siteText(lang, "openNow")}
+              data-closed={siteText(lang, "closedNow")}
+              data-closes={siteText(lang, "closesAt")}
+              data-opens={siteText(lang, "opensAt")}
+              data-opens-day={siteText(lang, "opensDayAt")}
+              data-tomorrow={siteText(lang, "tomorrow")}
+              data-days={JSON.stringify(SITE_DAYS[lang])}
+              role="status"
+              hidden
+              className="bf-card -mt-2 mb-5 inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[15px] font-semibold"
+            >
+              <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-current opacity-60" />
+              <span />
+            </p>
+          ) : null}
           <dl className="divide-y divide-line">
             {rows?.map((r, i) => (
               <div key={i} className="flex justify-between gap-6 py-3.5 text-[17px]">
@@ -630,7 +720,8 @@ export const Hours: ComponentConfig<HoursProps> = {
         {image ? <Img src={image} alt="" className="aspect-[4/3] w-full rounded-site" /> : null}
       </Container>
     </Section>
-  ),
+    );
+  },
 };
 
 /* ------------------------------------------------------------------ */

@@ -134,6 +134,7 @@ export const tutoring: Template = {
       }),
     ]),
     page("/contact", "Επικοινωνία", "Εγγραφές και δωρεάν διαγνωστικό τεστ.", [
+      b("Hours", { title: "Ωράριο γραμματείας", note: "", rows: [{ day: "Δευτέρα - Παρασκευή", hours: "14:00 - 21:00" }, { day: "Σάββατο", hours: "09:00 - 14:00" }, { day: "Κυριακή", hours: "Κλειστά" }], background: "surface" }),
       b("Contact", {
         eyebrow: "Εγγραφές",
         title: "Κλείστε δωρεάν διαγνωστικό τεστ",

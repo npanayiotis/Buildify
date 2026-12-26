@@ -6,7 +6,7 @@ import { Check, Copy, CreditCard, LifeBuoy, Link2, Lock, MailCheck, RefreshCw, R
 import { useT } from "@/components/i18n";
 import { Button, Input, Label } from "@/components/ui";
 import type { PlanId } from "@/lib/plans";
-import { changePlan, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, startCheckout, startTrial, type ActionState } from "../../actions";
+import { changePlan, connectDomain, createPreviewLink, publish, removePreviewLink, renameSite, saveIntegrations, saveReviews, startCheckout, startTrial, type ActionState } from "../../actions";
 import { createTicket, type TicketState } from "@/lib/support";
 import { resendVerification } from "../../verify-actions";
 
@@ -403,6 +403,44 @@ export function IntegrationsForm(props: {
           </p>
         </div>
       </div>
+      <div className="flex items-center gap-4">
+        <Button type="submit" variant="secondary" disabled={pending}>
+          {t("Αποθήκευση")}
+        </Button>
+        <Result state={state} />
+      </div>
+    </form>
+  );
+}
+
+/** Google reviews: the review link (shown as a button in the reviews section) and the automatic request emails. */
+export function ReviewsForm({ siteId, reviewUrl, reviewAsk, booking, shop }: { siteId: string; reviewUrl: string; reviewAsk: boolean; booking: boolean; shop: boolean }) {
+  const t = useT();
+  const [state, action, pending] = useActionState<ActionState, FormData>(saveReviews.bind(null, siteId), undefined);
+  return (
+    <form action={action} className="space-y-4">
+      <div>
+        <Label htmlFor="reviewUrl">{t("Σύνδεσμος για κριτικές Google")}</Label>
+        <Input id="reviewUrl" name="reviewUrl" type="url" defaultValue={reviewUrl} placeholder="https://g.page/r/..." />
+        <p className="mt-1 text-xs text-white/45">
+          {t("Στο προφίλ της επιχείρησής σας στο Google πατήστε «Ζητήστε κριτικές» και αντιγράψτε τον σύνδεσμο. Θα εμφανίζεται κουμπί «Αφήστε μας κριτική» στην ενότητα με τις κριτικές της σελίδας σας.")}
+        </p>
+      </div>
+      {booking || shop ? (
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="reviewAsk" defaultChecked={reviewAsk} className="mt-1 h-4 w-4 accent-violet-500" />
+          <span>
+            <span className="font-semibold">{t("Ζητήστε κριτική με email")}</span>
+            <span className="block text-white/55">
+              {booking && shop
+                ? t("Ένα email στον πελάτη την επόμενη μέρα του ραντεβού του, ή όταν η παραγγελία του ολοκληρωθεί. Μόνο μία φορά, με το όνομα της επιχείρησής σας.")
+                : booking
+                  ? t("Ένα email στον πελάτη την επόμενη μέρα του ραντεβού του. Μόνο μία φορά, με το όνομα της επιχείρησής σας.")
+                  : t("Ένα email στον πελάτη όταν η παραγγελία του ολοκληρωθεί. Μόνο μία φορά, με το όνομα της επιχείρησής σας.")}
+            </span>
+          </span>
+        </label>
+      ) : null}
       <div className="flex items-center gap-4">
         <Button type="submit" variant="secondary" disabled={pending}>
           {t("Αποθήκευση")}

@@ -57,6 +57,7 @@ export const architect: Template = {
       b("CTA", { title: "Έχετε οικόπεδο ή χώρο για ανακαίνιση;", text: "Η πρώτη συνάντηση είναι δωρεάν.", buttonLabel: "Συζητήστε το έργο σας", buttonLink: "/contact", background: "brand" }),
     ]),
     page("/projects", "Έργα", "Επιλεγμένα έργα του γραφείου.", [
+      b("BeforeAfter", { eyebrow: "Από τη μελέτη στο έργο", title: "Πριν και μετά", subtitle: "Σύρετε τη γραμμή για να δείτε πώς ένα σχέδιο γίνεται σπίτι.", items: [{ before: img("photo-1503387762-592deb58ef4e", 1200), after: img("photo-1600585154340-be6161a56a0c", 1200), caption: "Κατοικία στην Αγλαντζιά" }] }),
       b("Gallery", {
         eyebrow: "Έργα",
         title: "Επιλεγμένη δουλειά",

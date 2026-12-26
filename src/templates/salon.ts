@@ -163,6 +163,7 @@ export const salon: Template = {
       }),
     ]),
     page("/contact", "Επικοινωνία", "Επικοινωνία με το Studio Αλίκη.", [
+      b("Hours", { title: "Ωράριο", note: "Κλείστε ραντεβού online όλο το 24ωρο.", rows: [{ day: "Τρίτη - Παρασκευή", hours: "09:00 - 19:00" }, { day: "Σάββατο", hours: "09:00 - 16:00" }, { day: "Κυριακή & Δευτέρα", hours: "Κλειστά" }], background: "surface" }),
       b("Contact", {
         eyebrow: "Επικοινωνία",
         title: "Θα χαρούμε να σας δούμε",
@@ -189,6 +190,7 @@ export const salon: Template = {
       b("CTA", { title: "Κλείστε με τον αγαπημένο σας stylist", text: "Διαλέξτε υπηρεσία και ώρα online.", buttonLabel: "Κράτηση", buttonLink: "/booking", background: "brand" }),
     ]),
     page("/gallery", "Δουλειές μας", "Πριν και μετά, χρώματα και χτενίσματα.", [
+      b("BeforeAfter", { eyebrow: "Πριν και μετά", title: "Η αλλαγή φαίνεται", subtitle: "Σύρετε τη γραμμή για να δείτε τη διαφορά.", items: [{ before: img("photo-1560066984-138dadb4c035", 1200), after: img("photo-1522337360788-8b13dee7a37e", 1200), caption: "Χρώμα balayage και νέο κούρεμα" }] }),
       b("Gallery", {
         eyebrow: "Δουλειές μας",
         title: "Έμπνευση για την επόμενη επίσκεψη",

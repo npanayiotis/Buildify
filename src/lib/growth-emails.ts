@@ -2,9 +2,9 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, between, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { bookings, db, formSubmissions, orders, sites, siteVisits, users, type Site } from "@/lib/db";
-import { emailButton, emailLayout, emailSmall, escapeHtml, sendEmail } from "@/lib/email";
-import { partnerOffer, setupOffer, yearlyOffer } from "@/lib/email-blocks";
-import { hasActiveSubscription } from "@/lib/publish";
+import { emailButton, emailLayout, emailSmall, emailSteps, escapeHtml, sendEmail } from "@/lib/email";
+import { helpPs, partnerOffer, setupOffer, yearlyOffer } from "@/lib/email-blocks";
+import { hasActiveSubscription, TRIAL_DAYS } from "@/lib/publish";
 import { env } from "@/lib/env";
 import { ownerEmail } from "@/lib/notify";
 import { planFor } from "@/lib/plans";
@@ -82,6 +82,40 @@ export async function monthStats(siteId: string, from: Date, to: Date) {
   return { views: v.n, messages: m.n, bookings: b.n, orders: o.n, sales: o.sum };
 }
 
+/**
+ * The free week's 2nd day: the site is online, now people need to see it. Four small things that bring the first
+ * visitors (a WhatsApp share link ready to send, Instagram/Facebook, Google, the QR code), so the owner sees results
+ * before the week ends. Built without sending, for previews and tests.
+ */
+export function tipsEmail(site: Site, o: { t: T; locale: Locale; userId: string }) {
+  const { t } = o;
+  const url = site.liveUrl ?? `${env.appUrl}/s/${site.slug}`;
+  const name = `<strong>${escapeHtml(site.name)}</strong>`;
+  const subject = t("4 τρόποι να φέρετε τους πρώτους πελάτες στη σελίδα «{site}»", { site: site.name });
+  const share = `https://wa.me/?text=${encodeURIComponent(t("Δείτε τη νέα μας ιστοσελίδα: {url}", { url }))}`;
+  const body =
+    p(t("Η σελίδα {name} είναι online. Όσο περισσότεροι τη δουν αυτή την εβδομάδα, τόσο πιο γρήγορα έρχονται μηνύματα και κρατήσεις. Τέσσερις κινήσεις που παίρνουν λίγα λεπτά:", { name })) +
+    emailSteps([
+      { title: t("Στείλτε τη στο WhatsApp και στο Viber"), text: escapeHtml(t("Σε πελάτες, φίλους και στις ομάδες της γειτονιάς σας. Το μήνυμα είναι έτοιμο, απλώς διαλέξτε σε ποιους.")), link: { href: share, label: t("Μοιραστείτε στο WhatsApp") } },
+      { title: t("Βάλτε τη στο Instagram και στο Facebook"), text: escapeHtml(t("Στο bio του Instagram και στο κουμπί της σελίδας σας στο Facebook. Εκεί σας ψάχνουν πρώτα οι πελάτες.")) },
+      { title: t("Συνδέστε τη με το Google"), text: escapeHtml(t("Βάλτε το link στο προφίλ της επιχείρησής σας στο Google Maps, για να σας βρίσκουν όσοι ψάχνουν κοντά τους.")), link: { href: `${env.appUrl}/help/google`, label: t("Δείτε πώς") } },
+      { title: t("Τυπώστε το QR code"), text: escapeHtml(t("Στη βιτρίνα, στο ταμείο, στα τραπέζια ή στις κάρτες σας: με το κινητό ανοίγει αμέσως τη σελίδα σας.")), link: { href: `${env.appUrl}/dashboard/sites/${site.id}#qr`, label: t("Κατεβάστε το QR code") } },
+    ]) +
+    p(t("Σε λίγες μέρες δείτε στον πίνακά σας πόσοι μπήκαν στη σελίδα σας.")) +
+    emailButton(`${env.appUrl}/dashboard/sites/${site.id}`, t("Άνοιγμα του πίνακά μου")) +
+    helpPs(t) +
+    optOutLink(o.userId, t);
+  return { subject, html: emailLayout(subject, body, "Syrvane", { preheader: t("Η σελίδα σας είναι online. Μοιραστείτε τη σήμερα: χρειάζονται δύο λεπτά."), lang: o.locale }) };
+}
+
+async function tips(site: Site, userId: string) {
+  const to = await ownerEmail(site);
+  if (!to) return false;
+  const { t, locale } = await userT(userId);
+  const { subject, html } = tipsEmail(site, { t, locale, userId });
+  return sendEmail({ to, subject, html, replyTo: env.supportEmail });
+}
+
 type MonthStats = Awaited<ReturnType<typeof monthStats>>;
 
 /** "Νοέμβριο 2026" after «τον» (Greek needs the accusative: Intl gives "Νοέμβριος"), "November 2026", "ноябрь 2026 г.". */
@@ -144,7 +178,7 @@ export async function runGrowthEmails(now = new Date()) {
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const prevStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
   const prevKey = prevStart.toISOString().slice(0, 7);
-  const sent = { nudge1: 0, nudge3: 0, report: 0 };
+  const sent = { nudge1: 0, nudge3: 0, tips: 0, report: 0 };
   for (const { site, optOut, trialUsedAt } of all) {
     if (optOut) continue;
     const log = site.emailLog ?? {};
@@ -163,6 +197,13 @@ export async function runGrowthEmails(now = new Date()) {
             await db.update(sites).set({ emailLog: { ...log, nudge3: now.toISOString() } }).where(eq(sites.id, site.id));
             sent.nudge3++;
           }
+        }
+      } else if (site.trialEndsAt && !log.tips && !hasActiveSubscription(site)) {
+        // The free week's 2nd day (from 24 hours after it started until 2 days before it ends).
+        const start = site.trialEndsAt.getTime() - TRIAL_DAYS * 24 * HOUR;
+        if (now.getTime() - start >= 24 * HOUR && now.getTime() < site.trialEndsAt.getTime() - 48 * HOUR && (await tips(site, site.userId))) {
+          await db.update(sites).set({ emailLog: { ...log, tips: now.toISOString() } }).where(eq(sites.id, site.id));
+          sent.tips++;
         }
       } else if (log.report !== prevKey && site.createdAt < monthStart) {
         const done = await report(site, prevKey, prevStart, monthStart, site.userId);

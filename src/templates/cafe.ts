@@ -54,6 +54,7 @@ export const cafe: Template = {
         ],
       }),
       b("Menu", {
+        note: "Ενημερώστε μας για τυχόν αλλεργίες ή διατροφικές προτιμήσεις. Πληροφορίες για αλλεργιογόνα θα βρείτε στο κατάστημα.",
         eyebrow: "Οι αγαπημένοι μας",
         title: "Από τη βιτρίνα",
         background: "surface",
@@ -108,6 +109,7 @@ export const cafe: Template = {
     page("/menu", "Μενού", "Ο πλήρης κατάλογος με καφέδες, ροφήματα, γλυκά και πρωινά.", [
       b("Hero", { variant: "centered", eyebrow: "Μενού", title: "Τι θα πάρετε σήμερα;", subtitle: "Όλα φτιάχνονται την ώρα που τα παραγγέλνετε.", primaryLabel: "", secondaryLabel: "", height: "normal" }),
       b("Menu", {
+        note: "Ενημερώστε μας για τυχόν αλλεργίες ή διατροφικές προτιμήσεις. Πληροφορίες για αλλεργιογόνα θα βρείτε στο κατάστημα.",
         title: "",
         categories: [
           {
@@ -139,8 +141,8 @@ export const cafe: Template = {
             name: "Γλυκά",
             items: [
               { name: "Κρουασάν σοκολάτας", description: "Ψημένο το πρωί", price: "€2.80", tag: "" },
-              { name: "Τάρτα λεμονιού", description: "Με μαρέγκα", price: "€4.50", tag: "" },
-              { name: "Brownie", description: "Χωρίς γλουτένη", price: "€3.50", tag: "Χωρίς γλουτένη" },
+              { name: "Τάρτα λεμονιού", description: "Με μαρέγκα", price: "€4.50", tag: "", diet: "vegetarian" },
+              { name: "Brownie", description: "Χωρίς γλουτένη", price: "€3.50", tag: "", diet: "glutenfree" },
             ],
           },
         ],
@@ -182,6 +184,9 @@ export const cafe: Template = {
       }),
     ]),
     page("/contact", "Επικοινωνία", "Επικοινωνία και παραγγελίες τούρτας.", [
+      b("Hours", { title: "Ωράριο", rows: [{ day: "Δευτέρα - Παρασκευή", hours: "07:00 - 20:00" },
+          { day: "Σάββατο", hours: "08:00 - 21:00" },
+          { day: "Κυριακή", hours: "08:00 - 14:00" },], background: "surface" }),
       b("Contact", {
         eyebrow: "Επικοινωνία",
         title: "Ελάτε να μας δείτε",

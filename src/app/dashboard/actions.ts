@@ -197,6 +197,30 @@ export async function saveIntegrations(siteId: string, _: ActionState, form: For
   return { ok: t("Αποθηκεύτηκε.") };
 }
 
+/** Google reviews: the link to write a review, and whether customers get one email asking for it. */
+export async function saveReviews(siteId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const t = await getT();
+  const user = await requireUser();
+  const site = await getOwnedSite(user.id, siteId);
+  const raw = String(form.get("reviewUrl") ?? "").trim();
+  let reviewUrl: string | undefined;
+  if (raw) {
+    try {
+      const u = new URL(raw);
+      if (u.protocol !== "https:") throw new Error("https");
+      reviewUrl = u.toString();
+    } catch {
+      return { error: t("Επικολλήστε ολόκληρο τον σύνδεσμο κριτικής, που ξεκινά με https://") };
+    }
+  }
+  const reviewAsk = form.get("reviewAsk") === "on";
+  if (reviewAsk && !reviewUrl) return { error: t("Για τα αυτόματα email χρειάζεται πρώτα ο σύνδεσμος κριτικής.") };
+  await db.update(sites).set({ settings: { ...site.settings, reviewUrl, reviewAsk: reviewAsk || undefined } }).where(eq(sites.id, site.id));
+  after(() => republishIfLive(site.id));
+  revalidatePath(`/dashboard/sites/${siteId}`);
+  return { ok: t("Αποθηκεύτηκε.") };
+}
+
 export async function openBillingPortal(siteId: string) {
   const t = await getT();
   const user = await requireUser();

@@ -103,6 +103,7 @@ export const construction: Template = {
     ]),
     page("/projects", "Έργα", "Πρόσφατα έργα της Πέτρος Κατασκευαστική.", [
       b("Hero", { variant: "centered", eyebrow: "Έργα", title: "Πρόσφατα έργα", subtitle: "Μερικά από τα έργα που ολοκληρώσαμε τα τελευταία χρόνια.", primaryLabel: "", secondaryLabel: "", height: "normal" }),
+      b("BeforeAfter", { eyebrow: "Από τον σκελετό στο σπίτι", title: "Πριν και μετά", subtitle: "Σύρετε τη γραμμή: το ίδιο έργο, στην αρχή και στην παράδοση.", items: [{ before: img("photo-1503387762-592deb58ef4e", 1200), after: img("photo-1600585154340-be6161a56a0c", 1200), caption: "Μονοκατοικία, Λατσιά" }] }),
       b("Cards", {
         title: "",
         columns: 3,
@@ -146,6 +147,7 @@ export const construction: Template = {
       }),
     ]),
     page("/contact", "Επικοινωνία", "Ζητήστε προσφορά για το έργο σας.", [
+      b("Hours", { title: "Ωράριο γραφείου", note: "Αυτοψία στον χώρο σας χωρίς χρέωση, κατόπιν ραντεβού.", rows: [{ day: "Δευτέρα - Παρασκευή", hours: "07:30 - 16:30" }, { day: "Σάββατο & Κυριακή", hours: "Κλειστά" }], background: "surface" }),
       b("Contact", {
         eyebrow: "Προσφορά",
         title: "Ζητήστε δωρεάν προσφορά",

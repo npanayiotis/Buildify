@@ -7,7 +7,7 @@ import { StaticPage } from "@/lib/puck/static";
 import type { NavPage, SiteMetadata, SiteTheme } from "@/lib/types";
 import { SITE_CSS } from "@/site/site-css";
 import { siteText, type SiteLang } from "@/site/strings";
-import { BOOKING_SCRIPT, CART_SCRIPT } from "@/site/scripts";
+import { BEFORE_AFTER_SCRIPT, BOOKING_SCRIPT, CART_SCRIPT, OPEN_NOW_SCRIPT } from "@/site/scripts";
 import { SiteLayout } from "@/site/layout";
 import { env } from "@/lib/env";
 import { createHash } from "node:crypto";
@@ -198,6 +198,8 @@ export async function renderPageHtml(input: RenderInput) {
       : "",
     body.includes("data-bf-booking") ? BOOKING_SCRIPT : "",
     body.includes('id="bf-shop"') ? CART_SCRIPT : "",
+    body.includes("data-bf-hours=") ? OPEN_NOW_SCRIPT : "",
+    body.includes("data-bf-ba") ? BEFORE_AFTER_SCRIPT : "",
   ].filter(Boolean);
   const scripts = [analytics, ...tail].filter(Boolean);
 

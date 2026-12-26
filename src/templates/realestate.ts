@@ -150,6 +150,7 @@ export const realestate: Template = {
       }),
     ]),
     page("/contact", "Επικοινωνία", "Επικοινωνία με την Κλειδί Real Estate.", [
+      b("Hours", { title: "Ωράριο γραφείου", note: "Επισκέψεις ακινήτων και Σαββατοκύριακα, κατόπιν ραντεβού.", rows: [{ day: "Δευτέρα - Παρασκευή", hours: "09:00 - 18:00" }, { day: "Σάββατο", hours: "10:00 - 13:00" }, { day: "Κυριακή", hours: "Κλειστά" }], background: "surface" }),
       b("Contact", {
         eyebrow: "Επικοινωνία",
         title: "Μιλήστε με έναν σύμβουλο",

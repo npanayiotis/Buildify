@@ -1,7 +1,7 @@
 import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
-import { ArrowRight, CalendarDays, CheckCircle2, Circle, Eye, Inbox, ShoppingBag, Sparkles, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Circle, Download, Eye, Inbox, MessageCircle, QrCode, Share2, ShoppingBag, Sparkles, Wallet } from "lucide-react";
 import { Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { bookings, db, formSubmissions, orders, pages, siteVisits } from "@/lib/db";
@@ -163,6 +163,47 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
             {t("Ένας ιδιωτικός σύνδεσμος για να τη δει ο συνεταίρος, η οικογένεια ή ένας φίλος από το κινητό τους. Δεν εμφανίζεται στο Google και τον σβήνετε όποτε θέλετε.")}
           </p>
           <SharePreview siteId={site.id} siteName={site.name} initialUrl={site.previewToken ? `${env.appUrl}/share/${site.previewToken}` : null} />
+        </Card>
+      ) : null}
+
+      {site.status === "live" && site.liveUrl ? (
+        <Card id="qr" className="scroll-mt-24 p-6">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/api/sites/${site.id}/qr`} alt={t("QR code της σελίδας σας")} width={132} height={132} className="h-[132px] w-[132px] shrink-0 rounded-xl bg-white p-1.5" />
+            <div className="min-w-0">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+                <QrCode className="h-5 w-5 text-violet-deep" aria-hidden /> {t("Φέρτε πελάτες στη σελίδα σας")}
+              </h2>
+              <p className="mt-1 text-sm text-white/65">
+                {t("Τυπώστε το QR code στη βιτρίνα, στο ταμείο, στα τραπέζια ή στις κάρτες σας: με το κινητό ανοίγει αμέσως η σελίδα σας. Και στείλτε το link σε πελάτες και φίλους.")}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+                <a href={`/api/sites/${site.id}/qr?format=png&download=1`} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 ring-1 ring-white/15 hover:bg-white/[0.06]">
+                  <Download className="h-4 w-4" aria-hidden /> {t("QR code (PNG)")}
+                </a>
+                <a href={`/api/sites/${site.id}/qr?download=1`} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 ring-1 ring-white/15 hover:bg-white/[0.06]">
+                  <Download className="h-4 w-4" aria-hidden /> {t("QR code για τυπογραφείο (SVG)")}
+                </a>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(t("Δείτε τη νέα μας ιστοσελίδα: {url}", { url: site.liveUrl }))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 ring-1 ring-white/15 hover:bg-white/[0.06]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden /> {t("Μοιραστείτε στο WhatsApp")}
+                </a>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(site.liveUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 ring-1 ring-white/15 hover:bg-white/[0.06]"
+                >
+                  <Share2 className="h-4 w-4" aria-hidden /> {t("Μοιραστείτε στο Facebook")}
+                </a>
+              </div>
+            </div>
+          </div>
         </Card>
       ) : null}
 

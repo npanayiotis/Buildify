@@ -64,6 +64,7 @@ export const restaurant: Template = {
         ],
       }),
       b("Menu", {
+        note: "Ενημερώστε μας για τυχόν αλλεργίες ή διατροφικές προτιμήσεις. Πληροφορίες για αλλεργιογόνα θα βρείτε στο κατάστημα.",
         eyebrow: "Οι αγαπημένες επιλογές",
         title: "Από το μενού μας",
         background: "surface",
@@ -71,7 +72,7 @@ export const restaurant: Template = {
           {
             name: "Μεζέδες",
             items: [
-              { name: "Χαλλούμι σχάρας", description: "Με μέλι θυμαριού και σουσάμι", price: "€7.50", tag: "" },
+              { name: "Χαλλούμι σχάρας", description: "Με μέλι θυμαριού και σουσάμι", price: "€7.50", tag: "", diet: "vegetarian" },
               { name: "Ταραμοσαλάτα", description: "Λευκή, σπιτική", price: "€5.00", tag: "" },
               { name: "Καλαμαράκια τηγανητά", description: "Με λεμόνι και σάλτσα σκόρδου", price: "€11.00", tag: "Αγαπημένο" },
             ],
@@ -81,7 +82,7 @@ export const restaurant: Template = {
             items: [
               { name: "Τσιπούρα σχάρας", description: "Με χόρτα και λαδολέμονο", price: "€18.00", tag: "" },
               { name: "Ψαρομεζές", description: "Για 2 άτομα, 12 πιάτα", price: "€42.00", tag: "Για 2" },
-              { name: "Κλέφτικο", description: "Αρνί ψημένο στον φούρνο με πατάτες", price: "€16.50", tag: "" },
+              { name: "Κλέφτικο", description: "Αρνί ψημένο στον φούρνο με πατάτες", price: "€16.50", tag: "", diet: "chef" },
             ],
           },
         ],
@@ -135,19 +136,20 @@ export const restaurant: Template = {
         height: "normal",
       }),
       b("Menu", {
+        note: "Ενημερώστε μας για τυχόν αλλεργίες ή διατροφικές προτιμήσεις. Πληροφορίες για αλλεργιογόνα θα βρείτε στο κατάστημα.",
         title: "",
         categories: [
           {
             name: "Σαλάτες",
             items: [
-              { name: "Χωριάτικη", description: "Ντομάτα, αγγούρι, κρεμμύδι, φέτα, ελιές", price: "€8.50", tag: "" },
-              { name: "Ταμπουλέ", description: "Πλιγούρι, μαϊντανός, δυόσμος, λεμόνι", price: "€7.00", tag: "Vegan" },
+              { name: "Χωριάτικη", description: "Ντομάτα, αγγούρι, κρεμμύδι, φέτα, ελιές", price: "€8.50", tag: "", diet: "vegetarian" },
+              { name: "Ταμπουλέ", description: "Πλιγούρι, μαϊντανός, δυόσμος, λεμόνι", price: "€7.00", tag: "", diet: "vegan" },
             ],
           },
           {
             name: "Μεζέδες",
             items: [
-              { name: "Χαλλούμι σχάρας", description: "Με μέλι θυμαριού", price: "€7.50", tag: "" },
+              { name: "Χαλλούμι σχάρας", description: "Με μέλι θυμαριού", price: "€7.50", tag: "", diet: "vegetarian" },
               { name: "Χταπόδι σχάρας", description: "Με φάβα και κάπαρη", price: "€14.00", tag: "" },
               { name: "Καλαμαράκια", description: "Τηγανητά", price: "€11.00", tag: "" },
               { name: "Ταραμοσαλάτα", description: "Λευκή, σπιτική", price: "€5.00", tag: "" },
@@ -157,7 +159,7 @@ export const restaurant: Template = {
             name: "Από τη θάλασσα",
             items: [
               { name: "Τσιπούρα", description: "Σχάρας, με χόρτα", price: "€18.00", tag: "" },
-              { name: "Γαρίδες σαγανάκι", description: "Με ντομάτα και φέτα", price: "€19.00", tag: "" },
+              { name: "Γαρίδες σαγανάκι", description: "Με ντομάτα και φέτα", price: "€19.00", tag: "", diet: "spicy" },
               { name: "Ψαρομεζές", description: "Για 2 άτομα", price: "€42.00", tag: "Για 2" },
             ],
           },

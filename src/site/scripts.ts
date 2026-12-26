@@ -247,3 +247,36 @@ var q=new URLSearchParams(location.search);
 if(q.get("order")){ items=[]; save(); open("done",{number:q.get("order")}); history.replaceState(null,"",location.pathname); }
 })();
 `;
+
+/**
+ * "Open now · closes at 21:00" in the opening-hours block, worked out in the visitor's browser in Cyprus time,
+ * so it is right even when the page itself comes from the CDN cache. The block holds the hours as data and the
+ * words in the site's language; without JavaScript the badge simply stays hidden.
+ */
+export const OPEN_NOW_SCRIPT = `
+(function(){
+var tz="Europe/Nicosia",WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function now(){var o={};new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});return{d:WD.indexOf(o.weekday),m:(Number(o.hour)%24)*60+Number(o.minute)}}
+function hm(v){v=((v%1440)+1440)%1440;var h=Math.floor(v/60),m=v%60;return(h<10?"0":"")+h+":"+(m<10?"0":"")+m}
+function paint(el){try{
+var w=JSON.parse(el.getAttribute("data-bf-hours")),days=JSON.parse(el.getAttribute("data-days")),a=function(k){return el.getAttribute(k)||""};
+var r=function(d){return w[((d%7)+7)%7]||[]},n=now(),close=null,next=null,i,txt;
+r(n.d).forEach(function(x){if(n.m>=x[0]&&n.m<x[1])close=x[1]});
+r(n.d-1).forEach(function(x){if(x[1]>1440&&n.m<x[1]-1440)close=x[1]-1440});
+if(close!==null){var nonstop=close>=1440&&r(n.d+1).some(function(x){return x[0]===0});txt=a("data-open")+(nonstop?"":" \\u00b7 "+a("data-closes").replace("{t}",hm(close)))}
+else{
+r(n.d).forEach(function(x){if(x[0]>n.m&&(next===null||x[0]<next[1]))next=[0,x[0]]});
+for(i=1;i<8&&next===null;i++){var rs=r(n.d+i);if(rs.length)next=[i,Math.min.apply(null,rs.map(function(x){return x[0]}))]}
+txt=a("data-closed");
+if(next)txt+=" \\u00b7 "+(next[0]===0?a("data-opens").replace("{t}",hm(next[1])):a("data-opens-day").replace("{d}",next[0]===1?a("data-tomorrow"):days[(n.d+next[0])%7]).replace("{t}",hm(next[1])));
+}
+var s=el.getElementsByTagName("span");s[0].style.background=close!==null?"#16a34a":"#dc2626";s[0].style.opacity="1";s[1].textContent=txt;el.hidden=false;
+}catch(e){}}
+function all(){var l=document.querySelectorAll("[data-bf-hours]");for(var i=0;i<l.length;i++)paint(l[i])}
+all();setInterval(all,60000);
+})();`;
+
+/** Before/after comparison: dragging the slider (or the arrow keys) moves the dividing line. */
+export const BEFORE_AFTER_SCRIPT = `
+(function(){var l=document.querySelectorAll("[data-bf-ba]");for(var i=0;i<l.length;i++)(function(el){var inp=el.querySelector("input[type=range]");if(!inp)return;
+function set(){el.style.setProperty("--bf-ba",inp.value+"%")}inp.addEventListener("input",set);set();})(l[i])})();`;

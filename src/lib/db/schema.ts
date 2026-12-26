@@ -185,6 +185,10 @@ export type SiteSettings = {
   metaPixelId?: string; // Meta (Facebook) Pixel id (Pro+)
   notifyEmail?: string; // business email: notifications and customers' replies go here
   googleVerification?: string; // Google Search Console "HTML tag" code
+  /** Link where customers write a Google review (from the Google Business Profile: "Ask for reviews"). */
+  reviewUrl?: string;
+  /** Email customers once for a review: the day after their appointment, or when their order is completed. */
+  reviewAsk?: boolean;
   /** Free of charge: a site an admin made, or one an admin gave for free. Works like an active subscription. */
   complimentary?: boolean;
 };
@@ -230,7 +234,7 @@ export const sites = pgTable(
     /** Free trial: the site is online without a subscription until then; afterwards it goes offline, and is deleted later if nobody pays. */
     trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
     /** Which automatic emails this site already got: reminders after creating it, last monthly report. */
-    emailLog: jsonb("email_log").$type<{ nudge1?: string; nudge3?: string; report?: string; trialReminder?: string; trialEnded?: string; trialDeleteWarn?: string }>().notNull().default({}),
+    emailLog: jsonb("email_log").$type<{ nudge1?: string; nudge3?: string; report?: string; trialReminder?: string; trialEnded?: string; trialDeleteWarn?: string; tips?: string; reviewAsked?: string[] }>().notNull().default({}),
 
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -336,6 +340,7 @@ export const bookings = pgTable(
     source: text("source").notNull().default("online"),
     cancelToken: text("cancel_token").notNull(),
     reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    reviewAskedAt: timestamp("review_asked_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("bookings_site_date_idx").on(t.siteId, t.date)],
@@ -400,6 +405,7 @@ export const orders = pgTable(
     stripeSessionId: text("stripe_session_id"),
     /** Set when the buyer used the withdrawal function on the site. */
     withdrawal: jsonb("withdrawal").$type<OrderWithdrawal>(),
+    reviewAskedAt: timestamp("review_asked_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("orders_site_number_idx").on(t.siteId, t.number)],

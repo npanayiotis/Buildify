@@ -179,6 +179,7 @@ export const hotel: Template = {
       }),
     ]),
     page("/location", "Τοποθεσία", "Πώς θα έρθετε και τι θα κάνετε στην περιοχή.", [
+      b("Hours", { title: "Ρεσεψιόν", note: "Check-in από τις 15:00 · Check-out έως τις 11:00.", rows: [{ day: "Καθημερινά", hours: "24ωρο" }], background: "surface" }),
       b("Hero", { variant: "centered", eyebrow: "Η περιοχή", title: "Ανάμεσα σε βουνό και θάλασσα", subtitle: "20 λεπτά από το αεροδρόμιο, 5 λεπτά από την παραλία.", primaryLabel: "", secondaryLabel: "", height: "normal" }),
       b("Cards", {
         title: "Τι να κάνετε",

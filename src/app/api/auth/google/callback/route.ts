@@ -1,4 +1,5 @@
-import { getLocale } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
+import { sendWelcomeEmail } from "@/lib/email-verify";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { after, NextResponse, type NextRequest } from "next/server";
@@ -74,6 +75,8 @@ export async function GET(req: NextRequest) {
     userId = user.id;
     const newId = user.id;
     after(() => notifyPartnerSignup(src.ref, newId).catch((e) => console.error("partner signup email failed", e)));
+    const welcomeT = await getT();
+    after(() => sendWelcomeEmail({ email: profile.email, name: profile.name }, welcomeT).catch((e) => console.error("welcome email failed", e)));
   }
 
   await createSession(userId);

@@ -14,6 +14,36 @@ export type Entry = {
 
 export const KB: Entry[] = [
   {
+    id: "qr",
+    topic: "other",
+    q: { el: "Πώς βρίσκω το QR code της σελίδας μου;", en: "Where do I find my site's QR code?" },
+    a: {
+      el: "Όταν η σελίδα σας είναι online, στην **αρχική της σελίδας σας** στον πίνακα θα βρείτε την κάρτα «Φέρτε πελάτες στη σελίδα σας». Από εκεί κατεβάζετε το **QR code** σε PNG ή σε SVG για το τυπογραφείο, και μοιράζεστε τη σελίδα στο WhatsApp και στο Facebook. Τυπώστε το στη βιτρίνα, στο ταμείο, στα τραπέζια ή στις κάρτες σας.",
+      en: "Once your site is online, the **home of your site** in the dashboard has a “Bring customers to your site” card. From there you download the **QR code** as PNG, or as SVG for printing, and share the site on WhatsApp and Facebook. Print it for your shop window, till, tables or business cards.",
+    },
+    k: ["qr", "qr code", "κωδικος qr", "κιουαρ", "βιτρινα", "τυπωσω", "print", "τραπεζια", "καρτες", "share", "μοιραστω", "whatsapp"],
+  },
+  {
+    id: "reviews",
+    topic: "other",
+    q: { el: "Πώς παίρνω περισσότερες κριτικές στο Google;", en: "How do I get more Google reviews?" },
+    a: {
+      el: "Στις **Ρυθμίσεις** της σελίδας σας, στο «Κριτικές Google», βάλτε τον σύνδεσμο κριτικής από το προφίλ της επιχείρησής σας στο Google («Ζητήστε κριτικές»). Τότε:\n- Η ενότητα με τις κριτικές της σελίδας σας δείχνει κουμπί «Αφήστε μας κριτική στο Google».\n- Αν ενεργοποιήσετε το «Ζητήστε κριτική με email», ο πελάτης παίρνει **ένα** email την επόμενη μέρα του ραντεβού του, ή όταν ολοκληρωθεί η παραγγελία του, με το όνομα της επιχείρησής σας.",
+      en: "In your site's **Settings**, under “Google reviews”, add the review link from your Google Business Profile (“Ask for reviews”). Then:\n- The reviews section of your site shows a “Leave us a Google review” button.\n- If you turn on “Ask for a review by email”, the customer gets **one** email the day after their appointment, or when their order is completed, in your business's name.",
+    },
+    k: ["κριτικες", "κριτικη", "reviews", "review", "google reviews", "αστερια", "stars", "βαθμολογια", "rating", "google maps"],
+  },
+  {
+    id: "opennow",
+    topic: "editor",
+    q: { el: "Πώς δείχνει η σελίδα «Ανοιχτά τώρα»;", en: "How does the site show “Open now”?" },
+    a: {
+      el: "Η ενότητα **Ωράριο λειτουργίας** δείχνει μόνη της «Ανοιχτά τώρα · κλείνει στις 20:00» ή «Κλειστά τώρα · ανοίγει αύριο στις 09:00», σε ώρα Κύπρου. Γράψτε τις μέρες και τις ώρες όπως συνήθως (π.χ. «Δευτέρα - Παρασκευή» και «09:00 - 14:00, 17:00 - 21:00» ή «Κλειστά»). Αν δεν τη θέλετε, κλείστε την από την ενότητα: «Ένδειξη «Ανοιχτά τώρα»: Όχι».",
+      en: "The **Opening hours** section shows “Open now · closes at 20:00” or “Closed now · opens tomorrow at 09:00” by itself, in Cyprus time. Write days and hours as usual (e.g. “Monday - Friday” and “09:00 - 14:00, 17:00 - 21:00” or “Closed”). To hide it, set “Open now badge” to “No” in the section.",
+    },
+    k: ["ανοιχτα τωρα", "ανοιχτο", "κλειστα", "ωραριο", "open now", "opening hours", "hours", "closed"],
+  },
+  {
     id: "what",
     topic: "start",
     q: { el: "Τι είναι η Syrvane;", en: "What is Syrvane?" },

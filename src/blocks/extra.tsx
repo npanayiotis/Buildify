@@ -3,6 +3,7 @@ import { filterXSS } from "xss";
 import { cn } from "@/lib/utils";
 import { alignField, anchorField, backgroundField, columnsField, imageField, linkField, text, textarea } from "./fields";
 import { Background, Container, Img, Section, SectionHeading, meta, siteHref } from "./ui";
+import { siteText } from "@/site/strings";
 
 /* ------------------------------------------------------------------ */
 
@@ -256,6 +257,97 @@ export const Steps: ComponentConfig<StepsProps> = {
               </li>
             ))}
           </ol>
+        </Container>
+      </Section>
+    );
+  },
+};
+
+/* ------------------------------------------------------------------ */
+
+export type BeforeAfterProps = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  items: { before: string; after: string; caption: string }[];
+  beforeLabel: string;
+  afterLabel: string;
+  background: Background;
+  anchor: string;
+};
+
+/**
+ * Before and after: two photos on top of each other and a line the visitor drags (or moves with the arrow keys)
+ * to compare. For hair and beauty, dental and aesthetic clinics, renovations, cleaning, gardens, car care.
+ * Without JavaScript it shows half of each photo.
+ */
+export const BeforeAfter: ComponentConfig<BeforeAfterProps> = {
+  label: "Πριν και μετά",
+  fields: {
+    eyebrow: text("Μικρός τίτλος", true),
+    title: text("Τίτλος", true),
+    subtitle: textarea("Υπότιτλος", true),
+    items: {
+      type: "array",
+      label: "Συγκρίσεις",
+      arrayFields: {
+        before: imageField("Φωτογραφία «πριν»"),
+        after: imageField("Φωτογραφία «μετά»"),
+        caption: { type: "text", label: "Λεζάντα" },
+      },
+      getItemSummary: (item) => item.caption || "Σύγκριση",
+      defaultItemProps: { before: "", after: "", caption: "" },
+    },
+    beforeLabel: { type: "text", label: "Ετικέτα «πριν»" },
+    afterLabel: { type: "text", label: "Ετικέτα «μετά»" },
+    background: backgroundField,
+    anchor: anchorField,
+  },
+  defaultProps: {
+    eyebrow: "Αποτελέσματα",
+    title: "Πριν και μετά",
+    subtitle: "Σύρετε τη γραμμή για να δείτε τη διαφορά.",
+    items: [{ before: "", after: "", caption: "" }],
+    beforeLabel: "Πριν",
+    afterLabel: "Μετά",
+    background: "default",
+    anchor: "",
+  },
+  render: ({ eyebrow, title, subtitle, items, beforeLabel, afterLabel, background, anchor, puck }) => {
+    const lang = meta(puck).lang === "en" ? "en" : "el";
+    const list = items?.length ? items : [];
+    return (
+      <Section id={anchor} background={background}>
+        <Container>
+          <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
+          <div className={cn("grid gap-8", list.length > 1 && "md:grid-cols-2")}>
+            {list.map((it, i) => (
+              <figure key={i} className={cn(list.length === 1 && "mx-auto w-full max-w-3xl")}>
+                <div data-bf-ba className="relative aspect-[4/3] select-none overflow-hidden rounded-site [--bf-ba:50%]">
+                  <Img src={it.after} alt={`${afterLabel}${it.caption ? `: ${it.caption}` : ""}`} className="absolute inset-0 h-full w-full" />
+                  <div className="absolute inset-0 [clip-path:inset(0_calc(100%-var(--bf-ba))_0_0)]">
+                    <Img src={it.before} alt={`${beforeLabel}${it.caption ? `: ${it.caption}` : ""}`} className="h-full w-full" />
+                  </div>
+                  <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--bf-ba)] w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,.45)]">
+                    <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lg font-bold text-black shadow-lg">
+                      &#8596;
+                    </span>
+                  </div>
+                  <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">{beforeLabel}</span>
+                  <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">{afterLabel}</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    defaultValue={50}
+                    aria-label={siteText(lang, "compare")}
+                    className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+                  />
+                </div>
+                {it.caption ? <figcaption className="bf-muted mt-3 text-center text-sm">{it.caption}</figcaption> : null}
+              </figure>
+            ))}
+          </div>
         </Container>
       </Section>
     );

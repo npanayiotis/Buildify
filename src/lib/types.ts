@@ -107,4 +107,6 @@ export type SiteMetadata = {
   blogPath?: string;
   /** Plan-dependent extras shown by the site layout. */
   features?: { badge: boolean; whatsapp: boolean; badgeUrl?: string };
+  /** Where customers write a Google review (site settings): a button in the reviews section. */
+  reviewUrl?: string;
 };

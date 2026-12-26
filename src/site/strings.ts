@@ -55,6 +55,25 @@ const STRINGS = {
   notes: { el: "Σημειώσεις (προαιρετικά)", en: "Notes (optional)" },
   sendRequest: { el: "Αποστολή αιτήματος", en: "Send request" },
   requestSent: { el: "Ευχαριστούμε! Λάβαμε το αίτημά σας και θα σας επιβεβαιώσουμε σύντομα.", en: "Thank you! We received your request and will confirm shortly." },
+  openNow: { el: "Ανοιχτά τώρα", en: "Open now" },
+  closedNow: { el: "Κλειστά τώρα", en: "Closed now" },
+  closesAt: { el: "κλείνει στις {t}", en: "closes at {t}" },
+  opensAt: { el: "ανοίγει στις {t}", en: "opens at {t}" },
+  opensDayAt: { el: "ανοίγει {d} στις {t}", en: "opens {d} at {t}" },
+  tomorrow: { el: "αύριο", en: "tomorrow" },
+  leaveReview: { el: "Αφήστε μας κριτική στο Google", en: "Leave us a Google review" },
+  compare: { el: "Σύρετε για να δείτε πριν και μετά", en: "Slide to compare before and after" },
+  vegan: { el: "Vegan", en: "Vegan" },
+  vegetarian: { el: "Χορτοφαγικό", en: "Vegetarian" },
+  glutenfree: { el: "Χωρίς γλουτένη", en: "Gluten free" },
+  spicy: { el: "Πικάντικο", en: "Spicy" },
+  chef: { el: "Σπεσιαλιτέ", en: "Chef's special" },
+} as const;
+
+/** Weekday names after "opens …" (0 = Sunday), with the Greek article. */
+export const SITE_DAYS = {
+  el: ["την Κυριακή", "τη Δευτέρα", "την Τρίτη", "την Τετάρτη", "την Πέμπτη", "την Παρασκευή", "το Σάββατο"],
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
 } as const;
 
 export type SiteStringKey = keyof typeof STRINGS;

@@ -59,6 +59,7 @@ export function meta(puck?: PuckContext): SiteMetadata {
     shop: m.shop,
     bookingEnabled: m.bookingEnabled,
     blogPath: m.blogPath,
+    reviewUrl: m.reviewUrl,
   };
 }
 

@@ -198,6 +198,7 @@ export async function renderSitePath(ctx: SiteContext, path: string, opts: Rende
 
   const extra = {
     alternates,
+    reviewUrl: ctx.site.settings?.reviewUrl,
     posts: postSummaries(ctx, lang),
     products: ctx.products,
     shop: ctx.shop,

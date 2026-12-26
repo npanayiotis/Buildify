@@ -31,6 +31,7 @@ export function Editor(props: {
   products: SiteMetadata["products"];
   shop: SiteMetadata["shop"];
   bookingEnabled: boolean;
+  reviewUrl?: string;
   features: SiteMetadata["features"];
   theme: SiteTheme;
   pages: EditorPage[];
@@ -234,9 +235,10 @@ export function Editor(props: {
       products: props.products,
       shop: props.shop,
       bookingEnabled: props.bookingEnabled,
+      reviewUrl: props.reviewUrl,
       formEndpoint: "#",
     }),
-    [site.id, pages, page?.path, heroOverlay, props.features, editLang, alt, props.posts, props.products, props.shop, props.bookingEnabled],
+    [site.id, pages, page?.path, heroOverlay, props.features, editLang, alt, props.posts, props.products, props.shop, props.bookingEnabled, props.reviewUrl],
   );
 
   async function switchPage(id: string) {

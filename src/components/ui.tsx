@@ -27,8 +27,12 @@ export function ButtonLink({
   return <Link className={cn(base, variants[variant], className)} {...props} />;
 }
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("mn-glass rounded-2xl", className)}>{children}</div>;
+export function Card({ className, children, id }: { className?: string; children: ReactNode; id?: string }) {
+  return (
+    <div id={id} className={cn("mn-glass rounded-2xl", className)}>
+      {children}
+    </div>
+  );
 }
 
 export function Input({ className, ...props }: ComponentProps<"input">) {

@@ -6,6 +6,7 @@ import { env } from "@/lib/env";
 import { ownerEmail } from "@/lib/notify";
 import { planFor } from "@/lib/plans";
 import { normalizeTheme } from "@/lib/theme";
+import { askBookingReviews } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -65,5 +66,8 @@ export async function GET(req: Request) {
       sent += done.length;
     }
   }
-  return Response.json({ sent });
+  // Yesterday's customers of sites that ask for Google reviews.
+  let reviews = 0;
+  for (const site of active) reviews += await askBookingReviews(site, normalizeBooking(site.booking).timezone).catch((e) => (console.error("review emails failed", site.id, e), 0));
+  return Response.json({ sent, reviews });
 }

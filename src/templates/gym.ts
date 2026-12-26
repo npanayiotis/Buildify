@@ -148,6 +148,7 @@ export const gym: Template = {
       }),
     ]),
     page("/contact", "Επικοινωνία", "Επικοινωνήστε με το Pulse Fitness.", [
+      b("Hours", { title: "Ωράριο", note: "", rows: [{ day: "Δευτέρα - Παρασκευή", hours: "06:00 - 22:00" }, { day: "Σάββατο", hours: "08:00 - 20:00" }, { day: "Κυριακή", hours: "09:00 - 14:00" }], background: "surface" }),
       b("BookingWidget", {
         eyebrow: "Δωρεάν δοκιμή",
         title: "Κλείσε τη δωρεάν προπόνησή σου",

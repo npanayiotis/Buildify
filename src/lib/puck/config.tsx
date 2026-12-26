@@ -14,7 +14,7 @@ import {
   BlogList, type BlogListProps, BookingWidget, type BookingWidgetProps, Products, type ProductsProps,
 } from "@/blocks/apps";
 import {
-  ImageBlock, type ImageBlockProps, Logos, type LogosProps, RichText, type RichTextProps, Steps, type StepsProps,
+  BeforeAfter, type BeforeAfterProps, ImageBlock, type ImageBlockProps, Logos, type LogosProps, RichText, type RichTextProps, Steps, type StepsProps,
 } from "@/blocks/extra";
 import { colorField, customBgField, customTextField, imageField, linkField, textColorField } from "@/blocks/fields";
 import { SectionStyle, type SectionStyleProps } from "@/blocks/section-style";
@@ -46,6 +46,7 @@ export type BlockProps = {
   ImageBlock: ImageBlockProps;
   Logos: LogosProps;
   Steps: StepsProps;
+  BeforeAfter: BeforeAfterProps;
   BlogList: BlogListProps;
   Products: ProductsProps;
   BookingWidget: BookingWidgetProps;
@@ -62,7 +63,7 @@ export const puckConfig: Config<BlockProps, RootProps> = {
     basic: { title: "Βασικά", components: ["Hero", "TextImage", "TextBlock", "RichText", "ImageBlock", "CTA", "Spacer"] },
     showcase: {
       title: "Παρουσίαση",
-      components: ["Features", "Cards", "Stats", "Steps", "Gallery", "Logos", "Video", "Team", "Testimonials"],
+      components: ["Features", "Cards", "Stats", "Steps", "Gallery", "BeforeAfter", "Logos", "Video", "Team", "Testimonials"],
     },
     business: { title: "Επιχείρηση", components: ["Menu", "Pricing", "Hours", "Schedule", "FAQ"] },
     contact: { title: "Επικοινωνία", components: ["Contact"] },
@@ -70,7 +71,7 @@ export const puckConfig: Config<BlockProps, RootProps> = {
   },
   components: {
     Hero, TextImage, Features, Cards, Stats, TextBlock, Spacer, Video, Menu, Gallery, Testimonials,
-    Team, Pricing, CTA, FAQ, Hours, Schedule, Contact, RichText, ImageBlock, Logos, Steps, BlogList, Products, BookingWidget,
+    Team, Pricing, CTA, FAQ, Hours, Schedule, Contact, RichText, ImageBlock, Logos, Steps, BeforeAfter, BlogList, Products, BookingWidget,
   },
   root: {
     fields: {

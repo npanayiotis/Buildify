@@ -1,7 +1,7 @@
 import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { CheckCircle2, Circle, CreditCard, Download, Search, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings, Users } from "lucide-react";
+import { CheckCircle2, Circle, CreditCard, Download, Search, ExternalLink, Eye, Globe, Inbox, Layers, Mail, MessageCircle, Pencil, Phone, Plug, Settings, Star, Users } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -14,7 +14,7 @@ import { normalizeTheme } from "@/lib/theme";
 import { can, getOwnedSite, getSiteRole, listPages } from "@/lib/sites";
 import { domainStatus, type DomainStatus } from "@/lib/vercel";
 import { deleteSite, disconnectDomain, openBillingPortal } from "../../../actions";
-import { CopyValue, DomainForm, DomainHelp, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm, TrialButton } from "../client";
+import { CopyValue, DomainForm, DomainHelp, IntegrationsForm, PlanChooser, RecheckDomain, RenameForm, ReviewsForm, TrialButton } from "../client";
 import { TeamManager } from "../team";
 import { WithdrawSubscription } from "../withdraw";
 import { subscriptionWithdrawalUntil } from "@/lib/subscription-withdrawal";
@@ -289,6 +289,17 @@ export default async function SiteSettingsPage({
           accountEmail={user.email}
           analytics={plan.analytics}
           emailNotifications={plan.emailNotifications}
+        />
+      </Section>
+
+      {/* Google reviews */}
+      <Section icon={Star} title={t("Κριτικές Google")} id="reviews">
+        <ReviewsForm
+          siteId={site.id}
+          reviewUrl={site.settings?.reviewUrl ?? ""}
+          reviewAsk={Boolean(site.settings?.reviewAsk)}
+          booking={plan.booking}
+          shop={plan.shop}
         />
       </Section>
 

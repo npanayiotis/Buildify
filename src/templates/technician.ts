@@ -104,6 +104,7 @@ export const technician: Template = {
           { url: img("photo-1759452003649-552896c8ed63", 800), caption: "Αλλαγή κυλίνδρου ασφαλείας" },
         ],
       }),
+      b("BeforeAfter", { eyebrow: "Πριν και μετά", title: "Η δουλειά μας, στην πράξη", subtitle: "Σύρετε τη γραμμή για να δείτε τη διαφορά.", items: [{ before: img("photo-1676210134190-3f2c0d5cf58d", 1200), after: img("photo-1749532125405-70950966b0e5", 1200), caption: "Από διαρροή σε καινούργιο μπάνιο" }] }),
       b("Testimonials", {
         title: "Τι λένε οι πελάτες μας",
         items: [
@@ -231,6 +232,7 @@ export const technician: Template = {
       }),
     ]),
     page("/contact", "Επικοινωνία", "Επικοινωνία και αίτημα για προσφορά.", [
+      b("Hours", { title: "Ωράριο", note: "Για επείγοντα καλέστε μας οποιαδήποτε ώρα.", rows: [{ day: "Δευτέρα - Παρασκευή", hours: "08:00 - 18:00" }, { day: "Σάββατο", hours: "08:00 - 13:00" }, { day: "Κυριακή", hours: "Κλειστά" }], background: "surface" }),
       b("Contact", {
         eyebrow: "Επικοινωνία",
         title: "Πείτε μας τι χρειάζεστε",

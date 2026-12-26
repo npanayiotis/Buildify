@@ -121,6 +121,21 @@ export function emailChecks(items: string[]) {
     .join("")}</table>`;
 }
 
+/** Numbered steps, each with a bold title, a line of text and an optional link. Text may hold simple HTML. */
+export function emailSteps(items: { title: string; text: string; link?: { href: string; label: string } }[]) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 16px">${items
+    .map(
+      (it, i) => `<tr>
+      <td style="vertical-align:top;width:40px;padding:6px 12px 14px 0"><div style="width:30px;height:30px;line-height:30px;border-radius:999px;background:#ede9fe;color:#6d28d9;text-align:center;font-family:${FONT};font-weight:800;font-size:14px">${i + 1}</div></td>
+      <td style="vertical-align:top;padding:6px 0 14px;font-family:${FONT};font-size:15px;line-height:1.55;color:#3f3f46">
+        <p style="margin:0 0 2px;font-weight:700;font-size:16px;color:${INK}">${esc(it.title)}</p>
+        <p style="margin:0">${it.text}</p>
+        ${it.link ? `<p style="margin:6px 0 0"><a href="${esc(it.link.href)}" style="color:#6d28d9;font-weight:700;text-decoration:none">${esc(it.link.label)} &rarr;</a></p>` : ""}
+      </td></tr>`,
+    )
+    .join("")}</table>`;
+}
+
 /** Small grey print (reassurance lines, P.S., opt-out). May hold simple HTML. */
 export const emailSmall = (html: string) => `<p style="margin:16px 0 0;font-family:${FONT};font-size:13px;line-height:1.55;color:${MUTED}">${html}</p>`;
 
