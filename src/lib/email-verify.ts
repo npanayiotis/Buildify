@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { emailButton, emailEnabled, emailLayout, sendEmail } from "@/lib/email";
+import { emailButton, emailChecks, emailEnabled, emailHeading, emailLayout, emailSmall, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 
 /**
@@ -26,15 +26,29 @@ export function checkVerifyToken(userId: string, email: string, exp: number, tok
 
 type T = (text: string, vars?: Record<string, string | number>) => string;
 
-export async function sendVerifyEmail(user: { id: string; email: string; name?: string | null }, t: T) {
-  if (!emailEnabled()) return false;
-  await sendEmail({
-    to: user.email,
+/** The welcome email with the confirmation link, built without sending (for previews and tests). */
+export function verifyEmail(user: { id: string; email: string }, t: T) {
+  return {
     subject: t("Επιβεβαιώστε το email σας για τη Syrvane"),
     html: emailLayout(
       t("Καλώς ήρθατε στη Syrvane"),
-      `<p>${t("Πατήστε το κουμπί για να επιβεβαιώσετε ότι αυτό το email είναι δικό σας. Ο σύνδεσμος ισχύει για 7 ημέρες.")}</p>${emailButton(verifyLink(user), t("Επιβεβαίωση email"))}<p style="color:#71717a;font-size:13px">${t("Αν δεν φτιάξατε εσείς λογαριασμό, αγνοήστε αυτό το email.")}</p>`,
+      `<p>${t("Πατήστε το κουμπί για να επιβεβαιώσετε ότι αυτό το email είναι δικό σας. Ο σύνδεσμος ισχύει για 7 ημέρες.")}</p>` +
+        emailButton(verifyLink(user), t("Επιβεβαίωση email")) +
+        emailHeading(t("Τι ακολουθεί")) +
+        emailChecks([
+          t("Διαλέξτε template για την επιχείρησή σας."),
+          t("Αλλάξτε κείμενα και φωτογραφίες: όλα αποθηκεύονται μόνα τους."),
+          t("Βγάλτε τη σελίδα online δωρεάν για 7 μέρες, χωρίς κάρτα."),
+        ]) +
+        emailSmall(t("Αν δεν φτιάξατε εσείς λογαριασμό, αγνοήστε αυτό το email.")),
+      "Syrvane",
+      { preheader: t("Ένα κλικ για να επιβεβαιώσετε το email σας και να ξεκινήσετε.") },
     ),
-  });
+  };
+}
+
+export async function sendVerifyEmail(user: { id: string; email: string; name?: string | null }, t: T) {
+  if (!emailEnabled()) return false;
+  await sendEmail({ to: user.email, ...verifyEmail(user, t) });
   return true;
 }
