@@ -36,7 +36,7 @@ export default async function TemplateDetail({ params }: { params: Promise<{ id:
             </ButtonLink>
           </span>
         </div>
-        <div className="hidden font-semibold md:block">{tr(t.name)}</div>
+        <h1 className="sr-only text-base font-semibold md:not-sr-only">{tr(t.name)}</h1>
         <ButtonLink href={`/dashboard/new?template=${t.id}`}>{tr("Χρησιμοποιήστε αυτό το template")}</ButtonLink>
       </header>
       <TemplateViewer id={t.id} pages={t.pages.map((p) => ({ path: p.path, title: tr(p.title) }))} />

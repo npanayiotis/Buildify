@@ -4,7 +4,12 @@ import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { getT } from "@/lib/i18n/server";
 
 export async function generateMetadata() {
-  return { title: (await getT())("Το brand μας") };
+  const t = await getT();
+  return {
+    title: t("Το brand μας"),
+    description: t("Το λογότυπο, τα χρώματα και οι γραμματοσειρές της Syrvane, για συνεργάτες και δημοσιογράφους."),
+    alternates: { canonical: "/brand" },
+  };
 }
 
 /** WCAG contrast ratio between two hex colours. */

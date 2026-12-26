@@ -11,7 +11,7 @@ export async function MarketingHeader() {
   const links = [
     { href: "/#platform", label: t("Πλατφόρμα") },
     { href: "/templates", label: t("Templates") },
-    { href: "/#pricing", label: t("Τιμές") },
+    { href: "/pricing", label: t("Τιμές") },
     { href: "/help", label: t("Οδηγοί") },
     { href: "/contact", label: t("Επικοινωνία") },
   ];
@@ -98,7 +98,7 @@ export async function MarketingFooter() {
       links: [
         { href: "/templates", label: t("Templates") },
         { href: "/for", label: t("Ανά επάγγελμα") },
-        { href: "/#pricing", label: t("Τιμές") },
+        { href: "/pricing", label: t("Τιμές") },
         { href: "/signup", label: t("Δημιουργία λογαριασμού") },
       ],
     },

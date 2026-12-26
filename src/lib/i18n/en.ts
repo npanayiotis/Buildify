@@ -1803,4 +1803,8 @@ export const EN: Record<string, string> = {
   "Πρώτα επιβεβαιώστε το email σας από τον σύνδεσμο που σας στείλαμε.": "First confirm your email with the link we sent you.",
   "Για τη δωρεάν εβδομάδα επιβεβαιώστε πρώτα το email σας: πατήστε τον σύνδεσμο που σας στείλαμε στο {email}.": "To get the free week, first confirm your email: click the link we sent to {email}.",
   "Η αποστολή του email απέτυχε. Δοκιμάστε ξανά σε λίγο.": "Sending the email failed. Please try again shortly.",
+  "Τιμές: ιστοσελίδα για την επιχείρησή σας από {price} τον μήνα": "Pricing: a website for your business from {price} a month",
+  "Τρία πακέτα σε τελικές τιμές, χωρίς δέσμευση: ιστοσελίδα, online ραντεβού και e-shop. Δοκιμάστε δωρεάν για 7 μέρες.": "Three plans at final prices, no commitment: website, online bookings and online shop. Try it free for 7 days.",
+  "Το λογότυπο, τα χρώματα και οι γραμματοσειρές της Syrvane, για συνεργάτες και δημοσιογράφους.": "Syrvane's logo, colours and fonts, for partners and journalists.",
+  "Φτιάξτε δωρεάν λογαριασμό στη Syrvane, διαλέξτε template και έχετε την ιστοσελίδα της επιχείρησής σας online σε λίγα λεπτά.": "Create a free Syrvane account, choose a template and have your business website online in minutes.",
 };
