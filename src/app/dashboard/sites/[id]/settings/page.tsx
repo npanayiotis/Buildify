@@ -193,6 +193,12 @@ export default async function SiteSettingsPage({
                 {t("Δείτε τα πακέτα")}
               </a>
             </p>
+            <p className="text-sm text-white/70">
+              {t("Δεν έχετε ακόμα domain; Μπορείτε να το βρείτε από τώρα.")}{" "}
+              <Link href="/help/domain-buy" className="font-medium text-violet-brand underline-offset-2 hover:underline">
+                {t("Οδηγός: πώς βρίσκω και αγοράζω domain")}
+              </Link>
+            </p>
           </div>
         ) : site.status === "draft" ? (
           <div className="space-y-4">
@@ -204,7 +210,10 @@ export default async function SiteSettingsPage({
             {!site.customDomain ? (
               <ol className="list-decimal space-y-1.5 pl-5 text-sm text-white/70">
                 <li>
-                  {t("Αγοράστε ένα domain από έναν πάροχο, π.χ. Papaki, GoDaddy ή Namecheap (για .com.cy, έναν πάροχο στην Κύπρο). Κοστίζει συνήθως €10–20 τον χρόνο και το πληρώνετε απευθείας στον πάροχο.")}
+                  {t("Αγοράστε ένα domain από έναν καταχωρητή domain της επιλογής σας. Ένα .com ή .eu κοστίζει συνήθως €10–20 τον χρόνο, τα .cy και .com.cy συνήθως περισσότερο. Το πληρώνετε απευθείας σε εκείνον.")}{" "}
+                  <Link href="/help/domain-buy" className="font-medium text-violet-brand underline-offset-2 hover:underline">
+                    {t("Οδηγός: πώς βρίσκω και αγοράζω domain")}
+                  </Link>
                 </li>
                 <li>{t("Γράψτε το εδώ και πατήστε «Σύνδεση domain». Δεν χρειαζόμαστε κωδικούς ή πρόσβαση στον λογαριασμό σας στον πάροχο.")}</li>
                 <li>{t("Στον πάροχο, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που θα σας δείξουμε.")}</li>
@@ -226,7 +235,7 @@ export default async function SiteSettingsPage({
                 </div>
                 {!dns || dns.misconfigured || !dns.verified ? (
                   <>
-                    <p className="mb-3 text-white/70">{t("Στον πάροχο του domain σας (π.χ. Papaki, GoDaddy) προσθέστε τις παρακάτω εγγραφές DNS:")}</p>
+                    <p className="mb-3 text-white/70">{t("Εκεί που αγοράσατε το domain, στις ρυθμίσεις DNS, προσθέστε τις παρακάτω εγγραφές:")}</p>
                     <table className="w-full text-left font-mono text-xs">
                       <thead className="text-white/60">
                         <tr>

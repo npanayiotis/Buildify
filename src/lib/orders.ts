@@ -8,7 +8,7 @@ import { ownerEmail } from "@/lib/notify";
 import { makeT, type Locale } from "@/lib/i18n";
 import { userT } from "@/lib/i18n/owner";
 import { formatMoney } from "@/lib/shop";
-import { reviewInvite, reviewsOn } from "@/lib/reviews";
+import { alreadyAsked, reviewInvite, reviewsOn } from "@/lib/reviews";
 import { normalizeTheme } from "@/lib/theme";
 
 /** Next order number for a site (1001, 1002, ...). Call inside the transaction that inserts the order. */
@@ -132,7 +132,7 @@ export async function sendOrderStatusEmail(site: Site, order: Order, status: Ord
       };
   const [title, body] = text[status];
   // A completed order also asks once for a Google review, when the shop turned that on.
-  const askReview = status === "completed" && reviewsOn(site) && !order.reviewAskedAt;
+  const askReview = status === "completed" && reviewsOn(site) && !order.reviewAskedAt && !(await alreadyAsked(site.id, order.customer.email));
   const sent = await sendEmail({
     to: order.customer.email,
     fromName: theme.siteName,

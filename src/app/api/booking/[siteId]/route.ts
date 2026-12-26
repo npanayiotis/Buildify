@@ -13,6 +13,7 @@ import { intlLocale } from "@/lib/i18n";
 import { userT } from "@/lib/i18n/owner";
 import { clientIp, cors, preflight, publicSite, rateLimited, rateLimitedShared } from "@/lib/public-api";
 import { normalizeTheme } from "@/lib/theme";
+import { reviewsOn } from "@/lib/reviews";
 
 type Ctx = { params: Promise<{ siteId: string }> };
 
@@ -30,9 +31,10 @@ export async function GET(_req: Request, ctx: Ctx) {
   const { siteId } = await ctx.params;
   const res = await bookable(siteId);
   if (!res) return cors({ enabled: false, services: [] });
-  const { settings } = res;
+  const { settings, site } = res;
   const today = nowIn(settings.timezone).date;
   return cors({
+    reviewAsk: reviewsOn(site),
     closed: closedDates(settings, today, addDays(today, settings.daysAhead)),
     enabled: true,
     services: settings.services.map((s) => ({ id: s.id, name: s.name, duration: s.duration, price: s.price })),
@@ -55,6 +57,8 @@ const schema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   time: z.string().regex(/^\d{2}:\d{2}$/),
   website: z.string().max(0).optional(), // honeypot
+  /** "No review email, please": the chance to object when the email is collected (ePrivacy Art. 13(2)). */
+  noReview: z.union([z.literal("on"), z.boolean()]).optional(),
 });
 
 /** Creates a booking if the time is still free. */
@@ -97,6 +101,8 @@ export async function POST(req: Request, ctx: Ctx) {
         notes: d.notes || null,
         status: settings.autoConfirm ? "confirmed" : "pending",
         cancelToken: randomBytes(18).toString("base64url"),
+        // Objected to the review email: marked as handled now, so it is never sent (and the business never asks this email again).
+        reviewAskedAt: d.noReview ? new Date() : null,
       })
       .returning();
     return row;

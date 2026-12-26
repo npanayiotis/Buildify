@@ -24,6 +24,7 @@
   .bf-site html { scroll-behavior: smooth; }
 
   .bf-muted { color: var(--bf-muted); }
+  .bf-note { font-size: 0.8rem; line-height: 1.4; margin-top: 0.25rem; }
   .bf-bg-soft { background: color-mix(in srgb, var(--bf-brand) 9%, var(--bf-bg)); }
   .bf-bg-gradient { background: linear-gradient(135deg, var(--bf-brand), color-mix(in srgb, var(--bf-brand) 45%, var(--bf-accent))); color: var(--bf-brand-fg); }
   .bf-eyebrow { color: var(--bf-brand-ink, var(--bf-brand)); }

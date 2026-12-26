@@ -46,7 +46,7 @@ export function Editor(props: {
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [publishing, startPublish] = useTransition();
-  const [publishMsg, setPublishMsg] = useState<{ ok?: string; error?: string } | null>(null);
+  const [publishMsg, setPublishMsg] = useState<{ ok?: string; error?: string; warn?: string[] } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   // Latest values kept in refs so the save logic never sees stale state.
@@ -447,6 +447,16 @@ export function Editor(props: {
           <button onClick={() => setPublishMsg(null)} className="font-semibold">
             ✕
           </button>
+        </div>
+      ) : null}
+      {publishMsg?.warn?.length ? (
+        <div role="status" className="bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+          <p className="font-semibold">{t("Ελέγξτε πριν το δουν πολλοί: αυτά είναι ακόμα δείγματα του template")}</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+            {publishMsg.warn.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
         </div>
       ) : null}
 

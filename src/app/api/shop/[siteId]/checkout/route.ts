@@ -35,6 +35,8 @@ const schema = z.object({
     postcode: z.string().trim().max(20).optional(),
     notes: z.string().trim().max(1000).optional(),
   }),
+  /** "No review email, please": the chance to object when the email is collected (ePrivacy Art. 13(2)). */
+  noReview: z.boolean().optional(),
 });
 
 /** Creates an order from the cart. Prices, stock, shipping and coupons always come from the database, never from the browser. */
@@ -137,6 +139,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ siteId:
         // Syrvane's 1% is only taken on card payments, which go through Stripe.
         platformFee: d.payment === "card" ? Math.round((total * PLATFORM_FEE_PERCENT) / 100) : 0,
         receiptToken: randomBytes(18).toString("base64url"),
+        // Objected to the review email: marked as handled now, so it is never sent.
+        reviewAskedAt: d.noReview ? new Date() : null,
       })
       .returning();
     return row;

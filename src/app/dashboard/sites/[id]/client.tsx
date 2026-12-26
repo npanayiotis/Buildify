@@ -182,14 +182,7 @@ export function DomainHelp({ siteId, domain }: { siteId: string; domain: string 
         </div>
         <div>
           <Label htmlFor="help-provider">{t("Πού το αγοράσατε;")}</Label>
-          <select id="help-provider" name="provider" className="w-full rounded-xl bg-white/[0.06] px-4 py-3 text-sm text-white ring-1 ring-white/15 focus:outline-none focus:ring-2 focus:ring-purple-500">
-            <option className="bg-neutral-900">Papaki</option>
-            <option className="bg-neutral-900">GoDaddy</option>
-            <option className="bg-neutral-900">Namecheap</option>
-            <option className="bg-neutral-900">{t("Πάροχος στην Κύπρο (.com.cy)")}</option>
-            <option className="bg-neutral-900">{t("Άλλος πάροχος")}</option>
-            <option className="bg-neutral-900">{t("Δεν έχω αγοράσει ακόμα")}</option>
-          </select>
+          <Input id="help-provider" name="provider" maxLength={80} placeholder={t("Το όνομα της εταιρείας, ή «δεν έχω αγοράσει ακόμα»")} />
         </div>
       </div>
       <div>
@@ -437,6 +430,9 @@ export function ReviewsForm({ siteId, reviewUrl, reviewAsk, booking, shop }: { s
                 : booking
                   ? t("Ένα email στον πελάτη την επόμενη μέρα του ραντεβού του. Μόνο μία φορά, με το όνομα της επιχείρησής σας.")
                   : t("Ένα email στον πελάτη όταν η παραγγελία του ολοκληρωθεί. Μόνο μία φορά, με το όνομα της επιχείρησής σας.")}
+            </span>
+            <span className="mt-1 block text-white/55">
+              {t("Μόνο μία φορά για κάθε πελάτη. Οι φόρμες κράτησης και παραγγελίας τούς ενημερώνουν από πριν και τους αφήνουν να το αρνηθούν, και δεν ζητάμε κριτική μόνο από ικανοποιημένους, όπως ορίζει η Google.")}
             </span>
           </span>
         </label>

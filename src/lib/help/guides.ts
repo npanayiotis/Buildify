@@ -194,20 +194,91 @@ export const GUIDES: Guide[] = [
     summary: { el: "π.χ. www.epixeirisi.com, σε όλα τα πακέτα.", en: "e.g. www.yourbusiness.com, on every plan." },
     steps: {
       el: [
-        "Αγοράστε το domain από έναν πάροχο (π.χ. Papaki, GoDaddy, Namecheap, ή για .com.cy έναν πάροχο στην Κύπρο). Κοστίζει συνήθως €10–20 τον χρόνο και το πληρώνετε απευθείας στον πάροχο. Η Syrvane δεν πουλάει domains και δεν χρειάζεται τους κωδικούς σας.",
+        "Αγοράστε πρώτα ένα domain από έναν καταχωρητή της επιλογής σας (δείτε τον οδηγό «Πώς βρίσκω και αγοράζω domain»). Η Syrvane δεν πουλάει domains και δεν χρειάζεται τους κωδικούς σας.",
         "Δημοσιεύστε πρώτα τη σελίδα σας και ενεργοποιήστε τη συνδρομή. Στη δωρεάν εβδομάδα η σελίδα μένει στη διεύθυνση της Syrvane.",
         "Στις **Ρυθμίσεις** της επιχείρησής σας, στο **Δικό σας domain**, γράψτε το domain και πατήστε **Σύνδεση domain**. Ελέγχουμε ότι υπάρχει και ότι δεν το χρησιμοποιεί άλλη σελίδα.",
         "Στον πάροχό σας, στις ρυθμίσεις DNS, προσθέστε τις εγγραφές που σας δείχνουμε (συνήθως `A @ → 76.76.21.21` και `CNAME www → cname.vercel-dns.com`).",
         "Μέσα σε λίγη ώρα (έως 24 ώρες) εμφανίζεται **Συνδεδεμένο**. Το https ενεργοποιείται μόνο του, και το www και το σκέτο domain δουλεύουν και τα δύο.",
       ],
       en: [
-        "Buy the domain from a provider (e.g. Namecheap, GoDaddy). It usually costs €10–20 a year, paid directly to the provider. Syrvane doesn't sell domains and never needs your passwords.",
+        "First buy a domain from a registrar of your choice (see the guide \"Finding and buying a domain\"). Syrvane doesn't sell domains and never needs your passwords.",
         "Publish your site and activate your subscription first. During the free week the site stays on its Syrvane address.",
         "In your business's **Settings**, under **Your own domain**, enter it and press **Connect domain**. We check that it exists and that no other site uses it.",
         "At your provider, in the DNS settings, add the records we show you (usually `A @ → 76.76.21.21` and `CNAME www → cname.vercel-dns.com`).",
         "Within a while (up to 24 hours) it shows **Connected**. https is set up automatically, and both www and the bare domain work.",
       ],
     },
+  },
+  {
+    slug: "domain-buy",
+    group: "manage",
+    title: { el: "Πώς βρίσκω και αγοράζω domain", en: "Finding and buying a domain" },
+    summary: { el: "Όνομα, κατάληξη, τιμή και τι να προσέξετε. Δεν προτείνουμε καμία εταιρεία.", en: "Name, ending, price and what to watch for. We don't recommend any company." },
+    steps: {
+      el: [
+        "**Διαλέξτε όνομα.** Σύντομο, εύκολο να το πείτε στο τηλέφωνο και να το γράψει κάποιος σωστά. Συνήθως είναι το όνομα της επιχείρησης με λατινικούς χαρακτήρες, π.χ. `kommotirio-alma.com`. Αποφύγετε αριθμούς και πολλές παύλες.",
+        "**Διαλέξτε κατάληξη.** Τα **.com.cy** και **.cy** δείχνουν ότι είστε στην Κύπρο. Το **.com** είναι το πιο γνωστό παντού. Το **.eu** ταιριάζει αν πουλάτε σε όλη την Ευρώπη. Αν μπορείτε, κρατήστε δύο (π.χ. .com.cy και .com) και συνδέστε το ένα.",
+        "**Ελέγξτε αν είναι ελεύθερο.** Ψάξτε «καταχωρητής domain» ή «domain registrar»: όλοι έχουν αναζήτηση διαθεσιμότητας. Τα .cy και .com.cy τα διαχειρίζεται το Μητρώο .cy (nic.cy), και μπορεί να τα κατοχυρώσει οποιοσδήποτε, ακόμα κι αν δεν μένει στην Κύπρο.",
+        "**Συγκρίνετε σωστά τις τιμές.** Δείτε την τιμή **ανανέωσης** και όχι μόνο του πρώτου χρόνου, που συχνά είναι προσφορά. Δεν χρειάζεστε hosting ή κατασκευή ιστοσελίδας από τον καταχωρητή: η σελίδα σας φιλοξενείται ήδη στη Syrvane. Το επαγγελματικό email (π.χ. info@epixeirisi.com) είναι ξεχωριστή, προαιρετική υπηρεσία.",
+        "**Κατοχυρώστε το στο δικό σας όνομα.** Κάτοχος πρέπει να είστε εσείς ή η εταιρεία σας, με δικό σας email, ώστε το domain να μένει δικό σας ό,τι κι αν γίνει. Ανοίξτε την **αυτόματη ανανέωση**: αν λήξει, μπορεί να το πάρει κάποιος άλλος.",
+        "**Συνδέστε το.** Με ενεργή συνδρομή, στις **Ρυθμίσεις** της επιχείρησής σας, στο **Δικό σας domain**, γράψτε το και ακολουθήστε τον οδηγό «Δικό σας domain». Δεν θα σας ζητήσουμε ποτέ κωδικούς.",
+      ],
+      en: [
+        "**Pick a name.** Short, easy to say on the phone and easy to spell. Usually it's your business name in Latin letters, e.g. `alma-salon.com`. Avoid numbers and lots of hyphens.",
+        "**Pick an ending.** **.com.cy** and **.cy** show you're in Cyprus. **.com** is the best known everywhere. **.eu** suits you if you sell across Europe. If you can, keep two (e.g. .com.cy and .com) and connect one.",
+        "**Check it's free.** Search for \"domain registrar\": every registrar has an availability search. .cy and .com.cy are run by the .cy Registry (nic.cy), and anyone can register one, even if they don't live in Cyprus.",
+        "**Compare prices properly.** Look at the **renewal** price, not just the first year, which is often a promotion. You don't need hosting or a website builder from the registrar: your site is already hosted on Syrvane. A business email (e.g. info@yourbusiness.com) is a separate, optional service.",
+        "**Register it in your own name.** The owner must be you or your company, with your own email, so the domain stays yours whatever happens. Turn on **auto-renew**: if it expires, someone else can take it.",
+        "**Connect it.** With an active subscription, go to your business's **Settings**, under **Your own domain**, enter it and follow the guide \"Your own domain\". We will never ask for your passwords.",
+      ],
+    },
+    tips: {
+      el: [
+        "Η Syrvane δεν πουλάει domains και δεν παίρνει προμήθεια από καμία εταιρεία. Δεν προτείνουμε συγκεκριμένο καταχωρητή: διαλέγετε ελεύθερα.",
+        "Μη διαλέξετε όνομα που είναι ήδη σήμα ή επωνυμία άλλης επιχείρησης: μπορεί να σας ζητήσουν να το παραδώσετε.",
+        "Κολλήσατε; Στις **Ρυθμίσεις**, στο **Δικό σας domain**, πατήστε **Χρειάζεστε βοήθεια; Το κάνουμε μαζί σας**.",
+      ],
+      en: [
+        "Syrvane doesn't sell domains and takes no commission from any company. We don't recommend a particular registrar: you choose freely.",
+        "Don't choose a name that is already another business's trade mark or trading name: you may be asked to hand it over.",
+        "Stuck? In **Settings**, under **Your own domain**, press **Need help? We'll do it with you**.",
+      ],
+    },
+  },
+  {
+    slug: "more-customers",
+    group: "manage",
+    title: { el: "Περισσότεροι πελάτες: QR, κριτικές Google, ωράριο", en: "More customers: QR code, Google reviews, opening hours" },
+    summary: { el: "Εργαλεία που φέρνουν κόσμο στη σελίδα και στο μαγαζί σας.", en: "Tools that bring people to your site and to your door." },
+    steps: {
+      el: [
+        "**QR code.** Όταν η σελίδα σας είναι online, στη σελίδα της επιχείρησης στο dashboard βρίσκετε την κάρτα **Φέρτε πελάτες στη σελίδα σας**. Κατεβάστε το QR σε PNG για εκτύπωση (βιτρίνα, τραπέζια, κάρτες, αποδείξεις) ή σε SVG για το τυπογραφείο.",
+        "Από την ίδια κάρτα μοιράζεστε τη σελίδα σας στο **WhatsApp** και στο **Facebook** με ένα κλικ.",
+        "**Κριτικές Google.** Στο Google Business Profile σας βρείτε τον σύνδεσμο για να ζητάτε κριτικές και αντιγράψτε τον. Στις **Ρυθμίσεις**, στο **Κριτικές Google**, επικολλήστε τον: κάτω από τις κριτικές της σελίδας σας εμφανίζεται το κουμπί **Αφήστε μας κριτική στο Google**.",
+        "Αν θέλετε, ανάψτε το **αυτόματο email**: την επόμενη μέρα μετά από ένα ραντεβού, ή όταν ολοκληρώνεται μια παραγγελία, ο πελάτης παίρνει ένα σύντομο email με τον σύνδεσμο. Στέλνεται μία φορά σε κάθε πελάτη, σε όλους χωρίς διάκριση, και στη φόρμα κράτησης ή παραγγελίας ο πελάτης μπορεί να διαλέξει να μην το λάβει.",
+        "**Ανοιχτά τώρα.** Στην ενότητα **Ωράριο λειτουργίας**, οι επισκέπτες βλέπουν αν είστε ανοιχτά αυτή τη στιγμή και πότε κλείνετε ή ανοίγετε. Γράψτε μέρες και ώρες όπως τις λέτε, π.χ. «Δευτέρα - Παρασκευή» και «09:00 - 14:00, 17:00 - 21:00». Το κλείνετε από την ίδια ενότητα.",
+        "**Μενού.** Σε εστιατόρια και καφέ, σημειώστε τα πιάτα με ετικέτες (Vegan, Χορτοφαγικό, Χωρίς γλουτένη, Πικάντικο, Σπεσιαλιτέ) και γράψτε σημείωση για τα αλλεργιογόνα κάτω από το μενού.",
+      ],
+      en: [
+        "**QR code.** Once your site is online, your business's page in the dashboard has the card **Bring customers to your site**. Download the QR as PNG to print (shop window, tables, business cards, receipts) or as SVG for the print shop.",
+        "From the same card, share your site on **WhatsApp** and **Facebook** in one click.",
+        "**Google reviews.** In your Google Business Profile find the link for asking for reviews and copy it. In **Settings**, under **Google reviews**, paste it: a **Leave us a Google review** button appears under the reviews on your site.",
+        "If you like, turn on the **automatic email**: the day after an appointment, or when an order is completed, the customer gets a short email with the link. It's sent once to each customer, to everyone alike, and customers can opt out on the booking or order form.",
+        "**Open now.** In the **Opening hours** section, visitors see whether you're open right now and when you close or open. Write days and times the way you say them, e.g. \"Monday - Friday\" and \"09:00 - 14:00, 17:00 - 21:00\". Turn it off in the same section.",
+        "**Menu.** For restaurants and cafés, mark dishes with tags (Vegan, Vegetarian, Gluten free, Spicy, Chef's special) and add a note about allergens under the menu.",
+      ],
+    },
+    tips: {
+      el: [
+        "Μην προσφέρετε δώρα ή εκπτώσεις για κριτικές και μη ζητάτε κριτικές μόνο από ικανοποιημένους πελάτες: η Google το απαγορεύει.",
+        "Στη σελίδα σας βάζετε μόνο αληθινές κριτικές πελατών σας. Οι επινοημένες κριτικές απαγορεύονται από τον νόμο για την προστασία των καταναλωτών.",
+      ],
+      en: [
+        "Don't offer gifts or discounts for reviews, and don't ask only happy customers for reviews: Google forbids it.",
+        "Only show real reviews from your customers on your site. Made-up reviews are against consumer protection law.",
+      ],
+    },
+    open: { href: "/dashboard", label: { el: "Οι επιχειρήσεις μου", en: "My businesses" } },
   },
   {
     slug: "bookings",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Menu, ShieldCheck } from "lucide-react";
+import { ArrowRight, Handshake, Menu, ShieldCheck } from "lucide-react";
 import { isAdminEmail } from "@/lib/platform";
 import { getUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
@@ -13,6 +13,7 @@ export async function MarketingHeader() {
     { href: "/templates", label: t("Templates") },
     { href: "/pricing", label: t("Τιμές") },
     { href: "/help", label: t("Οδηγοί") },
+    { href: "/partners", label: t("Συνεργάτες") },
     { href: "/contact", label: t("Επικοινωνία") },
   ];
   return (
@@ -90,6 +91,31 @@ export async function MarketingHeader() {
   );
 }
 
+/** "Are you an accountant, designer or print shop?": the partner programme, on the home and pricing pages. */
+export async function PartnerBand() {
+  const t = await getT();
+  return (
+    <section aria-labelledby="partner-band" className="px-6 pb-16">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 rounded-3xl border border-hair bg-snow p-8 md:flex-row md:items-center md:p-10">
+        <Handshake className="h-10 w-10 shrink-0 text-violet-brand" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <h2 id="partner-band" className="font-display text-2xl font-bold tracking-[-0.03em] text-navy md:text-3xl">
+            {t("Είστε λογιστής, γραφίστας, τυπογραφείο ή σύμβουλος;")}
+          </h2>
+          <p className="mt-2 max-w-2xl text-slate-ink">
+            {t("Γίνετε συνεργάτης της Syrvane: προτείνετε την πλατφόρμα στους πελάτες σας και κερδίστε 20% από κάθε πληρωμή τους, κάθε μήνα, για όσο μένουν. Δωρεάν, χωρίς να πουλάτε ή να στήνετε τίποτα.")}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <ButtonLink href="/partners">
+            {t("Γίνετε συνεργάτης")} <ArrowRight className="h-4 w-4" aria-hidden />
+          </ButtonLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export async function MarketingFooter() {
   const t = await getT();
   const cols = [
@@ -115,6 +141,7 @@ export async function MarketingFooter() {
     {
       title: "Syrvane",
       links: [
+        { href: "/about", label: t("Ποιοι είμαστε") },
         { href: "/login", label: t("Σύνδεση") },
         { href: "/partners", label: t("Γίνετε συνεργάτης") },
         { href: "/brand", label: t("Το brand μας") },

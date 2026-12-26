@@ -1,12 +1,13 @@
 import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CalendarDays, Eye, Inbox, Pencil, Plus, ShoppingBag, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarDays, Eye, Handshake, Inbox, Pencil, Plus, ShoppingBag, TrendingDown, TrendingUp } from "lucide-react";
 import { SiteStatusBadge } from "@/components/site-status";
 import { ButtonLink, Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { nowIn, toHHMM } from "@/lib/booking";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { planFor } from "@/lib/plans";
+import { partnerOf } from "@/lib/partners";
 import { subscriptionNotice } from "@/lib/subscription-notices";
 import { workspaceSites, workspaceToday } from "@/lib/today";
 
@@ -18,7 +19,7 @@ export async function generateMetadata() {
 export default async function TodayPage() {
   const user = await requireUser("/dashboard");
   const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const list = await workspaceSites(user.id);
+  const [list, partner] = await Promise.all([workspaceSites(user.id), partnerOf(user.id)]);
   const data = await workspaceToday(list);
   const loc = intlLocale(locale);
   const first = user.name?.trim().split(/\s+/)[0];
@@ -252,6 +253,17 @@ export default async function TodayPage() {
             </ul>
           </section>
         </>
+      ) : null}
+
+      {!partner ? (
+        <Link href="/dashboard/partner" className="group flex items-center gap-4 rounded-2xl border border-hair bg-snow p-5 transition-colors hover:bg-navy/[0.03]">
+          <Handshake className="h-6 w-6 shrink-0 text-violet-brand" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t("Ξέρετε κι άλλες επιχειρήσεις που χρειάζονται σελίδα;")}</span>
+            <span className="mt-0.5 block text-sm text-slate-ink">{t("Προτείνετε τη Syrvane και κερδίστε 20% από κάθε πληρωμή τους, κάθε μήνα.")}</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-violet-deep transition group-hover:translate-x-0.5" aria-hidden />
+        </Link>
       ) : null}
     </div>
   );

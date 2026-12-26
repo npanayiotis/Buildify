@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import { ButtonLink, Logo } from "@/components/ui";
 import { getTemplate } from "@/templates";
 import { isAdmin, isTemplateSellable } from "@/lib/platform";
@@ -37,7 +37,14 @@ export default async function TemplateDetail({ params }: { params: Promise<{ id:
           </span>
         </div>
         <h1 className="sr-only text-base font-semibold md:not-sr-only">{tr(t.name)}</h1>
-        <ButtonLink href={`/dashboard/new?template=${t.id}`}>{tr("Χρησιμοποιήστε αυτό το template")}</ButtonLink>
+        <div className="flex items-center gap-2">
+          <span className="hidden md:block">
+            <ButtonLink href={`/help/templates/${t.id}`} variant="ghost">
+              <BookOpen className="h-4 w-4" aria-hidden /> {tr("Οδηγός")}
+            </ButtonLink>
+          </span>
+          <ButtonLink href={`/dashboard/new?template=${t.id}`}>{tr("Χρησιμοποιήστε αυτό το template")}</ButtonLink>
+        </div>
       </header>
       <TemplateViewer id={t.id} pages={t.pages.map((p) => ({ path: p.path, title: tr(p.title) }))} />
     </div>

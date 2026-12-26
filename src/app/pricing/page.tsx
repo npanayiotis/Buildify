@@ -1,4 +1,4 @@
-import { MarketingFooter, MarketingHeader } from "@/components/marketing";
+import { MarketingFooter, MarketingHeader, PartnerBand } from "@/components/marketing";
 import { PricingCards } from "@/components/pricing";
 import { getT } from "@/lib/i18n/server";
 import { formatEuro, monthlyEquivalent, PLAN_FEATURES, PLAN_IDS, PLANS, SETUP_FROM } from "@/lib/plans";
@@ -43,6 +43,7 @@ export default async function PricingPage() {
             />
           </div>
         </section>
+        <PartnerBand />
       </main>
       <MarketingFooter />
     </div>

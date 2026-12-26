@@ -2,9 +2,9 @@ import Link from "next/link";
 import { professionForTemplate } from "@/lib/professions";
 import {
   ArrowRight, BadgeEuro, BarChart3, BookOpen, Briefcase, CalendarCheck, Camera, Check, CheckCircle2, CreditCard, Dumbbell, Globe, HandCoins, Headset,
-  Hotel, Inbox, MessageSquare, Plus, Repeat, Scissors, ServerCog, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Stethoscope, UserPlus, Users, UtensilsCrossed,
+  Hotel, Inbox, MessageSquare, Newspaper, Plus, QrCode, Repeat, Scissors, ServerCog, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Stethoscope, UserPlus, Users, UtensilsCrossed,
 } from "lucide-react";
-import { MarketingFooter, MarketingHeader } from "@/components/marketing";
+import { MarketingFooter, MarketingHeader, PartnerBand } from "@/components/marketing";
 import { HeroCube } from "@/components/hero-cube";
 import { ButtonLink, PagePreview } from "@/components/ui";
 import { PricingCards } from "@/components/pricing";
@@ -50,6 +50,18 @@ const modules = [
     text: "Πόσοι μπήκαν, πόσοι σας έγραψαν, πόσες κρατήσεις και πωλήσεις. Και μια μηνιαία αναφορά στο email σας.",
   },
   {
+    icon: QrCode,
+    name: "Περισσότεροι πελάτες",
+    plan: null,
+    text: "QR code για βιτρίνα και τραπέζια, κουμπί για κριτικές Google, «Ανοιχτά τώρα» στο ωράριο και μοίρασμα στο WhatsApp με ένα κλικ.",
+  },
+  {
+    icon: Newspaper,
+    name: "Blog",
+    plan: null,
+    text: "Άρθρα για ό,τι ρωτούν οι πελάτες σας, που φέρνουν επισκέψεις από το Google και από τις απαντήσεις των AI.",
+  },
+  {
     icon: Users,
     name: "Η ομάδα σας",
     plan: null,
@@ -90,7 +102,7 @@ const compareRows = ["Τι παίρνετε", "Για να ξεκινήσετε"
 const compareCols = [
   {
     name: "Γραφείο web design",
-    cells: ["Ιστοσελίδα. Ραντεβού ή e-shop συνήθως με επιπλέον κόστος", "Συνήθως €500–1.500 εφάπαξ, συν φιλοξενία", "Η σελίδα εδώ, οι κρατήσεις αλλού", "Όσο κρατά η συνεργασία", "Συχνά με χρέωση για κάθε αλλαγή", "Έχετε ήδη πληρώσει"],
+    cells: ["Ιστοσελίδα. Ραντεβού ή e-shop συνήθως με επιπλέον κόστος", "Συνήθως €500–2.000 εφάπαξ, συν φιλοξενία", "Η σελίδα εδώ, οι κρατήσεις αλλού", "Όσο κρατά η συνεργασία", "Συχνά με χρέωση για κάθε αλλαγή", "Έχετε ήδη πληρώσει"],
   },
   {
     name: "Ξεχωριστά εργαλεία",
@@ -113,7 +125,7 @@ const compareCols = [
 const supportPoints = [
   { icon: MessageSquare, title: "Απάντηση σε μία εργάσιμη", text: "Γράψτε μας από την πλατφόρμα ή τη σελίδα επικοινωνίας. Απαντά άνθρωπος, όχι ρομπότ." },
   { icon: Headset, title: "Τη στήνουμε μαζί σας", text: "Αν δεν έχετε χρόνο, ένας εκπρόσωπός μας στήνει τα πάντα με τα δικά σας υλικά." },
-  { icon: BookOpen, title: "Οδηγοί βήμα-βήμα", text: "Για ιστοσελίδα, ραντεβού, e-shop και Google, στα ελληνικά και στα αγγλικά." },
+  { icon: BookOpen, title: "Οδηγοί βήμα-βήμα", text: "Για ιστοσελίδα, ραντεβού, e-shop και Google, στα ελληνικά, στα αγγλικά και στα ρωσικά." },
   { icon: Sparkles, title: "Βοηθός όλο το 24ωρο", text: "Άμεσες απαντήσεις στις συχνές ερωτήσεις, μέσα στην πλατφόρμα." },
 ];
 
@@ -131,6 +143,7 @@ const faqs = [
   { q: "Χρειάζομαι γνώσεις προγραμματισμού;", a: "Όχι. Ό,τι βλέπετε το αλλάζετε με κλικ, όπως σε ένα έγγραφο." },
   { q: "Πώς μαθαίνω ότι κάποιος έκλεισε ραντεβού ή έκανε παραγγελία;", a: "Λαμβάνετε email αμέσως και το βλέπετε στη «Σήμερα» της πλατφόρμας, με μετρητή για ό,τι είναι νέο. Από εκεί επιβεβαιώνετε, ακυρώνετε ή απαντάτε στον πελάτη." },
   { q: "Πώς πληρώνομαι από το e-shop;", a: "Συνδέετε τον δικό σας λογαριασμό Stripe και οι πληρωμές με κάρτα πάνε κατευθείαν σε εσάς. Μπορείτε επίσης να δέχεστε αντικαταβολή." },
+  { q: "Με βοηθάτε να βρίσκω πελάτες;", a: "Ναι. Κάθε σελίδα βγαίνει έτοιμη για Google, και έχετε QR code για τη βιτρίνα, κουμπί για κριτικές Google, «Ανοιχτά τώρα» στο ωράριο και, αν θέλετε, email που ζητά κριτική μετά από ραντεβού ή παραγγελία. Κανείς δεν μπορεί να εγγυηθεί θέσεις στο Google, αλλά ξεκινάτε με όλα όσα χρειάζονται." },
   { q: "Μπορώ να χρησιμοποιήσω δικό μου domain;", a: "Ναι, σε όλα τα πακέτα. Το domain το αγοράζετε εσείς από όποιον πάροχο θέλετε και μένει δικό σας. Το συνδέετε από τις ρυθμίσεις και σας δείχνουμε ακριβώς τι να αλλάξετε. Αν θέλετε, το κάνουμε μαζί σας βήμα-βήμα." },
   { q: "Μπορώ να ακυρώσω όποτε θέλω;", a: "Ναι, χωρίς δέσμευση. Όλα μένουν online μέχρι το τέλος της περιόδου που έχετε πληρώσει." },
   { q: "Κι αν δεν μου αρέσει μετά την πληρωμή;", a: "Μέσα σε 14 μέρες από την πρώτη πληρωμή ακυρώνετε και σας επιστρέφουμε όλα τα χρήματα, χωρίς ερωτήσεις." },
@@ -526,6 +539,8 @@ export default async function Home() {
             </div>
           </div>
         </section>
+
+        <PartnerBand />
 
         {/* Final CTA */}
         <section aria-labelledby="cta-title" className="px-6 pb-24">

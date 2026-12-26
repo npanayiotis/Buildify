@@ -57,7 +57,7 @@ export function SiteLayout({ theme, meta, children }: { theme: SiteTheme; meta: 
 
   const shopConfig =
     meta.shop && meta.siteId && meta.apiBase && !meta.editing
-      ? JSON.stringify({ ...meta.shop, site: meta.siteId, api: meta.apiBase, lang }).replace(/</g, "\\u003c")
+      ? JSON.stringify({ ...meta.shop, site: meta.siteId, api: meta.apiBase, lang, review: Boolean(meta.reviewAsk) }).replace(/</g, "\\u003c")
       : null;
 
   return (

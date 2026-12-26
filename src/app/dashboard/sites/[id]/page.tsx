@@ -1,7 +1,7 @@
 import { intlLocale } from "@/lib/i18n";
 import Link from "next/link";
 import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
-import { ArrowRight, CalendarDays, CheckCircle2, Circle, Download, Eye, Inbox, MessageCircle, QrCode, Share2, ShoppingBag, Sparkles, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, CalendarDays, CheckCircle2, Circle, Download, Eye, Inbox, MessageCircle, QrCode, Share2, ShoppingBag, Sparkles, Wallet } from "lucide-react";
 import { Card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { bookings, db, formSubmissions, orders, pages, siteVisits } from "@/lib/db";
@@ -12,6 +12,7 @@ import { can, getOwnedSite, getSiteRole } from "@/lib/sites";
 import { normalizeTheme } from "@/lib/theme";
 import { env } from "@/lib/env";
 import { SharePreview } from "./client";
+import { SAMPLE_TEXT, sampleLeftovers } from "@/lib/sample-check";
 
 export async function generateMetadata() {
   return { title: (await getT())("Διαχείριση σελίδας") };
@@ -113,6 +114,10 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
     { done: Boolean(site.customDomain), label: t("Συνδέστε το δικό σας domain (προαιρετικό)"), href: `${base}/settings` },
   ];
   const showSteps = canManage && steps.slice(0, 4).some((s) => !s.done);
+  // Sample reviews, team names or numbers from the template, which would be false claims on a real site.
+  const leftovers = canManage
+    ? sampleLeftovers(site.templateId, await db.select({ path: pages.path, title: pages.title, draft: pages.draft }).from(pages).where(eq(pages.siteId, site.id)))
+    : [];
   const doneCount = steps.filter((s) => s.done).length;
   const statusLabel: Record<string, string> = {
     new: t("Νέα"),
@@ -153,6 +158,30 @@ export default async function SiteHome({ params, searchParams }: { params: Promi
               </li>
             ))}
           </ol>
+          <Link href={`/help/templates/${site.templateId}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-violet-brand hover:underline">
+            <BookOpen className="h-4 w-4" aria-hidden /> {t("Οδηγός του template")}
+          </Link>
+        </Card>
+      ) : null}
+
+      {leftovers.length ? (
+        <Card className="border-amber-400/30 p-6">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+            <AlertTriangle className="h-5 w-5 text-amber-300" aria-hidden /> {t("Δείγματα του template που μένουν στη σελίδα σας")}
+          </h2>
+          <p className="mt-1 text-sm text-white/60">{t("Οι επισκέπτες θα τα διαβάσουν σαν αληθινά. Αλλάξτε τα με τα δικά σας ή σβήστε τις ενότητες.")}</p>
+          <ul className="mt-4 space-y-2">
+            {leftovers.map((l) => (
+              <li key={l.kind + l.path}>
+                <Link href={`/editor/${site.id}?page=${encodeURIComponent(l.path)}`} className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-sm ring-1 ring-white/15 hover:bg-white/[0.06]">
+                  <Circle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden />
+                  <span>
+                    <span className="font-semibold">{t(l.pageTitle)}</span> · {t(SAMPLE_TEXT[l.kind])}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Card>
       ) : null}
 

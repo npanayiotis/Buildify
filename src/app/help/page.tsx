@@ -1,6 +1,6 @@
 import { pick } from "@/lib/i18n";
 import Link from "next/link";
-import { BookOpen, ChevronRight, LifeBuoy } from "lucide-react";
+import { BookOpen, ChevronRight, LayoutTemplate, LifeBuoy } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing";
 import { GROUPS, GUIDES } from "@/lib/help/guides";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -28,6 +28,18 @@ export default async function HelpIndex() {
         <p className="mt-4 max-w-2xl text-lg text-white/75">
           {t("Όλα όσα χρειάζεστε για να αλλάζετε τη σελίδα σας μόνοι σας, βήμα βήμα. Χωρίς τεχνικές γνώσεις.")}
         </p>
+
+        <Link
+          href="/help/templates"
+          className="group mt-10 flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.07] p-5 transition hover:border-white/30 hover:bg-white/[0.1]"
+        >
+          <LayoutTemplate className="h-6 w-6 shrink-0 text-violet-deep" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t("Οδηγοί για κάθε template")}</span>
+            <span className="mt-1 block text-sm text-white/65">{t("Τι περιέχει το template σας, ποιες σελίδες έχει και τι αλλάζετε πρώτα.")}</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-white" aria-hidden />
+        </Link>
 
         <div className="mt-14 space-y-14">
           {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (

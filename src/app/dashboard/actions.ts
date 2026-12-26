@@ -19,11 +19,18 @@ import { purgeSiteCache } from "@/lib/site-cache";
 import { deleteUploads, safeUploadsOnlyIn } from "@/lib/site-uploads";
 import { isAdminUser, isTemplateSellable } from "@/lib/platform";
 import { getTemplate } from "@/templates";
+import { SAMPLE_TEXT, sampleLeftovers } from "@/lib/sample-check";
 import { countsTowardLimit, isPlanId, PLANS, planFor, type Interval, type PlanId } from "@/lib/plans";
 import { getLocale, getT } from "@/lib/i18n/server";
 
 /** `verify`: the action needs a confirmed email first (the UI offers to send the link again). */
-export type ActionState = { error?: string; ok?: string; verify?: boolean } | undefined;
+export type ActionState = { error?: string; ok?: string; verify?: boolean; warn?: string[] } | undefined;
+
+/** After publishing: sample reviews, team names or numbers from the template that would read as false claims. */
+async function sampleWarnings(site: { id: string; templateId: string }, t: (s: string) => string) {
+  const sitePages = await db.select({ path: pages.path, title: pages.title, draft: pages.draft }).from(pages).where(eq(pages.siteId, site.id));
+  return sampleLeftovers(site.templateId, sitePages).map((l) => `${t(l.pageTitle)}: ${t(SAMPLE_TEXT[l.kind])}`);
+}
 
 const digitsOnly = (v: string) => v.replace(/\D/g, "");
 
@@ -67,7 +74,8 @@ export async function publish(siteId: string): Promise<ActionState> {
   try {
     const { url } = await publishSite(site.id);
     revalidatePath(`/dashboard/sites/${siteId}`);
-    return { ok: url };
+    const warn = await sampleWarnings(site, t).catch(() => []);
+    return warn.length ? { ok: url, warn } : { ok: url };
   } catch (e) {
     revalidatePath(`/dashboard/sites/${siteId}`);
     return { error: `${t("Η δημοσίευση απέτυχε:")} ${e instanceof Error ? e.message : t("άγνωστο σφάλμα")}` };
@@ -257,7 +265,7 @@ export async function connectDomain(siteId: string, _: ActionState, form: FormDa
   if (taken && taken.id !== site.id) return { error: t("Αυτό το domain χρησιμοποιείται ήδη από άλλη σελίδα.") };
   // The domain must exist (be bought) before it can point to the site.
   if ((await domainRegistered(domain)) === "missing") {
-    return { error: t("Το {domain} δεν είναι κατοχυρωμένο ακόμα. Αγοράστε το πρώτα από έναν πάροχο domain (π.χ. Papaki, GoDaddy ή, για .com.cy, έναν πάροχο στην Κύπρο) και μετά συνδέστε το εδώ.", { domain: registrable(domain) }) };
+    return { error: t("Το {domain} δεν είναι κατοχυρωμένο ακόμα. Αγοράστε το πρώτα από έναν καταχωρητή domain της επιλογής σας και μετά συνδέστε το εδώ. Ο οδηγός «Πώς βρίσκω και αγοράζω domain» δείχνει πώς.", { domain: registrable(domain) }) };
   }
   try {
     if (site.customDomain && site.customDomain !== domain) {
@@ -326,7 +334,8 @@ export async function startTrial(siteId: string): Promise<ActionState> {
   try {
     const { url } = await publishSite(site.id);
     revalidatePath(`/dashboard/sites/${siteId}`);
-    return { ok: url };
+    const warn = await sampleWarnings(site, t).catch(() => []);
+    return warn.length ? { ok: url, warn } : { ok: url };
   } catch (e) {
     revalidatePath(`/dashboard/sites/${siteId}`);
     return { error: `${t("Η δημοσίευση απέτυχε:")} ${e instanceof Error ? e.message : t("άγνωστο σφάλμα")}` };

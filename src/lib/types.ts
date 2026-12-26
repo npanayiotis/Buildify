@@ -109,4 +109,6 @@ export type SiteMetadata = {
   features?: { badge: boolean; whatsapp: boolean; badgeUrl?: string };
   /** Where customers write a Google review (site settings): a button in the reviews section. */
   reviewUrl?: string;
+  /** The business emails customers once after a visit or order, asking for a Google review: the forms say so. */
+  reviewAsk?: boolean;
 };
